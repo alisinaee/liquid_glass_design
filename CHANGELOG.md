@@ -1,7 +1,11 @@
+# Changelog
+
 ## 0.1.0
 
-- Initial scaffold of the `hig_glass` 3-tier adaptive rendering engine (`GlassRendererTier`, `GlassTierPolicy`, `GlassOpticalSpec`, `GlassShaderRegistry`, `GlassLayerGroup`, `GlassSurface`).
-- Added canonical `shaders/liquid_glass.frag` superellipse SDF shader with bevel refraction, bounded chromatic dispersion, specular rim lighting, thickness tinting, and grain dithering.
-- Added continuous superellipse geometry (`SuperellipsePath`, `SuperellipseBorder`).
-- Added analytical damped spring solver (`GlassSpring`) and `rubberBand` helper.
-- Added Apple HIG design tokens (`AppleColorScheme`, `AppleTypography`, `AppleSpacing`, `AppleRadii`, `AppleMotion`, `AppleThemeData`, `AppleTheme`).
+- Initial release of `hig_glass`:
+  - **3-tier adaptive rendering engine**: `GlassRendererTier`, `GlassTierPolicy`, `GlassOpticalSpec` (with `resWebDefault`, `iosRegular`, `iosClear`, `frosted`, `droplet` presets), `GlassShaderRegistry`, `GlassLayerGroup`, and `GlassSurface`.
+  - **Impeller fragment shader**: `shaders/liquid_glass.frag` with continuous superellipse SDF, bevel refraction, directional and far-side specular rim lighting, bounded chromatic dispersion, tint thickness, and subtle grain dithering.
+  - **Geometry & motion**: `SuperellipsePath`, `SuperellipseBorder`, `GlassSpring`, and `rubberBand`.
+  - **Apple HIG design tokens**: `AppleTheme`, `AppleThemeData` (`light`, `dark`, `resWeb`), `AppleColorScheme` (with WCAG contrast helper), `AppleTypography`, `AppleSpacing`, `AppleRadii`, and `AppleMotion`.
+  - **Core component library**: `GlassButton`, `GlassSegmentedControl`, `GlassSwitch`, `GlassSlider`, `GlassTabBar`, `GlassNavigationBar`, `SliverGlassNavigationBar`, `GlassContextMenu`, `GlassPopover`, `showGlassSheet`, `GlassSidebar`, and `GlassSplitView`.
+  - **Showcase example app**: Flutter clone of `alisinaee.github.io` with Site, Lab (Glass Inspector with live tier switcher & FPS readout), Paper (editorial resume), and Kit (interactive component playground).

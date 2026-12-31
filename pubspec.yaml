@@ -1,12 +1,18 @@
 name: hig_glass
 description: >-
-  Adaptive 3-tier Liquid Glass rendering engine and Apple HIG design system
-  for Flutter, supporting Impeller shaders, fast fallback blur, and
-  high-contrast accessibility surfaces across all six platforms.
+  Adaptive 3-tier Liquid Glass engine and Apple HIG design system for Flutter:
+  Impeller shaders, fast blur fallback, and high-contrast accessibility across
+  all six platforms.
 version: 0.1.0
 homepage: https://github.com/alisinaee/hig_glass
 repository: https://github.com/alisinaee/hig_glass
 issue_tracker: https://github.com/alisinaee/hig_glass/issues
+topics:
+  - liquid-glass
+  - glassmorphism
+  - design-system
+  - ui
+  - cupertino
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
