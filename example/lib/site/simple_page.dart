@@ -468,7 +468,15 @@ class _SimplePageState extends State<SimplePage> {
         if (job != null && job.isProject && job.url.isNotEmpty)
           (logoOf('', job.url), 'View on GitHub', job.url),
         if (job != null)
-          for (final x in job.links) (logoOf(x.label, x.url), x.label, x.url),
+          for (final x in job.links)
+            (
+              switch (logoOf(x.label, x.url)) {
+                '' => 'globe',
+                final mark => mark,
+              },
+              x.label,
+              x.url,
+            ),
         if (job != null &&
             job.isProject &&
             job.pub.isNotEmpty &&
@@ -551,10 +559,17 @@ class _SimplePageState extends State<SimplePage> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                SiteLogo(
-                                  f.$1.isEmpty ? 'store' : f.$1,
-                                  size: _f * 1.2,
-                                ),
+                                if (f.$1 == 'globe')
+                                  SiteIcon(
+                                    'globe',
+                                    size: _f * 1.2,
+                                    shadow: false,
+                                  )
+                                else
+                                  SiteLogo(
+                                    f.$1.isEmpty ? 'store' : f.$1,
+                                    size: _f * 1.2,
+                                  ),
                                 SizedBox(width: _f * .4),
                                 Flexible(child: Text(f.$2)),
                               ],

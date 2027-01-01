@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Portfolio demo: the back button keeps its label while it slides away, a plain link has a globe,
+  and the loading page says who it is about.
 - On the web and with Skia, `GlassScene` takes pictures of only the parts its glass looks at, which makes
   scrolling under a bar much cheaper.
 

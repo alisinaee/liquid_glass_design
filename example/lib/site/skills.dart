@@ -14,13 +14,22 @@ import 'section.dart';
 import 'widgets.dart';
 
 /// The button above an entry on a phone.
-class BackButtonPill extends StatelessWidget {
+class BackButtonPill extends StatefulWidget {
   const BackButtonPill(this.label, {super.key});
   final String label;
 
   @override
+  State<BackButtonPill> createState() => _BackButtonPillState();
+}
+
+class _BackButtonPillState extends State<BackButtonPill> {
+  late String _label = widget.label;
+
+  @override
   Widget build(BuildContext context) {
     final scope = SiteScope.of(context);
+    // The entry keeps its label while it slides away.
+    if (scope.controller.item != null) _label = widget.label;
     final look = scope.look;
     return Align(
       alignment: Alignment.centerLeft,
@@ -44,7 +53,7 @@ class BackButtonPill extends StatelessWidget {
               children: [
                 SiteIcon('back', size: look.rem * 1.375),
                 const SizedBox(width: 2),
-                Text(label, style: look.body(look.rem, weight: look.wBold)),
+                Text(_label, style: look.body(look.rem, weight: look.wBold)),
               ],
             ),
           ),
