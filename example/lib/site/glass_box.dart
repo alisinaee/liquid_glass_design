@@ -103,6 +103,9 @@ class _GlassBoxState extends State<GlassBox> {
     final look = GlassLook.of(context);
     final soft = ((look?.lane ?? 148) / 148).clamp(0.5, 1.6);
     final left = Leaving.of(context);
+    // The text of a box that leaves is all there at first and gone before its
+    // glass is (`paint` of the site: smooth from .05 to .75).
+    final k = ((left - .05) / .7).clamp(0.0, 1.0);
     const usual = GlassOpticalSpec.resWebDefault;
     final glass = GlassSurface(
       spec: usual.copyWith(
@@ -122,7 +125,7 @@ class _GlassBoxState extends State<GlassBox> {
       hoverGlow: widget.glow,
       hoverLens: widget.lens,
       child: Opacity(
-        opacity: left,
+        opacity: k * k * (3 - 2 * k),
         child: KeyedSubtree(key: _child, child: widget.child),
       ),
     );

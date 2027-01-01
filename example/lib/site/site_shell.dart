@@ -85,6 +85,24 @@ class SiteShell extends StatelessWidget {
   }
 }
 
+/// What leaves can no longer be pressed, read or focused. Those that stay and
+/// those that leave are wrapped alike: a change of the wrapping would build them
+/// anew, and a box that leaves would start to come in again.
+Widget _layered(Widget? current, List<Widget> previous) => Stack(
+  fit: StackFit.expand,
+  children: [
+    for (final c in [...previous, ?current])
+      IgnorePointer(
+        key: c.key,
+        ignoring: c != current,
+        child: ExcludeSemantics(
+          excluding: c != current,
+          child: ExcludeFocus(excluding: c != current, child: c),
+        ),
+      ),
+  ],
+);
+
 /// The boxes of the current place. Those of the place before leave first.
 class _Place extends StatelessWidget {
   const _Place(this.scene);
@@ -104,17 +122,7 @@ class _Place extends StatelessWidget {
     return AnimatedSwitcher(
       duration: Duration.zero,
       reverseDuration: Duration(milliseconds: calmOf(context) ? 0 : 520),
-      layoutBuilder: (current, previous) => Stack(
-        fit: StackFit.expand,
-        children: [
-          // What leaves can no longer be pressed, read or focused.
-          for (final p in previous)
-            IgnorePointer(
-              child: ExcludeSemantics(child: ExcludeFocus(child: p)),
-            ),
-          if (current != null) current,
-        ],
-      ),
+      layoutBuilder: _layered,
       transitionBuilder: (child, animation) => AnimatedBuilder(
         animation: animation,
         child: child,
@@ -161,14 +169,7 @@ class _Sheet extends StatelessWidget {
       switchInCurve: calm
           ? Curves.easeOut
           : const Interval(.6, 1, curve: Curves.easeOut),
-      layoutBuilder: (current, previous) => Stack(
-        fit: StackFit.expand,
-        children: [
-          for (final p in previous)
-            IgnorePointer(child: ExcludeFocus(child: p)),
-          if (current != null) current,
-        ],
-      ),
+      layoutBuilder: _layered,
       child: on ? const SimplePage() : const SizedBox.shrink(),
     );
   }
