@@ -123,7 +123,8 @@ class Shell extends StatelessWidget {
                     bottom: media.padding.bottom + Gap.s,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                      // At the left, clear of the Copy of a code block.
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         if (info.action != null) ...<Widget>[
                           info.action!,
