@@ -3,6 +3,38 @@
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
+/// What all glass on the site has in common.
+class GlassLook extends InheritedWidget {
+  const GlassLook({super.key, this.lane = 148, this.float = 0, required super.child});
+
+  /// Height of a big row in px: larger letters need a wider blur.
+  final double lane;
+
+  /// How far the boxes float up and down, in px.
+  final double float;
+
+  /// Shorter side of the hero box, which the look is tuned on. All boxes are as thick as it.
+  static double box = 480;
+
+  static GlassLook? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<GlassLook>();
+
+  @override
+  bool updateShouldNotify(GlassLook old) => old.lane != lane || old.float != float;
+}
+
+/// How much of a place is still there while it leaves, 1 to 0.
+class Leaving extends InheritedWidget {
+  const Leaving({super.key, required this.left, required super.child});
+  final double left;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<Leaving>()?.left ?? 1;
+
+  @override
+  bool updateShouldNotify(Leaving old) => old.left != left;
+}
+
 class GlassBox extends StatefulWidget {
   const GlassBox({
     super.key,
@@ -14,10 +46,17 @@ class GlassBox extends StatefulWidget {
     this.glow = 0.3,
     this.lens = 0.3,
     this.presence = 1,
+    this.bar = false,
+    this.side = 1,
   });
 
-  /// How far the glass has appeared, 0 to 1. The renderer in place does not
-  /// read it yet; the child has its own opacity.
+  /// A thin piece of its own, and not one of the boxes.
+  final bool bar;
+
+  /// -1 for a box on the left, 1 for one on the right.
+  final double side;
+
+  /// How far the glass has appeared, 0 to 1. The child has its own opacity.
   final double presence;
 
   final Widget child;
@@ -49,8 +88,20 @@ class _GlassBoxState extends State<GlassBox> {
   Widget build(BuildContext context) {
     final move =
         widget.hover && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final look = GlassLook.of(context);
+    final soft = ((look?.lane ?? 148) / 148).clamp(0.5, 1.6);
+    final left = Leaving.of(context);
+    const usual = GlassOpticalSpec.resWebDefault;
     return GlassSurface(
-      spec: GlassOpticalSpec.resWebDefault,
+      spec: usual.copyWith(
+        blurSigma: usual.blurSigma * soft,
+        rimBlurSigma: usual.rimBlurSigma * soft,
+      ),
+      thickness: widget.bar ? null : GlassLook.box,
+      presence: widget.presence * left,
+      float: widget.bar ? 0 : look?.float ?? 0,
+      floatPhase: widget.side,
+      clipBehavior: Clip.none,
       borderRadius: widget.radius,
       cornerExponent: 5,
       interactive: move,
@@ -60,7 +111,7 @@ class _GlassBoxState extends State<GlassBox> {
       hoverGlow: widget.glow,
       hoverLens: widget.lens,
       focusNode: _node,
-      child: KeyedSubtree(key: _child, child: widget.child),
+      child: Opacity(opacity: left, child: KeyedSubtree(key: _child, child: widget.child)),
     );
   }
 }

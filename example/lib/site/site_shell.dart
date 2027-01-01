@@ -6,6 +6,7 @@ import 'about.dart';
 import 'contact.dart';
 import 'content.dart';
 import 'dock.dart';
+import 'glass_box.dart';
 import 'hero.dart';
 import 'look.dart';
 import 'packages.dart';
@@ -110,8 +111,8 @@ class _Place extends StatelessWidget {
         child: child,
         builder: (context, child) {
           final v = animation.value;
-          return Opacity(
-            opacity: v,
+          return Leaving(
+            left: v,
             child: Transform.scale(scale: 0.8 + 0.2 * v, child: child),
           );
         },

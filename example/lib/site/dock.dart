@@ -186,6 +186,7 @@ class _DockState extends State<Dock> {
 
     if (paper == null) {
       bar = GlassBox(
+        bar: true,
         radius: radius,
         shift: 0,
         scale: 0,

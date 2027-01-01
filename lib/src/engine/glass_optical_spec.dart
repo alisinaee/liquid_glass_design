@@ -119,7 +119,7 @@ class GlassOpticalSpec {
   /// Center backdrop blur standard deviation in logical pixels.
   final double blurSigma;
 
-  /// Blur on the rim in logical pixels. Never less than about a third of [blurSigma].
+  /// Blur on the rim in logical pixels. Never less than about half of [blurSigma].
   final double rimBlurSigma;
 
   /// How far from the edge the blur takes to get from [rimBlurSigma] to [blurSigma].

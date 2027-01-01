@@ -76,7 +76,7 @@ class GlassLens {
         SuperellipsePath.corner(radius * math.min(body.scaleX, body.scaleY), cornerExponent, half);
     final double edge = math.max(0.001, math.min(spec.edgeWidth * s, room * 0.48));
     final double blur = spec.blurSigma * soft;
-    final double preBlur = math.max(spec.rimBlurSigma * soft, blur * 0.36);
+    final double preBlur = math.max(spec.rimBlurSigma * soft, blur * 0.47);
     final double alpha = _smooth(k);
     final Offset rest = size.center(Offset.zero);
     final Offset center = rest + body.shift;
@@ -156,7 +156,7 @@ class GlassLens {
   final double blur;
 
   /// The blur that the picture behind has to have already. The shader adds the rest with a few
-  /// samples. More than about three times as much would show them, so the rim is never clearer.
+  /// samples. More than about twice as much would show them, so the rim is never clearer.
   final double preBlur;
 
   /// How wide the clearer rim is.
