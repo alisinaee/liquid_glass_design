@@ -9,12 +9,14 @@ import 'package:liquid_glass_design_example/gallery/app.dart';
 import 'package:liquid_glass_design_example/gallery/backgrounds/backgrounds.dart';
 import 'package:liquid_glass_design_example/gallery/catalog/registry.dart';
 import 'package:liquid_glass_design_example/gallery/controls/code_block.dart';
+import 'package:liquid_glass_design_example/gallery/design/later.dart';
 import 'package:liquid_glass_design_example/gallery/design/scroll.dart';
 
 void main() {
   // A font or a shader that arrives while a test ends leaves a frame callback behind.
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
+    Later.enabled = false;
     await loadCodeFont();
     await GlassShaderRegistry.load();
     await Wallpapers.load();

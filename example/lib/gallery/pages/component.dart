@@ -6,6 +6,7 @@ import '../controls/code_block.dart';
 import '../controls/controls.dart';
 import '../controls/panel.dart';
 import '../controls/smooth.dart';
+import '../design/later.dart';
 import '../design/reveal.dart';
 import '../design/tokens.dart';
 import '../shell/nav.dart';
@@ -132,10 +133,17 @@ class _ComponentPageState extends State<ComponentPage> {
                   alignment: Alignment.topCenter,
                   child: Pane(
                     padding: EdgeInsets.zero,
-                    child: SingleChildScrollView(
-                      primary: false,
-                      padding: const EdgeInsets.all(Gap.m),
-                      child: ControlsPanel(_controller),
+                    // A frame after the stage.
+                    child: Later(
+                      placeholder: const SizedBox(
+                        width: double.infinity,
+                        height: 360,
+                      ),
+                      builder: (BuildContext context) => SingleChildScrollView(
+                        primary: false,
+                        padding: const EdgeInsets.all(Gap.m),
+                        child: ControlsPanel(_controller),
+                      ),
                     ),
                   ),
                 ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import '../catalog/registry.dart';
+import '../design/later.dart';
 import '../design/tokens.dart';
 import '../shell/nav.dart';
 import '../stage/stage.dart';
@@ -39,24 +40,33 @@ class ComponentTile extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Stage(
-          natural: spec == null,
-          heroTag: 'stage-${info.slug}',
-          wallpaper: wallpaper,
-          phase: phase,
-          height: height,
-          toolbar: false,
-          playOnHover: true,
-          radius: Round.card,
-          fill: 0.72,
-          maxScale: maxScale,
-          size:
-              size ??
-              spec?.size ??
-              Size(component.demo.width, component.demo.height),
-          child: spec != null
-              ? _SpecDemo(component)
-              : Center(child: Builder(builder: component.demo.demo)),
+        Later(
+          // The background alone until its turn: no empty hole, and cheap.
+          placeholder: StagePlaceholder(
+            wallpaper: wallpaper,
+            phase: phase,
+            height: height,
+            radius: Round.card,
+          ),
+          builder: (BuildContext context) => Stage(
+            natural: spec == null,
+            heroTag: 'stage-${info.slug}',
+            wallpaper: wallpaper,
+            phase: phase,
+            height: height,
+            toolbar: false,
+            playOnHover: true,
+            radius: Round.card,
+            fill: 0.72,
+            maxScale: maxScale,
+            size:
+                size ??
+                spec?.size ??
+                Size(component.demo.width, component.demo.height),
+            child: spec != null
+                ? _SpecDemo(component)
+                : Center(child: Builder(builder: component.demo.demo)),
+          ),
         ),
         const SizedBox(height: Gap.xs),
         GlassPressable(

@@ -74,7 +74,8 @@ class _GlideActivity extends BallisticScrollActivity {
     ScrollActivityDelegate delegate,
     this.simulation,
     TickerProvider vsync,
-  ) : super(delegate, simulation, vsync, false);
+  ) : // What passes under a resting pointer does not react to it while the page glides.
+      super(delegate, simulation, vsync, true);
 
   final _GlideSimulation simulation;
 

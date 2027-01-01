@@ -124,6 +124,38 @@ class PointerLean extends StatelessWidget {
   );
 }
 
+/// The background of a stage on its own, standing still.
+class StagePlaceholder extends StatelessWidget {
+  const StagePlaceholder({
+    super.key,
+    required this.wallpaper,
+    required this.height,
+    this.phase = 0,
+    this.radius = Round.stage,
+  });
+
+  final String wallpaper;
+  final double height;
+  final double phase;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(radius),
+    child: CustomPaint(
+      size: Size(double.infinity, height),
+      painter: WallpaperPainter(
+        wallpaperOf(wallpaper),
+        AlwaysStoppedAnimation<WallpaperMoment>(
+          WallpaperMoment(wallpaperOf(wallpaper).still + phase),
+        ),
+        MediaQuery.devicePixelRatioOf(context),
+        light: Theme.of(context).brightness == Brightness.light,
+      ),
+    ),
+  );
+}
+
 /// A component on a stage: scaled to fill about two thirds of it, with a toolbar to switch
 /// the background and to stop its movement.
 class Stage extends StatefulWidget {
@@ -179,6 +211,28 @@ class _StageState extends State<Stage> {
   final ValueNotifier<Offset> _pointer = ValueNotifier<Offset>(Offset.zero);
   bool _playing = true;
   bool _hovered = false;
+  bool _scrolling = false;
+  ValueNotifier<bool>? _scroll;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!widget.playOnHover) return;
+    final ValueNotifier<bool>? scroll = Scrollable.maybeOf(
+      context,
+    )?.position.isScrollingNotifier;
+    if (scroll == _scroll) return;
+    _scroll?.removeListener(_scrolled);
+    _scroll = scroll?..addListener(_scrolled);
+  }
+
+  // Backgrounds that start one after another under a resting pointer cost a scroll frames.
+  void _scrolled() {
+    final bool scrolling = _scroll!.value;
+    if (scrolling == _scrolling) return;
+    _scrolling = scrolling;
+    if (_hovered && mounted) setState(() {});
+  }
 
   @override
   void didUpdateWidget(Stage old) {
@@ -188,6 +242,7 @@ class _StageState extends State<Stage> {
 
   @override
   void dispose() {
+    _scroll?.removeListener(_scrolled);
     _pointer.dispose();
     super.dispose();
   }
@@ -210,11 +265,15 @@ class _StageState extends State<Stage> {
       child: PointerLean(
         pointer: _pointer,
         onHover: widget.playOnHover
-            ? (bool over) => setState(() => _hovered = over)
+            ? (bool over) {
+                _hovered = over;
+                if (!_scrolling) setState(() {});
+              }
             : null,
         child: StageScene(
           wallpaper: wallpaper,
-          playing: _playing && (!widget.playOnHover || _hovered),
+          playing:
+              _playing && (!widget.playOnHover || (_hovered && !_scrolling)),
           priority: widget.playOnHover ? 4 : 1,
           pointer: _pointer,
           phase: widget.phase,
