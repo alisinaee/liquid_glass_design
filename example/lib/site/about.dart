@@ -120,7 +120,8 @@ class AboutSection extends StatelessWidget {
       for (final f in c.about.facts)
         Fact(f.label, f.value, factLink(f.label, f.value)),
     ];
-    final prose = look.body(box.u * 1.0625, weight: look.wMid);
+    final prose =
+        look.body(box.u * 1.0625, weight: look.wMid, spacing: -.0012);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

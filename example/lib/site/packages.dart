@@ -284,7 +284,7 @@ class PackagesSection extends StatelessWidget {
 
   Widget _install(BoxCtx box, String command) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
+      padding: const EdgeInsets.fromLTRB(16, 9, 10, 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
         color: const Color(0x14FFFFFF),

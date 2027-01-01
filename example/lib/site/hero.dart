@@ -627,7 +627,7 @@ class _HeroIn extends StatelessWidget {
         if (installs != null) ...[
           const SizedBox(height: 12),
           rule,
-          const SizedBox(height: 16),
+          const SizedBox(height: 15),
           line(installs),
         ],
         if (skills != null) ...[
