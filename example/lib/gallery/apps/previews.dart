@@ -9,6 +9,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../design/tokens.dart';
 import 'art.dart';
+import 'city.dart';
 
 /// Gives [builder] a time that runs while [moving] and on the screen.
 class Living extends StatefulWidget {
@@ -108,4 +109,28 @@ class MusicPreview extends CustomPainter {
 
   @override
   bool shouldRepaint(MusicPreview old) => false;
+}
+
+/// The ground of the maps card: the city passing by.
+class CityPreview extends CustomPainter {
+  CityPreview(this.time) : super(repaint: time);
+
+  final ValueListenable<double> time;
+
+  @override
+  void paint(Canvas canvas, Size size) => CityPainter(
+    camera: ValueNotifier<Camera>(
+      Camera(
+        crossing(home.$1, home.$2) +
+            Offset(math.sin(time.value * 0.3) * 90, time.value * 6 % 120),
+        0.9,
+      ),
+    ),
+    style: MapStyle.night,
+    route: routeTo(places.first),
+    labels: false,
+  ).paint(canvas, size);
+
+  @override
+  bool shouldRepaint(CityPreview old) => false;
 }

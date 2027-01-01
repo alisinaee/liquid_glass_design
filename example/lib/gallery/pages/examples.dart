@@ -8,6 +8,7 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 import '../apps/control_centre.dart';
 import '../apps/frame.dart';
 import '../apps/music.dart';
+import '../apps/maps.dart';
 import '../apps/previews.dart';
 import '../apps/shared.dart';
 import '../backgrounds/backgrounds.dart';
@@ -56,6 +57,8 @@ CustomPainter _musicPreview(ValueListenable<double> time) => MusicPreview(time);
 Widget _controls(BuildContext context) => const ControlCentreApp();
 CustomPainter _controlsPreview(ValueListenable<double> time) =>
     BandsPainter(time: time);
+Widget _maps(BuildContext context) => const MapsApp();
+CustomPainter _mapsPreview(ValueListenable<double> time) => CityPreview(time);
 
 const List<ExampleApp> exampleApps = <ExampleApp>[
   ExampleApp(
@@ -126,6 +129,25 @@ GlassMerge(
     'Streets bend through the route capsule.',
     Icons.near_me_rounded,
     'grid',
+    about:
+        'A map of an invented city that pans and zooms by drag, wheel and pinch. '
+        'Its streets bend through the search bar and the route capsule, and the '
+        'sheet of a place has three heights.',
+    build: _maps,
+    preview: _mapsPreview,
+    uses: <String>['search-bar', 'sheet', 'button-group', 'scene', 'surface'],
+    code: '''
+// The map is the background of a scene, so all glass on it bends its streets.
+GlassScene(
+  background: CustomPaint(painter: CityPainter(camera: camera)),
+  child: Stack(
+    children: [
+      GlassSearchBar(controller: query, placeholder: 'Search places'),
+      GlassButtonGroup(axis: Axis.vertical, items: zoomItems),
+      GlassSheet(showGrabber: false, child: placeDetails),
+    ],
+  ),
+)''',
   ),
   ExampleApp(
     'photos',

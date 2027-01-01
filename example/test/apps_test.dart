@@ -118,5 +118,31 @@ void main() {
         semantics.dispose();
       },
     );
+
+    testWidgets('maps: zoom, search a place, go and close it $at', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await open(tester, '/examples/maps', size);
+      await tester.tap(find.bySemanticsLabel('Zoom in'));
+      await pass(tester);
+      await tester.tap(find.byType(GlassSearchBar));
+      await pass(tester);
+      await tester.enterText(find.byType(EditableText), 'library');
+      await pass(tester);
+      await tester.tap(find.bySemanticsLabel('Lantern Library, Library'));
+      await pass(tester, 12);
+      expect(find.textContaining(' min · '), findsOneWidget);
+      await tester.tap(find.text('Go'));
+      await pass(tester, 12);
+      expect(find.text('End'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await pass(tester, 12);
+      expect(find.textContaining(' min · '), findsNothing);
+      expect(find.text('Nearby'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await leave(tester);
+      semantics.dispose();
+    });
   }
 }
