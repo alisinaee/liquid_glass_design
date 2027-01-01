@@ -32,6 +32,10 @@ enum Tone {
   Color get dark => Color.lerp(const Color(0xFF000000), line, 0.72)!;
 }
 
+/// Browsers draw dark text with a little more ink than Flutter does, so it is drawn twice.
+/// Without any offset a shadow is skipped.
+const Offset kTwice = Offset(0.01, 0);
+const List<Shadow> kDarkInk = [Shadow(color: kBlack, offset: kTwice)];
 const List<Shadow> kHalo = [
   Shadow(color: Color(0x80000000), blurRadius: 0.2),
   Shadow(color: Color(0x6B000000), offset: Offset(0, 1), blurRadius: 1.73),

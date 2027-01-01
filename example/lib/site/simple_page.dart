@@ -37,13 +37,21 @@ class _SimplePageState extends State<SimplePage> {
     double weight = 420,
     Color? color,
     double height = 1.62,
-  }) => SiteLook.font(
-    Face.of(_scope.look.raw['simpleFont'], Face.mona),
-    size,
-    weight,
-    height: height,
-    color: color ?? _ink,
-  );
+  }) {
+    final ink = color ?? _ink;
+    return SiteLook.font(
+      Face.of(_scope.look.raw['simpleFont'], Face.mona),
+      size,
+      weight,
+      height: height,
+      color: ink,
+      // See [kDarkInk].
+    ).copyWith(
+      shadows: ink.computeLuminance() < .5
+          ? [Shadow(color: ink, offset: kTwice)]
+          : null,
+    );
+  }
 
   TextStyle _head(double size, {double height = 1.25, double spacing = -.02}) {
     final face = Face.of(_scope.look.raw['simpleHead'], Face.geist);
