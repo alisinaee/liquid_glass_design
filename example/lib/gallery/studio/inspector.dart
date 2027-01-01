@@ -67,7 +67,8 @@ class _InspectorState extends State<Inspector> {
   final SmoothScrollController _scroll = SmoothScrollController(
     debugLabel: 'studio inspector',
   );
-  bool _code = true;
+  // Open from the start where there is height for the values too.
+  bool? _code;
 
   StudioModel get model => widget.model;
 
@@ -80,7 +81,9 @@ class _InspectorState extends State<Inspector> {
   @override
   Widget build(BuildContext context) {
     final Shade shade = Shade.of(context);
-    final bool tall = MediaQuery.sizeOf(context).height >= 700;
+    final double height = MediaQuery.sizeOf(context).height;
+    final bool tall = height >= 700;
+    final bool code = _code ?? height >= 820;
     Widget tabs = ValueListenableBuilder<StudioTab>(
       valueListenable: widget.tab,
       builder: (BuildContext context, StudioTab tab, _) =>
@@ -126,8 +129,8 @@ class _InspectorState extends State<Inspector> {
           Align(
             alignment: Alignment.centerLeft,
             child: GlassPressable(
-              onPressed: () => setState(() => _code = !_code),
-              semanticsLabel: _code ? 'Hide the code' : 'Show the code',
+              onPressed: () => setState(() => _code = !code),
+              semanticsLabel: code ? 'Hide the code' : 'Show the code',
               padding: const EdgeInsets.symmetric(horizontal: Gap.xs),
               minSize: 36,
               child: Row(
@@ -135,7 +138,7 @@ class _InspectorState extends State<Inspector> {
                 children: <Widget>[
                   Text('Code', style: Type.ui(shade.ink)),
                   Icon(
-                    _code
+                    code
                         ? Icons.expand_more_rounded
                         : Icons.chevron_right_rounded,
                     size: 18,
@@ -145,7 +148,7 @@ class _InspectorState extends State<Inspector> {
               ),
             ),
           ),
-          if (_code)
+          if (code)
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxHeight: MediaQuery.sizeOf(context).height * 0.24,
@@ -705,6 +708,7 @@ class _Actions extends StatelessWidget {
     final Shade shade = Shade.of(context);
     // The narrowest sheets have room for one word.
     final bool narrow = MediaQuery.sizeOf(context).width < 430;
+    final bool tiny = MediaQuery.sizeOf(context).width < 360;
     Widget words(
       String text,
       IconData icon,
@@ -721,8 +725,10 @@ class _Actions extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(icon, size: 16, color: ink),
-            const SizedBox(width: 6),
+            if (!tiny) ...<Widget>[
+              Icon(icon, size: 16, color: ink),
+              const SizedBox(width: 6),
+            ],
             Text(
               narrow ? text.split(' ').first : text,
               style: Type.ui(ink, weight: 600),
@@ -736,7 +742,7 @@ class _Actions extends StatelessWidget {
         GlassPressable(
           onPressed: onPressed,
           semanticsLabel: label,
-          minSize: 40,
+          minSize: tiny ? 36 : 40,
           child: Icon(data, size: 20, color: shade.ink),
         );
     return Wrap(

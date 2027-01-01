@@ -314,7 +314,7 @@ class _PlaygroundPageState extends State<PlaygroundPage>
     const double peek = 168;
     final double large = math.max(
       peek,
-      math.min(size.height * 0.58, size.height - bottom - under - 140),
+      math.min(size.height * 0.58, size.height - bottom - under - 110),
     );
     final double mid = math.max(peek, math.min(size.height * 0.4, large));
     final List<double> detents = <double>[peek, mid, large];
