@@ -1,0 +1,195 @@
+// The menu is drawn by the rows behind. This only lays invisible links, which
+// the keyboard and screen readers reach, on top of its titles.
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import 'content.dart';
+import 'look.dart';
+import 'site_controller.dart';
+
+typedef MenuTitle = ({
+  int index,
+  String label,
+  Offset center,
+  Size size,
+  double angle
+});
+
+class MenuLayer extends StatefulWidget {
+  const MenuLayer({
+    super.key,
+    required this.controller,
+    required this.content,
+    required this.titles,
+    required this.onPoint,
+  });
+
+  final SiteController controller;
+  final SiteContent content;
+
+  /// Where the titles are drawn now; [MenuTitle.index] counts the sections.
+  final List<MenuTitle> Function() titles;
+  final void Function(int?) onPoint;
+
+  @override
+  State<MenuLayer> createState() => _MenuLayerState();
+}
+
+class _MenuLayerState extends State<MenuLayer> {
+  final _nodes = List.generate(
+      SiteScene.sections.length, (_) => FocusNode(debugLabel: 'menu'));
+  List<MenuTitle> _titles = const [];
+  bool _waiting = false;
+
+  @override
+  void dispose() {
+    for (final n in _nodes) {
+      n.dispose();
+    }
+    super.dispose();
+  }
+
+  /// Follows the rows, frame by frame, as long as something draws them.
+  void _follow() {
+    if (_waiting) return;
+    _waiting = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _waiting = false;
+      if (!mounted || widget.controller.scene != SiteScene.menu) return;
+      final next = widget.titles();
+      if (next.join() != _titles.join()) {
+        setState(() => _titles = next);
+      } else {
+        _follow();
+      }
+    });
+  }
+
+  KeyEventResult _key(int i, KeyEvent e) {
+    if (e is KeyUpEvent) return KeyEventResult.ignored;
+    final k = e.logicalKey;
+    final step = k == LogicalKeyboardKey.arrowDown ||
+            k == LogicalKeyboardKey.arrowRight
+        ? 1
+        : k == LogicalKeyboardKey.arrowUp || k == LogicalKeyboardKey.arrowLeft
+            ? -1
+            : 0;
+    if (step == 0) return KeyEventResult.ignored;
+    _nodes[(i + step) % _nodes.length].requestFocus();
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: widget.controller,
+        builder: (context, _) {
+          if (widget.controller.scene != SiteScene.menu) {
+            _titles = const [];
+            return const SizedBox.shrink();
+          }
+          _follow();
+          return Semantics(
+            container: true,
+            label: 'Sections',
+            explicitChildNodes: true,
+            child: Stack(
+              children: [
+                // Anywhere else closes the menu.
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onTap: widget.controller.closeMenu,
+                  ),
+                ),
+                for (final t in _titles) _link(t),
+              ],
+            ),
+          );
+        },
+      );
+
+  Widget _link(MenuTitle t) {
+    final i = t.index.clamp(0, SiteScene.sections.length - 1);
+    final scene = SiteScene.sections[i];
+    void open() {
+      widget.onPoint(null);
+      widget.controller.open(scene);
+    }
+
+    return Positioned(
+      key: ValueKey(i),
+      left: t.center.dx - t.size.width / 2,
+      top: t.center.dy - t.size.height / 2,
+      width: t.size.width,
+      height: t.size.height,
+      child: Transform.rotate(
+        angle: t.angle,
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onKeyEvent: (_, e) => _key(i, e),
+          child: _MenuLink(
+            node: _nodes[i],
+            label: t.label,
+            url: '/${scene.name}',
+            onTap: open,
+            onPoint: (on) => widget.onPoint(on ? i : null),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MenuLink extends StatefulWidget {
+  const _MenuLink(
+      {required this.node,
+      required this.label,
+      required this.url,
+      required this.onTap,
+      required this.onPoint});
+  final FocusNode node;
+  final String label, url;
+  final VoidCallback onTap;
+  final ValueChanged<bool> onPoint;
+
+  @override
+  State<_MenuLink> createState() => _MenuLinkState();
+}
+
+class _MenuLinkState extends State<_MenuLink> {
+  bool _ring = false;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        link: true,
+        linkUrl: Uri.parse(widget.url),
+        label: widget.label,
+        onTap: widget.onTap,
+        child: FocusableActionDetector(
+          focusNode: widget.node,
+          mouseCursor: SystemMouseCursors.click,
+          onShowFocusHighlight: (v) => setState(() => _ring = v),
+          onShowHoverHighlight: widget.onPoint,
+          onFocusChange: widget.onPoint,
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (_) => widget.onTap()),
+          },
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTapDown: (_) => widget.onPoint(true),
+            onTap: widget.onTap,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border:
+                    _ring ? Border.all(color: kInk, width: 4) : null,
+              ),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      );
+}
