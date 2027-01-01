@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `GlassPressable` and `GlassPlate` are public: a button and a pane that stay plain where they lie on other glass.
+- `GlassSegmentedControl` on other glass is drawn as a plain plate.
+- `showGlassSheet` takes a `barrierColor`.
+- `GlassTabBar.minimizeProgress` lets the bar follow a scroll position.
+
 ## 0.1.0
 
 First release.
