@@ -68,7 +68,19 @@ class SiteShell extends StatelessWidget {
                       fit: StackFit.expand,
                       children: [
                         background,
-                        if (!simple) ...[_Place(scene), const Dock()],
+                        // The boxes also leave when the Simple page comes,
+                        // and the bar stays until that page covers it.
+                        _Place(scene),
+                        ExcludeSemantics(
+                          excluding: simple,
+                          child: ExcludeFocus(
+                            excluding: simple,
+                            child: IgnorePointer(
+                              ignoring: simple,
+                              child: const Dock(),
+                            ),
+                          ),
+                        ),
                         // The rows turn to paper first (0.36 s), then the
                         // page fades in.
                         _Sheet(simple),
