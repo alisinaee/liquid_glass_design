@@ -437,7 +437,6 @@ class _Glow extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
       Paint()
-        ..blendMode = BlendMode.plus
         ..shader = RadialGradient(
           colors: [
             Color.fromRGBO(255, 255, 255, alpha),
