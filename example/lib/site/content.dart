@@ -600,7 +600,8 @@ const Map<String, String> _chosen = {
 /// `pageOf`: what the tab says is open.
 String titleOf(SiteContent c, String section, String? item) {
   final name = c.profile.name, role = c.profile.role;
-  final home = '$name, $role';
+  final role2 = c.profile.role2;
+  final home = role2.isEmpty ? '$name, $role' : '$name, $role and $role2';
   final chosen = _chosen[section];
   if (chosen == null) return home;
   String by(String what, [String? job]) {

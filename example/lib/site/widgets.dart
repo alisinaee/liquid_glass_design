@@ -98,6 +98,9 @@ class Tap extends StatefulWidget {
 
 class _TapState extends State<Tap> {
   bool _hovered = false, _focused = false, _pressed = false;
+
+  /// The focus came with a click: a browser draws no ring for that.
+  bool _clicked = false;
   FocusNode? _own;
   FocusNode get _node =>
       widget.focusNode ??
@@ -111,6 +114,11 @@ class _TapState extends State<Tap> {
 
   void _press() {
     if (!Pulled.click) return;
+    // A clicked link has the focus, so that the arrows go on from it.
+    if (widget.focusNode != null && !_node.hasFocus) {
+      _clicked = true;
+      _node.requestFocus();
+    }
     final tap = widget.onTap;
     if (tap != null) return tap();
     SiteScope.of(context).controller.follow(widget.url ?? '');
@@ -127,7 +135,7 @@ class _TapState extends State<Tap> {
       TapState(_hovered, _focused, _pressed),
     );
     child = CustomPaint(
-      foregroundPainter: _focused
+      foregroundPainter: _focused && !_clicked
           ? _Ring(
               widget.radius,
               widget.ringOffset,
@@ -145,7 +153,10 @@ class _TapState extends State<Tap> {
         setState(() => _hovered = v);
         widget.onHover?.call(v);
       },
-      onFocusChange: widget.onFocus,
+      onFocusChange: (v) {
+        if (!v) _clicked = false;
+        widget.onFocus?.call(v);
+      },
       actions: {
         ActivateIntent: CallbackAction<ActivateIntent>(
           onInvoke: (_) => _press(),

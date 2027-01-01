@@ -148,6 +148,16 @@ void main() {
     expect(find.text(content.projects.first.name), findsNothing);
   });
 
+  testWidgets('arrows go on from a clicked row', (tester) async {
+    final c = SiteController(initial: const SiteRoute(SiteScene.experience));
+    await show(tester, c, const Size(1440, 900));
+    await tester.tap(find.text(content.work[1].name));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(c.item, content.workKeys[2]);
+  });
+
   testWidgets('copy says Copied for a moment', (tester) async {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
