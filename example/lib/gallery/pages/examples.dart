@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
+import '../apps/control_centre.dart';
 import '../apps/frame.dart';
 import '../apps/music.dart';
 import '../apps/previews.dart';
@@ -52,6 +53,9 @@ class ExampleApp {
 
 Widget _music(BuildContext context) => const MusicApp();
 CustomPainter _musicPreview(ValueListenable<double> time) => MusicPreview(time);
+Widget _controls(BuildContext context) => const ControlCentreApp();
+CustomPainter _controlsPreview(ValueListenable<double> time) =>
+    BandsPainter(time: time);
 
 const List<ExampleApp> exampleApps = <ExampleApp>[
   ExampleApp(
@@ -89,6 +93,32 @@ Positioned.fromRect(
     'Tiles and sliders that stretch like rubber.',
     Icons.tune_rounded,
     'ribbon',
+    about:
+        'Hold a tile and it opens while the others give way. Pull brightness or '
+        'volume past an end and the capsule stretches like rubber. The focus pill '
+        'flows apart into its modes.',
+    build: _controls,
+    preview: _controlsPreview,
+    uses: <String>['surface', 'merge', 'morph', 'switch', 'springs'],
+    code: '''
+// Past an end the capsule gets longer and thinner.
+final double over = rubberBand((raw - value) * height, 40);
+
+Positioned(
+  left: over.abs() * 0.18,
+  right: over.abs() * 0.18,
+  top: over > 0 ? -over : 0,
+  bottom: over < 0 ? over : 0,
+  child: GlassSurface(borderRadius: 34, child: fill),
+)
+
+// Drops in a GlassMerge flow apart, and back into one pill.
+GlassMerge(
+  spacing: 20,
+  child: split
+      ? drops                 // one of them has glassId: 'focus'
+      : GlassSurface(glassId: 'focus', child: pill),
+)''',
   ),
   ExampleApp(
     'maps',

@@ -75,5 +75,48 @@ void main() {
       await leave(tester);
       semantics.dispose();
     });
+
+    testWidgets(
+      'control centre: toggle, pull, open a tile and split focus $at',
+      (WidgetTester tester) async {
+        final SemanticsHandle semantics = tester.ensureSemantics();
+        await open(tester, '/examples/control-centre', size);
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Torch')),
+          isSemantics(isSelected: false),
+        );
+        await tester.tap(find.bySemanticsLabel('Torch'));
+        await pass(tester);
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Torch')),
+          isSemantics(isSelected: true),
+        );
+        // Up past the end: full, and not more.
+        await tester.drag(
+          find.bySemanticsLabel('Volume'),
+          const Offset(0, -500),
+          warnIfMissed: false,
+        );
+        await pass(tester);
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Volume')),
+          isSemantics(value: '100 %'),
+        );
+        await tester.tap(find.bySemanticsLabel('Open connections'));
+        await pass(tester, 12);
+        expect(find.text('Flight mode'), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await pass(tester, 12);
+        expect(find.text('Flight mode'), findsNothing);
+        await tester.tap(find.bySemanticsLabel('Focus: off'));
+        await pass(tester);
+        await tester.tap(find.bySemanticsLabel('Work focus'));
+        await pass(tester);
+        expect(find.bySemanticsLabel('Focus: Work'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await leave(tester);
+        semantics.dispose();
+      },
+    );
   }
 }
