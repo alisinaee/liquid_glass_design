@@ -42,11 +42,15 @@ class MovingWallpaper extends StatefulWidget {
     required this.wallpaper,
     this.playing = true,
     this.priority = 1,
+    this.speed = 1,
     this.pointer,
   });
 
   final Wallpaper wallpaper;
   final bool playing;
+
+  /// How fast it moves, 1 as it was made.
+  final double speed;
 
   /// Ranks it among the others on the screen; more wins.
   final double priority;
@@ -93,7 +97,7 @@ class _MovingWallpaperState extends State<MovingWallpaper>
     final WallpaperMoment old = _moment.value;
     final Offset to = widget.pointer?.value ?? Offset.zero;
     _moment.value = WallpaperMoment(
-      old.seconds + dt,
+      old.seconds + dt * widget.speed,
       Offset.lerp(old.pointer, to, (dt * 3).clamp(0.0, 1.0))!,
     );
   }
