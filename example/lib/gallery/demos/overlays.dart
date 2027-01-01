@@ -97,25 +97,12 @@ Widget _sheetBody(BuildContext context, {VoidCallback? done}) {
   );
 }
 
-void _openSheet(BuildContext context) => showGlassSheet<void>(
-  context: context,
-  builder: (BuildContext sheet) =>
-      _sheetBody(sheet, done: () => Navigator.of(sheet).pop()),
-);
-
 const List<GlassAlertAction<void>> _alertActions = <GlassAlertAction<void>>[
   GlassAlertAction<void>(label: 'Cancel', role: GlassActionRole.cancel),
   GlassAlertAction<void>(label: 'Allow', isDefault: true),
 ];
 const String _alertTitle = 'Allow notifications?';
 const String _alertMessage = 'You can change this later in Settings.';
-
-void _openAlert(BuildContext context) => showGlassAlert<void>(
-  context: context,
-  title: _alertTitle,
-  message: _alertMessage,
-  actions: _alertActions,
-);
 
 const List<GlassAlertAction<void>> _sheetActions = <GlassAlertAction<void>>[
   GlassAlertAction<void>(label: 'Duplicate'),
@@ -124,20 +111,6 @@ const List<GlassAlertAction<void>> _sheetActions = <GlassAlertAction<void>>[
     role: GlassActionRole.destructive,
   ),
 ];
-
-void _openActions(BuildContext context) => showGlassActionSheet<void>(
-  context: context,
-  title: 'This photo',
-  actions: _sheetActions,
-);
-
-void _openToast(BuildContext context) => showGlassToast(
-  context: context,
-  message: 'Moved to Archive',
-  icon: const Icon(Icons.archive_outlined),
-  actionLabel: 'Undo',
-  onAction: () {},
-);
 
 final List<Demo> overlayEntries = <Demo>[
   Demo(
@@ -168,18 +141,12 @@ final List<Demo> overlayEntries = <Demo>[
     shotWidth: 260,
     demo: _popover,
     width: 260,
-    open: (BuildContext context) => showGlassPopover<void>(
-      context: context,
-      maxWidth: 260,
-      builder: (BuildContext context) => const Text('48 of 64 GB are used.'),
-    ),
   ),
   Demo(
     slug: 'sheet',
     height: 200,
     shotWidth: 300,
     demo: (BuildContext context) => GlassSheet(child: _sheetBody(context)),
-    open: _openSheet,
   ),
   Demo(
     slug: 'alert',
@@ -190,7 +157,6 @@ final List<Demo> overlayEntries = <Demo>[
       message: _alertMessage,
       actions: _alertActions,
     ),
-    open: _openAlert,
   ),
   Demo(
     slug: 'action-sheet',
@@ -204,7 +170,6 @@ final List<Demo> overlayEntries = <Demo>[
         GlassAlertAction<void>(label: 'Cancel', role: GlassActionRole.cancel),
       ],
     ),
-    open: _openActions,
   ),
   Demo(
     slug: 'toast',
@@ -219,7 +184,6 @@ final List<Demo> overlayEntries = <Demo>[
         onAction: _nothing,
       ),
     ),
-    open: _openToast,
   ),
 ];
 

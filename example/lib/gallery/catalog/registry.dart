@@ -10,20 +10,60 @@ import '../demos/material.dart';
 import '../demos/merge.dart';
 import '../demos/overlays.dart';
 import '../entry.dart';
+import '../playgrounds/bars.dart';
 import '../playgrounds/button.dart';
+import '../playgrounds/controls.dart';
+import '../playgrounds/input.dart';
+import '../playgrounds/material.dart';
 import '../playgrounds/merge.dart';
+import '../playgrounds/motion.dart';
+import '../playgrounds/overlays.dart';
 import '../playgrounds/slider.dart';
 import '../playgrounds/tab_bar.dart';
 import 'info.dart';
 
 export 'info.dart';
 
-/// Components with controls. The others show their [Demo].
+/// The live stage and the controls of every component, by its address.
 final Map<String, ComponentSpec> componentSpecs = <String, ComponentSpec>{
-  'button': buttonSpec,
-  'slider': sliderSpec,
-  'tab-bar': tabBarSpec,
+  'surface': surfaceSpec,
+  'variants': variantsSpec,
+  'tint': tintSpec,
+  'corners': cornersSpec,
+  'springs': springsSpec,
+  'layer-group': layerGroupSpec,
   'merge': mergeSpec,
+  'morph': morphSpec,
+  'light': lightSpec,
+  'scene': sceneSpec,
+  'navigation-bar': navigationBarSpec,
+  'sliver-navigation-bar': sliverBarSpec,
+  'tab-bar': tabBarSpec,
+  'toolbar': toolbarSpec,
+  'button-group': buttonGroupSpec,
+  'sidebar': sidebarSpec,
+  'split-view': splitViewSpec,
+  'scroll-edge': scrollEdgeSpec,
+  'button': buttonSpec,
+  'chip': chipSpec,
+  'segmented-control': segmentedSpec,
+  'slider': sliderSpec,
+  'switch': switchSpec,
+  'stepper': stepperSpec,
+  'page-control': pageControlSpec,
+  'progress': progressSpec,
+  'badge': badgeSpec,
+  'menu-button': menuButtonSpec,
+  'context-menu': contextMenuSpec,
+  'popover': popoverSpec,
+  'sheet': sheetSpec,
+  'alert': alertSpec,
+  'action-sheet': actionSheetSpec,
+  'toast': toastSpec,
+  'search-bar': searchBarSpec,
+  'text-field': textFieldSpec,
+  'card': cardSpec,
+  'list': listSpec,
 };
 
 final Map<String, Demo> _demos = <String, Demo>{

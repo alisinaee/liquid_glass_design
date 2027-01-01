@@ -85,10 +85,10 @@ const ComponentSpec buttonSpec = ComponentSpec(
     ChoiceControl(
       'variant',
       'Variant',
-      initial: 'prominent',
+      initial: 'regular',
       options: <String, String>{
-        'prominent': 'Prominent',
         'regular': 'Regular',
+        'prominent': 'Prominent',
         'tinted': 'Tinted',
         'icon': 'Icon',
       },
@@ -122,8 +122,8 @@ const ComponentSpec buttonSpec = ComponentSpec(
     ),
   ],
   variants: <Variant>[
-    Variant('Prominent', <String, Object>{}),
-    Variant('Regular', <String, Object>{'variant': 'regular'}),
+    Variant('Regular', <String, Object>{}),
+    Variant('Prominent', <String, Object>{'variant': 'prominent'}),
     Variant('Tinted', <String, Object>{'variant': 'tinted', 'icon': 'add'}),
     Variant('Icon only', <String, Object>{'variant': 'icon', 'icon': 'share'}),
     Variant('Disabled', <String, Object>{'enabled': false}),

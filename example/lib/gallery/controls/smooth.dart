@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../design/tokens.dart';
@@ -26,6 +28,9 @@ class _SmoothValuesState extends State<SmoothValues>
     return Values(<String, Object>{
       for (final MapEntry<String, Object> e in _to.map.entries)
         e.key: switch ((e.value, _from.map[e.key])) {
+          // The spring overshoots: a size on its way to 0 must not go below it.
+          (final double to, final double from) when to >= 0 && from >= 0 =>
+            math.max(0, from + (to - from) * t).toDouble(),
           (final double to, final double from) => from + (to - from) * t,
           (final int to, final int from) when to != 0 && from != 0 =>
             Color.lerp(Color(from), Color(to), t.clamp(0, 1))!.toARGB32(),

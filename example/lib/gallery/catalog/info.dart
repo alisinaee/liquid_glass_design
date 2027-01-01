@@ -48,7 +48,7 @@ class ComponentInfo {
   final String name;
   final ComponentCategory category;
 
-  /// One or two sentences.
+  /// One short sentence that fits one line.
   final String summary;
 
   /// A short example to copy.
@@ -67,9 +67,7 @@ const List<ComponentInfo> componentInfos = <ComponentInfo>[
     slug: 'surface',
     name: 'GlassSurface',
     category: ComponentCategory.material,
-    summary:
-        'The material itself. It bends, blurs and tints what lies behind it, catches light on '
-        'its rim and throws a shadow. Every other piece of the kit is made of it.',
+    summary: 'Glass that bends what lies behind it.',
     apple: 'glassEffect(_:in:)',
     code: '''
 GlassSurface(
@@ -77,43 +75,175 @@ GlassSurface(
   padding: const EdgeInsets.all(24),
   child: const Text('Glass'),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'child',
+        'Widget',
+        'required',
+        'What lies on the glass.',
+      ),
+      ComponentProperty(
+        'borderRadius',
+        'double',
+        '38.0',
+        'How round the corners look.',
+      ),
+      ComponentProperty(
+        'padding',
+        'EdgeInsetsGeometry',
+        'EdgeInsets.zero',
+        'Space around the child.',
+      ),
+      ComponentProperty(
+        'tint',
+        'Color?',
+        'null',
+        'A colour in the glass; its alpha is the strength.',
+      ),
+      ComponentProperty(
+        'spec',
+        'GlassOpticalSpec?',
+        'null',
+        'The look of the glass.',
+      ),
+      ComponentProperty(
+        'draggable',
+        'bool',
+        'false',
+        'Lets it be pulled like jelly.',
+      ),
+      ComponentProperty(
+        'interactive',
+        'bool',
+        'false',
+        'Hover, focus and press feedback without onPressed.',
+      ),
+      ComponentProperty(
+        'onPressed',
+        'VoidCallback?',
+        'null',
+        'What a tap does.',
+      ),
+    ],
+    dos: <String>[
+      'Give it a background with colour and shapes to bend.',
+      'Put short, strong text on it.',
+    ],
+    donts: <String>[
+      'Lay glass on glass.',
+      'Wrap it in Opacity; use presence instead.',
+    ],
   ),
   ComponentInfo(
     slug: 'variants',
     name: 'GlassOpticalSpec',
     category: ComponentCategory.material,
-    summary:
-        'Four looks. Regular for most controls, clear only over rich pictures, frosted where '
-        'text must stay calm, droplet as a lens.',
+    summary: 'Regular, clear, frosted and droplet.',
     apple: 'Glass.regular, Glass.clear',
     code: '''
 GlassSurface(
   spec: GlassOpticalSpec.iosClear, // or iosRegular, frosted, droplet
   child: const SizedBox(width: 132, height: 72),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'blurSigma',
+        'double',
+        '8.5',
+        'How strongly the inside is blurred.',
+      ),
+      ComponentProperty(
+        'edgeBend',
+        'double',
+        '80.0',
+        'How far the rim bends the background.',
+      ),
+      ComponentProperty(
+        'tint',
+        'double',
+        '-0.70',
+        'Darker below 0, lighter above, from -1 to 1.',
+      ),
+      ComponentProperty(
+        'rimStrength',
+        'double',
+        '0.90',
+        'Brightness of the light on the rim.',
+      ),
+      ComponentProperty(
+        'prism',
+        'double',
+        '0.50',
+        'Rainbow fringe at the rim.',
+      ),
+      ComponentProperty('zoom', 'double', '1.0', 'Magnifies what lies behind.'),
+      ComponentProperty(
+        'shadowOpacity',
+        'double',
+        '0.80',
+        'How dark the shadow is.',
+      ),
+    ],
+    dos: <String>[
+      'Use regular for most controls.',
+      'Use frosted where text must stay calm.',
+    ],
+    donts: <String>[
+      'Use clear glass over a busy picture with small text.',
+      'Mix several looks in one bar.',
+    ],
   ),
   ComponentInfo(
     slug: 'tint',
     name: 'Tint',
     category: ComponentCategory.material,
-    summary:
-        'A colour in the glass: what lies behind still shows through it. Its alpha says how '
-        'strong it is. A look can also be darker or lighter.',
+    summary: 'Colour in the glass, still see-through.',
     apple: 'Glass.tint(_:)',
     code: '''
 GlassSurface(
   tint: const Color(0xFF007AFF).withValues(alpha: 0.75),
   child: const Text('Blue'),
-)
-
-// Only darker or lighter, from -1 to 1:
-GlassSurface(spec: AppleTheme.of(context).glass.copyWith(tint: 0.35), child: child)''',
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'tint',
+        'Color?',
+        'null',
+        'A colour in the glass; its alpha is the strength.',
+      ),
+      ComponentProperty(
+        'spec',
+        'GlassOpticalSpec?',
+        'null',
+        'The look of the glass.',
+      ),
+      ComponentProperty(
+        'borderRadius',
+        'double',
+        '38.0',
+        'How round the corners look.',
+      ),
+      ComponentProperty(
+        'child',
+        'Widget',
+        'required',
+        'What lies on the glass.',
+      ),
+    ],
+    dos: <String>[
+      'Tint the one thing that matters on a screen.',
+      'Check that text on the colour reads well.',
+    ],
+    donts: <String>[
+      'Tint every piece.',
+      'Use an opaque colour: then it is no longer glass.',
+    ],
   ),
   ComponentInfo(
     slug: 'corners',
     name: 'SuperellipseBorder',
     category: ComponentCategory.material,
-    summary: 'Continuous corners: the curve starts early and never kinks.',
+    summary: 'Continuous corners that never kink.',
     apple: 'RoundedRectangle(style: .continuous)',
     code: '''
 Container(
@@ -122,14 +252,37 @@ Container(
     shape: SuperellipseBorder(radius: 36),
   ),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'radius',
+        'double',
+        '38.0',
+        'How round the corners look.',
+      ),
+      ComponentProperty(
+        'cornerExponent',
+        'double',
+        '5.0',
+        '2 is a circle arc, 5 is continuous.',
+      ),
+      ComponentProperty(
+        'side',
+        'BorderSide',
+        'BorderSide.none',
+        'The outline.',
+      ),
+    ],
+    dos: <String>[
+      'Use the same curve for a shape and the glass on it.',
+      'Nest corners with smaller radii inside.',
+    ],
+    donts: <String>['Mix circular and continuous corners on one screen.'],
   ),
   ComponentInfo(
     slug: 'springs',
     name: 'GlassSpring',
     category: ComponentCategory.material,
-    summary:
-        'Movement is made of damped springs, the same at every frame rate. Glass can be pulled '
-        'like jelly. Less damping swings past the end before it settles.',
+    summary: 'Damped springs for all movement.',
     apple: 'Spring, .spring(response:dampingFraction:)',
     code: '''
 // Glass that can be pulled:
@@ -139,14 +292,42 @@ GlassSurface(draggable: true, stretch: 1.6, child: const Text('Pull me'));
 controller.animateWith(
   GlassSpring(start: controller.value, end: 1, dampingRatio: 0.8),
 );''',
+    properties: <ComponentProperty>[
+      ComponentProperty('start', 'double', 'required', 'Where it starts.'),
+      ComponentProperty('end', 'double', 'required', 'Where it comes to rest.'),
+      ComponentProperty(
+        'velocity',
+        'double',
+        '0.0',
+        'Its speed at the start, per second.',
+      ),
+      ComponentProperty(
+        'frequency',
+        'double',
+        '2.4',
+        'Swings per second; higher is quicker.',
+      ),
+      ComponentProperty(
+        'dampingRatio',
+        'double',
+        '1.0',
+        'Below 1 it swings past the end.',
+      ),
+    ],
+    dos: <String>[
+      'Hand over the speed of the finger when it lets go.',
+      'Stop the movement when animations are turned off.',
+    ],
+    donts: <String>[
+      'Bounce things that should feel calm.',
+      'Restart from rest when a movement is interrupted.',
+    ],
   ),
   ComponentInfo(
     slug: 'layer-group',
     name: 'GlassLayerGroup',
     category: ComponentCategory.material,
-    summary:
-        'Pieces that belong together share one light and one copy of the screen, and their '
-        'shadows never fall on each other.',
+    summary: 'One light and one shadow pass for many.',
     apple: 'GlassEffectContainer',
     code: '''
 GlassLayerGroup(
@@ -158,30 +339,55 @@ GlassLayerGroup(
     ],
   ),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'child',
+        'Widget',
+        'required',
+        'The widgets with the glass.',
+      ),
+      ComponentProperty(
+        'light',
+        'GlassLight?',
+        'null',
+        'The light for the whole group.',
+      ),
+      ComponentProperty(
+        'shareBackdrop',
+        'bool',
+        'true',
+        'Reads one copy of the screen for all pieces.',
+      ),
+      ComponentProperty(
+        'tierPolicy',
+        'GlassTierPolicy?',
+        'null',
+        'How the glass picks its renderer.',
+      ),
+    ],
+    dos: <String>[
+      'Group pieces that sit on one layer.',
+      'Turn shareBackdrop off when other things lie between the pieces.',
+    ],
+    donts: <String>['Group a whole screen with unrelated layers.'],
   ),
   ComponentInfo(
     slug: 'merge',
     name: 'GlassMerge',
     category: ComponentCategory.material,
-    summary:
-        'Glass that comes closer than the spacing flows into one shape, with one rim and one '
-        'shadow. Pull the lone drop into the others.',
+    summary: 'Close pieces flow into one shape.',
     apple: 'GlassEffectContainer, glassEffectUnion',
     code: '''
 GlassMerge(
   spacing: 28, // closer than this, glass flows together
   child: Row(
     children: const [
-      GlassSurface(child: Text('One')),
+      GlassSurface(glassUnion: 'zoom', child: Text('One')),
       SizedBox(width: 10),
       GlassSurface(draggable: true, child: Text('Two')),
     ],
   ),
-)
-
-// One shape, however far apart:
-GlassSurface(glassUnion: 'zoom', child: minus)
-GlassSurface(glassUnion: 'zoom', child: plus)''',
+)''',
     properties: <ComponentProperty>[
       ComponentProperty(
         'spacing',
@@ -229,9 +435,7 @@ GlassSurface(glassUnion: 'zoom', child: plus)''',
     slug: 'morph',
     name: 'Morphing',
     category: ComponentCategory.material,
-    summary:
-        'Glass that appears in a GlassMerge grows out of its neighbour and melts back into it. '
-        'Press the button.',
+    summary: 'Glass grows out of its neighbour.',
     apple: 'glassEffectID, GlassEffectTransition',
     code: '''
 GlassMerge(
@@ -249,54 +453,162 @@ GlassMerge(
     ],
   ),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'glassId',
+        'Object?',
+        'null',
+        'Who this glass is; the same id morphs.',
+      ),
+      ComponentProperty(
+        'glassTransition',
+        'GlassTransition',
+        'GlassTransition.matchedGeometry',
+        'How it comes and goes.',
+      ),
+      ComponentProperty(
+        'glassUnion',
+        'Object?',
+        'null',
+        'Pieces with the same value are one shape.',
+      ),
+      ComponentProperty(
+        'child',
+        'Widget',
+        'required',
+        'What lies on the glass.',
+      ),
+    ],
+    dos: <String>[
+      'Give every piece a glassId.',
+      'Grow new pieces beside the button that brings them.',
+    ],
+    donts: <String>['Morph things that have nothing to do with each other.'],
   ),
   ComponentInfo(
     slug: 'light',
     name: 'GlassLight',
     category: ComponentCategory.material,
-    summary: 'The light on the rim can come from anywhere, and can go round.',
+    summary: 'Rim light from any side, or going round.',
     apple: 'None: the system lights its glass itself',
     code: '''
-final light = GlassLight(angleDegrees: 325, spin: 45); // keep it in a State
+// Keep the light in a State.
+final light = GlassLight(angleDegrees: 325, spin: 45);
 
-GlassLayerGroup(
+return GlassLayerGroup(
   light: light,
   child: const GlassSurface(child: Text('Moving light')),
-)''',
+);''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'angleDegrees',
+        'double',
+        '325',
+        'Where it comes from, clockwise from above.',
+      ),
+      ComponentProperty(
+        'spin',
+        'double',
+        '0',
+        'Degrees it goes round per second.',
+      ),
+    ],
+    dos: <String>[
+      'Keep one light for a group, so that pieces agree.',
+      'Keep the GlassLight in a State.',
+    ],
+    donts: <String>['Spin the light behind text that has to be read for long.'],
   ),
   ComponentInfo(
     slug: 'scene',
     name: 'GlassScene',
     category: ComponentCategory.material,
-    summary:
-        'On the web and with Skia, glass bends what is given to it as the background of a '
-        'scene. With Impeller it reads the live screen.',
+    summary: 'Gives glass a background to bend.',
     apple: 'None: Apple platforms read the live screen',
     code: '''
 GlassScene(
   background: Image.asset('assets/sea.webp', fit: BoxFit.cover),
   child: const Center(child: GlassSurface(child: Text('Hello'))),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'background',
+        'Widget',
+        'required',
+        'What the glass sees and bends.',
+      ),
+      ComponentProperty(
+        'child',
+        'Widget',
+        'required',
+        'What lies over it, glass included.',
+      ),
+    ],
+    dos: <String>[
+      'Give it the picture or colours behind your glass.',
+      'Keep one scene per screen area.',
+    ],
+    donts: <String>[
+      'Put text that must bend into child; only background bends.',
+    ],
   ),
   ComponentInfo(
     slug: 'navigation-bar',
     name: 'GlassNavigationBar',
     category: ComponentCategory.bars,
-    summary: 'A title between a way back and the actions of the screen.',
+    summary: 'A title, a way back and actions.',
     apple: 'NavigationStack toolbar',
     code: '''
 GlassNavigationBar(
   title: const Text('Library'),
-  leading: IconButton(onPressed: back, icon: const Icon(Icons.arrow_back)),
-  trailing: IconButton(onPressed: more, icon: const Icon(Icons.more_horiz)),
+  leading: GlassPressable(
+    onPressed: back,
+    semanticsLabel: 'Back',
+    child: const Icon(Icons.arrow_back),
+  ),
+  trailing: GlassPressable(
+    onPressed: more,
+    semanticsLabel: 'More',
+    child: const Icon(Icons.more_horiz),
+  ),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'title',
+        'Widget',
+        'required',
+        'The name of the screen.',
+      ),
+      ComponentProperty('leading', 'Widget?', 'null', 'Usually the way back.'),
+      ComponentProperty(
+        'trailing',
+        'Widget?',
+        'null',
+        'An action of the screen.',
+      ),
+      ComponentProperty('height', 'double', '56.0', 'Height of the bar.'),
+      ComponentProperty('borderRadius', 'double', '22.0', 'Corner radius.'),
+      ComponentProperty(
+        'padding',
+        'EdgeInsetsGeometry',
+        'EdgeInsets.symmetric(horizontal: 14.0)',
+        'Space inside, left and right.',
+      ),
+    ],
+    dos: <String>[
+      'Keep the title short.',
+      'Use GlassPressable for its actions.',
+    ],
+    donts: <String>[
+      'Put a GlassButton on it: that is glass on glass.',
+      'Crowd it with more than two actions a side.',
+    ],
   ),
   ComponentInfo(
     slug: 'sliver-navigation-bar',
     name: 'SliverGlassNavigationBar',
     category: ComponentCategory.bars,
-    summary:
-        'A large title that becomes a small one as the content scrolls under the bar.',
+    summary: 'A large title that shrinks on scroll.',
     apple: '.navigationBarTitleDisplayMode(.large)',
     code: '''
 CustomScrollView(
@@ -307,14 +619,44 @@ CustomScrollView(
     ),
   ],
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'title',
+        'Widget',
+        'required',
+        'The name of the screen.',
+      ),
+      ComponentProperty('leading', 'Widget?', 'null', 'Usually the way back.'),
+      ComponentProperty(
+        'trailing',
+        'Widget?',
+        'null',
+        'An action of the screen.',
+      ),
+      ComponentProperty(
+        'expandedHeight',
+        'double',
+        '104.0',
+        'Height with the large title.',
+      ),
+      ComponentProperty(
+        'collapsedHeight',
+        'double',
+        '56.0',
+        'Height once scrolled.',
+      ),
+    ],
+    dos: <String>[
+      'Use it on the top level of a section.',
+      'Let the content scroll under it.',
+    ],
+    donts: <String>['Use it in a sheet or a small panel.'],
   ),
   ComponentInfo(
     slug: 'tab-bar',
     name: 'GlassTabBar',
     category: ComponentCategory.bars,
-    summary:
-        'A floating capsule of tabs with its own search button. It can shrink to the current '
-        'tab while content scrolls, with an accessory such as a mini player beside it.',
+    summary: 'Floating tabs with a search button.',
     apple: 'TabView, tabBarMinimizeBehavior',
     code: '''
 GlassTabBar(
@@ -376,7 +718,7 @@ GlassTabBar(
       ComponentProperty(
         'maxWidth',
         'double',
-        '520',
+        '520.0',
         'The widest the bar grows.',
       ),
     ],
@@ -395,7 +737,7 @@ GlassTabBar(
     slug: 'toolbar',
     name: 'GlassToolbar',
     category: ComponentCategory.bars,
-    summary: 'Actions in groups of glass, set apart by spacers.',
+    summary: 'Actions in separate groups of glass.',
     apple: 'ToolbarItemGroup, ToolbarSpacer',
     code: '''
 GlassToolbar(
@@ -411,12 +753,40 @@ GlassToolbar(
     GlassToolbarGroup([GlassToolbarItem(onPressed: done, label: 'Done')]),
   ],
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'children',
+        'List<GlassToolbarEntry>',
+        'required',
+        'Groups and spacers, in order.',
+      ),
+      ComponentProperty(
+        'spec',
+        'GlassOpticalSpec?',
+        'null',
+        'The look of the glass.',
+      ),
+      ComponentProperty(
+        'enableHaptics',
+        'bool',
+        'true',
+        'A tick on selection.',
+      ),
+    ],
+    dos: <String>[
+      'Group actions that belong together.',
+      'Give every icon a semantics label.',
+    ],
+    donts: <String>[
+      'Use it to switch screens; that is a tab bar.',
+      'Fill it with more than five actions.',
+    ],
   ),
   ComponentInfo(
     slug: 'button-group',
     name: 'GlassButtonGroup',
     category: ComponentCategory.bars,
-    summary: 'Related actions on one capsule, lying or standing.',
+    summary: 'Related actions on one capsule.',
     apple: 'ControlGroup',
     code: '''
 GlassButtonGroup(
@@ -433,12 +803,43 @@ GlassButtonGroup(
     ),
   ],
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'items',
+        'List<GlassToolbarItem>',
+        'required',
+        'The actions, in order.',
+      ),
+      ComponentProperty(
+        'axis',
+        'Axis',
+        'Axis.horizontal',
+        'Lying or standing.',
+      ),
+      ComponentProperty(
+        'spec',
+        'GlassOpticalSpec?',
+        'null',
+        'The look of the glass.',
+      ),
+      ComponentProperty(
+        'enableHaptics',
+        'bool',
+        'true',
+        'A tick on selection.',
+      ),
+    ],
+    dos: <String>[
+      'Use it for actions of one kind.',
+      'Give every icon a semantics label.',
+    ],
+    donts: <String>['Use it to choose one view; that is a segmented control.'],
   ),
   ComponentInfo(
     slug: 'sidebar',
     name: 'GlassSidebar',
     category: ComponentCategory.bars,
-    summary: 'A pane of navigation at the side that can be put away.',
+    summary: 'Navigation at the side, easy to hide.',
     apple: 'NavigationSplitView sidebar',
     code: '''
 GlassSidebar(
@@ -446,12 +847,34 @@ GlassSidebar(
   collapsed: hidden,
   child: Column(children: rows),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'child',
+        'Widget',
+        'required',
+        'The rows of the sidebar.',
+      ),
+      ComponentProperty('width', 'double', '250.0', 'Width when shown.'),
+      ComponentProperty('collapsed', 'bool', 'false', 'Puts it away.'),
+      ComponentProperty(
+        'padding',
+        'EdgeInsetsGeometry',
+        'EdgeInsets.all(14.0)',
+        'Space inside.',
+      ),
+      ComponentProperty('borderRadius', 'double?', 'null', 'Corner radius.'),
+    ],
+    dos: <String>['Use it on wide screens.', 'Mark the current place.'],
+    donts: <String>[
+      'Show it on a phone beside the content.',
+      'Put glass buttons into it.',
+    ],
   ),
   ComponentInfo(
     slug: 'split-view',
     name: 'GlassSplitView',
     category: ComponentCategory.bars,
-    summary: 'A glass sidebar beside the content it chooses.',
+    summary: 'A glass sidebar beside its content.',
     apple: 'NavigationSplitView',
     code: '''
 GlassSplitView(
@@ -459,13 +882,45 @@ GlassSplitView(
   detail: NoteView(note: current),
   sidebarCollapsed: hidden,
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'sidebar',
+        'Widget',
+        'required',
+        'The list to choose from.',
+      ),
+      ComponentProperty('detail', 'Widget', 'required', 'What was chosen.'),
+      ComponentProperty(
+        'sidebarWidth',
+        'double',
+        '256.0',
+        'Width of the sidebar.',
+      ),
+      ComponentProperty(
+        'sidebarCollapsed',
+        'bool',
+        'false',
+        'Puts the sidebar away.',
+      ),
+      ComponentProperty('gap', 'double', '16.0', 'Space between the two.'),
+      ComponentProperty(
+        'padding',
+        'EdgeInsetsGeometry',
+        'EdgeInsets.all(16.0)',
+        'Space around both.',
+      ),
+    ],
+    dos: <String>[
+      'Give it the whole window.',
+      'Collapse the sidebar when there is no room.',
+    ],
+    donts: <String>['Nest one split view in another.'],
   ),
   ComponentInfo(
     slug: 'scroll-edge',
     name: 'GlassScrollEdge',
     category: ComponentCategory.bars,
-    summary:
-        'Content fades out where it runs under a floating bar, with no hard line.',
+    summary: 'Content fades out under floating bars.',
     apple: 'scrollEdgeEffectStyle(_:for:)',
     code: '''
 GlassScrollEdge(
@@ -473,17 +928,46 @@ GlassScrollEdge(
   bottom: 96,
   child: ListView(children: rows),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'child',
+        'Widget',
+        'required',
+        'The scrolling content.',
+      ),
+      ComponentProperty(
+        'top',
+        'double',
+        '0.0',
+        'Height of the fade at the top.',
+      ),
+      ComponentProperty(
+        'bottom',
+        'double',
+        '0.0',
+        'Height of the fade at the bottom.',
+      ),
+      ComponentProperty(
+        'color',
+        'Color?',
+        'null',
+        'Fades to this colour; needed with glass in the content.',
+      ),
+    ],
+    dos: <String>[
+      'Match the fade to the height of the bar.',
+      'Wrap the scroll view, not the bar.',
+    ],
+    donts: <String>['Add a hard divider under the bar as well.'],
   ),
   ComponentInfo(
     slug: 'button',
     name: 'GlassButton',
     category: ComponentCategory.controls,
-    summary:
-        'Four weights of button. One prominent button for the main action of a screen.',
+    summary: 'Four weights, from prominent to icon.',
     apple: 'Button with .buttonStyle(.glass)',
     code: '''
 GlassButton(
-  variant: GlassButtonVariant.prominent,
   onPressed: save,
   child: const Text('Save'),
 )''',
@@ -552,7 +1036,7 @@ GlassButton(
     slug: 'chip',
     name: 'GlassChip',
     category: ComponentCategory.controls,
-    summary: 'A small capsule to filter, choose or remove.',
+    summary: 'A small capsule to filter or choose.',
     apple: 'Toggle with .toggleStyle(.button)',
     code: '''
 GlassChip(
@@ -560,12 +1044,45 @@ GlassChip(
   selected: music,
   onPressed: () => setState(() => music = !music),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty('label', 'String', 'required', 'The word on it.'),
+      ComponentProperty(
+        'icon',
+        'Widget?',
+        'null',
+        'A small glyph before the label.',
+      ),
+      ComponentProperty('selected', 'bool', 'false', 'Shows it as chosen.'),
+      ComponentProperty(
+        'onPressed',
+        'VoidCallback?',
+        'null',
+        'What a tap does.',
+      ),
+      ComponentProperty(
+        'onDeleted',
+        'VoidCallback?',
+        'null',
+        'Adds a button that removes it.',
+      ),
+      ComponentProperty(
+        'semanticsLabel',
+        'String?',
+        'null',
+        'What a screen reader says.',
+      ),
+    ],
+    dos: <String>[
+      'Use chips for filters that can be combined.',
+      'Keep labels to one or two words.',
+    ],
+    donts: <String>['Use one for the main action of a screen.'],
   ),
   ComponentInfo(
     slug: 'segmented-control',
     name: 'GlassSegmentedControl',
     category: ComponentCategory.controls,
-    summary: 'One of a few views, with a pill that slides to it.',
+    summary: 'One of a few views, with a sliding pill.',
     apple: 'Picker with .pickerStyle(.segmented)',
     code: '''
 GlassSegmentedControl<int>(
@@ -573,6 +1090,41 @@ GlassSegmentedControl<int>(
   groupValue: view,
   onValueChanged: (v) => setState(() => view = v),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'children',
+        'Map<T, Widget>',
+        'required',
+        'Values and their labels.',
+      ),
+      ComponentProperty('groupValue', 'T', 'required', 'The chosen value.'),
+      ComponentProperty(
+        'onValueChanged',
+        'ValueChanged<T>?',
+        'required',
+        'Called with the new one. With null it is disabled.',
+      ),
+      ComponentProperty(
+        'padding',
+        'EdgeInsetsGeometry',
+        'EdgeInsets.all(3.0)',
+        'Room around the pill.',
+      ),
+      ComponentProperty(
+        'borderRadius',
+        'double?',
+        'null',
+        'Corner radius; a capsule without it.',
+      ),
+    ],
+    dos: <String>[
+      'Use two to four segments with short labels.',
+      'Change the content right below it.',
+    ],
+    donts: <String>[
+      'Use it for actions.',
+      'Squeeze five or more segments onto a phone.',
+    ],
   ),
   ComponentInfo(
     slug: 'slider',
@@ -636,6 +1188,32 @@ GlassSwitch(
   onChanged: (v) => setState(() => wifi = v),
   semanticsLabel: 'Wi-Fi',
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty('value', 'bool', 'required', 'Whether it is on.'),
+      ComponentProperty(
+        'onChanged',
+        'ValueChanged<bool>?',
+        'required',
+        'Called when flipped. With null it is disabled.',
+      ),
+      ComponentProperty(
+        'activeColor',
+        'Color?',
+        'null',
+        'The colour of the track when on.',
+      ),
+      ComponentProperty(
+        'semanticsLabel',
+        'String?',
+        'null',
+        'What it switches, for screen readers.',
+      ),
+    ],
+    dos: <String>[
+      'Use it for a setting that applies at once.',
+      'Name it with a label beside it.',
+    ],
+    donts: <String>['Use it for a choice that needs a Save button.'],
   ),
   ComponentInfo(
     slug: 'stepper',
@@ -650,12 +1228,37 @@ GlassStepper(
   onChanged: (v) => setState(() => guests = v),
   semanticsLabel: 'Guests',
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty('value', 'double', 'required', 'The number now.'),
+      ComponentProperty(
+        'onChanged',
+        'ValueChanged<double>?',
+        'required',
+        'Called with the new number. With null it is disabled.',
+      ),
+      ComponentProperty(
+        'semanticsLabel',
+        'String',
+        'required',
+        'What is counted.',
+      ),
+      ComponentProperty('min', 'double', '0.0', 'The smallest number.'),
+      ComponentProperty('max', 'double', '100.0', 'The largest number.'),
+      ComponentProperty('step', 'double', '1.0', 'How much one tap changes.'),
+    ],
+    dos: <String>[
+      'Show the number beside it.',
+      'Use it for small changes of a small number.',
+    ],
+    donts: <String>[
+      'Use it to reach a number far away; take a slider or a field.',
+    ],
   ),
   ComponentInfo(
     slug: 'page-control',
     name: 'GlassPageControl',
     category: ComponentCategory.controls,
-    summary: 'Which of a few pages is shown. Tap either half to move.',
+    summary: 'Which of a few pages is shown.',
     apple: 'UIPageControl',
     code: '''
 GlassPageControl(
@@ -663,22 +1266,76 @@ GlassPageControl(
   currentIndex: page,
   onChanged: (i) => setState(() => page = i),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty('count', 'int', 'required', 'How many pages.'),
+      ComponentProperty('currentIndex', 'int', 'required', 'The page shown.'),
+      ComponentProperty(
+        'onChanged',
+        'ValueChanged<int>?',
+        'null',
+        'Makes a tap on either half move.',
+      ),
+      ComponentProperty(
+        'semanticsLabel',
+        'String',
+        '\'Page\'',
+        'What the pages are, for screen readers.',
+      ),
+    ],
+    dos: <String>[
+      'Put it under the pages it stands for.',
+      'Let the pages be swiped too.',
+    ],
+    donts: <String>['Use it for more than about ten pages.', 'Use it as tabs.'],
   ),
   ComponentInfo(
     slug: 'progress',
     name: 'GlassProgress',
     category: ComponentCategory.controls,
-    summary: 'A bar or a ring, for a known share or an unknown wait.',
+    summary: 'A bar or a ring for work that runs.',
     apple: 'ProgressView',
     code: '''
-const GlassProgress.linear(value: 0.65)
-const GlassProgress.circular() // unknown wait''',
+const Column(
+  children: [
+    GlassProgress.linear(value: 0.65),
+    GlassProgress.circular(), // unknown wait
+  ],
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'value',
+        'double?',
+        'null',
+        'Share done from 0 to 1; without it, an unknown wait.',
+      ),
+      ComponentProperty(
+        'color',
+        'Color?',
+        'null',
+        'The colour of the filled part.',
+      ),
+      ComponentProperty(
+        'thickness',
+        'double',
+        '6.0',
+        'Thickness of the bar; 3.0 for the ring.',
+      ),
+      ComponentProperty('size', 'double', '24.0', 'Diameter of the ring.'),
+      ComponentProperty(
+        'semanticsLabel',
+        'String',
+        '\'Progress\'',
+        'What is running.',
+      ),
+    ],
+    dos: <String>['Show a value whenever you know it.', 'Say what is running.'],
+    donts: <String>['Show a ring and a bar for the same task.'],
   ),
   ComponentInfo(
     slug: 'badge',
     name: 'GlassBadge',
     category: ComponentCategory.controls,
-    summary: 'A count, a word or a dot on the corner of something.',
+    summary: 'A count, word or dot on a corner.',
     apple: '.badge(_:)',
     code: '''
 GlassBadge(
@@ -690,12 +1347,39 @@ GlassBadge(
     child: const Icon(Icons.mail_outline),
   ),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty('child', 'Widget?', 'null', 'What it sits on.'),
+      ComponentProperty(
+        'count',
+        'int?',
+        'null',
+        'A number; over 99 shows 99+, 0 hides it.',
+      ),
+      ComponentProperty(
+        'label',
+        'String?',
+        'null',
+        'A word instead of a number.',
+      ),
+      ComponentProperty('color', 'Color?', 'null', 'Its colour.'),
+      ComponentProperty(
+        'semanticsLabel',
+        'String?',
+        'null',
+        'What a screen reader says.',
+      ),
+    ],
+    dos: <String>[
+      'Use it for news that waits.',
+      'Use the dot when the number does not matter.',
+    ],
+    donts: <String>['Badge many things at once.', 'Write a sentence into it.'],
   ),
   ComponentInfo(
     slug: 'menu-button',
     name: 'GlassMenuButton',
     category: ComponentCategory.overlays,
-    summary: 'A button that opens its menu right beside itself.',
+    summary: 'A button that opens a menu beside it.',
     apple: 'Menu',
     code: '''
 GlassMenuButton(
@@ -706,12 +1390,36 @@ GlassMenuButton(
   ],
   child: const Icon(Icons.more_horiz),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'items',
+        'List<GlassMenuItem>',
+        'required',
+        'The choices.',
+      ),
+      ComponentProperty(
+        'child',
+        'Widget',
+        'required',
+        'Icon or label of the button.',
+      ),
+      ComponentProperty(
+        'semanticsLabel',
+        'String',
+        'required',
+        'What the button opens.',
+      ),
+      ComponentProperty('menuWidth', 'double', '232.0', 'Width of the menu.'),
+      ComponentProperty('enabled', 'bool', 'true', 'Whether it can be opened.'),
+    ],
+    dos: <String>['Put the destructive choice last.', 'Keep the menu short.'],
+    donts: <String>['Hide the main action of a screen in a menu.'],
   ),
   ComponentInfo(
     slug: 'context-menu',
     name: 'GlassContextMenu',
     category: ComponentCategory.overlays,
-    summary: 'The panel of a menu, to place where you need it.',
+    summary: 'The panel of a menu, placed by you.',
     apple: '.contextMenu',
     code: '''
 GlassContextMenu(
@@ -723,12 +1431,33 @@ GlassContextMenu(
     ),
   ],
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'items',
+        'List<GlassMenuItem>',
+        'required',
+        'The choices.',
+      ),
+      ComponentProperty('width', 'double', '232.0', 'Width of the panel.'),
+      ComponentProperty('borderRadius', 'double?', 'null', 'Corner radius.'),
+      ComponentProperty(
+        'spec',
+        'GlassOpticalSpec?',
+        'null',
+        'The look of the glass.',
+      ),
+    ],
+    dos: <String>[
+      'Offer the same actions somewhere visible too.',
+      'Open it where the press was.',
+    ],
+    donts: <String>['Show more than about six rows.'],
   ),
   ComponentInfo(
     slug: 'popover',
     name: 'GlassPopover',
     category: ComponentCategory.overlays,
-    summary: 'A small pane of detail next to what it explains.',
+    summary: 'A small pane beside what it explains.',
     apple: '.popover(isPresented:)',
     code: '''
 Builder(
@@ -740,28 +1469,91 @@ Builder(
     ),
     child: const Text('Storage'),
   ),
-)
-
-// The panel by itself, placed by your app:
-const GlassPopover(child: Text('48 of 64 GB are used.'))''',
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'context',
+        'BuildContext',
+        'required',
+        'Of the widget it opens beside.',
+      ),
+      ComponentProperty(
+        'builder',
+        'WidgetBuilder',
+        'required',
+        'What is in it.',
+      ),
+      ComponentProperty('maxWidth', 'double', '320.0', 'The widest it grows.'),
+      ComponentProperty(
+        'padding',
+        'EdgeInsetsGeometry',
+        'EdgeInsets.all(16.0)',
+        'Space around the content.',
+      ),
+      ComponentProperty(
+        'barrierDismissible',
+        'bool',
+        'true',
+        'A tap outside closes it.',
+      ),
+    ],
+    dos: <String>['Use it for a little detail that can be dismissed.'],
+    donts: <String>['Put a long task into it; use a sheet.'],
   ),
   ComponentInfo(
     slug: 'sheet',
     name: 'showGlassSheet',
     category: ComponentCategory.overlays,
-    summary: 'From the bottom on a phone, in the middle on a wide screen.',
+    summary: 'A short task over the screen.',
     apple: '.sheet with presentationDetents',
     code: '''
 showGlassSheet<void>(
   context: context,
   builder: (context) => const PlaylistPicker(),
 );''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'context',
+        'BuildContext',
+        'required',
+        'Where it is opened from.',
+      ),
+      ComponentProperty(
+        'builder',
+        'WidgetBuilder',
+        'required',
+        'What is in it.',
+      ),
+      ComponentProperty(
+        'desktopMaxWidth',
+        'double',
+        '520.0',
+        'Width on a wide screen.',
+      ),
+      ComponentProperty(
+        'barrierDismissible',
+        'bool',
+        'true',
+        'A tap outside closes it.',
+      ),
+      ComponentProperty(
+        'barrierColor',
+        'Color',
+        'Color(0x73000000)',
+        'The dimming behind it.',
+      ),
+    ],
+    dos: <String>[
+      'Use it for one task with a clear end.',
+      'Give it a way out that can be seen.',
+    ],
+    donts: <String>['Open a sheet from a sheet.'],
   ),
   ComponentInfo(
     slug: 'alert',
     name: 'showGlassAlert',
     category: ComponentCategory.overlays,
-    summary: 'A question that must be answered before going on.',
+    summary: 'A question that must be answered.',
     apple: '.alert',
     code: '''
 final bool? allow = await showGlassAlert<bool>(
@@ -776,6 +1568,36 @@ final bool? allow = await showGlassAlert<bool>(
     GlassAlertAction(label: 'Allow', value: true, isDefault: true),
   ],
 );''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'context',
+        'BuildContext',
+        'required',
+        'Where it is opened from.',
+      ),
+      ComponentProperty('title', 'String', 'required', 'The question.'),
+      ComponentProperty('message', 'String?', 'null', 'What happens next.'),
+      ComponentProperty(
+        'actions',
+        'List<GlassAlertAction<T>>',
+        'required',
+        'The answers.',
+      ),
+      ComponentProperty(
+        'spec',
+        'GlassOpticalSpec?',
+        'null',
+        'The look of the glass.',
+      ),
+    ],
+    dos: <String>[
+      'Ask only when it matters.',
+      'Name buttons by what they do, such as Delete.',
+    ],
+    donts: <String>[
+      'Use it to tell something; take a toast.',
+      'Answer with Yes and No.',
+    ],
   ),
   ComponentInfo(
     slug: 'action-sheet',
@@ -796,12 +1618,39 @@ showGlassActionSheet<void>(
     ),
   ],
 );''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'context',
+        'BuildContext',
+        'required',
+        'Where it is opened from.',
+      ),
+      ComponentProperty(
+        'actions',
+        'List<GlassAlertAction<T>>',
+        'required',
+        'The choices.',
+      ),
+      ComponentProperty('title', 'String?', 'null', 'What they are about.'),
+      ComponentProperty('message', 'String?', 'null', 'A line more.'),
+      ComponentProperty(
+        'cancelLabel',
+        'String',
+        '\'Cancel\'',
+        'The way out, added if no action cancels.',
+      ),
+    ],
+    dos: <String>[
+      'Mark the destructive choice.',
+      'Start with the most likely one.',
+    ],
+    donts: <String>['Offer a long list; use a sheet.'],
   ),
   ComponentInfo(
     slug: 'toast',
     name: 'showGlassToast',
     category: ComponentCategory.overlays,
-    summary: 'A short note at the top that goes away by itself.',
+    summary: 'A short note that leaves by itself.',
     apple: 'None: a notice of the app’s own',
     code: '''
 showGlassToast(
@@ -811,24 +1660,94 @@ showGlassToast(
   actionLabel: 'Undo',
   onAction: undo,
 );''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'context',
+        'BuildContext',
+        'required',
+        'Where it is shown.',
+      ),
+      ComponentProperty('message', 'String', 'required', 'What happened.'),
+      ComponentProperty(
+        'icon',
+        'Widget?',
+        'null',
+        'A glyph before the message.',
+      ),
+      ComponentProperty('actionLabel', 'String?', 'null', 'Such as Undo.'),
+      ComponentProperty(
+        'onAction',
+        'VoidCallback?',
+        'null',
+        'What the action does.',
+      ),
+      ComponentProperty(
+        'duration',
+        'Duration',
+        'Duration(seconds: 3)',
+        'How long it stays.',
+      ),
+    ],
+    dos: <String>[
+      'Say what happened in a few words.',
+      'Offer Undo when something was removed.',
+    ],
+    donts: <String>['Put an error that must be read into a toast.'],
   ),
   ComponentInfo(
     slug: 'search-bar',
     name: 'GlassSearchBar',
     category: ComponentCategory.input,
-    summary: 'A capsule to search in, with a button to clear it.',
+    summary: 'A capsule to search in.',
     apple: '.searchable',
     code: '''
 GlassSearchBar(
   placeholder: 'Search songs',
   onChanged: (query) => setState(() => this.query = query),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'placeholder',
+        'String',
+        '\'Search\'',
+        'What can be searched.',
+      ),
+      ComponentProperty(
+        'controller',
+        'TextEditingController?',
+        'null',
+        'To read or set the text.',
+      ),
+      ComponentProperty(
+        'onChanged',
+        'ValueChanged<String>?',
+        'null',
+        'Called as one types.',
+      ),
+      ComponentProperty(
+        'onSubmitted',
+        'ValueChanged<String>?',
+        'null',
+        'Called on Enter.',
+      ),
+      ComponentProperty(
+        'autofocus',
+        'bool',
+        'false',
+        'Takes the focus at once.',
+      ),
+    ],
+    dos: <String>[
+      'Say in the placeholder what is searched.',
+      'Show results as one types when it is quick.',
+    ],
+    donts: <String>['Use it as a plain text field.'],
   ),
   ComponentInfo(
     slug: 'text-field',
     name: 'GlassTextField',
     category: ComponentCategory.input,
-    summary: 'A line of text, with an icon, a hint and an error.',
+    summary: 'A line of text with hint and error.',
     apple: 'TextField',
     code: '''
 GlassTextField(
@@ -836,25 +1755,96 @@ GlassTextField(
   keyboardType: TextInputType.emailAddress,
   errorText: valid ? null : 'Enter an email address.',
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'placeholder',
+        'String?',
+        'null',
+        'A hint while empty.',
+      ),
+      ComponentProperty(
+        'errorText',
+        'String?',
+        'null',
+        'What is wrong, shown below.',
+      ),
+      ComponentProperty(
+        'prefix',
+        'Widget?',
+        'null',
+        'A glyph before the text.',
+      ),
+      ComponentProperty(
+        'keyboardType',
+        'TextInputType?',
+        'null',
+        'Which keyboard comes up.',
+      ),
+      ComponentProperty(
+        'obscureText',
+        'bool',
+        'false',
+        'Hides the text, for passwords.',
+      ),
+      ComponentProperty('enabled', 'bool', 'true', 'Whether it can be edited.'),
+      ComponentProperty('maxLines', 'int', '1', 'How many lines show.'),
+      ComponentProperty(
+        'onChanged',
+        'ValueChanged<String>?',
+        'null',
+        'Called as one types.',
+      ),
+    ],
+    dos: <String>['Say how to fix an error.', 'Choose the keyboard that fits.'],
+    donts: <String>['Rely on the placeholder alone for a long form.'],
   ),
   ComponentInfo(
     slug: 'card',
     name: 'GlassCard',
     category: ComponentCategory.input,
-    summary:
-        'A pane for a piece of content that floats above the rest, and can be pressed.',
+    summary: 'A floating, pressable pane of content.',
     apple: 'GroupBox on a glassEffect',
     code: '''
 GlassCard(
-  onPressed: open,
+  onPressed: openAlbum,
   child: const Text('Sunset'),
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty('child', 'Widget', 'required', 'The content.'),
+      ComponentProperty(
+        'padding',
+        'EdgeInsetsGeometry',
+        'EdgeInsets.all(16.0)',
+        'Space around the content.',
+      ),
+      ComponentProperty('borderRadius', 'double?', 'null', 'Corner radius.'),
+      ComponentProperty(
+        'onPressed',
+        'VoidCallback?',
+        'null',
+        'Makes the whole card a button.',
+      ),
+      ComponentProperty(
+        'semanticsLabel',
+        'String?',
+        'null',
+        'What a screen reader says.',
+      ),
+    ],
+    dos: <String>[
+      'Keep one subject on a card.',
+      'Make the whole card one target.',
+    ],
+    donts: <String>[
+      'Put a glass button on a card.',
+      'Fill a long list with cards.',
+    ],
   ),
   ComponentInfo(
     slug: 'list',
     name: 'GlassListSection',
     category: ComponentCategory.input,
-    summary: 'Rows on one pane of glass, with a header and a footer.',
+    summary: 'Rows on one pane of glass.',
     apple: 'List with .listStyle(.insetGrouped)',
     code: '''
 GlassListSection(
@@ -869,5 +1859,28 @@ GlassListSection(
     ),
   ],
 )''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'children',
+        'List<Widget>',
+        'required',
+        'The rows, usually GlassListTile.',
+      ),
+      ComponentProperty('header', 'String?', 'null', 'A caption above.'),
+      ComponentProperty('footer', 'String?', 'null', 'A note below.'),
+      ComponentProperty(
+        'spec',
+        'GlassOpticalSpec?',
+        'null',
+        'The look of the glass.',
+      ),
+    ],
+    dos: <String>[
+      'Group rows that belong together.',
+      'Use a chevron only for rows that lead on.',
+    ],
+    donts: <String>[
+      'Put hundreds of rows into one section: it does not build lazily.',
+    ],
   ),
 ];
