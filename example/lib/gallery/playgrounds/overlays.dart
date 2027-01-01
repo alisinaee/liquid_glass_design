@@ -15,13 +15,17 @@ Widget _opener(String label, void Function(BuildContext context) open) =>
           GlassButton(onPressed: () => open(context), child: Text(label)),
     );
 
+/// A column that becomes smaller instead of overflowing when a choice makes it taller.
 Widget _column(List<Widget> children, {double width = 300}) => Center(
-  child: SizedBox(
-    width: width,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 12,
-      children: children,
+  child: FittedBox(
+    fit: BoxFit.scaleDown,
+    child: SizedBox(
+      width: width,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 12,
+        children: children,
+      ),
     ),
   ),
 );
@@ -88,7 +92,12 @@ class _Said extends StatefulWidget {
   const _Said(this.before, this.builder);
 
   final String before;
-  final Widget Function(BuildContext context, ValueChanged<String> say) builder;
+  final Widget Function(
+    BuildContext context,
+    String last,
+    ValueChanged<String> say,
+  )
+  builder;
 
   @override
   State<_Said> createState() => _SaidState();
@@ -102,15 +111,13 @@ class _SaidState extends State<_Said> {
   }
 
   @override
-  Widget build(BuildContext context) => _column(<Widget>[
-    pane(context, say(context, _last ?? widget.before, size: 14)),
-    widget.builder(context, _say),
-  ]);
+  Widget build(BuildContext context) =>
+      _column(<Widget>[widget.builder(context, _last ?? widget.before, _say)]);
 }
 
 Widget _menu(BuildContext context, Values v, SetValue set) => _Said(
-  'Quarterly report.pdf',
-  (BuildContext context, ValueChanged<String> chosen) => Column(
+  'Actions',
+  (BuildContext context, String last, ValueChanged<String> chosen) => Column(
     spacing: 8,
     children: <Widget>[
       GlassMenuButton(
@@ -118,10 +125,10 @@ Widget _menu(BuildContext context, Values v, SetValue set) => _Said(
         menuWidth: v.number('width'),
         enabled: v.flag('enabled'),
         items: _items(v, (String name) => chosen('$name chosen')),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 8,
-          children: <Widget>[Icon(Icons.more_horiz_rounded), Text('Actions')],
+          children: <Widget>[const Icon(Icons.more_horiz_rounded), Text(last)],
         ),
       ),
       GlassContextMenu(
@@ -146,7 +153,7 @@ const List<Control<Object>> _menuControls = <Control<Object>>[
 ];
 
 const ComponentSpec menuButtonSpec = ComponentSpec(
-  size: Size(300, 300),
+  size: Size(290, 250),
   wallpaper: 'arcs',
   build: _menu,
   code: _menuCode,
@@ -216,8 +223,8 @@ void _menuAt(
 }
 
 Widget _context(BuildContext context, Values v, SetValue set) => _Said(
-  'Right-click or hold the photo',
-  (BuildContext context, ValueChanged<String> chosen) {
+  'Hold or right-click',
+  (BuildContext context, String last, ValueChanged<String> chosen) {
     void open(Offset at) =>
         _menuAt(context, at, v, (String name) => chosen('$name chosen'));
     return Column(
@@ -233,17 +240,24 @@ Widget _context(BuildContext context, Values v, SetValue set) => _Said(
                 open(d.globalPosition),
             child: Container(
               width: 232,
-              height: 72,
+              height: 64,
               decoration: const ShapeDecoration(
                 gradient: LinearGradient(
                   colors: <Color>[Color(0xFF0B4F8A), Color(0xFFF97316)],
                 ),
                 shape: SuperellipseBorder(radius: 20),
               ),
-              child: const Icon(
-                Icons.sailing_rounded,
-                size: 40,
-                color: Colors.white,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 12,
+                children: <Widget>[
+                  const Icon(
+                    Icons.sailing_rounded,
+                    size: 32,
+                    color: Colors.white,
+                  ),
+                  Flexible(child: pane(context, say(context, last, size: 13))),
+                ],
               ),
             ),
           ),
@@ -259,7 +273,7 @@ Widget _context(BuildContext context, Values v, SetValue set) => _Said(
 );
 
 const ComponentSpec contextMenuSpec = ComponentSpec(
-  size: Size(300, 330),
+  size: Size(290, 260),
   wallpaper: 'orbits',
   build: _context,
   code: _contextCode,
@@ -415,6 +429,7 @@ class _PlaylistsState extends State<_Playlists> {
           selected: i == _at,
           semanticsLabel: name,
           radius: 14,
+          minSize: 38,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             spacing: 12,
@@ -442,7 +457,7 @@ class _PlaylistsState extends State<_Playlists> {
 Widget _sheet(BuildContext context, Values v, SetValue set) => Center(
   child: Container(
     width: 340,
-    height: 350,
+    height: 322,
     clipBehavior: Clip.antiAlias,
     decoration: ShapeDecoration(
       // The dimming of the screen behind, as it is once open.
@@ -475,7 +490,7 @@ Widget _sheet(BuildContext context, Values v, SetValue set) => Center(
 );
 
 const ComponentSpec sheetSpec = ComponentSpec(
-  size: Size(340, 350),
+  size: Size(340, 322),
   wallpaper: 'mercury',
   build: _sheet,
   code: _sheetCode,
@@ -592,7 +607,7 @@ Widget _alert(BuildContext context, Values v, SetValue set) => _answering(
 );
 
 const ComponentSpec alertSpec = ComponentSpec(
-  size: Size(320, 345),
+  size: Size(310, 225),
   wallpaper: 'ribbon',
   build: _alert,
   code: _alertCode,
@@ -672,7 +687,7 @@ Widget _actions(BuildContext context, Values v, SetValue set) => _answering(
 );
 
 const ComponentSpec actionSheetSpec = ComponentSpec(
-  size: Size(320, 350),
+  size: Size(310, 300),
   wallpaper: 'arcs',
   build: _actions,
   code: _actionsCode,
@@ -707,7 +722,7 @@ String _toastCode(Values v) =>
 
 Widget _toast(BuildContext context, Values v, SetValue set) => _Said(
   'Nothing undone yet',
-  (BuildContext context, ValueChanged<String> done) => Column(
+  (BuildContext context, String last, ValueChanged<String> done) => Column(
     spacing: 16,
     children: <Widget>[
       GlassToast(
@@ -718,7 +733,7 @@ Widget _toast(BuildContext context, Values v, SetValue set) => _Said(
       ),
       pane(
         context,
-        say(context, 'Stays ${v.number('seconds').round()} s', size: 12),
+        say(context, '$last. Stays ${v.number('seconds').round()} s', size: 12),
       ),
       _opener(
         'Show the toast',

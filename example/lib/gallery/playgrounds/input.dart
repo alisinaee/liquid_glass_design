@@ -8,13 +8,17 @@ import '../controls/controls.dart';
 import '../entry.dart';
 import 'common.dart';
 
+/// A column that becomes smaller instead of overflowing when a choice makes it taller.
 Widget _column(List<Widget> children, {double width = 300}) => Center(
-  child: SizedBox(
-    width: width,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 12,
-      children: children,
+  child: FittedBox(
+    fit: BoxFit.scaleDown,
+    child: SizedBox(
+      width: width,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 12,
+        children: children,
+      ),
     ),
   ),
 );
@@ -360,7 +364,7 @@ Widget _list(BuildContext context, Values v, SetValue set) => Keep<(bool, int)>(
 );
 
 const ComponentSpec listSpec = ComponentSpec(
-  size: Size(340, 320),
+  size: Size(320, 230),
   wallpaper: 'ribbon',
   build: _list,
   code: _listCode,
