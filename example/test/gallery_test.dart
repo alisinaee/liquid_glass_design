@@ -3,8 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_example/gallery/app.dart';
 import 'package:liquid_glass_design_example/gallery/catalog.dart';
 import 'package:liquid_glass_design_example/gallery/entry.dart';
+import 'package:liquid_glass_design_example/gallery/pages/component.dart';
 
 void main() {
+  // A font that arrives while a test ends leaves a frame callback behind.
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await loadCodeFont();
+    await pumpEventQueue();
+  });
+
   Future<void> open(
     WidgetTester tester,
     String route,

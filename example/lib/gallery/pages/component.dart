@@ -172,7 +172,9 @@ class ComponentPage extends StatelessWidget {
 
 // The code font is loaded when the first example is shown, not at the start.
 Future<void>? _font;
-Future<void> _codeFont() => _font ??= (FontLoader(
+
+/// The font of the code examples, loaded once, when the first one is shown.
+Future<void> loadCodeFont() => _font ??= (FontLoader(
   'RobotoMono',
 )..addFont(rootBundle.load('assets/gallery/RobotoMono-Regular.ttf'))).load();
 
@@ -192,7 +194,7 @@ class _CodeState extends State<_Code> {
   @override
   void initState() {
     super.initState();
-    _codeFont().ignore();
+    loadCodeFont().ignore();
   }
 
   @override
