@@ -19,7 +19,14 @@ extension type _Options._(JSObject _) implements JSObject {
 extension type _Response._(JSObject _) implements JSObject {
   external bool get ok;
   external JSPromise<JSString> text();
+  external JSPromise<JSObject> blob();
 }
+
+@JS('URL.createObjectURL')
+external JSString _objectUrl(JSObject blob);
+
+@JS('URL.revokeObjectURL')
+external void _revoke(JSString url);
 
 /// The text of a public address, or null when there is no answer.
 Future<String?> browserGet(String url) async {
@@ -39,11 +46,23 @@ extension type _Anchor._(JSObject _) implements JSObject {
   external void click();
 }
 
-/// Saves a file of this site, as a link with `download` does.
-bool browserDownload(String url) {
-  _create('a'.toJS)
-    ..href = url
-    ..download = ''
-    ..click();
-  return true;
+/// Saves a file, as a link with `download` does. A file of another site is
+/// fetched first: a link to it would only leave the page.
+Future<bool> browserDownload(String url) async {
+  try {
+    final res = await _fetch(
+      url.toJS,
+      _Options(referrerPolicy: 'no-referrer'),
+    ).toDart.timeout(const Duration(seconds: 8));
+    if (!res.ok) return false;
+    final local = _objectUrl(await res.blob().toDart);
+    _create('a'.toJS)
+      ..href = local.toDart
+      ..download = url.split('/').last
+      ..click();
+    Future<void>.delayed(const Duration(seconds: 30), () => _revoke(local));
+    return true;
+  } on Object {
+    return false;
+  }
 }

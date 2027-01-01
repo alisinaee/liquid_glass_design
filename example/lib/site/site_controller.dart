@@ -147,8 +147,8 @@ class SiteController extends ChangeNotifier {
   void goHome() => open(SiteScene.home);
 
   /// The PDF button of the bar saves the file, where the browser can.
-  void save(String url) {
-    if (!browserDownload(url)) follow(url);
+  Future<void> save(String url) async {
+    if (!await browserDownload(url)) follow(url);
   }
 
   void toggleMenu() {

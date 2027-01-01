@@ -3,4 +3,4 @@ bool browserBack() => false;
 
 Future<String?> browserGet(String url) async => null;
 
-bool browserDownload(String url) => false;
+Future<bool> browserDownload(String url) async => false;
