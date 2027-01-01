@@ -14,6 +14,8 @@ import '../tokens/apple_spacing.dart';
 import '../tokens/apple_theme.dart';
 import 'glass_layer_group.dart';
 import 'glass_light.dart';
+import 'glass_merge.dart';
+import 'glass_merge_model.dart';
 import 'glass_optical_spec.dart';
 import 'glass_render.dart';
 import 'glass_renderer_tier.dart';
@@ -52,8 +54,30 @@ class GlassSurface extends StatefulWidget {
     this.onPressed,
     this.semanticsLabel,
     this.focusNode,
+    this.tint,
+    this.glassId,
+    this.glassUnion,
+    this.glassTransition = GlassTransition.matchedGeometry,
     required this.child,
   });
+
+  /// A colour in the glass, the counterpart of SwiftUI's `Glass.tint`. Its alpha says how strong
+  /// it is. What lies behind still shows through, light and dark. With more than a light tint,
+  /// text and icons in [child] that name no colour become white or black, whichever reads better.
+  final Color? tint;
+
+  /// Who this glass is inside a `GlassMerge`, the counterpart of `glassEffectID`. A surface with
+  /// the same id elsewhere is the same glass, which flows there. Ids are unique in a
+  /// `GlassMerge`. Without one the surface is known by its place in the widget tree.
+  final Object? glassId;
+
+  /// Surfaces with the same value in a `GlassMerge` are one shape, however far apart they are:
+  /// the box around them all, with the corners of the first. The counterpart of
+  /// `glassEffectUnion`.
+  final Object? glassUnion;
+
+  /// How it comes and goes inside a `GlassMerge`, the counterpart of `glassEffectTransition`.
+  final GlassTransition glassTransition;
 
   /// Optical material specification. Defaults to the enclosing [AppleTheme]
   /// glass spec or [GlassOpticalSpec.resWebDefault].
@@ -218,6 +242,7 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     final AppleThemeData? theme = AppleTheme.maybeOf(context);
     final GlassLayerGroupData? group = GlassLayerGroup.maybeOf(context);
     final GlassBackdrop? scene = GlassScene.maybeOf(context);
+    final GlassMergeHost? merge = GlassMergeScope.maybeOf(context);
     final MediaQueryData? media = MediaQuery.maybeOf(context);
     final AppleColorScheme colors = theme?.colors ?? AppleColorScheme.resWeb;
     final GlassOpticalSpec spec = widget.spec ?? theme?.glass ?? GlassOpticalSpec.resWebDefault;
@@ -253,6 +278,19 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     if (_endless) _wake();
 
     Widget content = Padding(padding: widget.padding, child: widget.child);
+    final Color? tint = widget.tint;
+    if (tint != null && tint.a >= 0.4) {
+      final Color ink = glassInk(tint);
+      content = DefaultTextStyle.merge(
+        style: TextStyle(color: ink),
+        child: IconTheme.merge(
+          data: IconThemeData(color: ink),
+          child: content,
+        ),
+      );
+    }
+    // Glass that lies on merged glass does not flow into it.
+    if (merge != null) content = GlassMergeScope(host: null, child: content);
     if (widget.clipBehavior != Clip.none) {
       content = ClipPath(
         clipBehavior: widget.clipBehavior,
@@ -281,10 +319,15 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
         border: colors.separator.withValues(alpha: math.max(colors.separator.a, 0.72)),
         borderWidth: AppleSpacing.hairline(pixelRatio),
         focus: _focused ? colors.sky.line : null,
+        tint: tint,
+        glassId: widget.glassId,
+        glassUnion: widget.glassUnion,
+        glassTransition: widget.glassTransition,
       ),
       body: _body,
       scene: scene,
       group: glassGroupOf(context),
+      merge: merge,
       child: RepaintBoundary(child: content),
     );
 
@@ -374,6 +417,7 @@ class _Glass extends SingleChildRenderObjectWidget {
     required this.body,
     required this.scene,
     required this.group,
+    required this.merge,
     required super.child,
   });
 
@@ -381,11 +425,13 @@ class _Glass extends SingleChildRenderObjectWidget {
   final GlassBody body;
   final GlassBackdrop? scene;
   final GlassGroup? group;
+  final GlassMergeHost? merge;
 
   @override
-  RenderGlass createRenderObject(BuildContext context) => RenderGlass(paint, body, scene, group);
+  RenderGlass createRenderObject(BuildContext context) =>
+      RenderGlass(paint, body, scene, group, merge);
 
   @override
   void updateRenderObject(BuildContext context, RenderGlass renderObject) =>
-      renderObject.update(paint, body, scene, group);
+      renderObject.update(paint, body, scene, group, merge);
 }

@@ -63,6 +63,7 @@ class GlassLens {
     double hoverGlow = 0,
     double hoverLens = 0,
     double time = 0,
+    Color? tintColor,
   }) {
     final double room = size.shortestSide;
     final double s = math.pow((thickness ?? room) / 420, 0.6).toDouble().clamp(0.3, 1.2);
@@ -101,13 +102,19 @@ class GlassLens {
         strength: math.max(pressed, hovered),
       ),
       tint: spec.tint * k,
+      colour: tintColor == null
+          ? const <double>[0, 0, 0, 0]
+          : <double>[tintColor.r, tintColor.g, tintColor.b, tintColor.a * k],
       before: <double>[
         w, h, corner.size, corner.exponent, //
         1 / _lerp(1, math.max(spec.zoom, 0.01), k),
         spec.bulge * come,
         math.max(spec.dome, 0.25),
         spec.twistRadians * k,
-        edge, spec.edgeBend * s * come * body.flex, math.max(spec.edgeCurve, 0.5), spec.reflect * k,
+        edge,
+        spec.edgeBend * s * come * body.flex,
+        math.max(spec.edgeCurve, 0.5),
+        spec.reflect * k,
       ],
       body: <double>[_lerp(1, spec.contrast, k), spec.tint * k, spec.grainOpacity, alpha],
       spread: _lerp(9, 0.7, spec.lightSpread.clamp(0.0, 1.0)),
@@ -123,7 +130,8 @@ class GlassLens {
         math.pi * 2 / math.max(spec.waveSize * s, 1),
         time * spec.waveSpeed,
         math.min(half, math.max(corner.size, edge)),
-        spec.prism * _lerp(0.24, 0.6, spec.split.clamp(0.0, 1.0)), math.min(spec.prism * 2, 1) * k,
+        spec.prism * _lerp(0.24, 0.6, spec.split.clamp(0.0, 1.0)),
+        math.min(spec.prism * 2, 1) * k,
       ],
       shadow: <double>[
         spec.shadowOffsetY * s, math.max(1, spec.shadowSize * s), //
@@ -142,6 +150,7 @@ class GlassLens {
     required this.clear,
     required this.glow,
     required this.tint,
+    required this.colour,
     required List<double> before,
     required List<double> body,
     required double spread,
@@ -183,12 +192,18 @@ class GlassLens {
   /// How dark or bright its body is, from -1 to 1.
   final double tint;
 
+  /// The tint colour: red, green, blue and how strong it is.
+  final List<double> colour;
+
   final List<double> _before;
   final List<double> _body;
   final double _spread;
   final double _far;
   final List<double> _after;
   final List<double> _shadow;
+
+  /// The width of the bevel that bends light.
+  double get edgeWidth => _before[8];
 
   /// The box it takes up.
   Rect get bounds =>
@@ -248,7 +263,14 @@ class GlassLens {
     final Offset fragment = toFragments.at(center);
     final Offset origin = toPicture.at(center);
     return <double>[
-      picture.width, picture.height, fragment.dx, fragment.dy, back.a, back.b, back.c, back.d, //
+      picture.width,
+      picture.height,
+      fragment.dx,
+      fragment.dy,
+      back.a,
+      back.b,
+      back.c,
+      back.d, //
       origin.dx, origin.dy, toPicture.a, toPicture.b, toPicture.c, toPicture.d,
       ..._before,
       blur, preBlur, clear, pixel,
@@ -256,12 +278,54 @@ class GlassLens {
       light.dx, light.dy, _spread, _far,
       ..._after,
       pictureBlur, blurredUnderGlassOnly ? 1 : 0,
+      ...colour,
+    ];
+  }
+
+  /// What all shapes of merged glass share, in the order of `liquid_glass_design_merged.frag`,
+  /// up to its `uMerge`. The lens has to be made for a square of the thickness that the merged
+  /// glass has, at the origin.
+  List<double> mergedUniforms({
+    required GlassPlacement toFragments,
+    required GlassPlacement toPicture,
+    required Size picture,
+    required double pixel,
+    required double pictureBlur,
+    required Offset light,
+    required ({Offset at, double radius, double strength}) glow,
+  }) {
+    final GlassPlacement back = toFragments.inverse;
+    final Offset fragment = toFragments.at(Offset.zero);
+    final Offset origin = toPicture.at(Offset.zero);
+    return <double>[
+      picture.width,
+      picture.height,
+      fragment.dx,
+      fragment.dy,
+      back.a,
+      back.b,
+      back.c,
+      back.d, //
+      origin.dx, origin.dy, toPicture.a, toPicture.b, toPicture.c, toPicture.d,
+      ..._before.sublist(4),
+      blur, preBlur, clear, pixel,
+      ..._body,
+      light.dx, light.dy, _spread, _far,
+      ..._after.sublist(0, 4),
+      glow.at.dx, glow.at.dy, glow.radius, glow.strength,
+      _after[16], _after[17], pictureBlur, 0,
     ];
   }
 
   /// The values of [uploadShadow], in the order of its shader.
   List<double> get shadowValues => <double>[
-    center.dx, center.dy, half.width, half.height, corner.size, corner.exponent, ..._shadow, //
+    center.dx,
+    center.dy,
+    half.width,
+    half.height,
+    corner.size,
+    corner.exponent,
+    ..._shadow, //
   ];
 
   /// Hands the shadow to `liquid_glass_design_shadow.frag`.

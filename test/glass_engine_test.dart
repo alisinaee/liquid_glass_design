@@ -466,7 +466,7 @@ void main() {
           pictureBlur: 0,
           light: Offset.zero,
         );
-    expect(u.length, 58, reason: 'as many as liquid_glass_design_surface.frag has');
+    expect(u.length, 62, reason: 'as many as liquid_glass_design_surface.frag has');
     expect(Offset(u[2], u[3]), p.at(const Offset(100, 50)));
   });
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../tokens/apple_theme.dart';
@@ -106,4 +108,58 @@ class GlassTextDefaults extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// Puts a panel below or above [anchor], kept on the screen. Internal.
+class GlassAnchorLayout extends SingleChildLayoutDelegate {
+  /// Lines the panel up with the start of the anchor, or with its middle if [centered].
+  const GlassAnchorLayout(
+    this.anchor,
+    this.safe,
+    this.below,
+    this.direction, {
+    this.centered = false,
+  });
+
+  final Rect anchor;
+  final EdgeInsets safe;
+  final bool below;
+  final TextDirection direction;
+  final bool centered;
+
+  static const double _gap = 6.0;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    final double room = below
+        ? constraints.maxHeight - safe.bottom - anchor.bottom - _gap
+        : anchor.top - safe.top - _gap;
+    return BoxConstraints(
+      maxWidth: math.max(0, constraints.maxWidth - safe.horizontal),
+      maxHeight: math.max(44, room),
+    );
+  }
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final double start = centered
+        ? anchor.center.dx - childSize.width / 2
+        : direction == TextDirection.ltr
+        ? anchor.left
+        : anchor.right - childSize.width;
+    final double x = start.clamp(
+      safe.left,
+      math.max(safe.left, size.width - safe.right - childSize.width),
+    );
+    final double y = below ? anchor.bottom + _gap : anchor.top - _gap - childSize.height;
+    return Offset(x, y);
+  }
+
+  @override
+  bool shouldRelayout(GlassAnchorLayout old) =>
+      old.anchor != anchor ||
+      old.safe != safe ||
+      old.below != below ||
+      old.direction != direction ||
+      old.centered != centered;
 }

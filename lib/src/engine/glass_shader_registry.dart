@@ -16,6 +16,14 @@ abstract final class GlassShaderRegistry {
   static const String _shadowAssetPath =
       'packages/liquid_glass_design/shaders/liquid_glass_design_shadow.frag';
 
+  static const String _mergedAssetPath =
+      'packages/liquid_glass_design/shaders/liquid_glass_design_merged.frag';
+
+  static const String _mergedShadowAssetPath =
+      'packages/liquid_glass_design/shaders/liquid_glass_design_merged_shadow.frag';
+
+  static ui.FragmentProgram? _mergedProgram;
+  static ui.FragmentProgram? _mergedShadowProgram;
   static ui.FragmentProgram? _program;
   static ui.FragmentProgram? _shadowProgram;
   static Future<ui.FragmentProgram?>? _pendingLoad;
@@ -49,6 +57,8 @@ abstract final class GlassShaderRegistry {
   static Future<ui.FragmentProgram?> _loadInternal() async {
     try {
       _shadowProgram = await _fromAsset(_shadowAssetPath);
+      _mergedProgram = await _fromAsset(_mergedAssetPath);
+      _mergedShadowProgram = await _fromAsset(_mergedShadowAssetPath);
       return _program = await _fromAsset(shaderAssetPath);
     } catch (_) {
       _failed = true;
@@ -67,6 +77,12 @@ abstract final class GlassShaderRegistry {
     }
   }
 
+  /// A new shader for glass that is merged by `GlassMerge`, or `null` when unavailable.
+  static ui.FragmentShader? createMergedShader() => _mergedProgram?.fragmentShader();
+
+  /// A new shader for the shadow of merged glass, or `null` when unavailable.
+  static ui.FragmentShader? createMergedShadowShader() => _mergedShadowProgram?.fragmentShader();
+
   /// A new shader for what the glass throws on things behind it, or `null` when unavailable.
   static ui.FragmentShader? createShadowShader() => _shadowProgram?.fragmentShader();
 
@@ -82,6 +98,8 @@ abstract final class GlassShaderRegistry {
   static void resetForTesting() {
     _program = null;
     _shadowProgram = null;
+    _mergedProgram = null;
+    _mergedShadowProgram = null;
     _pendingLoad = null;
     _failed = false;
   }

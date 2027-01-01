@@ -27,33 +27,12 @@ uniform vec4 uGlow;      // x, y, radius, strength
 uniform vec4 uTouch;     // x, y, radius, depth
 uniform vec4 uWave;      // height, frequency, time, corner size deep inside
 uniform vec4 uPrism;     // how far colours part, how clear the thin edge is, blur of the picture, blurred under the glass only
+uniform vec4 uColour;    // the tint colour and how strong it is
 uniform sampler2D uPicture;
 
 out vec4 fragColor;
 
-// Distance to the edge (negative inside) and the direction outwards of a box with continuous corners.
-vec3 outline(vec2 d, vec2 h, float r, float n) {
-  vec2 side = vec2(d.x < 0.0 ? -1.0 : 1.0, d.y < 0.0 ? -1.0 : 1.0);
-  vec2 q = abs(d) - h + r;
-  if (q.x <= 0.0 || q.y <= 0.0) {
-    return q.x > q.y ? vec3(q.x - r, side.x, 0.0) : vec3(q.y - r, 0.0, side.y);
-  }
-  float l = pow(pow(q.x, n) + pow(q.y, n), 1.0 / n);
-  vec2 g = pow(q / l, vec2(n - 1.0));
-  float k = max(length(g), 1e-5);
-  return vec3((l - r) / k, g / k * side);
-}
-
-float grain(vec2 p) {
-  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))) - 0.5;
-}
-
-// The colours in white light, from red to violet. Together they are white again.
-vec3 colour(float t) {
-  return vec3(1.0 - smoothstep(0.2, 0.62, t) + 0.5 * smoothstep(0.78, 1.0, t),
-              smoothstep(0.08, 0.42, t) * (1.0 - smoothstep(0.55, 0.92, t)),
-              smoothstep(0.46, 0.8, t));
-}
+#include "liquid_glass_design_common.glsl"
 
 // What lies behind a point of the glass.
 vec3 behind(vec2 p) {
@@ -181,6 +160,10 @@ void main() {
   col = mix(vec3(0.5), col, uBody.x);
   float thick = mix(1.0, 1.0 - bent, uPrism.y);
   col = mix(col, vec3(step(0.0, uBody.y)), 1.0 - pow(max(1.0 - abs(uBody.y), 1e-4), thick));
+
+  if (uColour.a > 0.0) {
+    col = tinted(col, uColour);
+  }
 
   // 4. The side facing the light is bright, and the far side catches what went through.
   float facing = dot(n, uLight.xy);

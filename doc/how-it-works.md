@@ -34,6 +34,14 @@ The values of a look are made for a shorter side of 420 logical pixels. Smaller 
 
 `shaders/liquid_glass_design_shadow.frag` draws a wide soft shadow and a tight one where the glass touches. Nothing is drawn under the glass itself. A `GlassLayerGroup` draws all its shadows before its first glass, so they never fall on a neighbour. With Impeller a shadow is drawn once into a small picture that is then stretched to each piece, because running its shader for every piece in every frame costs much more.
 
+## Merged glass
+
+The pieces below a `GlassMerge` draw no glass of their own. It collects their boxes while the frame is composed and draws them all with `shaders/liquid_glass_design_merged.frag`: the outlines are joined by a smooth minimum. How far two of them reach for each other goes by whether they face each other, so a gap gets a neck and edges that run alongside get no belly. Two pieces join when the gap is below `spacing`. The slope of the joined field shrinks where two sides pull against each other, so the lens has no seam there. The single glass and its shader are not touched by this.
+
+`GlassMergeModel` holds a spring for the box of every piece. A piece that goes stays as a shape until it has melted away. The content of each piece is moved with its box by a layer of its own, without painting it again. At rest no frame is asked for.
+
+The values are uploaded in `lib/src/engine/glass_merge.dart` and `GlassLens.mergedUniforms`. Change them together with the shaders.
+
 ## Movement
 
 Pulling, hovering and light use springs. `GlassLight` is read in every frame, so light moves without rebuilding widgets.

@@ -34,7 +34,8 @@ class GalleryApp extends StatefulWidget {
 }
 
 class _GalleryAppState extends State<GalleryApp> {
-  ThemeMode _mode = ThemeMode.system;
+  // Glass shows best in the dark. `?theme=light` in an address asks for the other.
+  ThemeMode _mode = ThemeMode.dark;
 
   void _set(ThemeMode mode) => setState(() => _mode = mode);
 
@@ -51,12 +52,10 @@ class _GalleryAppState extends State<GalleryApp> {
         .where((String p) => p.isNotEmpty)
         .toList();
     final String? theme = uri.queryParameters['theme'];
+    final ThemeMode? asked = ThemeMode.values.asNameMap()[theme];
+    if (asked != null) _mode = asked;
     Widget page = const HomePage();
     if (parts.length == 2 && parts.first == 'shot') {
-      final ThemeMode? asked = ThemeMode.values.asNameMap()[theme];
-      if (asked != null) {
-        _mode = asked;
-      }
       if (parts[1] == 'hero') {
         page = const HeroShot();
       } else if (_entry(parts[1]) case final Entry entry) {

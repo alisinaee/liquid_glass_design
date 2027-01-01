@@ -196,11 +196,25 @@ GlassContextMenu(
     summary: 'A small pane of detail next to what it explains.',
     demo: _popover,
     width: 260,
+    open: (BuildContext context) => showGlassPopover<void>(
+      context: context,
+      maxWidth: 260,
+      builder: (BuildContext context) => const Text('48 of 64 GB are used.'),
+    ),
     code: '''
-const GlassPopover(
-  maxWidth: 260,
-  child: Text('48 of 64 GB are used.'),
-)''',
+Builder(
+  // The popover opens beside the widget of this context.
+  builder: (context) => GlassButton(
+    onPressed: () => showGlassPopover<void>(
+      context: context,
+      builder: (context) => const Text('48 of 64 GB are used.'),
+    ),
+    child: const Text('Storage'),
+  ),
+)
+
+// The panel by itself, placed by your app:
+const GlassPopover(child: Text('48 of 64 GB are used.'))''',
   ),
   Entry(
     slug: 'sheet',
