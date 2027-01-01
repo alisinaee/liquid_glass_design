@@ -254,11 +254,11 @@ void main() {
 
   for (final Brightness brightness in Brightness.values) {
     for (final Size size in const <Size>[Size(390, 844), Size(1440, 900)]) {
-      testWidgets(
-        'every control works at ${size.width.round()} px in ${brightness.name}',
-        (WidgetTester tester) async {
-          final List<String> wrong = <String>[];
-          for (final Component c in components) {
+      for (final Component c in components) {
+        testWidgets(
+          '${c.slug}: every control works at ${size.width.round()} px in ${brightness.name}',
+          (WidgetTester tester) async {
+            final List<String> wrong = <String>[];
             await open(tester, c.slug, size, brightness);
             expect(tester.takeException(), isNull, reason: c.slug);
             if (size.width < 720) {
@@ -286,11 +286,12 @@ void main() {
               }
               controller.reset();
             }
-          }
-          expect(wrong, isEmpty);
-          await leave(tester);
-        },
-      );
+
+            expect(wrong, isEmpty);
+            await leave(tester);
+          },
+        );
+      }
     }
   }
 

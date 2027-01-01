@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
+import '../shell/shell.dart';
 import '../controls/controls.dart';
 import '../entry.dart';
 import 'common.dart';
@@ -455,37 +456,48 @@ class _PlaylistsState extends State<_Playlists> {
 }
 
 Widget _sheet(BuildContext context, Values v, SetValue set) => Center(
-  child: Container(
-    width: 340,
-    height: 322,
-    clipBehavior: Clip.antiAlias,
-    decoration: ShapeDecoration(
-      // The dimming of the screen behind, as it is once open.
-      color: Color.fromRGBO(0, 0, 0, v.number('dim')),
-      shape: const SuperellipseBorder(radius: 32),
-    ),
-    padding: const EdgeInsets.all(8),
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: <Widget>[
-        _opener(
-          'Open the sheet',
-          (BuildContext at) => showGlassSheet<void>(
-            context: at,
-            desktopMaxWidth: v.number('width'),
-            barrierDismissible: v.flag('dismissible'),
-            barrierColor: Color.fromRGBO(0, 0, 0, v.number('dim')),
-            builder: (BuildContext sheet) =>
-                _Playlists(done: () => Navigator.of(sheet).pop()),
-          ),
+  child: Stack(
+    clipBehavior: Clip.none,
+    children: <Widget>[
+      // The dimming of the whole stage behind, as it is once open. The stage clips it.
+      Positioned(
+        left: -2000,
+        right: -2000,
+        top: -2000,
+        bottom: -2000,
+        child: IgnorePointer(
+          child: ColoredBox(color: Color.fromRGBO(0, 0, 0, v.number('dim'))),
         ),
-        SizedBox(
-          // The same share of the frame as the sheet has of a wide screen.
-          width: 220 + (v.number('width') - 320) / 320 * 104,
-          child: GlassSheet(child: _Playlists(done: () {})),
+      ),
+      SizedBox(
+        width: 340,
+        height: 322,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            _opener(
+              'Open the sheet',
+              (BuildContext at) => showGlassSheet<void>(
+                context: at,
+                desktopMaxWidth: v.number('width'),
+                barrierDismissible: v.flag('dismissible'),
+                barrierColor: Color.fromRGBO(0, 0, 0, v.number('dim')),
+                builder: (BuildContext sheet) =>
+                    _Playlists(done: () => Navigator.of(sheet).pop()),
+              ),
+            ),
+            SizedBox(
+              // The same share of the frame as the sheet has of a wide screen.
+              width: 220 + (v.number('width') - 320) / 320 * 104,
+              child: AppleTheme(
+                data: overlayTheme(AppleTheme.of(context).brightness),
+                child: GlassSheet(child: _Playlists(done: () {})),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
+      ),
+    ],
   ),
 );
 
