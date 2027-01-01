@@ -201,7 +201,7 @@ class _HeroIn extends StatelessWidget {
                   child: Transform.translate(
                       offset: const Offset(1, -2),
                       child: plain(p.name, '/about', h1))),
-              SizedBox(height: roleSize * .55),
+              SizedBox(height: roleSize * .55 - (box.width <= 520 ? 2 : 0)),
               plain(p.role, '/experience', role, balance: false),
               if (p.role2.isNotEmpty)
                 plain(
@@ -322,7 +322,7 @@ class _HeroIn extends StatelessWidget {
             if (i > 0) const Rule(),
             Padding(
               padding: EdgeInsets.only(
-                top: i == 0 ? 0 : box.u * (side ? .42 : .52) + (narrow ? 1 : 0),
+                top: i == 0 ? 0 : box.u * (side ? .42 : .52) + (narrow ? 2 : 0),
                 bottom: i == rows.length - 1
                     ? 0
                     : box.u * (side ? .42 : .52),
@@ -436,7 +436,7 @@ class _HeroIn extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var i = 0; i < numbers.length; i += per) ...[
-              if (i > 0) const SizedBox(height: 10),
+              if (i > 0) SizedBox(height: box.width <= 520 ? 12 : 10),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -484,7 +484,7 @@ class _HeroIn extends StatelessWidget {
             child: Chain(
               fontSize: box.u,
               color: kInk,
-              rowGap: 2,
+              rowGap: box.width <= 520 ? 3 : 2,
               children: [
                 for (final s in p.skills)
                   plain(
@@ -619,7 +619,7 @@ class _HeroIn extends StatelessWidget {
           line(intro),
         ],
         if (rows.isNotEmpty) ...[
-          SizedBox(height: narrow ? 16 : 13),
+          SizedBox(height: narrow ? 18 : 13),
           rule,
           SizedBox(height: narrow ? 14 : 12),
           line(brief0),
@@ -627,7 +627,7 @@ class _HeroIn extends StatelessWidget {
         if (installs != null) ...[
           const SizedBox(height: 12),
           rule,
-          const SizedBox(height: 15),
+          SizedBox(height: narrow ? 12 : 15),
           line(installs),
         ],
         if (skills != null) ...[
