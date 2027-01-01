@@ -350,10 +350,16 @@ class FilterPill extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
           border: pressed ? null : Border.all(color: kLine),
         ),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(
-            color: pressed ? kBlack : kInk,
-            shadows: pressed ? const [] : kHalo,
+        // `color .2s ease`: the text turns as its ground does. The shadow
+        // under it does not turn, it is there or not.
+        child: Eased(
+          pressed,
+          builder: (context, t, child) => DefaultTextStyle.merge(
+            style: TextStyle(
+              color: Color.lerp(kInk, kBlack, t),
+              shadows: pressed ? const [] : kHalo,
+            ),
+            child: child!,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -378,15 +384,17 @@ class FilterPill extends StatelessWidget {
                 const SizedBox(width: 6),
               ],
               Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: look.body(
-                    f,
-                    weight: look.wBold,
-                    height: 1.25,
-                    color: pressed ? kBlack : kInk,
+                child: Builder(
+                  builder: (context) => Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: look.body(
+                      f,
+                      weight: look.wBold,
+                      height: 1.25,
+                      color: DefaultTextStyle.of(context).style.color!,
+                    ),
                   ),
                 ),
               ),

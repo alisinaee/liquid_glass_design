@@ -438,7 +438,9 @@ class _PullState extends State<Pull> with SingleTickerProviderStateMixin {
             scaleX: s * grip.sx.value,
             scaleY: s * grip.sy.value,
             child: CustomPaint(
-              foregroundPainter: _bar || grip.glow.value < .005
+              // Under a mouse the glass already glows from hovering, which
+              // is stronger: the site takes the larger of the two.
+              foregroundPainter: _bar || !_touch || grip.glow.value < .005
                   ? null
                   : _Glow(grip.pointer, grip.glow.value * .2, widget.radius),
               child: widget.child,

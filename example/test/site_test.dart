@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_example/site/about.dart';
 import 'package:liquid_glass_design_example/site/content.dart';
 import 'package:liquid_glass_design_example/site/dock.dart';
 import 'package:liquid_glass_design_example/site/icons.dart';
@@ -301,5 +302,25 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pumpAndSettle();
     expect(c.scene, SiteScene.simple);
+  });
+
+  testWidgets('the text of a filter turns as slowly as its ground', (
+    tester,
+  ) async {
+    final c = SiteController(initial: const SiteRoute(SiteScene.experience));
+    await show(tester, c, const Size(1440, 900));
+    final word = find.descendant(
+      of: find.byType(FilterPill),
+      matching: find.text('Experience'),
+    );
+    await tester.tap(word);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(
+      tester.widget<Text>(word).style!.color!.computeLuminance(),
+      inExclusiveRange(0, 1),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(word).style!.color, kBlack);
   });
 }
