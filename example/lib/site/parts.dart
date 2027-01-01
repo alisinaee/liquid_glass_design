@@ -1,6 +1,7 @@
 // What several boxes show in the same way: heads, facts, stores, links, points.
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'content.dart';
@@ -753,36 +754,41 @@ class DetailFoot extends StatelessWidget {
     final style = look.body(box.u, weight: look.wBold, height: 1.6);
     return Ruled(
       box,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: _Foot(
+        least: box.u * 16,
+        gapX: box.u * 2,
+        gapY: box.u * 1.25,
         children: [
-          if (stack.isNotEmpty) ...[
-            SubHead(box, 'code', Tone.green, 'Made with'),
-            SizedBox(height: box.u * .35),
-            Chain(
-              fontSize: box.u,
-              color: kInk,
-              step: 1.42,
-              dot: .3,
+          if (stack.isNotEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final s in stack)
-                  Tap(
-                    url: group(s),
-                    radius: 6,
-                    builder: (context, state) => Text(
-                      s,
-                      style: style.copyWith(
-                        decoration: state.hovered
-                            ? TextDecoration.underline
-                            : null,
+                SubHead(box, 'code', Tone.green, 'Made with'),
+                SizedBox(height: box.u * .35),
+                Chain(
+                  fontSize: box.u,
+                  color: kInk,
+                  step: 1.42,
+                  dot: .3,
+                  children: [
+                    for (final s in stack)
+                      Tap(
+                        url: group(s),
+                        radius: 6,
+                        builder: (context, state) => Text(
+                          s,
+                          style: style.copyWith(
+                            decoration: state.hovered
+                                ? TextDecoration.underline
+                                : null,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                  ],
+                ),
               ],
             ),
-          ],
-          if (ways.isNotEmpty) ...[
-            if (stack.isNotEmpty) SizedBox(height: box.u * 1.25),
+          if (ways.isNotEmpty)
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -799,9 +805,89 @@ class DetailFoot extends StatelessWidget {
                   ),
               ],
             ),
-          ],
         ],
       ),
     );
   }
+}
+
+/// `.detail-foot`: the links stand at the end of the last line of what it was
+/// made with, as long as that keeps [least] of width; else they go below.
+class _Foot extends MultiChildRenderObjectWidget {
+  const _Foot({
+    required this.least,
+    required this.gapX,
+    required this.gapY,
+    required super.children,
+  });
+  final double least, gapX, gapY;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFoot(least, gapX, gapY);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderFoot)
+      ..least = least
+      ..gapX = gapX
+      ..gapY = gapY
+      ..markNeedsLayout();
+  }
+}
+
+class _FootData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderFoot extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _FootData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _FootData> {
+  _RenderFoot(this.least, this.gapX, this.gapY);
+  double least, gapX, gapY;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _FootData) child.parentData = _FootData();
+  }
+
+  @override
+  void performLayout() {
+    final wide = constraints.maxWidth;
+    final first = firstChild, second = first == null ? null : childAfter(first);
+    final side = second?.getMaxIntrinsicWidth(double.infinity) ?? 0;
+    if (second != null && least + gapX + side <= wide) {
+      first!.layout(
+        BoxConstraints.tightFor(width: wide - side - gapX),
+        parentUsesSize: true,
+      );
+      second.layout(BoxConstraints.tightFor(width: side), parentUsesSize: true);
+      final high = math.max(first.size.height, second.size.height);
+      (first.parentData! as _FootData).offset = Offset(
+        0,
+        high - first.size.height,
+      );
+      (second.parentData! as _FootData).offset = Offset(
+        wide - side,
+        high - second.size.height,
+      );
+      size = constraints.constrain(Size(wide, high));
+      return;
+    }
+    var y = 0.0;
+    for (var child = first; child != null; child = childAfter(child)) {
+      child.layout(BoxConstraints.tightFor(width: wide), parentUsesSize: true);
+      if (y > 0) y += gapY;
+      (child.parentData! as _FootData).offset = Offset(0, y);
+      y += child.size.height;
+    }
+    size = constraints.constrain(Size(wide, y));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }

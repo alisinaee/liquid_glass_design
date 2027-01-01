@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Example portfolio: hover, pull, menu, lists, filters, the Simple page and links behave as on the real site; choosing an entry, a filter or a tab now shows it.
+
 ## 0.1.0
 
 First release.
