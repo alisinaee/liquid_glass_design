@@ -1,0 +1,30 @@
+name: Bug report
+description: The glass does not do what the documentation says.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options: [Android, iOS, Web, macOS, Windows, Linux]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: A screenshot helps. For web, name the browser.
+    validations:
+      required: true
+  - type: textarea
+    id: flutter
+    attributes:
+      label: Output of `flutter --version`
+      render: text
