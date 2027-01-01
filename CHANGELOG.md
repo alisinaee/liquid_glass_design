@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Example catalog: the playground draws its code once a drag rests, not during it.
 - On the web and with Skia, `GlassScene` takes pictures of only the parts its glass looks at, which makes
   scrolling under a bar much cheaper.
 

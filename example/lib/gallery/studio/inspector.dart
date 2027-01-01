@@ -659,7 +659,8 @@ class _Code extends StatefulWidget {
 }
 
 class _CodeState extends State<_Code> {
-  static const Duration _between = Duration(milliseconds: 250);
+  // Highlighting the code anew is work that a drag cannot spare: once it rests.
+  static const Duration _rest = Duration(milliseconds: 250);
 
   late String _code = widget.model.state.code;
   Timer? _wait;
@@ -670,11 +671,13 @@ class _CodeState extends State<_Code> {
     widget.model.addListener(_changed);
   }
 
-  void _changed() => _wait ??= Timer(_between, () {
-    _wait = null;
-    final String code = widget.model.state.code;
-    if (mounted && code != _code) setState(() => _code = code);
-  });
+  void _changed() {
+    _wait?.cancel();
+    _wait = Timer(_rest, () {
+      final String code = widget.model.state.code;
+      if (mounted && code != _code) setState(() => _code = code);
+    });
+  }
 
   @override
   void dispose() {
