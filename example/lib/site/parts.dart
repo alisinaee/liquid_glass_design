@@ -1,4 +1,6 @@
 // What several boxes show in the same way: heads, facts, stores, links, points.
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import 'content.dart';
@@ -412,12 +414,33 @@ class Points extends StatelessWidget {
           ],
         );
     if (!wide) return column(items, box.u * .65);
-    final half = (items.length + 1) ~/ 2;
+    // Columns of nearly the same height, as the site balances them.
+    final gap = clampD(4 * box.cq, 24, 56);
+    final room = (box.inner - gap) / 2 - box.u * 1.375;
+    final heights = [
+      for (final t in points)
+        (TextPainter(
+          text: TextSpan(text: whole(t), style: style),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: math.max(0, room)))
+            .height,
+    ];
+    double tall(int from, int to) => heights
+        .sublist(from, to)
+        .fold(0.0, (sum, h) => sum + h + box.u * .8);
+    var half = (items.length + 1) ~/ 2;
+    for (var i = 1; i < items.length; i++) {
+      if (math.max(tall(0, i), tall(i, items.length)) <
+          math.max(tall(0, half), tall(half, items.length))) {
+        half = i;
+      }
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(child: column(items.take(half), box.u * .8)),
-        SizedBox(width: clampD(4 * box.cq, 24, 56)),
+        SizedBox(width: gap),
         Expanded(child: column(items.skip(half), box.u * .8)),
       ],
     );

@@ -468,7 +468,8 @@ class _RenderBalanced extends RenderProxyBox {
     child.layout(loose, parentUsesSize: true);
     final full = child.size;
     if (loose.hasBoundedWidth && full.height > 0) {
-      var low = 0.0, high = full.width;
+      var low = math.min(full.width, child.getMinIntrinsicWidth(double.infinity)),
+          high = full.width;
       for (var i = 0; i < 8; i++) {
         final mid = (low + high) / 2;
         child.layout(loose.copyWith(maxWidth: mid), parentUsesSize: true);
@@ -667,7 +668,12 @@ class LinkedText {
   final List<({String name, String url})> names;
   final Set<String> _used;
 
-  List<(String, String)> split(String text) {
+  final _done = <String, List<(String, String)>>{};
+
+  /// The same answer for a text each time it is built.
+  List<(String, String)> split(String text) => _done[text] ??= _split(text);
+
+  List<(String, String)> _split(String text) {
     for (final n in names) {
       if (_used.contains(n.url)) continue;
       final at = placeOf(text, n.name);

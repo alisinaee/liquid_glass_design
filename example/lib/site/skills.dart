@@ -150,7 +150,7 @@ class SkillsSection extends StatelessWidget {
                     box.width >= 660 ? size * 4 - 7 : 40, size * 2.5)),
             child: Row(
               children: [
-                Expanded(child: Balanced(child: Text(shown, style: style))),
+                Expanded(child: Text(shown, style: style)),
                 if (used > 0) ...[
                   SizedBox(width: size * .45),
                   Text('$used',

@@ -142,7 +142,7 @@ class _SimplePageState extends State<SimplePage> {
         Heading(
           1,
           child: Text(p.name,
-              style: _head(clampD(24 + .024 * look.vw, 36, 60),
+              style: _head(clampD(24 + .024 * look.vw, 36, 60) * 1.052,
                   height: 1.05)),
         ),
         const SizedBox(height: 10),
