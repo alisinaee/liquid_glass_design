@@ -27,8 +27,10 @@ Copy `playgrounds/button.dart`.
 
 ## An example app
 
-Add it to `exampleApps` in `pages/examples.dart`, and return its screen from
-`ExamplePage` for its slug. Its address is `#/examples/<slug>`.
+Write it in `apps/` and add it to `exampleApps` in `pages/examples.dart`, with its
+`build`, the ground of its card (`preview`), the components it `uses` and a `code`
+excerpt. `apps/frame.dart` gives it the device frame, or the whole screen of a phone.
+Its address is `#/examples/<slug>`.
 
 ## A stage
 

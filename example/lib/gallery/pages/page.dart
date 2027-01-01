@@ -44,6 +44,7 @@ class SitePage extends StatefulWidget {
     this.action,
     this.side,
     this.onScroll,
+    this.bare = false,
   });
 
   final String title;
@@ -56,6 +57,9 @@ class SitePage extends StatefulWidget {
   /// A column that stays beside the content, such as the controls.
   final Widget? side;
   final ValueChanged<ScrollController>? onScroll;
+
+  /// No bar floats above it, so it needs no room for one.
+  final bool bare;
 
   @override
   State<SitePage> createState() => _SitePageState();
@@ -133,7 +137,13 @@ class _SitePageState extends State<SitePage> {
         controller: _scroll,
         scrollCacheExtent: ScrollCacheExtent.pixels(_ahead),
         slivers: <Widget>[
-          SliverPadding(padding: EdgeInsets.only(top: pageTop(context))),
+          SliverPadding(
+            padding: EdgeInsets.only(
+              top: widget.bare
+                  ? MediaQuery.paddingOf(context).top + Gap.l
+                  : pageTop(context),
+            ),
+          ),
           ...widget.slivers,
           SliverPadding(
             padding: EdgeInsets.only(
