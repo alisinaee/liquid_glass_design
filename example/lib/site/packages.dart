@@ -258,27 +258,24 @@ class PackagesSection extends StatelessWidget {
       if (tiles.isNotEmpty)
         Ruled(
           box,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(child: SubHead(box, 'pkg', Tone.orange, 'pub.dev')),
-                  // Only a number of this moment is called so.
-                  if (pubNumbers.of(pub) != null && x.downloads > 0) _live(box),
-                ],
-              ),
-              SizedBox(height: box.u * .6),
-              Columns(
-                count: box.width >= 460
-                    ? Columns.fit(box.inner, box.u * 9.5, 14)
-                    : 2,
-                gapX: 14,
-                gapY: 6,
-                children: tiles,
-              ),
-            ],
-          ),
+          child: LineColumn([
+            Row(
+              children: [
+                Expanded(child: SubHead(box, 'pkg', Tone.orange, 'pub.dev')),
+                // Only a number of this moment is called so.
+                if (pubNumbers.of(pub) != null && x.downloads > 0) _live(box),
+              ],
+            ),
+            SizedBox(height: box.u * .6),
+            Columns(
+              count: box.width >= 460
+                  ? Columns.fit(box.inner, box.u * 9.5, 14)
+                  : 2,
+              gapX: 14,
+              gapY: 6,
+              children: tiles,
+            ),
+          ]),
         ),
       if (x.install.isNotEmpty) _install(box, x.install),
       if (facts.isNotEmpty)

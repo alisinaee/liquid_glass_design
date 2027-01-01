@@ -63,11 +63,12 @@ class ContactSection extends StatelessWidget {
         ),
         line(Balanced(child: Text(whole(x.headline), style: headline))),
         SizedBox(height: headline.fontSize! * .6),
-        line(
+        numbered(
           Paragraphs(
             x.text,
             style: look.body(box.u * 1.0625, weight: look.wMid),
           ),
+          line,
         ),
         if (x.email.isNotEmpty)
           line(

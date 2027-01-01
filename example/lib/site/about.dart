@@ -154,7 +154,7 @@ class AboutSection extends StatelessWidget {
             title: c.menu['about'] ?? 'About',
           ),
         ),
-        line(
+        numbered(
           Measure(
             ch(prose, 66),
             child: Paragraphs(
@@ -163,10 +163,12 @@ class AboutSection extends StatelessWidget {
               links: LinkedText(c.links.names),
             ),
           ),
+          line,
         ),
-        if (facts.isNotEmpty) line(ruled(Facts(box, facts, columns: 2))),
+        if (facts.isNotEmpty)
+          ruled(numbered(Facts(box, facts, columns: 2), line)),
         if (stores.isNotEmpty)
-          line(ruled(Stores(box, stores, total, level: 3))),
+          ruled(numbered(Stores(box, stores, total, level: 3), line)),
       ],
     );
   }

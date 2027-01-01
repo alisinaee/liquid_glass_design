@@ -427,6 +427,13 @@ class Line extends StatelessWidget {
 class Liner {
   int _next = 0;
   Widget call(Widget child) => Line(_next++, child: child);
+
+  /// Keeps [count] numbers for lines that are built later, and gives the first.
+  int take(int count) {
+    final from = _next;
+    _next += count;
+    return from;
+  }
 }
 
 /// "1.4M+" counting up to what it is.
@@ -646,6 +653,15 @@ class Columns extends StatelessWidget {
     this.gapY = 0,
     required this.children,
   });
+
+  /// The same, with each of the children as one line.
+  Columns lined(Liner line) => Columns(
+    count: count,
+    gapX: gapX,
+    gapY: gapY,
+    children: [for (final c in children) line(c)],
+  );
+
   final int count;
   final double gapX, gapY;
   final List<Widget> children;

@@ -157,41 +157,62 @@ class SubHead extends StatelessWidget {
   }
 }
 
-class Paragraphs extends StatelessWidget {
+class Paragraphs extends StatelessWidget implements Lined {
   const Paragraphs(
     this.text, {
     super.key,
     required this.style,
     this.links,
     this.gap = .9,
+    this.from,
   });
+
+  /// The number of its first line, when they come in one after the other.
+  final int? from;
   final String text;
   final TextStyle style;
   final LinkedText? links;
   final double gap;
 
+  static Iterable<String> _split(String text) =>
+      text.split(RegExp(r'\n{2,}')).where((p) => p.trim().isNotEmpty);
+
+  @override
+  Widget lined(Liner line) => Paragraphs(
+    text,
+    style: style,
+    links: links,
+    gap: gap,
+    from: line.take(_split(text).length),
+  );
+
   @override
   Widget build(BuildContext context) {
-    final list = text
-        .split(RegExp(r'\n{2,}'))
-        .where((p) => p.trim().isNotEmpty);
+    final list = _split(text);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, p) in list.indexed) ...[
           if (i > 0) SizedBox(height: style.fontSize! * gap),
-          links == null
-              ? Text(whole(p.trim()), style: style)
-              : Pretty(
-                  links!.split(p.trim()),
-                  style: style,
-                  builder: (parts) => LinkText(parts, style: style),
-                ),
+          _numbered(
+            from,
+            i,
+            links == null
+                ? Text(whole(p.trim()), style: style)
+                : Pretty(
+                    links!.split(p.trim()),
+                    style: style,
+                    builder: (parts) => LinkText(parts, style: style),
+                  ),
+          ),
         ],
       ],
     );
   }
 }
+
+Widget _numbered(int? from, int i, Widget child) =>
+    from == null ? child : Line(from + i, child: child);
 
 final Map<TextStyle, double> _zeros = <TextStyle, double>{};
 
@@ -341,10 +362,13 @@ class Pretty extends StatelessWidget {
 }
 
 /// `max-width: 66ch` and the like.
-class Measure extends StatelessWidget {
+class Measure extends StatelessWidget implements Lined {
   const Measure(this.width, {super.key, required this.child});
   final double width;
   final Widget child;
+
+  @override
+  Widget lined(Liner line) => Measure(width, child: numbered(child, line));
 
   @override
   Widget build(BuildContext context) => Align(
@@ -357,11 +381,24 @@ class Measure extends StatelessWidget {
 }
 
 /// A name, a value, and where it leads.
-class Facts extends StatelessWidget {
-  const Facts(this.box, this.rows, {super.key, required this.columns});
+class Facts extends StatelessWidget implements Lined {
+  const Facts(
+    this.box,
+    this.rows, {
+    super.key,
+    required this.columns,
+    this.from,
+  });
+  final int? from;
   final BoxCtx box;
   final List<Fact> rows;
   final int columns;
+
+  Iterable<Fact> get _shown => rows.where((r) => r.value.isNotEmpty);
+
+  @override
+  Widget lined(Liner line) =>
+      Facts(box, rows, columns: columns, from: line.take(_shown.length));
 
   @override
   Widget build(BuildContext context) {
@@ -372,46 +409,50 @@ class Facts extends StatelessWidget {
       gapX: box.u * 1.5,
       gapY: box.u * .875,
       children: [
-        for (final r in rows.where((r) => r.value.isNotEmpty))
-          Tap(
-            url: r.url,
-            builder: (context, s) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (factIcon(r.label).$1.isNotEmpty) ...[
-                      SiteIcon(
-                        factIcon(r.label).$1,
-                        size: f * .98,
-                        tone: factIcon(r.label).$2,
-                        opacity: .86,
-                      ),
-                      SizedBox(width: f * .45),
-                    ],
-                    Flexible(
-                      child: Text(
-                        r.label,
-                        style: look.body(f, height: 1.35, color: kInk2),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: box.u * .12),
-                Balanced(
-                  child: Text(
-                    whole(r.value),
-                    style: look
-                        .body(box.u, weight: look.wBold, height: 1.4)
-                        .copyWith(
-                          decoration: s.hovered
-                              ? TextDecoration.underline
-                              : null,
+        for (final (i, r) in _shown.indexed)
+          _numbered(
+            from,
+            i,
+            Tap(
+              url: r.url,
+              builder: (context, s) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (factIcon(r.label).$1.isNotEmpty) ...[
+                        SiteIcon(
+                          factIcon(r.label).$1,
+                          size: f * .98,
+                          tone: factIcon(r.label).$2,
+                          opacity: .86,
                         ),
+                        SizedBox(width: f * .45),
+                      ],
+                      Flexible(
+                        child: Text(
+                          r.label,
+                          style: look.body(f, height: 1.35, color: kInk2),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                  SizedBox(height: box.u * .12),
+                  Balanced(
+                    child: Text(
+                      whole(r.value),
+                      style: look
+                          .body(box.u, weight: look.wBold, height: 1.4)
+                          .copyWith(
+                            decoration: s.hovered
+                                ? TextDecoration.underline
+                                : null,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
       ],
@@ -420,7 +461,7 @@ class Facts extends StatelessWidget {
 }
 
 /// Where an app can be found: mark, number and name of each store.
-class Stores extends StatelessWidget {
+class Stores extends StatelessWidget implements Lined {
   const Stores(
     this.box,
     this.items,
@@ -428,35 +469,54 @@ class Stores extends StatelessWidget {
     super.key,
     this.title = 'App stores',
     this.level = 4,
+    this.from,
   });
+  final int? from;
   final BoxCtx box;
   final List<Market> items;
   final int total;
   final String title;
   final int level;
 
+  List<Market> get _main => items
+      .where(
+        (m) =>
+            parseDownloads(m.downloads) > 0 ||
+            logoOf(m.store, m.url).isNotEmpty,
+      )
+      .toList();
+
+  /// Its heading, each tile, and the line of the others.
+  @override
+  Widget lined(Liner line) => Stores(
+    box,
+    items,
+    total,
+    title: title,
+    level: level,
+    from: line.take(1 + _main.length + (items.length > _main.length ? 1 : 0)),
+  );
+
   @override
   Widget build(BuildContext context) {
     final look = box.look;
-    final main = items
-        .where(
-          (m) =>
-              parseDownloads(m.downloads) > 0 ||
-              logoOf(m.store, m.url).isNotEmpty,
-        )
-        .toList();
+    final main = _main;
     final also = items.where((m) => !main.contains(m)).toList();
     final small = box.u * .8125 * look.n('noteSize', 100) / 100;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SubHead(
-          box,
-          'download',
-          Tone.green,
-          title,
-          figure: total > 0 ? '${formatDownloads(total)} installs' : null,
-          level: level,
+        _numbered(
+          from,
+          0,
+          SubHead(
+            box,
+            'download',
+            Tone.green,
+            title,
+            figure: total > 0 ? '${formatDownloads(total)} installs' : null,
+            level: level,
+          ),
         ),
         if (main.isNotEmpty) ...[
           SizedBox(height: box.u * .6),
@@ -467,26 +527,34 @@ class Stores extends StatelessWidget {
             gapX: 14,
             gapY: 6,
             children: [
-              for (final m in main)
-                Tile(
-                  box,
-                  url: m.url,
-                  logo: logoOf(m.store, m.url),
-                  value: m.downloads.isEmpty ? 'Live' : m.downloads,
-                  label: m.store,
+              for (final (i, m) in main.indexed)
+                _numbered(
+                  from,
+                  1 + i,
+                  Tile(
+                    box,
+                    url: m.url,
+                    logo: logoOf(m.store, m.url),
+                    value: m.downloads.isEmpty ? 'Live' : m.downloads,
+                    label: m.store,
+                  ),
                 ),
             ],
           ),
         ],
         if (also.isNotEmpty) ...[
           SizedBox(height: box.u * .6),
-          LinkText([
-            (main.isEmpty ? 'On ' : 'Also on ', ''),
-            for (final (i, m) in also.indexed) ...[
-              if (i > 0) (i == also.length - 1 ? ' and ' : ', ', ''),
-              (m.store, m.url),
-            ],
-          ], style: look.body(small * 1.08, color: kInk2)),
+          _numbered(
+            from,
+            1 + main.length,
+            LinkText([
+              (main.isEmpty ? 'On ' : 'Also on ', ''),
+              for (final (i, m) in also.indexed) ...[
+                if (i > 0) (i == also.length - 1 ? ' and ' : ', ', ''),
+                (m.store, m.url),
+              ],
+            ], style: look.body(small * 1.08, color: kInk2)),
+          ),
         ],
       ],
     );
@@ -562,11 +630,22 @@ class Tile extends StatelessWidget {
   }
 }
 
-class Points extends StatelessWidget {
-  const Points(this.box, this.points, {super.key, required this.links});
+class Points extends StatelessWidget implements Lined {
+  const Points(
+    this.box,
+    this.points, {
+    super.key,
+    required this.links,
+    this.from,
+  });
+  final int? from;
   final BoxCtx box;
   final List<String> points;
   final LinkedText links;
+
+  @override
+  Widget lined(Liner line) =>
+      Points(box, points, links: links, from: line.take(points.length));
 
   @override
   Widget build(BuildContext context) {
@@ -599,12 +678,16 @@ class Points extends StatelessWidget {
         ),
       ],
     );
-    Widget column(Iterable<List<(String, String)>> list, double gap) => Column(
+    Widget column(
+      Iterable<List<(String, String)>> list,
+      double gap, [
+      int skip = 0,
+    ]) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, p) in list.indexed) ...[
           if (i > 0) SizedBox(height: gap),
-          point(p),
+          _numbered(from, skip + i, point(p)),
         ],
       ],
     );
@@ -634,7 +717,7 @@ class Points extends StatelessWidget {
       children: [
         Expanded(child: column(items.take(half), box.u * .8)),
         SizedBox(width: gap),
-        Expanded(child: column(items.skip(half), box.u * .8)),
+        Expanded(child: column(items.skip(half), box.u * .8, half)),
       ],
     );
   }
@@ -694,11 +777,15 @@ class DetailHead extends StatelessWidget {
 }
 
 /// A part of an entry that has a line above it where the box is wide.
-class Ruled extends StatelessWidget {
+class Ruled extends StatelessWidget implements Lined {
   const Ruled(this.box, {super.key, this.padding = 1.125, required this.child});
   final BoxCtx box;
   final double padding;
   final Widget child;
+
+  @override
+  Widget lined(Liner line) =>
+      Ruled(box, padding: padding, child: numbered(child, line));
 
   @override
   Widget build(BuildContext context) => box.width < 660
@@ -712,6 +799,37 @@ class Ruled extends StatelessWidget {
           ],
         );
 }
+
+/// A part of an entry whose own parts come in one after the other, as the
+/// lines of the site do.
+abstract interface class Lined {
+  /// Itself with its parts numbered by [line].
+  Widget lined(Liner line);
+}
+
+/// One part below the other, each a line of its own or several. Gaps are none.
+class LineColumn extends StatelessWidget implements Lined {
+  const LineColumn(this.children, {super.key});
+  final List<Widget> children;
+
+  @override
+  Widget lined(Liner line) =>
+      LineColumn([for (final c in children) numbered(c, line)]);
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: children,
+  );
+}
+
+/// [c] with its lines numbered: its own parts, or itself as one of them.
+Widget numbered(Widget c, Liner line) => switch (c) {
+  final Lined l => l.lined(line),
+  final Columns l => l.lined(line),
+  SizedBox(child: null) => c,
+  _ => line(c),
+};
 
 /// The parts of an entry, one below the other.
 class DetailColumn extends StatelessWidget {
@@ -727,7 +845,7 @@ class DetailColumn extends StatelessWidget {
       children: [
         for (final (i, c) in children.nonNulls.indexed) ...[
           if (i > 0) SizedBox(height: box.u * 1.375),
-          line(c),
+          numbered(c, line),
         ],
       ],
     );
@@ -735,18 +853,29 @@ class DetailColumn extends StatelessWidget {
 }
 
 /// The end of an entry: what it is made with, and where to find it.
-class DetailFoot extends StatelessWidget {
+class DetailFoot extends StatelessWidget implements Lined {
   const DetailFoot(
     this.box, {
     super.key,
     required this.stack,
     required this.ways,
     required this.group,
+    this.from,
   });
+  final int? from;
   final BoxCtx box;
   final List<String> stack;
   final List<Link> ways;
   final String Function(String) group;
+
+  @override
+  Widget lined(Liner line) => DetailFoot(
+    box,
+    stack: stack,
+    ways: ways,
+    group: group,
+    from: line.take((stack.isEmpty ? 0 : 1) + (ways.isEmpty ? 0 : 1)),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -760,50 +889,58 @@ class DetailFoot extends StatelessWidget {
         gapY: box.u * 1.25,
         children: [
           if (stack.isNotEmpty)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SubHead(box, 'code', Tone.green, 'Made with'),
-                SizedBox(height: box.u * .35),
-                Chain(
-                  fontSize: box.u,
-                  color: kInk,
-                  step: 1.42,
-                  dot: .3,
-                  children: [
-                    for (final s in stack)
-                      Tap(
-                        url: group(s),
-                        radius: 6,
-                        builder: (context, state) => Text(
-                          s,
-                          style: style.copyWith(
-                            decoration: state.hovered
-                                ? TextDecoration.underline
-                                : null,
+            _numbered(
+              from,
+              0,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SubHead(box, 'code', Tone.green, 'Made with'),
+                  SizedBox(height: box.u * .35),
+                  Chain(
+                    fontSize: box.u,
+                    color: kInk,
+                    step: 1.42,
+                    dot: .3,
+                    children: [
+                      for (final s in stack)
+                        Tap(
+                          url: group(s),
+                          radius: 6,
+                          builder: (context, state) => Text(
+                            s,
+                            style: style.copyWith(
+                              decoration: state.hovered
+                                  ? TextDecoration.underline
+                                  : null,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           if (ways.isNotEmpty)
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final l in ways)
-                  Pill(
-                    label: l.label,
-                    url: l.url,
-                    fontSize: box.u,
-                    out: l.url.startsWith('http'),
-                    lead: (s) => logoOf(l.label, l.url).isEmpty
-                        ? SiteIcon('globe', size: s, tone: Tone.teal)
-                        : SiteLogo(logoOf(l.label, l.url), size: s),
-                  ),
-              ],
+            _numbered(
+              from,
+              stack.isEmpty ? 0 : 1,
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final l in ways)
+                    Pill(
+                      label: l.label,
+                      url: l.url,
+                      fontSize: box.u,
+                      out: l.url.startsWith('http'),
+                      lead: (s) => logoOf(l.label, l.url).isEmpty
+                          ? SiteIcon('globe', size: s, tone: Tone.teal)
+                          : SiteLogo(logoOf(l.label, l.url), size: s),
+                    ),
+                ],
+              ),
             ),
         ],
       ),
