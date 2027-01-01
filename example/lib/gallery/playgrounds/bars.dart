@@ -50,13 +50,13 @@ String _barCode(Values v) => dartCall('GlassNavigationBar', <(String, String?)>[
   (
     'leading',
     v.flag('leading')
-        ? 'IconButton(onPressed: back, icon: const Icon(Icons.arrow_back))'
+        ? "GlassPressable(onPressed: back, semanticsLabel: 'Back', child: const Icon(Icons.arrow_back))"
         : null,
   ),
   (
     'trailing',
     v.flag('trailing')
-        ? 'IconButton(onPressed: more, icon: const Icon(Icons.more_horiz))'
+        ? "GlassPressable(onPressed: more, semanticsLabel: 'More', child: const Icon(Icons.more_horiz))"
         : null,
   ),
   ('height', unless(n(v.number('height')), '56', n(v.number('height')))),
@@ -198,7 +198,7 @@ String _sliverCode(Values v) {
     (
       'trailing',
       v.flag('trailing')
-          ? 'IconButton(onPressed: more, icon: const Icon(Icons.more_horiz))'
+          ? "GlassPressable(onPressed: more, semanticsLabel: 'More', child: const Icon(Icons.more_horiz))"
           : null,
     ),
     ('expandedHeight', unless(big, '104', big)),

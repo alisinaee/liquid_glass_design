@@ -186,7 +186,8 @@ class _Spring extends StatefulWidget {
 class _SpringState extends State<_Spring> with SingleTickerProviderStateMixin {
   static const Size _room = Size(340, 220);
 
-  late final Ticker _ticker = createTicker(_tick);
+  // Made at the start: made in dispose, it would look up a tree that is gone.
+  late final Ticker _ticker;
   GlassSpring? _x;
   GlassSpring? _y;
 
@@ -233,6 +234,12 @@ class _SpringState extends State<_Spring> with SingleTickerProviderStateMixin {
   void _throw() {
     _at.value = const Offset(-110, 0);
     _go(Offset.zero, Offset(widget.v.number('velocity') * 220, 0));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker(_tick);
   }
 
   @override
