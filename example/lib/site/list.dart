@@ -1,11 +1,11 @@
 // The list of a section, with one highlight that slides between its rows.
-import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'icons.dart';
 import 'look.dart';
+import 'motion.dart';
 import 'section.dart';
 import 'widgets.dart';
 
@@ -52,7 +52,11 @@ class _SiteListState extends State<SiteList>
   final _list = GlobalKey();
   final _rows = <String, GlobalKey>{};
   final _nodes = <String, FocusNode>{};
-  late final _slide = AnimationController.unbounded(vsync: this);
+  late final _slide = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 620),
+    value: 1,
+  );
   Rect? _thumb, _from;
   String? _shown;
 
@@ -81,27 +85,13 @@ class _SiteListState extends State<SiteList>
     if (next == _thumb && _shown == widget.current) return;
     final moved = _shown != null && _shown != widget.current;
     setState(() {
-      _from = moved && _thumb != null
-          ? Rect.lerp(_from ?? _thumb, _thumb, _slide.value)
-          : null;
+      _from = moved && _thumb != null ? _plate() : null;
       _thumb = next;
       _shown = widget.current;
     });
     if (moved && !calmOf(context)) {
       // The plate swings into its place, as `--spring` does.
-      _slide.value = 0;
-      _slide.animateWith(
-        SpringSimulation(
-          SpringDescription.withDampingRatio(
-            mass: 1,
-            stiffness: 230,
-            ratio: .52,
-          ),
-          0,
-          1,
-          0,
-        ),
-      );
+      _slide.forward(from: 0);
       Scrollable.ensureVisible(
         _rows[widget.current]!.currentContext!,
         duration: const Duration(milliseconds: 300),
@@ -115,6 +105,21 @@ class _SiteListState extends State<SiteList>
     } else {
       _slide.value = 1;
     }
+  }
+
+  /// Where the plate is now: it moves as `--spring` does, and changes its
+  /// height in 0.3 seconds.
+  Rect _plate() {
+    final to = _thumb!, from = _from;
+    if (from == null || _slide.value == 1) return to;
+    final move = kSpring.transform(_slide.value);
+    final size = kEase.transform(clampD(_slide.value * .62 / .3, 0, 1));
+    return Rect.fromLTWH(
+      to.left,
+      from.top + (to.top - from.top) * move,
+      to.width,
+      from.height + (to.height - from.height) * size,
+    );
   }
 
   KeyEventResult _key(int i, KeyEvent e) {
@@ -150,9 +155,7 @@ class _SiteListState extends State<SiteList>
             AnimatedBuilder(
               animation: _slide,
               builder: (context, _) {
-                final r = _from == null
-                    ? _thumb!
-                    : Rect.lerp(_from, _thumb, _slide.value)!;
+                final r = _plate();
                 return Positioned.fromRect(
                   rect: r,
                   child: IgnorePointer(
@@ -200,82 +203,85 @@ class _SiteListState extends State<SiteList>
       selected: r.key == widget.current,
       radius: 22,
       ringOffset: -3,
-      builder: (context, s) {
-        final ink = on ? kBlack : kInk;
-        final ink2 = on ? kBlack : kInk2;
-        return Container(
-          constraints: BoxConstraints(minHeight: box.u * (wide ? 3.625 : 4)),
-          padding: wide
-              ? EdgeInsets.fromLTRB(
-                  box.u * .75,
-                  box.u * .5,
-                  box.u * 1.125,
-                  box.u * .5,
-                )
-              : EdgeInsets.symmetric(
-                  horizontal: box.u * .75,
-                  vertical: box.u * .625,
-                ),
-          foregroundDecoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: !on && (s.hovered || s.pressed)
-                  ? kLine
-                  : const Color(0x00000000),
-              width: 1.5,
-              strokeAlign: BorderSide.strokeAlignInside,
+      builder: (context, s) => Eased(
+        on,
+        builder: (context, t, _) {
+          final ink = Color.lerp(kInk, kBlack, t)!;
+          final ink2 = Color.lerp(kInk2, kBlack, t)!;
+          return Container(
+            constraints: BoxConstraints(minHeight: box.u * (wide ? 3.625 : 4)),
+            padding: wide
+                ? EdgeInsets.fromLTRB(
+                    box.u * .75,
+                    box.u * .5,
+                    box.u * 1.125,
+                    box.u * .5,
+                  )
+                : EdgeInsets.symmetric(
+                    horizontal: box.u * .75,
+                    vertical: box.u * .625,
+                  ),
+            foregroundDecoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: !on && (s.hovered || s.pressed)
+                    ? kLine
+                    : const Color(0x00000000),
+                width: 1.5,
+                strokeAlign: BorderSide.strokeAlignInside,
+              ),
             ),
-          ),
-          child: DefaultTextStyle.merge(
-            style: TextStyle(color: ink, shadows: on ? kDarkInk : kHalo),
-            child: Row(
-              children: [
-                r.picture(box.u * 2.5),
-                SizedBox(width: box.u * .875),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Balanced(
-                        child: Text(
-                          whole(r.title),
-                          style: look.body(
-                            box.u,
-                            weight: look.wBold,
-                            height: 1.25,
-                            spacing: -.01,
-                            color: ink,
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: ink, shadows: on ? kDarkInk : kHalo),
+              child: Row(
+                children: [
+                  r.picture(box.u * 2.5),
+                  SizedBox(width: box.u * .875),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Balanced(
+                          child: Text(
+                            whole(r.title),
+                            style: look.body(
+                              box.u,
+                              weight: look.wBold,
+                              height: 1.25,
+                              spacing: -.01,
+                              color: ink,
+                            ),
                           ),
                         ),
-                      ),
-                      if (r.sub.isNotEmpty)
-                        Text(
-                          r.sub,
-                          style: look.body(sub, height: 1.35, color: ink2),
-                        ),
-                    ],
-                  ),
-                ),
-                if (meta != null) ...[
-                  SizedBox(width: box.u * .875),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: box.width * .34),
-                    child: DefaultTextStyle.merge(
-                      style: look.body(sub, height: 1.35, color: ink2),
-                      child: meta,
+                        if (r.sub.isNotEmpty)
+                          Text(
+                            r.sub,
+                            style: look.body(sub, height: 1.35, color: ink2),
+                          ),
+                      ],
                     ),
                   ),
+                  if (meta != null) ...[
+                    SizedBox(width: box.u * .875),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: box.width * .34),
+                      child: DefaultTextStyle.merge(
+                        style: look.body(sub, height: 1.35, color: ink2),
+                        child: meta,
+                      ),
+                    ),
+                  ],
+                  if (!wide) ...[
+                    SizedBox(width: box.u * .875),
+                    SiteIcon('next', size: box.u * 1.1, opacity: .5),
+                  ],
                 ],
-                if (!wide) ...[
-                  SizedBox(width: box.u * .875),
-                  SiteIcon('next', size: box.u * 1.1, opacity: .5),
-                ],
-              ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

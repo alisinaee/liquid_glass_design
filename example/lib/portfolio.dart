@@ -8,12 +8,15 @@ library;
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import 'lanes/lanes_view.dart';
+import 'site/browser_back_stub.dart'
+    if (dart.library.js_interop) 'site/browser_back_web.dart';
 import 'site/content.dart';
 import 'site/glass_box.dart';
 import 'site/look.dart';
@@ -82,6 +85,17 @@ class _PortfolioAppState extends State<PortfolioApp> {
   void initState() {
     super.initState();
     _site.addListener(_turn);
+    // Phones that share their tilt without asking move the light like real
+    // glass would.
+    browserTilt((double gamma) {
+      if (mounted) _turned(clampDouble(gamma / 50, -0.7, 0.7));
+    });
+  }
+
+  /// The light turns by up to about 50 degrees, and the rows lean with it.
+  void _turned(double turned) {
+    _lanes.tilt(turned);
+    _light.lean = turned * _look('follow', 60) / 100 * 1.4;
   }
 
   @override
@@ -91,7 +105,7 @@ class _PortfolioAppState extends State<PortfolioApp> {
     super.dispose();
   }
 
-  // The light turns by up to about 50 degrees towards the pointer.
+  // The light turns towards the pointer.
   void _lean(PointerEvent e) => _light.lean =
       (e.position.dx / MediaQuery.sizeOf(context).width - 0.5) *
       _look('follow', 60) /
@@ -150,6 +164,7 @@ class _PortfolioAppState extends State<PortfolioApp> {
                   controller: _site,
                   content: widget.content,
                   onPoint: _lanes.point,
+                  laneAt: _lanes.menuIndexAt,
                   titles: () => <menu.MenuTitle>[
                     for (final MenuTitle t in _lanes.menuTitles)
                       (

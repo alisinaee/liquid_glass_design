@@ -11,6 +11,7 @@
 - `GlassSegmentedControl` on other glass is drawn as a plain plate.
 - `showGlassSheet` takes a `barrierColor`.
 - `GlassTabBar.minimizeProgress` lets the bar follow a scroll position.
+- Example portfolio: hover, pull, menu, lists, filters, the Simple page and links behave as on the real site; choosing an entry, a filter or a tab now shows it.
 
 ## 0.1.0
 

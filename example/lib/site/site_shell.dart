@@ -1,4 +1,6 @@
 // The site: the rows behind, the boxes of the current place, and the bar.
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -44,32 +46,46 @@ class SiteShell extends StatelessWidget {
       builder: (context, _) {
         final scene = controller.scene;
         final simple = scene == SiteScene.simple;
-        return SiteScope(
-          look: look,
-          content: content,
-          controller: controller,
-          child: DefaultTextStyle(
-            style: look.body(look.rem).copyWith(shadows: kHalo),
-            child: CallbackShortcuts(
-              bindings: {
-                const SingleActivator(LogicalKeyboardKey.escape): () =>
-                    controller.escape(wide: look.wide),
-              },
-              child: Focus(
-                autofocus: true,
-                skipTraversal: true,
-                child: FocusTraversalGroup(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      background,
-                      if (simple)
-                        const SimplePage()
-                      else ...[
+        return Title(
+          title: titleOf(content, scene.name, controller.item),
+          color: const Color(0xFF09090A),
+          child: SiteScope(
+            look: look,
+            content: content,
+            controller: controller,
+            child: DefaultTextStyle(
+              style: look.body(look.rem).copyWith(shadows: kHalo),
+              child: CallbackShortcuts(
+                bindings: {
+                  const SingleActivator(LogicalKeyboardKey.escape): () =>
+                      controller.escape(wide: look.wide),
+                },
+                child: Focus(
+                  autofocus: true,
+                  skipTraversal: true,
+                  child: FocusTraversalGroup(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        background,
+                        // The boxes also leave when the Simple page comes,
+                        // and the bar stays until that page covers it.
                         _Place(scene),
-                        const Dock(),
+                        ExcludeSemantics(
+                          excluding: simple,
+                          child: ExcludeFocus(
+                            excluding: simple,
+                            child: IgnorePointer(
+                              ignoring: simple,
+                              child: const Dock(),
+                            ),
+                          ),
+                        ),
+                        // The rows turn to paper first (0.36 s), then the
+                        // page fades in.
+                        _Sheet(simple),
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -80,6 +96,24 @@ class SiteShell extends StatelessWidget {
     );
   }
 }
+
+/// What leaves can no longer be pressed, read or focused. Those that stay and
+/// those that leave are wrapped alike: a change of the wrapping would build them
+/// anew, and a box that leaves would start to come in again.
+Widget _layered(Widget? current, List<Widget> previous) => Stack(
+  fit: StackFit.expand,
+  children: [
+    for (final c in [...previous, ?current])
+      IgnorePointer(
+        key: c.key,
+        ignoring: c != current,
+        child: ExcludeSemantics(
+          excluding: c != current,
+          child: ExcludeFocus(excluding: c != current, child: c),
+        ),
+      ),
+  ],
+);
 
 /// The boxes of the current place. Those of the place before leave first.
 class _Place extends StatelessWidget {
@@ -99,30 +133,56 @@ class _Place extends StatelessWidget {
     };
     return AnimatedSwitcher(
       duration: Duration.zero,
-      reverseDuration: Duration(milliseconds: calmOf(context) ? 0 : 320),
-      layoutBuilder: (current, previous) => Stack(
-        fit: StackFit.expand,
-        children: [
-          // What leaves can no longer be pressed, read or focused.
-          for (final p in previous)
-            IgnorePointer(
-              child: ExcludeSemantics(child: ExcludeFocus(child: p)),
-            ),
-          if (current != null) current,
-        ],
-      ),
+      reverseDuration: Duration(milliseconds: calmOf(context) ? 0 : 520),
+      layoutBuilder: _layered,
       transitionBuilder: (child, animation) => AnimatedBuilder(
         animation: animation,
         child: child,
         builder: (context, child) {
-          final v = animation.value;
+          // `hide()`: the glass goes by a spring of 2.6 Hz, and gets smaller by
+          // one of 2.3 Hz that swings a little, as `boxIn: zoom` does.
+          final t = (1 - animation.value) * .52;
+          final left = animation.value == 1
+              ? 1.0
+              : clampD(1 - _spring(t, 2.6, 1), 0, 1);
+          final size =
+              1 - .2 * (animation.value == 1 ? 0 : _spring(t, 2.3, .6));
           return Leaving(
-            left: v,
-            child: Transform.scale(scale: 0.8 + 0.2 * v, child: child),
+            left: left,
+            child: Transform.scale(scale: size, child: child),
           );
         },
       ),
       child: KeyedSubtree(key: ValueKey(scene), child: boxes),
+    );
+  }
+
+  static double _spring(double t, double hz, double ratio) {
+    if (t <= 0) return 0;
+    final w = 2 * math.pi * hz;
+    if (ratio >= 1) return 1 - (1 + w * t) * math.exp(-w * t);
+    final wd = w * math.sqrt(1 - ratio * ratio);
+    return 1 -
+        math.exp(-ratio * w * t) *
+            (math.cos(wd * t) + ratio * w / wd * math.sin(wd * t));
+  }
+}
+
+class _Sheet extends StatelessWidget {
+  const _Sheet(this.on);
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) {
+    final calm = calmOf(context);
+    return AnimatedSwitcher(
+      duration: Duration(milliseconds: calm ? 140 : 600),
+      reverseDuration: Duration(milliseconds: calm ? 140 : 200),
+      switchInCurve: calm
+          ? Curves.easeOut
+          : const Interval(.6, 1, curve: Curves.easeOut),
+      layoutBuilder: _layered,
+      child: on ? const SimplePage() : const SizedBox.shrink(),
     );
   }
 }

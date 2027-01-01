@@ -76,9 +76,8 @@ class _HeroBoxState extends State<HeroBox> {
           width: width,
           height: math.min(_height ?? room, room),
           child: BoxArrival(
-            delay: 0.16,
             builder: (presence) => Entrance(
-              delay: 0.4,
+              delay: waitOf(context) + .24,
               child: GlassBox(
                 presence: presence,
                 radius: look.radius,
@@ -187,6 +186,7 @@ class _HeroIn extends StatelessWidget {
       String url,
       TextStyle style, {
       bool balance = true,
+      bool underline = true,
     }) => Tap(
       url: url,
       radius: 6,
@@ -194,7 +194,9 @@ class _HeroIn extends StatelessWidget {
         final t = Text(
           whole(text),
           style: style.copyWith(
-            decoration: s.hovered ? TextDecoration.underline : null,
+            decoration: s.hovered && underline
+                ? TextDecoration.underline
+                : null,
           ),
         );
         return balance ? Balanced(child: t) : t;
@@ -217,7 +219,8 @@ class _HeroIn extends StatelessWidget {
                 1,
                 child: Transform.translate(
                   offset: Offset(1, box.width <= 520 ? 0 : -2),
-                  child: plain(p.name, '/about', h1),
+                  // The name has no line under the pointer.
+                  child: plain(p.name, '/about', h1, underline: false),
                 ),
               ),
               SizedBox(height: roleSize * .55 - (box.width <= 520 ? 2 : 0)),
@@ -251,12 +254,16 @@ class _HeroIn extends StatelessWidget {
             builder: (context, s) => Balanced(
               child: Text(
                 whole(p.intro),
-                style: look.body(
-                  introSize,
-                  weight: look.wBold,
-                  height: 1.35,
-                  spacing: -.015,
-                ),
+                style: look
+                    .body(
+                      introSize,
+                      weight: look.wBold,
+                      height: 1.35,
+                      spacing: -.015,
+                    )
+                    .copyWith(
+                      decoration: s.hovered ? TextDecoration.underline : null,
+                    ),
               ),
             ),
           );

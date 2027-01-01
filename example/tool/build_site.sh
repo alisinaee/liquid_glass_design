@@ -25,6 +25,17 @@ json.dump(fonts, open(p, 'w'))
 PY
 rm -rf build/portfolio/assets/assets/gallery
 
+# On a host with cross-origin isolation the portfolio would draw on a second thread, and Skia's
+# glyph cache there breaks about every other time the large text of About is drawn. One thread,
+# which is also what GitHub Pages gives, does not.
+python3 - <<'PY'
+p = 'build/portfolio/flutter_bootstrap.js'
+s = open(p).read()
+at = s.rindex('_flutter.loader.load({')
+at += len('_flutter.loader.load({')
+open(p, 'w').write(s[:at] + '\n  config: { forceSingleThreadedSkwasm: true },' + s[at:])
+PY
+
 # The portfolio has a title, a description and colours of its own.
 page=build/portfolio/index.html
 sed -e '/gallery only: start/,/gallery only: end/d' \

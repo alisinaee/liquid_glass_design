@@ -1,5 +1,6 @@
 // The published packages. The numbers are those of the content; nothing is
 // asked from pub.dev.
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -10,6 +11,7 @@ import 'icons.dart';
 import 'list.dart';
 import 'look.dart';
 import 'parts.dart';
+import 'pub.dart';
 import 'section.dart';
 import 'skills.dart';
 import 'widgets.dart';
@@ -45,6 +47,17 @@ class PackagesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    for (final p in SiteScope.of(context).content.packages) {
+      if (p.downloads > 0) unawaited(pubNumbers.ask(p.pubName));
+    }
+    // A new answer builds the rows and the open entry again.
+    return ListenableBuilder(
+      listenable: pubNumbers,
+      builder: (context, _) => _section(context),
+    );
+  }
+
+  Widget _section(BuildContext context) {
     final scope = SiteScope.of(context);
     final c = scope.content;
     final controller = scope.controller;
@@ -112,6 +125,9 @@ class PackagesSection extends StatelessWidget {
     );
   }
 
+  /// The number of this moment, or the stored one.
+  static int _downloads(Package x) => pubNumbers.of(x.pubName) ?? x.downloads;
+
   Widget _meta(Package x, BoxCtx box, bool current) {
     final f = box.u * .875 * box.look.n('noteSize', 100) / 100;
     return Column(
@@ -134,7 +150,7 @@ class PackagesSection extends StatelessWidget {
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
-                    '${x.downloads}',
+                    exact(_downloads(x)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -162,7 +178,7 @@ class PackagesSection extends StatelessWidget {
           box,
           url: '$_pub/packages/$pub/score',
           logo: 'pub',
-          value: '${x.downloads}',
+          value: exact(_downloads(x)),
           label: 'last 30 days',
         ),
       if (x.score.isNotEmpty)
@@ -242,26 +258,24 @@ class PackagesSection extends StatelessWidget {
       if (tiles.isNotEmpty)
         Ruled(
           box,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(child: SubHead(box, 'pkg', Tone.orange, 'pub.dev')),
-                  if (pub.isNotEmpty && x.downloads > 0) _live(box),
-                ],
-              ),
-              SizedBox(height: box.u * .6),
-              Columns(
-                count: box.width >= 460
-                    ? Columns.fit(box.inner, box.u * 9.5, 14)
-                    : 2,
-                gapX: 14,
-                gapY: 6,
-                children: tiles,
-              ),
-            ],
-          ),
+          child: LineColumn([
+            Row(
+              children: [
+                Expanded(child: SubHead(box, 'pkg', Tone.orange, 'pub.dev')),
+                // Only a number of this moment is called so.
+                if (pubNumbers.of(pub) != null && x.downloads > 0) _live(box),
+              ],
+            ),
+            SizedBox(height: box.u * .6),
+            Columns(
+              count: box.width >= 460
+                  ? Columns.fit(box.inner, box.u * 9.5, 14)
+                  : 2,
+              gapX: 14,
+              gapY: 6,
+              children: tiles,
+            ),
+          ]),
         ),
       if (x.install.isNotEmpty) _install(box, x.install),
       if (facts.isNotEmpty)

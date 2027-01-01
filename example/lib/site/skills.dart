@@ -184,73 +184,70 @@ class SkillsSection extends StatelessWidget {
     if (uses.isNotEmpty) {
       final large = few && box.width >= 660;
       final f = box.u * (large ? 1.125 : 1);
-      usedIn = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!large) Ruled(box, child: _usedHead(box)) else _usedHead(box),
-          SizedBox(height: f * (large ? .9 : .5)),
-          Columns(
-            count: Columns.fit(
-              box.inner,
-              f * (large ? 16 : 10.5),
-              large ? f * 1.75 : 14,
-            ),
-            gapX: large ? f * 1.75 : 14,
-            gapY: large ? 8 : 4,
-            children: [
-              for (final u in uses)
-                Lit(
-                  url: '/experience/${u.key}',
-                  bleed: EdgeInsets.symmetric(horizontal: box.u * .5),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: f * (large ? 3.75 : 3.25),
-                    ),
-                    child: Row(
-                      children: [
-                        Picture(
-                          u.x.icon,
-                          u.x.name,
-                          size: f * (large ? 2.75 : 2.25),
-                        ),
-                        SizedBox(width: f * .7),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Balanced(
-                                child: Text(
-                                  u.x.name,
-                                  style: look.body(
-                                    f,
-                                    weight: look.wBold,
-                                    height: 1.2,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                '${u.words.take(2).map((w) => w.replaceAll(RegExp(r'\s+with\s.*$'), '')).join(', ')}'
-                                '${u.words.length > 2 ? ' +${u.words.length - 2}' : ''}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+      usedIn = LineColumn([
+        if (!large) Ruled(box, child: _usedHead(box)) else _usedHead(box),
+        SizedBox(height: f * (large ? .9 : .5)),
+        Columns(
+          count: Columns.fit(
+            box.inner,
+            f * (large ? 16 : 10.5),
+            large ? f * 1.75 : 14,
+          ),
+          gapX: large ? f * 1.75 : 14,
+          gapY: large ? 8 : 4,
+          children: [
+            for (final u in uses)
+              Lit(
+                url: '/experience/${u.key}',
+                bleed: EdgeInsets.symmetric(horizontal: box.u * .5),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: f * (large ? 3.75 : 3.25),
+                  ),
+                  child: Row(
+                    children: [
+                      Picture(
+                        u.x.icon,
+                        u.x.name,
+                        size: f * (large ? 2.75 : 2.25),
+                      ),
+                      SizedBox(width: f * .7),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Balanced(
+                              child: Text(
+                                u.x.name,
                                 style: look.body(
-                                  box.u * .8125 * look.n('noteSize', 100) / 100,
-                                  height: 1.35,
-                                  color: kInk2,
+                                  f,
+                                  weight: look.wBold,
+                                  height: 1.2,
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                            Text(
+                              '${u.words.take(2).map((w) => w.replaceAll(RegExp(r'\s+with\s.*$'), '')).join(', ')}'
+                              '${u.words.length > 2 ? ' +${u.words.length - 2}' : ''}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: look.body(
+                                box.u * .8125 * look.n('noteSize', 100) / 100,
+                                height: 1.35,
+                                color: kInk2,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
-            ],
-          ),
-        ],
-      );
+              ),
+          ],
+        ),
+      ]);
     }
 
     return Column(
@@ -265,14 +262,15 @@ class SkillsSection extends StatelessWidget {
           ),
         ),
         SizedBox(height: box.u * 1.375),
-        line(
-          Columns(
-            count: count,
-            gapX: size * (narrow ? 1.25 : 1.75),
-            children: [for (final t in group.items) word(t)],
-          ),
-        ),
-        if (usedIn != null) ...[SizedBox(height: box.u * 1.375), line(usedIn)],
+        Columns(
+          count: count,
+          gapX: size * (narrow ? 1.25 : 1.75),
+          children: [for (final t in group.items) word(t)],
+        ).lined(line),
+        if (usedIn != null) ...[
+          SizedBox(height: box.u * 1.375),
+          numbered(usedIn, line),
+        ],
       ],
     );
   }
