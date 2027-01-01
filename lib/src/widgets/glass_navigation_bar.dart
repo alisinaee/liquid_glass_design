@@ -171,13 +171,7 @@ class _SliverGlassHeaderDelegate extends SliverPersistentHeaderDelegate {
             left: 0,
             right: 0,
             height: minExtent - topInset,
-            child: Row(
-              children: <Widget>[
-                if (leading != null) leading!,
-                const Spacer(),
-                if (trailing != null) trailing!,
-              ],
-            ),
+            child: Row(children: <Widget>[?leading, const Spacer(), ?trailing]),
           ),
           Align(
             alignment: Alignment.lerp(Alignment.bottomLeft, Alignment.center, t)!,

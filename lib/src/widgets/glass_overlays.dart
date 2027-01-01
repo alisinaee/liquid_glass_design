@@ -212,7 +212,7 @@ Future<T?> showGlassSheet<T>({
     barrierLabel: 'Dismiss',
     barrierColor: const Color(0x73000000),
     transitionDuration: const Duration(milliseconds: 240),
-    pageBuilder: (BuildContext dialogContext, _, __) {
+    pageBuilder: (BuildContext dialogContext, _, _) {
       final Widget body = AppleTheme(
         data: theme,
         child: Builder(builder: builder),

@@ -15,7 +15,7 @@ Widget _wrap({required Widget child, AppleThemeData? theme, MediaQueryData? medi
           pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
               PageRouteBuilder<T>(
                 settings: settings,
-                pageBuilder: (BuildContext context, _, __) => builder(context),
+                pageBuilder: (BuildContext context, _, _) => builder(context),
               ),
           home: Center(child: child),
         ),
