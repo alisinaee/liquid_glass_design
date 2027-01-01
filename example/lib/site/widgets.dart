@@ -14,6 +14,8 @@ import 'package:flutter/widgets.dart';
 import 'content.dart';
 import 'icons.dart';
 import 'look.dart';
+import 'motion.dart';
+import 'pull.dart';
 import 'site_controller.dart';
 
 class SiteScope extends InheritedWidget {
@@ -107,6 +109,7 @@ class _TapState extends State<Tap> {
   }
 
   void _press() {
+    if (!Pulled.click) return;
     final tap = widget.onTap;
     if (tap != null) return tap();
     SiteScope.of(context).controller.follow(widget.url ?? '');
@@ -233,14 +236,14 @@ class Lit extends StatelessWidget {
   Widget build(BuildContext context) => Tap(
     url: url,
     radius: radius,
-    builder: (context, s) => CustomPaint(
-      painter: s.hovered || s.pressed
-          ? _Wash(
-              bleed,
-              radius,
-              Color.fromRGBO(255, 255, 255, s.pressed ? 0.16 : 0.11),
-            )
-          : null,
+    builder: (context, s) => TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: s.pressed ? .16 : (s.hovered ? .11 : 0)),
+      duration: Duration(milliseconds: calmOf(context) ? 0 : 200),
+      curve: kEase,
+      builder: (context, alpha, child) => CustomPaint(
+        painter: _Wash(bleed, radius, Color.fromRGBO(255, 255, 255, alpha)),
+        child: child,
+      ),
       child: builder?.call(context, s.hovered) ?? child!,
     ),
   );
@@ -253,13 +256,16 @@ class _Wash extends CustomPainter {
   final Color color;
 
   @override
-  void paint(Canvas canvas, Size size) => canvas.drawRRect(
-    RRect.fromRectAndRadius(
-      bleed.inflateRect(Offset.zero & size),
-      Radius.circular(radius),
-    ),
-    Paint()..color = color,
-  );
+  void paint(Canvas canvas, Size size) {
+    if (color.a == 0) return;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        bleed.inflateRect(Offset.zero & size),
+        Radius.circular(radius),
+      ),
+      Paint()..color = color,
+    );
+  }
 
   @override
   bool shouldRepaint(_Wash old) => old.color != color;
@@ -281,18 +287,21 @@ class Arrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final out = url.startsWith('http');
-    return AnimatedSlide(
-      duration: Duration(milliseconds: calmOf(context) ? 0 : 300),
-      curve: Curves.easeOutBack,
-      offset: !hovered
-          ? Offset.zero
-          : out
-          ? const Offset(.12, -.12)
-          : const Offset(.19, 0),
-      child: SiteIcon(
-        out ? 'out' : 'go',
-        size: size,
-        opacity: hovered ? 1 : opacity,
+    return Eased(
+      hovered,
+      ms: 400,
+      curve: kSpring,
+      builder: (context, t, child) => Transform.translate(
+        offset: out ? Offset(2 * t, -2 * t) : Offset(3 * t, 0),
+        child: child,
+      ),
+      child: Eased(
+        hovered,
+        builder: (context, t, _) => SiteIcon(
+          out ? 'out' : 'go',
+          size: size,
+          opacity: opacity + (1 - opacity) * t,
+        ),
       ),
     );
   }
@@ -785,7 +794,8 @@ class _LinkTextState extends State<LinkText> {
         spans.add(TextSpan(text: whole(text)));
         continue;
       }
-      final tap = TapGestureRecognizer()..onTap = () => controller.follow(url);
+      final tap = TapGestureRecognizer()
+        ..onTap = () => Pulled.click ? controller.follow(url) : null;
       _taps.add(tap);
       spans.add(
         TextSpan(
@@ -879,47 +889,56 @@ class Pill extends StatelessWidget {
       onTap: onTap,
       button: url == null,
       radius: 999,
-      builder: (context, s) {
-        final color = s.hovered ? kBlack : kInk;
-        final style = look.body(
-          f,
-          weight: look.wBold,
-          height: 1.25,
-          color: color,
-        );
-        return Container(
-          constraints: BoxConstraints(
-            minHeight: minHeight ?? math.max(44, f * 2.7),
-          ),
-          padding: EdgeInsets.symmetric(horizontal: padding ?? f * 1.05),
-          foregroundDecoration: BoxDecoration(
-            color: s.hovered ? kWhite : null,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: const Color(0xD9FFFFFF), width: 1.5),
-          ),
-          child: DefaultTextStyle.merge(
-            style: style.copyWith(shadows: s.hovered ? const [] : null),
-            child: Row(
-              mainAxisSize: center ? MainAxisSize.max : MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (lead != null) ...[lead!(f * 1.1), SizedBox(width: f * .4)],
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (out) ...[
-                  SizedBox(width: f * .4),
-                  SiteIcon('out', size: f * 1.1),
-                ],
-              ],
+      builder: (context, s) => Eased(
+        s.hovered,
+        builder: (context, t, _) {
+          // White fills it, and what is on it turns black on the way.
+          final style = look.body(
+            f,
+            weight: look.wBold,
+            height: 1.25,
+            color: Color.lerp(kInk, kBlack, t)!,
+          );
+          return Container(
+            constraints: BoxConstraints(
+              minHeight: minHeight ?? math.max(44, f * 2.7),
             ),
-          ),
-        );
-      },
+            padding: EdgeInsets.symmetric(horizontal: padding ?? f * 1.05),
+            decoration: BoxDecoration(
+              color: kWhite.withValues(alpha: t),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            foregroundDecoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: const Color(0xD9FFFFFF), width: 1.5),
+            ),
+            child: DefaultTextStyle.merge(
+              style: style.copyWith(shadows: s.hovered ? const [] : null),
+              child: Row(
+                mainAxisSize: center ? MainAxisSize.max : MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (lead != null) ...[
+                    lead!(f * 1.1),
+                    SizedBox(width: f * .4),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (out) ...[
+                    SizedBox(width: f * .4),
+                    SiteIcon('out', size: f * 1.1),
+                  ],
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

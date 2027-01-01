@@ -3,6 +3,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
+import 'pull.dart';
+
 /// What all glass on the site has in common.
 class GlassLook extends InheritedWidget {
   const GlassLook({
@@ -62,7 +64,11 @@ class GlassBox extends StatefulWidget {
     this.presence = 1,
     this.bar = false,
     this.side = 1,
+    this.nudge,
   });
+
+  /// A new value gives it a short squeeze.
+  final Object? nudge;
 
   /// A thin piece of its own, and not one of the boxes.
   final bool bar;
@@ -107,7 +113,7 @@ class _GlassBoxState extends State<GlassBox> {
     final soft = ((look?.lane ?? 148) / 148).clamp(0.5, 1.6);
     final left = Leaving.of(context);
     const usual = GlassOpticalSpec.resWebDefault;
-    return GlassSurface(
+    final glass = GlassSurface(
       spec: usual.copyWith(
         blurSigma: usual.blurSigma * soft,
         rimBlurSigma: usual.rimBlurSigma * soft,
@@ -121,7 +127,6 @@ class _GlassBoxState extends State<GlassBox> {
       borderRadius: widget.radius,
       cornerExponent: 5,
       interactive: move,
-      draggable: move,
       hoverShift: move ? widget.shift : 0,
       hoverScale: move ? widget.scale : 0,
       hoverGlow: widget.glow,
@@ -131,6 +136,15 @@ class _GlassBoxState extends State<GlassBox> {
         opacity: left,
         child: KeyedSubtree(key: _child, child: widget.child),
       ),
+    );
+    // Pulling is done here and not by the surface: the bar gives way less
+    // than a box, and a box pushes its neighbours.
+    return Pull(
+      give: widget.bar ? Give.bar : Give.box,
+      flex: look?.stretch ?? 1,
+      radius: widget.radius,
+      nudge: widget.nudge,
+      child: glass,
     );
   }
 }

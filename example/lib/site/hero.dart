@@ -76,9 +76,8 @@ class _HeroBoxState extends State<HeroBox> {
           width: width,
           height: math.min(_height ?? room, room),
           child: BoxArrival(
-            delay: 0.16,
             builder: (presence) => Entrance(
-              delay: 0.4,
+              delay: waitOf(context) + .24,
               child: GlassBox(
                 presence: presence,
                 radius: look.radius,

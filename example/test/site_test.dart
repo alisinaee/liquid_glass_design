@@ -1,12 +1,15 @@
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_example/site/content.dart';
 import 'package:liquid_glass_design_example/site/icons.dart';
+import 'package:liquid_glass_design_example/site/look.dart';
 import 'package:liquid_glass_design_example/site/site_controller.dart';
 import 'package:liquid_glass_design_example/site/site_shell.dart';
+import 'package:liquid_glass_design_example/site/widgets.dart';
 
 void main() {
   late SiteContent content;
@@ -139,5 +142,49 @@ void main() {
     expect(find.text('Copied'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1900));
     expect(find.text('Copy email'), findsOneWidget);
+  });
+
+  testWidgets('a hovered pill turns black on white, icon too', (tester) async {
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic,
+    );
+    final c = SiteController();
+    await show(tester, c, const Size(1440, 900));
+    final pill = find.ancestor(
+      of: find.text('GitHub'),
+      matching: find.byType(Pill),
+    );
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(pill));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 80));
+
+    Color ink(Finder of) =>
+        DefaultTextStyle.of(tester.element(of)).style.color!;
+    final text = find.text('GitHub');
+    expect(
+      ink(text).computeLuminance(),
+      inExclusiveRange(0, 1),
+      reason: 'eased',
+    );
+    await tester.pumpAndSettle();
+    expect(ink(text), kBlack);
+    expect(
+      ink(find.descendant(of: pill, matching: find.byType(SiteLogo))),
+      kBlack,
+    );
+
+    // The white lies below the text and the mark, not over them.
+    final box = tester.widget<Container>(
+      find.descendant(of: pill, matching: find.byType(Container)).first,
+    );
+    expect((box.decoration! as BoxDecoration).color, kWhite);
+    expect((box.foregroundDecoration! as BoxDecoration).color, isNull);
   });
 }

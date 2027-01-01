@@ -104,6 +104,11 @@ class SiteController extends ChangeNotifier {
   int get part => _part;
   int _part = 0;
 
+  /// The last change only took the menu away from a place: its boxes then
+  /// come sooner.
+  bool get fromMenu => _fromMenu;
+  bool _fromMenu = false;
+
   /// The place that leads back from here, if this one was opened by a link.
   SiteRoute? get previous => _history.isEmpty ? null : _history.last;
 
@@ -123,6 +128,7 @@ class SiteController extends ChangeNotifier {
 
   void open(SiteScene scene, {String? item, String only = ''}) {
     final next = SiteRoute(scene, item: item, only: only);
+    _fromMenu = false;
     // The menu is replaced by what is chosen in it.
     if (_route.scene == SiteScene.menu) return _replace(next);
     _push(next);
@@ -164,6 +170,7 @@ class SiteController extends ChangeNotifier {
 
   /// One step back, as the browser would do it.
   void back() {
+    _fromMenu = scene == SiteScene.menu;
     if (_history.isNotEmpty && browserBack()) return;
     _replaceBack(
       _history.isEmpty
@@ -224,6 +231,7 @@ class SiteController extends ChangeNotifier {
     final next = SiteRoute.parse(uri);
     step = HistoryStep.replace;
     if (next == _route) return;
+    _fromMenu = scene == SiteScene.menu;
     if (_history.isNotEmpty && _history.last.uri == next.uri) {
       _history.removeLast();
     } else if (_route.scene != SiteScene.menu || next.uri != _route.uri) {
