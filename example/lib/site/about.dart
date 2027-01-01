@@ -136,7 +136,7 @@ class AboutSection extends StatelessWidget {
       for (final f in c.about.facts)
         Fact(f.label, f.value, factLink(f.label, f.value)),
     ];
-    final prose = look.body(box.u * 1.0625, weight: look.wMid, spacing: -.0012);
+    final prose = look.body(box.u * 1.0625, weight: look.wMid);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -150,16 +150,16 @@ class AboutSection extends StatelessWidget {
         ),
         line(
           Measure(
-            prose.fontSize! * .52 * 66,
+            ch(prose, 66),
             child: Paragraphs(
               c.about.summary,
               style: prose,
               links: LinkedText(c.links.names),
-              gap: look.wide ? .9 : .77,
             ),
           ),
         ),
-        if (facts.isNotEmpty) line(ruled(Facts(box, facts, columns: 2))),
+        if (facts.isNotEmpty)
+          line(ruled(Facts(box, facts, columns: 2, balance: !look.wide))),
         if (stores.isNotEmpty)
           line(ruled(Stores(box, stores, total, level: 3))),
       ],

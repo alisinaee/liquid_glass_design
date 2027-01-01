@@ -284,7 +284,7 @@ class PackagesSection extends StatelessWidget {
           box,
           padding: 1.375,
           child: Measure(
-            prose.fontSize! * .52 * 80,
+            ch(prose, 80),
             child: Paragraphs(x.summary, style: prose, links: links),
           ),
         ),

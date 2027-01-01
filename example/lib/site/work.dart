@@ -265,7 +265,7 @@ class WorkSection extends StatelessWidget {
       box,
       padding: 1.45,
       child: Measure(
-        style.fontSize! * .52 * (wide ? 80 : 66),
+        ch(style, wide ? 80 : 66),
         child: Paragraphs(x.summary, style: style, links: links),
       ),
     );

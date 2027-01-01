@@ -181,10 +181,161 @@ class Paragraphs extends StatelessWidget {
           if (i > 0) SizedBox(height: style.fontSize! * gap),
           links == null
               ? Text(whole(p.trim()), style: style)
-              : LinkText(links!.split(p.trim()), style: style),
+              : Pretty(
+                  links!.split(p.trim()),
+                  style: style,
+                  builder: (parts) => LinkText(parts, style: style),
+                ),
         ],
       ],
     );
+  }
+}
+
+final Map<TextStyle, double> _zeros = <TextStyle, double>{};
+
+/// How wide [count] zeros are, which is what `66ch` means in CSS.
+double ch(TextStyle style, double count) =>
+    count *
+    (_zeros[style] ??= (TextPainter(
+      text: TextSpan(text: '0', style: style.copyWith(letterSpacing: 0)),
+      textDirection: TextDirection.ltr,
+    )..layout()).width);
+
+/// A paragraph as a browser lays it out. With `text-wrap: pretty` the lines above a short last line
+/// give it some words, and lines are as high as they are set, where Flutter rounds to whole pixels.
+class Pretty extends StatelessWidget {
+  const Pretty(
+    this.parts, {
+    super.key,
+    required this.style,
+    required this.builder,
+  });
+
+  /// Texts that follow each other, and where each one leads.
+  final List<(String, String)> parts;
+  final TextStyle style;
+
+  /// Builds one line.
+  final Widget Function(List<(String, String)> parts) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+    final String text = parts.map((p) => p.$1).join();
+    final double high = scaler.scale(style.fontSize!) * style.height!;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final List<int> starts = _starts(text, box.maxWidth, scaler);
+        final int count = starts.length;
+        double top(int line) =>
+            line == count ? count * high : (line * high).roundToDouble();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (int i = 0; i < count; i++)
+              SizedBox(
+                height: top(i + 1) - top(i),
+                child: OverflowBox(
+                  alignment: AlignmentDirectional.topStart,
+                  maxHeight: double.infinity,
+                  child: builder(
+                    _line(
+                      starts[i],
+                      i + 1 < count ? starts[i + 1] : text.length,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  List<(String, String)> _line(int from, int to) {
+    final List<(String, String)> out = [];
+    int at = 0;
+    for (final (String text, String url) in parts) {
+      final int a = math.max(from - at, 0);
+      final int b = math.min(to - at, text.length);
+      if (a < b) out.add((text.substring(a, b), url));
+      at += text.length;
+    }
+    if (out.isNotEmpty) out.last = (out.last.$1.trimRight(), out.last.$2);
+    return out;
+  }
+
+  TextPainter _lay(
+    String text,
+    TextScaler scaler, [
+    double width = double.infinity,
+  ]) => TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.ltr,
+    textScaler: scaler,
+  )..layout(maxWidth: width);
+
+  /// Where each line starts.
+  List<int> _starts(String text, double width, TextScaler scaler) {
+    final TextPainter usual = _lay(text, scaler, width);
+    final List<LineMetrics> lines = usual.computeLineMetrics();
+    final List<int> starts = [
+      for (final LineMetrics line in lines)
+        usual
+            .getPositionForOffset(Offset(0, line.baseline - line.ascent / 2))
+            .offset,
+    ];
+    if (!width.isFinite || lines.length < 2 || lines.last.width >= width / 3) {
+      return starts;
+    }
+    // Only the last four lines move.
+    final int count = math.min(4, lines.length);
+    final int start = starts[lines.length - count];
+    final String tail = text.substring(start);
+    final TextPainter row = _lay(tail, scaler);
+    final List<int> spaces = [
+      for (int i = 1; i < tail.length; i++)
+        if (tail.codeUnitAt(i) == 0x20) i,
+    ];
+    if (spaces.length < 2) return starts;
+    final Map<int, double> at = {
+      for (final int i in [
+        0,
+        ...spaces,
+        ...spaces.map((i) => i + 1),
+        tail.length,
+      ])
+        i: row.getOffsetForCaret(TextPosition(offset: i), Rect.zero).dx,
+    };
+    // The most even lines win. What is left over in the last one does not count, but it gets more
+    // than one word.
+    (double, List<int>)? best(int from, int left) {
+      if (left == 1) {
+        final bool fits = at[tail.length]! - at[from]! <= width;
+        return fits && spaces.last > from ? (0, const []) : null;
+      }
+      (double, List<int>)? found;
+      for (final int end in spaces) {
+        if (end <= from) continue;
+        final double rest = width - (at[end]! - at[from]!);
+        if (rest < 0) break;
+        final (double, List<int>)? next = best(end + 1, left - 1);
+        if (next == null) continue;
+        final double score = rest * rest + next.$1;
+        if (found == null || score < found.$1) {
+          found = (score, [start + end, ...next.$2]);
+        }
+      }
+      return found;
+    }
+
+    final List<int>? ends = best(0, count)?.$2;
+    if (ends == null) return starts;
+    return [
+      ...starts.take(lines.length - count + 1),
+      for (final int end in ends) end + 1,
+    ];
   }
 }
 
@@ -206,7 +357,16 @@ class Measure extends StatelessWidget {
 
 /// A name, a value, and where it leads.
 class Facts extends StatelessWidget {
-  const Facts(this.box, this.rows, {super.key, required this.columns});
+  const Facts(
+    this.box,
+    this.rows, {
+    super.key,
+    required this.columns,
+    this.balance = true,
+  });
+
+  /// Whether the lines of a value get about the same length.
+  final bool balance;
   final BoxCtx box;
   final List<Fact> rows;
   final int columns;
@@ -248,6 +408,7 @@ class Facts extends StatelessWidget {
                 ),
                 SizedBox(height: box.u * .12),
                 Balanced(
+                  on: balance,
                   child: Text(
                     whole(r.value),
                     style: look
