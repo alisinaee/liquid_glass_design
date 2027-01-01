@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Example catalog: a Music player, a Control centre and a Maps app under Examples.
+- Example catalog: Music player, Control centre, Maps and Photos apps under Examples.
 - `GlassPressable` and `GlassPlate` are public: a button and a pane that stay plain where they lie on other glass.
 - `GlassSegmentedControl` on other glass is drawn as a plain plate.
 - `showGlassSheet` takes a `barrierColor`.

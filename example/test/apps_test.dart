@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 import 'package:liquid_glass_design_example/gallery/app.dart';
+import 'package:liquid_glass_design_example/gallery/apps/pictures.dart';
 import 'package:liquid_glass_design_example/gallery/backgrounds/backgrounds.dart';
 import 'package:liquid_glass_design_example/gallery/controls/code_block.dart';
 
@@ -140,6 +141,44 @@ void main() {
       await pass(tester, 12);
       expect(find.textContaining(' min · '), findsNothing);
       expect(find.text('Nearby'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await leave(tester);
+      semantics.dispose();
+    });
+
+    testWidgets('photos: open, swipe, pull down and select $at', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await open(tester, '/examples/photos', size);
+      final Finder first = find.bySemanticsLabel(RegExp(r'^Open .* 1$'));
+      await tester.tap(first);
+      await pass(tester, 12);
+      expect(find.text('Done'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await pass(tester, 12);
+      final Finder second = find.bySemanticsLabel(RegExp(r' 2$'));
+      expect(second, findsWidgets);
+      // Pulled down, it goes back into its tile.
+      await tester.drag(
+        find.byWidgetPredicate(
+          (Widget w) =>
+              w is CustomPaint &&
+              w.painter is PicturePainter &&
+              (w.painter! as PicturePainter).index == 1,
+        ),
+        const Offset(0, 300),
+      );
+      await pass(tester, 12);
+      expect(find.text('Done'), findsNothing);
+      await tester.tap(find.text('Select'));
+      await pass(tester);
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^Select .* 1$')));
+      await pass(tester);
+      expect(find.text('1 selected'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Remove the selected'));
+      await pass(tester, 12);
+      expect(find.bySemanticsLabel(RegExp(r'^Open .* 1$')), findsNothing);
       expect(tester.takeException(), isNull);
       await leave(tester);
       semantics.dispose();

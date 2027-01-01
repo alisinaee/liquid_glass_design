@@ -2,6 +2,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import '../design/tokens.dart';
 import 'art.dart';
 import 'city.dart';
+import 'pictures.dart';
 
 /// Gives [builder] a time that runs while [moving] and on the screen.
 class Living extends StatefulWidget {
@@ -133,4 +135,36 @@ class CityPreview extends CustomPainter {
 
   @override
   bool shouldRepaint(CityPreview old) => false;
+}
+
+/// The ground of the photos card: pictures that drift up.
+class PhotosPreview extends CustomPainter {
+  PhotosPreview(this.time) : super(repaint: time);
+
+  final ValueListenable<double> time;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double cell = (size.width - 2) / 2;
+    final double step = cell + 2;
+    final double moved = time.value * 12;
+    final int first = (moved / step).floor();
+    final Paint paint = Paint()..filterQuality = FilterQuality.medium;
+    for (int row = 0; row * step - moved % step < size.height; row++) {
+      for (int x = 0; x < 2; x++) {
+        final ui.Image image = thumbnail(
+          ((first + row) * 2 + x) % pictureCount,
+        );
+        canvas.drawImageRect(
+          image,
+          Rect.fromLTWH(0, 0, image.width * 1.0, image.height * 1.0),
+          Rect.fromLTWH(x * step, row * step - moved % step, cell, cell),
+          paint,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(PhotosPreview old) => false;
 }

@@ -182,6 +182,13 @@ class MapStyle {
   final Color label;
 }
 
+// The streets go on past the edges, so that no view has an end in it.
+List<double> _beyond(List<double> streets) => <double>[
+  for (int k = 7; k > 0; k--) streets.first - k * 120,
+  ...streets,
+  for (int k = 1; k < 9; k++) streets.last + k * 120,
+];
+
 final Map<bool, ui.Picture> _pictures = <bool, ui.Picture>{};
 
 // All of the city once, as vectors: it is only moved and scaled afterwards.
@@ -191,23 +198,26 @@ ui.Picture _city(MapStyle s) => _pictures.putIfAbsent(s.light, () {
   final math.Random r = math.Random(5);
   final double w = citySize.width;
   final double h = citySize.height;
+  final List<double> xs = _beyond(streetsX);
+  final List<double> ys = _beyond(streetsY);
   canvas.drawRect(
     const Rect.fromLTWH(-900, -900, 3400, 3600),
     Paint()..color = s.land,
   );
-  final Paint block = Paint()..color = s.block;
-  for (int i = 0; i + 1 < streetsX.length; i++) {
-    for (int j = 0; j + 1 < streetsY.length; j++) {
+  // One path for all houses and one for all parks: one draw each, however many.
+  final Path houses = Path();
+  final Path parks = Path();
+  for (int i = 0; i + 1 < xs.length; i++) {
+    for (int j = 0; j + 1 < ys.length; j++) {
       final Rect cell = Rect.fromLTRB(
-        streetsX[i],
-        streetsY[j],
-        streetsX[i + 1],
-        streetsY[j + 1],
+        xs[i],
+        ys[j],
+        xs[i + 1],
+        ys[j + 1],
       ).deflate(13);
       if (r.nextInt(9) == 0) {
-        canvas.drawRRect(
+        parks.addRRect(
           RRect.fromRectAndRadius(cell, const Radius.circular(14)),
-          Paint()..color = s.park,
         );
         continue;
       }
@@ -220,13 +230,13 @@ ui.Picture _city(MapStyle s) => _pictures.putIfAbsent(s.light, () {
         Rect.fromLTRB(cell.left, cy + 3, cx - 3, cell.bottom),
         Rect.fromLTRB(cx + 3, cy + 3, cell.right, cell.bottom),
       ]) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(house, const Radius.circular(5)),
-          block,
-        );
+        houses.addRect(house);
       }
     }
   }
+  canvas
+    ..drawPath(houses, Paint()..color = s.block)
+    ..drawPath(parks, Paint()..color = s.park);
   final Path river = Path()
     ..moveTo(-900, h * 0.62)
     ..cubicTo(w * 0.2, h * 0.5, w * 0.35, h * 0.72, w * 0.62, h * 0.5)
@@ -245,19 +255,20 @@ ui.Picture _city(MapStyle s) => _pictures.putIfAbsent(s.light, () {
     ..color = c;
   final Path small = Path();
   final Path big = Path();
-  for (int i = 0; i < streetsX.length; i++) {
-    (i % 4 == 1 ? big : small)
-      ..moveTo(streetsX[i], -200)
-      ..lineTo(streetsX[i], h + 200);
+  // The avenues are counted from the first street of the middle, which is the seventh.
+  for (int i = 0; i < xs.length; i++) {
+    ((i - 7) % 4 == 1 ? big : small)
+      ..moveTo(xs[i], -900)
+      ..lineTo(xs[i], h + 1000);
   }
-  for (int j = 0; j < streetsY.length; j++) {
-    (j % 5 == 3 ? big : small)
-      ..moveTo(-200, streetsY[j])
-      ..lineTo(w + 200, streetsY[j]);
+  for (int j = 0; j < ys.length; j++) {
+    ((j - 7) % 5 == 3 ? big : small)
+      ..moveTo(-900, ys[j])
+      ..lineTo(w + 1000, ys[j]);
   }
   big
-    ..moveTo(-200, h * 0.2)
-    ..quadraticBezierTo(w * 0.5, h * 0.45, w + 200, h * 0.95);
+    ..moveTo(-900, -h * 0.05)
+    ..quadraticBezierTo(w * 0.35, h * 0.5, w + 1000, h * 1.35);
   canvas
     ..drawPath(small, line(s.edge, 15))
     ..drawPath(big, line(s.edge, 26))

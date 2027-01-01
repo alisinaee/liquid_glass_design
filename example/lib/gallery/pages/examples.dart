@@ -9,6 +9,7 @@ import '../apps/control_centre.dart';
 import '../apps/frame.dart';
 import '../apps/music.dart';
 import '../apps/maps.dart';
+import '../apps/photos.dart';
 import '../apps/previews.dart';
 import '../apps/shared.dart';
 import '../backgrounds/backgrounds.dart';
@@ -59,6 +60,9 @@ CustomPainter _controlsPreview(ValueListenable<double> time) =>
     BandsPainter(time: time);
 Widget _maps(BuildContext context) => const MapsApp();
 CustomPainter _mapsPreview(ValueListenable<double> time) => CityPreview(time);
+Widget _photos(BuildContext context) => const PhotosApp();
+CustomPainter _photosPreview(ValueListenable<double> time) =>
+    PhotosPreview(time);
 
 const List<ExampleApp> exampleApps = <ExampleApp>[
   ExampleApp(
@@ -155,6 +159,30 @@ GlassScene(
     'A toolbar that adapts to what scrolls under it.',
     Icons.photo_rounded,
     'mercury',
+    about:
+        'A grid of pictures drawn by code. The toolbar turns light or dark with '
+        'what scrolls under it. A picture grows out of its tile, is swiped and '
+        'pulled down again, and for a selection the toolbar flows apart.',
+    build: _photos,
+    preview: _photosPreview,
+    uses: <String>['merge', 'surface', 'button', 'scene', 'springs'],
+    code: '''
+// Under light pictures the glass turns light, and its ink dark.
+final GlassOpticalSpec spec = AppleTheme.of(context).glass.copyWith(
+  tint: light ? 0.62 : -0.52,
+);
+
+// For a selection one pane flows apart into three drops.
+GlassMerge(
+  spacing: 18,
+  spec: spec,
+  child: Row(
+    children: [
+      for (final (id, actions) in drops)
+        GlassSurface(glassId: id, borderRadius: 999, child: actions),
+    ],
+  ),
+)''',
   ),
 ];
 

@@ -15,7 +15,7 @@ import '../design/tokens.dart' hide Type;
 import 'city.dart';
 import 'shared.dart';
 
-const double _minScale = 0.45;
+const double _minScale = 0.55;
 const double _maxScale = 3;
 const double _peek = 132;
 
@@ -211,16 +211,19 @@ class _MapsAppState extends State<MapsApp> with TickerProviderStateMixin {
     for (final Offset p in way) {
       box = box.expandToInclude(Rect.fromCircle(center: p, radius: 1));
     }
-    // All of the route between the search bar and the sheet.
-    final double room = _size.height - _half - 130;
+    // All of the route between the search bar and the capsule above the sheet.
+    final double top = MediaQuery.paddingOf(context).top + 100;
+    final double bottom = _size.height - _half - 100;
     final double scale = math
         .min(
-          (_size.width - 110) / math.max(box.width, 1),
-          math.max(room, 100) / math.max(box.height, 1),
+          (_size.width - 140) / math.max(box.width, 1),
+          math.max(bottom - top, 100) / math.max(box.height, 1),
         )
         .clamp(_minScale, 1.5);
     _fly(
-      center: box.center + Offset(0, (_half - 100) / 2 / scale),
+      center:
+          box.center +
+          Offset(0, (_size.height / 2 - (top + bottom) / 2) / scale),
       scale: scale,
     );
     _rest(1);
@@ -304,6 +307,7 @@ class _MapsAppState extends State<MapsApp> with TickerProviderStateMixin {
             final EdgeInsets pad = MediaQuery.paddingOf(context);
             final bool back = AppHost.backOf(context) != null;
             final double top = pad.top + 8;
+            final MediaQueryData media = MediaQuery.of(context);
             return GlassScene(
               background: Semantics(
                 container: true,
@@ -313,23 +317,34 @@ class _MapsAppState extends State<MapsApp> with TickerProviderStateMixin {
                 onTap: _node.requestFocus,
                 child: Listener(
                   onPointerSignal: _signal,
-                  child: GestureDetector(
-                    onScaleStart: _grab,
-                    onScaleUpdate: _move,
-                    onScaleEnd: _fling,
-                    onDoubleTapDown: (TapDownDetails d) => _fly(
-                      scale: math.exp(_toZoom) * 1.7,
-                      around: d.localPosition,
+                  // A smaller slop, so that a finger that moves the map is not taken
+                  // by a page that scrolls around it.
+                  child: MediaQuery(
+                    data: media.copyWith(
+                      gestureSettings: const DeviceGestureSettings(
+                        touchSlop: 8,
+                      ),
                     ),
-                    child: RepaintBoundary(
-                      child: CustomPaint(
-                        size: Size.infinite,
-                        painter: CityPainter(
-                          camera: _camera,
-                          style: style,
-                          route: _place == null ? null : routeTo(_place!),
-                          drawn: _drawn,
-                          selected: _place,
+                    child: Builder(
+                      builder: (BuildContext context) => GestureDetector(
+                        onScaleStart: _grab,
+                        onScaleUpdate: _move,
+                        onScaleEnd: _fling,
+                        onDoubleTapDown: (TapDownDetails d) => _fly(
+                          scale: math.exp(_toZoom) * 1.7,
+                          around: d.localPosition,
+                        ),
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            size: Size.infinite,
+                            painter: CityPainter(
+                              camera: _camera,
+                              style: style,
+                              route: _place == null ? null : routeTo(_place!),
+                              drawn: _drawn,
+                              selected: _place,
+                            ),
+                          ),
                         ),
                       ),
                     ),
