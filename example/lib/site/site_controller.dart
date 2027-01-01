@@ -82,8 +82,14 @@ class SiteController extends ChangeNotifier {
     : _route = initial ?? const SiteRoute(SiteScene.home),
       launch = launch ?? _launch;
 
-  static Future<bool> _launch(Uri uri) =>
-      launchUrl(uri, mode: LaunchMode.externalApplication);
+  // A mail or a call is started in this tab, as a plain link does.
+  static Future<bool> _launch(Uri uri) => launchUrl(
+    uri,
+    mode: LaunchMode.externalApplication,
+    webOnlyWindowName: uri.scheme == 'mailto' || uri.scheme == 'tel'
+        ? '_self'
+        : null,
+  );
 
   /// Opens a link that leads away from the site.
   final Future<bool> Function(Uri) launch;
