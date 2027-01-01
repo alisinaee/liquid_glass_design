@@ -226,13 +226,13 @@ class _SpringState extends State<_Spring> with SingleTickerProviderStateMixin {
   }
 
   Offset _clamp(Offset o) => Offset(
-    o.dx.clamp(-_room.width / 2 + 40, _room.width / 2 - 40),
-    o.dy.clamp(-_room.height / 2 + 40, _room.height / 2 - 40),
+    o.dx.clamp(-_room.width / 2 + 60, _room.width / 2 - 60),
+    o.dy.clamp(-_room.height / 2 + 60, _room.height / 2 - 60),
   );
 
   /// Throws it from the middle with the speed of the control.
   void _throw() {
-    _at.value = const Offset(-110, 0);
+    _at.value = const Offset(-104, 0);
     _go(Offset.zero, Offset(widget.v.number('velocity') * 220, 0));
   }
 
@@ -299,8 +299,8 @@ class _SpringState extends State<_Spring> with SingleTickerProviderStateMixin {
             valueListenable: _at,
             builder: (BuildContext context, Offset at, Widget? puck) =>
                 Positioned(
-                  left: _room.width / 2 + at.dx - 48,
-                  top: _room.height / 2 + at.dy - 48,
+                  left: _room.width / 2 + at.dx - 60,
+                  top: _room.height / 2 + at.dy - 60,
                   child: puck!,
                 ),
             child: Grab(
@@ -311,12 +311,12 @@ class _SpringState extends State<_Spring> with SingleTickerProviderStateMixin {
               onEnd: (Offset velocity) => _go(Offset.zero, velocity / 2),
               child: GlassSurface(
                 spec: GlassOpticalSpec.iosClear,
-                borderRadius: 48,
+                borderRadius: 60,
                 cornerExponent: 2,
                 onPressed: _throw,
                 semanticsLabel: 'Glass on a spring',
                 child: SizedBox.square(
-                  dimension: 96,
+                  dimension: 120,
                   child: Icon(
                     Icons.open_with_rounded,
                     size: 30,
