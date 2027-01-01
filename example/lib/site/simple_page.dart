@@ -325,7 +325,7 @@ class _SimplePageState extends State<SimplePage> {
       ),
     );
     Widget lead(String text) => Padding(
-      padding: EdgeInsets.only(bottom: _f * 1.2),
+      padding: EdgeInsets.only(bottom: _f * 1.2 + 2),
       child: Balanced(
         child: Text(whole(text), style: _head(_f * 1.5, height: 1.3)),
       ),

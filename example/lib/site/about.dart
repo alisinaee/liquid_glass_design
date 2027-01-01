@@ -121,7 +121,7 @@ class AboutSection extends StatelessWidget {
             .toList();
 
     Widget ruled(Widget child) => Padding(
-      padding: EdgeInsets.only(top: box.u * 1.5),
+      padding: EdgeInsets.only(top: box.u * 1.5 + (look.wide ? 0 : 1)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
