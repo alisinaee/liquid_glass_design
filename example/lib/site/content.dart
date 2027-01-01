@@ -54,7 +54,10 @@ class Profile {
       intro = _s(v['intro']),
       skills = _strings(v['skills']),
       status = _s(v['status']),
-      resume = _s(v['resume']);
+      // The site makes its PDF from the content, and offers that one.
+      resume = _s(v['resume']).isEmpty
+          ? ''
+          : 'https://alisinaee.github.io/Ali-Sinaee-Resume.pdf';
   final String photo, name, role, role2, phone, place, intro, status, resume;
   final List<String> skills;
 }

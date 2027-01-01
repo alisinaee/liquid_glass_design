@@ -1,5 +1,6 @@
 // The bar at the top: one piece of glass with all buttons, and a light spot
 // that slides under them.
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'glass_box.dart';
 import 'icons.dart';
 import 'look.dart';
+import 'motion.dart';
 import 'site_controller.dart';
 import 'widgets.dart';
 
@@ -29,6 +31,11 @@ class _DockState extends State<Dock> {
   Rect? _spot;
   int? _over;
   Size? _size;
+
+  /// Whether the light drop was seen: without a place to come from it only
+  /// fades in.
+  bool _lit = false;
+  double? _down;
   bool _menu = false;
 
   void _measure(int? at) {
@@ -65,12 +72,14 @@ class _DockState extends State<Dock> {
         ? 1
         : null;
     final at = _over ?? current;
+    final slides = _lit;
+    _lit = at != null && _spot != null;
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure(at));
 
     Widget item(
       int i,
       String label, {
-      required Widget lead,
+      required Widget Function(bool pressed) lead,
       VoidCallback? onTap,
       String? url,
       bool hideWord = false,
@@ -100,7 +109,7 @@ class _DockState extends State<Dock> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              lead,
+              lead(s.pressed),
               if (!hide) ...[
                 SizedBox(width: dockFont * (look.small ? .36 : .5)),
                 Text(words ?? label),
@@ -111,8 +120,8 @@ class _DockState extends State<Dock> {
       );
     }
 
-    Widget icon(String name) =>
-        SiteIcon(name, size: dockFont * 1.25, shadow: paper == null);
+    Widget Function(bool) icon(String name) =>
+        (_) => SiteIcon(name, size: dockFont * 1.25, shadow: paper == null);
 
     final open = simple ? _menu : c.scene == SiteScene.menu;
     final items = [
@@ -126,29 +135,47 @@ class _DockState extends State<Dock> {
       item(
         1,
         open ? 'Close' : 'Menu',
-        lead: AnimatedRotation(
+        lead: (pressed) => AnimatedRotation(
           turns: open ? .25 : 0,
-          duration: Duration(milliseconds: calmOf(context) ? 0 : 450),
-          curve: Curves.easeOutBack,
-          child: icon('menu'),
+          duration: Duration(milliseconds: calmOf(context) ? 0 : 550),
+          curve: kSpring,
+          child: icon('menu')(pressed),
         ),
         expanded: open,
         onTap: simple ? () => setState(() => _menu = !_menu) : c.toggleMenu,
       ),
-      item(
-        2,
-        'Simple',
-        lead: _Switch(
-          on: simple,
-          font: dockFont,
-          ink: ink,
-          flip: paper?.back ?? kBlack,
-          angle: look.n('angle', -28),
+      // A finger or the mouse that slides the knob switches it too.
+      Listener(
+        onPointerDown: (e) => _down = e.position.dx,
+        onPointerUp: (e) {
+          final way = e.position.dx - (_down ?? e.position.dx);
+          _down = null;
+          if (way.abs() < 10 || way.abs() > 64 || (way > 0) == simple) return;
+          // Below this the release is a click too, which switches it itself.
+          if (way.abs() >= 18) c.toggleSimple();
+        },
+        child: item(
+          2,
+          'Simple',
+          lead: (pressed) => _Switch(
+            on: simple,
+            pressed: pressed,
+            font: dockFont,
+            ink: ink,
+            flip: paper?.back ?? kBlack,
+            angle: look.n('angle', -28),
+          ),
+          toggled: simple,
+          onTap: c.toggleSimple,
         ),
-        toggled: simple,
-        onTap: c.toggleSimple,
       ),
-      item(3, 'PDF', lead: icon('save'), url: scope.content.profile.resume),
+      item(
+        3,
+        'PDF',
+        lead: icon('save'),
+        url: scope.content.profile.resume,
+        onTap: () => c.save(scope.content.profile.resume),
+      ),
     ];
 
     final style = look.body(
@@ -173,14 +200,17 @@ class _DockState extends State<Dock> {
             children: [
               if (_spot != null)
                 AnimatedPositioned(
-                  duration: Duration(milliseconds: calmOf(context) ? 0 : 500),
-                  curve: Curves.easeOutBack,
+                  duration: Duration(
+                    milliseconds: calmOf(context) || !slides ? 0 : 600,
+                  ),
+                  curve: kSpring,
                   left: _spot!.left,
                   top: _spot!.top,
                   width: _spot!.width,
                   height: _spot!.height,
                   child: AnimatedOpacity(
                     duration: const Duration(milliseconds: 250),
+                    curve: kEase,
                     opacity: at == null ? 0 : 1,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -361,24 +391,36 @@ class _DockState extends State<Dock> {
   }
 }
 
-/// The switch of the simple mode: a drop that fills it when it is on.
+/// The switch of the simple mode: a drop that fills it when it is on. The
+/// front of the knob runs ahead and its back follows, so it stretches.
 class _Switch extends StatelessWidget {
   const _Switch({
     required this.on,
+    required this.pressed,
     required this.font,
     required this.ink,
     required this.flip,
     required this.angle,
   });
-  final bool on;
+  final bool on, pressed;
   final double font, angle;
   final Color ink, flip;
+
+  static const _out = Cubic(0.3, 0.7, 0.2, 1);
 
   @override
   Widget build(BuildContext context) {
     final w = font * 3, h = font * 1.62, gap = font * .14;
-    final knob = font * 1.75;
-    final ms = Duration(milliseconds: calmOf(context) ? 0 : 320);
+    final knob = font * 1.75, press = pressed ? font * .32 : 0.0;
+    final rest = w - gap - knob;
+    final calm = calmOf(context);
+    Widget edge(double to, bool fast, Widget Function(double value) build) =>
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: to),
+          duration: Duration(milliseconds: calm ? 0 : (fast ? 240 : 460)),
+          curve: fast ? _out : kSlide,
+          builder: (context, v, _) => build(v),
+        );
     return ExcludeSemantics(
       child: ClipRRect(
         borderRadius: BorderRadius.circular(h / 2),
@@ -392,39 +434,61 @@ class _Switch extends StatelessWidget {
               Positioned.fill(
                 child: CustomPaint(painter: _Rows(ink, angle, font)),
               ),
-              AnimatedPositioned(
-                duration: ms,
-                curve: const Cubic(0.3, 0.7, 0.2, 1),
-                left: on ? 0 : gap,
-                top: on ? 0 : gap,
-                bottom: on ? 0 : gap,
-                right: on ? 0 : w - gap - knob,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: ink,
-                    borderRadius: BorderRadius.circular(h / 2),
+              // The drop next to it fills the switch when it is on.
+              Positioned.fill(
+                child: TweenAnimationBuilder<RelativeRect>(
+                  tween: RelativeRectTween(
+                    end: on
+                        ? RelativeRect.fill
+                        : RelativeRect.fromLTRB(gap, gap, rest - press, gap),
+                  ),
+                  duration: Duration(milliseconds: calm ? 0 : (on ? 280 : 380)),
+                  curve: _out,
+                  builder: (context, at, _) => Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      at.left,
+                      at.top,
+                      at.right,
+                      at.bottom,
+                    ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: ink,
+                        borderRadius: BorderRadius.circular(h / 2),
+                      ),
+                    ),
                   ),
                 ),
               ),
-              AnimatedPositioned(
-                duration: ms,
-                curve: Curves.easeOutBack,
-                left: on ? w - gap - knob : gap,
-                width: knob,
-                top: gap,
-                bottom: gap,
-                child: Container(
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: on ? flip : null,
-                    borderRadius: BorderRadius.circular(h / 2),
-                  ),
-                  child: SiteIcon(
-                    'simple',
-                    size: font * 1.02,
-                    color: on ? ink : flip,
-                    stroke: 2.4,
-                    shadow: false,
+              Positioned.fill(
+                child: edge(
+                  on ? rest - press : gap,
+                  !on,
+                  (left) => edge(
+                    on ? gap : rest - press,
+                    on,
+                    (right) => Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        math.max(0, left),
+                        gap,
+                        math.max(0, right),
+                        gap,
+                      ),
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: on ? flip : null,
+                          borderRadius: BorderRadius.circular(h / 2),
+                        ),
+                        child: SiteIcon(
+                          'simple',
+                          size: font * 1.02,
+                          color: on ? ink : flip,
+                          stroke: 2.4,
+                          shadow: false,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),

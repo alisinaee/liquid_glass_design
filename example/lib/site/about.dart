@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'content.dart';
 import 'icons.dart';
 import 'look.dart';
+import 'motion.dart';
 import 'parts.dart';
 import 'section.dart';
 import 'widgets.dart';
@@ -330,7 +331,9 @@ class FilterPill extends StatelessWidget {
       radius: 999,
       toggled: pressed,
       label: semantics,
-      builder: (context, s) => Container(
+      builder: (context, s) => AnimatedContainer(
+        duration: Duration(milliseconds: calmOf(context) ? 0 : 200),
+        curve: kEase,
         constraints: const BoxConstraints(minHeight: 34),
         padding: EdgeInsets.symmetric(horizontal: f * .85),
         decoration: BoxDecoration(
@@ -339,7 +342,7 @@ class FilterPill extends StatelessWidget {
               ? kWhite
               : s.hovered
               ? const Color(0x24FFFFFF)
-              : null,
+              : const Color(0x00FFFFFF),
         ),
         foregroundDecoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),

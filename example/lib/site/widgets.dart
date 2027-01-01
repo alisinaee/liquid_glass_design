@@ -754,6 +754,9 @@ class _LinkTextState extends State<LinkText> {
   final _taps = <TapGestureRecognizer>[];
   List<(String, Rect)> _boxes = const [];
 
+  /// The link under the mouse.
+  String? _over;
+
   void _measure() {
     final paragraph = _key.currentContext?.findRenderObject();
     if (!mounted || paragraph is! RenderParagraph) return;
@@ -802,9 +805,13 @@ class _LinkTextState extends State<LinkText> {
           text: whole(text),
           recognizer: tap,
           mouseCursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _over = url),
+          onExit: (_) => setState(() => _over = null),
           style: widget.style.copyWith(
             decoration: TextDecoration.underline,
-            decorationColor: Color(0x73FFFFFF),
+            decorationColor: _over == url
+                ? widget.style.color
+                : const Color(0x73FFFFFF),
             decorationThickness: 1,
           ),
         ),
