@@ -1,6 +1,7 @@
 // The site: the rows behind, the boxes of the current place, and the bar.
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -133,7 +134,11 @@ class _Place extends StatelessWidget {
     };
     return AnimatedSwitcher(
       duration: Duration.zero,
-      reverseDuration: Duration(milliseconds: calmOf(context) ? 0 : 520),
+      // Reduced motion fades it too, and only does not shrink it. The engine
+      // runs an animation twenty times as fast then, so it is given as long.
+      reverseDuration: Duration(
+        milliseconds: SemanticsBinding.instance.disableAnimations ? 10400 : 520,
+      ),
       layoutBuilder: _layered,
       transitionBuilder: (child, animation) => AnimatedBuilder(
         animation: animation,
@@ -145,8 +150,9 @@ class _Place extends StatelessWidget {
           final left = animation.value == 1
               ? 1.0
               : clampD(1 - _spring(t, 2.6, 1), 0, 1);
-          final size =
-              1 - .2 * (animation.value == 1 ? 0 : _spring(t, 2.3, .6));
+          final size = calmOf(context) || animation.value == 1
+              ? 1.0
+              : 1 - .2 * _spring(t, 2.3, .6);
           return Leaving(
             left: left,
             child: Transform.scale(scale: size, child: child),

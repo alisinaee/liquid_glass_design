@@ -7,6 +7,9 @@ import 'widgets.dart';
 
 /// A link of the simple page. [plain] has no line until the pointer is on it,
 /// the others have a faint one that gets full.
+/// The underline of the plain page is a thin line: this font's own is heavy.
+const double kPaperLine = .3;
+
 class PaperLink extends StatelessWidget {
   const PaperLink(
     this.url, {
@@ -29,6 +32,7 @@ class PaperLink extends StatelessWidget {
         decoration: s.hovered || faint
             ? TextDecoration.underline
             : TextDecoration.none,
+        decorationThickness: kPaperLine,
         decorationColor: s.hovered ? ink : ink.withValues(alpha: .35),
       ),
       child: child,

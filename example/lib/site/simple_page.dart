@@ -95,6 +95,16 @@ class _SimplePageState extends State<SimplePage> {
     );
   }
 
+  Widget _linked(List<(String, String)> parts) {
+    final style = _text(_f);
+    return LinkText(
+      parts,
+      style: style,
+      line: style.color!.withValues(alpha: .35),
+      thickness: kPaperLine,
+    );
+  }
+
   Widget _link(String url, Widget child, {bool faint = false}) =>
       PaperLink(url, ink: _ink, faint: faint, child: child);
 
@@ -373,7 +383,7 @@ class _SimplePageState extends State<SimplePage> {
                   .where((p) => p.trim().isNotEmpty)
                   .indexed) ...[
             if (i > 0) SizedBox(height: _f * .9),
-            LinkText(l.split(p.trim()), style: _text(_f)),
+            _linked(l.split(p.trim())),
           ],
         ],
       ),
@@ -572,6 +582,17 @@ class _SimplePageState extends State<SimplePage> {
                                   ),
                                 SizedBox(width: _f * .4),
                                 Flexible(child: Text(f.$2)),
+                                if (f.$3.startsWith('http') &&
+                                    !f.$3.endsWith('/score') &&
+                                    !(job?.markets.any((m) => m.url == f.$3) ??
+                                        false)) ...[
+                                  SizedBox(width: _f * .3),
+                                  SiteIcon(
+                                    'out',
+                                    size: _f * .95,
+                                    shadow: false,
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -632,9 +653,7 @@ class _SimplePageState extends State<SimplePage> {
                               ),
                             ),
                           ),
-                          Expanded(
-                            child: LinkText(l.split(t), style: _text(_f)),
-                          ),
+                          Expanded(child: _linked(l.split(t))),
                         ],
                       ),
                     ),
@@ -657,10 +676,7 @@ class _SimplePageState extends State<SimplePage> {
                             padding: const EdgeInsets.only(bottom: 8),
                             child: Measure(
                               _f * 44,
-                              child: LinkText(
-                                l.split(d.text),
-                                style: _text(_f),
-                              ),
+                              child: _linked(l.split(d.text)),
                             ),
                           ),
                         ],
@@ -804,7 +820,7 @@ class _SimplePageState extends State<SimplePage> {
                 children: [
                   h3(s.title),
                   const SizedBox(height: 4),
-                  Text(whole(s.text)),
+                  _linked(LinkedText(links.names).split(s.text)),
                 ],
               ),
           ]),

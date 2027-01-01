@@ -775,9 +775,19 @@ class LinkedText {
 
 /// A paragraph with underlined links, which the keyboard can reach one by one.
 class LinkText extends StatefulWidget {
-  const LinkText(this.parts, {super.key, required this.style});
+  const LinkText(
+    this.parts, {
+    super.key,
+    required this.style,
+    this.line,
+    this.thickness = 1,
+  });
+  final double thickness;
   final List<(String, String)> parts;
   final TextStyle style;
+
+  /// The underline of a link that is not pointed at.
+  final Color? line;
 
   @override
   State<LinkText> createState() => _LinkTextState();
@@ -845,8 +855,8 @@ class _LinkTextState extends State<LinkText> {
             decoration: TextDecoration.underline,
             decorationColor: _over == url
                 ? widget.style.color
-                : const Color(0x73FFFFFF),
-            decorationThickness: 1,
+                : widget.line ?? const Color(0x73FFFFFF),
+            decorationThickness: widget.thickness,
           ),
         ),
       );
