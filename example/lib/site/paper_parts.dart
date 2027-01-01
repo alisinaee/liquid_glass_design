@@ -161,8 +161,12 @@ class _RenderSticky extends RenderProxyBox {
 /// `come`: what is seen when the page opens rises into place, one part after
 /// another.
 class Rise extends StatefulWidget {
-  const Rise(this.order, {super.key, required this.child});
+  const Rise(this.order, {super.key, this.wait = 0, required this.child});
   final int order;
+
+  /// Milliseconds before the first one comes: the page waits for the rows to
+  /// turn to paper, and its parts rise only once it is there.
+  final int wait;
   final Widget child;
 
   @override
@@ -178,7 +182,7 @@ class _RiseState extends State<Rise> with SingleTickerProviderStateMixin {
     super.initState();
     _c = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: 480 + 60 * widget.order),
+      duration: Duration(milliseconds: widget.wait + 480 + 60 * widget.order),
     );
   }
 
@@ -202,9 +206,9 @@ class _RiseState extends State<Rise> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final ms = 480.0 + 60 * widget.order;
+    final ms = widget.wait + 480.0 + 60 * widget.order;
     final curve = Interval(
-      60 * widget.order / ms,
+      (widget.wait + 60 * widget.order) / ms,
       1,
       curve: const Cubic(.2, .8, .2, 1),
     );

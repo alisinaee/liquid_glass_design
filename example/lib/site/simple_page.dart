@@ -28,6 +28,9 @@ class _SimplePageState extends State<SimplePage> {
 
   bool _asked = false;
 
+  /// 360 ms when the page comes over another one, none when it opens first.
+  late final int _wait;
+
   @override
   void initState() {
     super.initState();
@@ -41,6 +44,7 @@ class _SimplePageState extends State<SimplePage> {
     super.didChangeDependencies();
     if (_asked) return;
     _asked = true;
+    _wait = SiteScope.of(context).controller.previous == null ? 0 : 360;
     final c = SiteScope.of(context).content;
     for (final p in c.packages) {
       if (p.downloads > 0) unawaited(pubNumbers.ask(p.pubName));
@@ -173,7 +177,7 @@ class _SimplePageState extends State<SimplePage> {
                             ..._body(c, width),
                           ].indexed)
                             // Only what can be seen at once is worth it.
-                            i < 3 ? Rise(i, child: x) : x,
+                            i < 3 ? Rise(i, wait: _wait, child: x) : x,
                         ],
                       ),
                     ),
