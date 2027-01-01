@@ -2,16 +2,18 @@ import 'package:flutter/foundation.dart';
 
 /// Rendering backend selected by [GlassSurface] and [GlassLayerGroup].
 enum GlassRendererTier {
-  /// Tier 1: Real-time `ImageFilter.shader` superellipse SDF refraction,
-  /// bevel reflection, directional specular rim, and bounded dispersion.
+  /// The glass shader reads the live screen behind it. Needs Impeller.
   impellerShader,
 
-  /// Tier 2: GPU-light `BackdropFilter` blur paired with a procedural specular
-  /// rim highlight and tint overlay for Skia, Web, Windows, and Linux.
+  /// The same shader looks at a picture of the `GlassScene` around it. This is how glass bends
+  /// light on the web and wherever Flutter draws with Skia.
+  sceneShader,
+
+  /// A backdrop blur with a tint and a painted rim. Used without Impeller and without a
+  /// `GlassScene`, and until the shader has loaded.
   fastFallback,
 
-  /// Tier 3: Zero-blur, high-contrast semantic Apple surface with crisp
-  /// hairline border for accessibility and low-power modes.
+  /// A solid surface with a clear border, for high contrast and low power.
   accessible,
 }
 
@@ -23,7 +25,6 @@ class GlassTierPolicy {
     this.forcedTier,
     this.lowPowerMode = false,
     this.respectAccessibility = true,
-    this.preferShaderOnWeb = false,
   });
 
   /// Explicit tier override (for inspectors, demos, or tests).
@@ -36,9 +37,6 @@ class GlassTierPolicy {
   /// contrast or reduced transparency preferences.
   final bool respectAccessibility;
 
-  /// Opt-in flag to allow Tier 1 shader rendering on web targets.
-  final bool preferShaderOnWeb;
-
   /// Resolves the effective [GlassRendererTier] for the given runtime
   /// capabilities and accessibility signals.
   GlassRendererTier resolve({
@@ -47,6 +45,7 @@ class GlassTierPolicy {
     required bool highContrast,
     required bool reduceMotion,
     required bool reduceTransparency,
+    bool sceneAvailable = false,
   }) {
     if (forcedTier != null) {
       return forcedTier!;
@@ -57,8 +56,11 @@ class GlassTierPolicy {
     if (respectAccessibility && (highContrast || reduceTransparency)) {
       return GlassRendererTier.accessible;
     }
-    if (impellerAvailable && shaderLoaded && (!kIsWeb || preferShaderOnWeb)) {
+    if (impellerAvailable && shaderLoaded) {
       return GlassRendererTier.impellerShader;
+    }
+    if (sceneAvailable && shaderLoaded) {
+      return GlassRendererTier.sceneShader;
     }
     return GlassRendererTier.fastFallback;
   }
@@ -69,14 +71,11 @@ class GlassTierPolicy {
     bool clearForcedTier = false,
     bool? lowPowerMode,
     bool? respectAccessibility,
-    bool? preferShaderOnWeb,
-  }) =>
-      GlassTierPolicy(
-        forcedTier: clearForcedTier ? null : (forcedTier ?? this.forcedTier),
-        lowPowerMode: lowPowerMode ?? this.lowPowerMode,
-        respectAccessibility: respectAccessibility ?? this.respectAccessibility,
-        preferShaderOnWeb: preferShaderOnWeb ?? this.preferShaderOnWeb,
-      );
+  }) => GlassTierPolicy(
+    forcedTier: clearForcedTier ? null : (forcedTier ?? this.forcedTier),
+    lowPowerMode: lowPowerMode ?? this.lowPowerMode,
+    respectAccessibility: respectAccessibility ?? this.respectAccessibility,
+  );
 
   @override
   bool operator ==(Object other) {
@@ -86,21 +85,14 @@ class GlassTierPolicy {
     return other is GlassTierPolicy &&
         other.forcedTier == forcedTier &&
         other.lowPowerMode == lowPowerMode &&
-        other.respectAccessibility == respectAccessibility &&
-        other.preferShaderOnWeb == preferShaderOnWeb;
+        other.respectAccessibility == respectAccessibility;
   }
 
   @override
-  int get hashCode => Object.hash(
-        forcedTier,
-        lowPowerMode,
-        respectAccessibility,
-        preferShaderOnWeb,
-      );
+  int get hashCode => Object.hash(forcedTier, lowPowerMode, respectAccessibility);
 
   @override
   String toString() =>
       'GlassTierPolicy(forcedTier: $forcedTier, lowPowerMode: $lowPowerMode, '
-      'respectAccessibility: $respectAccessibility, '
-      'preferShaderOnWeb: $preferShaderOnWeb)';
+      'respectAccessibility: $respectAccessibility)';
 }

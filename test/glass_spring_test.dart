@@ -3,13 +3,8 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 void main() {
   group('GlassSpring', () {
-    test('critically damped spring converges monotonically without overshoot',
-        () {
-      final GlassSpring spring = GlassSpring(
-        start: 0.0,
-        end: 100.0,
-        frequency: 2.5,
-      );
+    test('critically damped spring converges monotonically without overshoot', () {
+      final GlassSpring spring = GlassSpring(start: 0.0, end: 100.0, frequency: 2.5);
       double prev = spring.x(0.0);
       for (int i = 1; i <= 120; i++) {
         final double t = i / 60.0;
@@ -68,8 +63,7 @@ void main() {
       expect(spring.x(72 / 144), closeTo(ref, 1e-12));
     });
 
-    test('rubberBand is odd, monotonic, and asymptotically bounded by limit',
-        () {
+    test('rubberBand is odd, monotonic, and asymptotically bounded by limit', () {
       expect(rubberBand(0.0, 48.0), 0.0);
       expect(rubberBand(20.0, 48.0), closeTo(-rubberBand(-20.0, 48.0), 1e-9));
       expect(rubberBand(10.0, 48.0), lessThan(rubberBand(40.0, 48.0)));

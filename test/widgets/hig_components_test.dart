@@ -1,12 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
+import 'package:liquid_glass_design/src/engine/glass_render.dart';
 
-Widget _wrap({
-  required Widget child,
-  AppleThemeData? theme,
-  MediaQueryData? mediaQuery,
-}) {
+Widget _wrap({required Widget child, AppleThemeData? theme, MediaQueryData? mediaQuery}) {
   final Widget themed = AppleTheme(
     data: theme ?? AppleThemeData.dark(),
     child: MediaQuery(
@@ -15,14 +12,11 @@ Widget _wrap({
         textDirection: TextDirection.ltr,
         child: WidgetsApp(
           color: const Color(0xFF0A84FF),
-          pageRouteBuilder: <T>(
-            RouteSettings settings,
-            WidgetBuilder builder,
-          ) =>
+          pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
               PageRouteBuilder<T>(
-            settings: settings,
-            pageBuilder: (BuildContext context, _, __) => builder(context),
-          ),
+                settings: settings,
+                pageBuilder: (BuildContext context, _, _) => builder(context),
+              ),
           home: Center(child: child),
         ),
       ),
@@ -31,11 +25,12 @@ Widget _wrap({
   return themed;
 }
 
+GlassRendererTier drawnWith(WidgetTester tester) =>
+    tester.allRenderObjects.whereType<RenderGlass>().first.tier;
+
 void main() {
   group('GlassButton', () {
-    testWidgets('renders all variants and fires onPressed', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('renders all variants and fires onPressed', (WidgetTester tester) async {
       int taps = 0;
       await tester.pumpWidget(
         _wrap(
@@ -47,10 +42,7 @@ void main() {
                 onPressed: () => taps++,
                 child: const Text('Prominent'),
               ),
-              GlassButton(
-                onPressed: () => taps++,
-                child: const Text('Regular'),
-              ),
+              GlassButton(onPressed: () => taps++, child: const Text('Regular')),
               GlassButton(
                 variant: GlassButtonVariant.tinted,
                 onPressed: () => taps++,
@@ -81,9 +73,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           theme: AppleThemeData.light(
-            tierPolicy: const GlassTierPolicy(
-              forcedTier: GlassRendererTier.accessible,
-            ),
+            tierPolicy: const GlassTierPolicy(forcedTier: GlassRendererTier.accessible),
           ),
           child: const GlassButton(
             onPressed: null,
@@ -94,14 +84,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Disabled'), findsOneWidget);
-      expect(find.byType(BackdropFilter), findsNothing);
+      expect(drawnWith(tester), GlassRendererTier.accessible);
     });
   });
 
   group('GlassSegmentedControl', () {
-    testWidgets('selects segments and ignores taps when disabled', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('selects segments and ignores taps when disabled', (WidgetTester tester) async {
       String selected = 'a';
       await tester.pumpWidget(
         _wrap(
@@ -111,8 +99,7 @@ void main() {
                 width: 280,
                 child: GlassSegmentedControl<String>(
                   groupValue: selected,
-                  onValueChanged: (String value) =>
-                      setState(() => selected = value),
+                  onValueChanged: (String value) => setState(() => selected = value),
                   children: const <String, Widget>{
                     'a': Text('Site'),
                     'b': Text('Lab'),
@@ -137,10 +124,7 @@ void main() {
             child: GlassSegmentedControl<String>(
               groupValue: 'a',
               onValueChanged: null,
-              children: <String, Widget>{
-                'a': Text('One'),
-                'b': Text('Two'),
-              },
+              children: <String, Widget>{'a': Text('One'), 'b': Text('Two')},
             ),
           ),
         ),
@@ -156,8 +140,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           child: StatefulBuilder(
-            builder: (BuildContext context, StateSetter setState) =>
-                GlassSwitch(
+            builder: (BuildContext context, StateSetter setState) => GlassSwitch(
               value: value,
               semanticsLabel: 'Dark Glass',
               onChanged: (bool next) => setState(() => value = next),
@@ -179,10 +162,7 @@ void main() {
         _wrap(
           child: GestureDetector(
             onTap: () => parentTaps++,
-            child: const GlassSwitch(
-              value: true,
-              onChanged: null,
-            ),
+            child: const GlassSwitch(value: true, onChanged: null),
           ),
         ),
       );
@@ -222,16 +202,13 @@ void main() {
   });
 
   group('GlassTabBar', () {
-    testWidgets('switches tabs and invokes trailing search action', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('switches tabs and invokes trailing search action', (WidgetTester tester) async {
       int active = 0;
       int searchTaps = 0;
       await tester.pumpWidget(
         _wrap(
           child: StatefulBuilder(
-            builder: (BuildContext context, StateSetter setState) =>
-                GlassTabBar(
+            builder: (BuildContext context, StateSetter setState) => GlassTabBar(
               currentIndex: active,
               onTap: (int idx) => setState(() => active = idx),
               searchIcon: const Text('S'),
@@ -271,15 +248,10 @@ void main() {
                 Expanded(
                   child: CustomScrollView(
                     slivers: <Widget>[
-                      const SliverGlassNavigationBar(
-                        title: Text('Collapsing'),
-                      ),
+                      const SliverGlassNavigationBar(title: Text('Collapsing')),
                       SliverList(
                         delegate: SliverChildBuilderDelegate(
-                          (_, int i) => SizedBox(
-                            height: 60,
-                            child: Text('Row $i'),
-                          ),
+                          (_, int i) => SizedBox(height: 60, child: Text('Row $i')),
                           childCount: 15,
                         ),
                       ),
@@ -302,20 +274,14 @@ void main() {
   });
 
   group('Overlays & SplitView', () {
-    testWidgets('GlassContextMenu fires action callback', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('GlassContextMenu fires action callback', (WidgetTester tester) async {
       bool deleted = false;
       await tester.pumpWidget(
         _wrap(
           child: GlassContextMenu(
             items: <GlassMenuItem>[
               GlassMenuItem(label: 'Open', onSelected: () {}),
-              GlassMenuItem(
-                label: 'Delete',
-                destructive: true,
-                onSelected: () => deleted = true,
-              ),
+              GlassMenuItem(label: 'Delete', destructive: true, onSelected: () => deleted = true),
             ],
           ),
         ),

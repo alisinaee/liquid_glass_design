@@ -57,9 +57,7 @@ class GlassNavigationBar extends StatelessWidget {
         child: NavigationToolbar(
           leading: leading,
           middle: DefaultTextStyle.merge(
-            style: theme.typography.headline.copyWith(
-              color: theme.colors.label,
-            ),
+            style: theme.typography.headline.copyWith(color: theme.colors.label),
             child: title,
           ),
           trailing: trailing,
@@ -148,11 +146,7 @@ class _SliverGlassHeaderDelegate extends SliverPersistentHeaderDelegate {
   final GlassOpticalSpec? spec;
 
   @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     final AppleThemeData theme = AppleTheme.of(context);
     final double range = (maxExtent - minExtent).clamp(1.0, double.infinity);
     final double t = (shrinkOffset / range).clamp(0.0, 1.0);
@@ -161,19 +155,14 @@ class _SliverGlassHeaderDelegate extends SliverPersistentHeaderDelegate {
       theme.typography.largeTitle,
       theme.typography.headline,
       t,
-    )!
-        .copyWith(color: theme.colors.label);
+    )!.copyWith(color: theme.colors.label);
 
     return GlassSurface(
       spec: spec ?? theme.glass,
       tierPolicy: tierPolicy,
       borderRadius: 0.0,
       cornerExponent: 2.0,
-      padding: EdgeInsets.only(
-        top: topInset,
-        left: 16.0,
-        right: 16.0,
-      ),
+      padding: EdgeInsets.only(top: topInset, left: 16.0, right: 16.0),
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
@@ -182,20 +171,10 @@ class _SliverGlassHeaderDelegate extends SliverPersistentHeaderDelegate {
             left: 0,
             right: 0,
             height: minExtent - topInset,
-            child: Row(
-              children: <Widget>[
-                if (leading != null) leading!,
-                const Spacer(),
-                if (trailing != null) trailing!,
-              ],
-            ),
+            child: Row(children: <Widget>[?leading, const Spacer(), ?trailing]),
           ),
           Align(
-            alignment: Alignment.lerp(
-              Alignment.bottomLeft,
-              Alignment.center,
-              t,
-            )!,
+            alignment: Alignment.lerp(Alignment.bottomLeft, Alignment.center, t)!,
             child: Padding(
               padding: EdgeInsets.only(bottom: (1.0 - t) * 10.0),
               child: DefaultTextStyle.merge(

@@ -47,17 +47,16 @@ class AppleSpacing {
       1.0 / (devicePixelRatio > 0.0 ? devicePixelRatio : 1.0);
 
   /// Linearly interpolates between two [AppleSpacing] instances.
-  static AppleSpacing lerp(AppleSpacing a, AppleSpacing b, double t) =>
-      AppleSpacing(
-        xxs: a.xxs + (b.xxs - a.xxs) * t,
-        xs: a.xs + (b.xs - a.xs) * t,
-        sm: a.sm + (b.sm - a.sm) * t,
-        md: a.md + (b.md - a.md) * t,
-        lg: a.lg + (b.lg - a.lg) * t,
-        xl: a.xl + (b.xl - a.xl) * t,
-        xxl: a.xxl + (b.xxl - a.xxl) * t,
-        maxPad: a.maxPad + (b.maxPad - a.maxPad) * t,
-      );
+  static AppleSpacing lerp(AppleSpacing a, AppleSpacing b, double t) => AppleSpacing(
+    xxs: a.xxs + (b.xxs - a.xxs) * t,
+    xs: a.xs + (b.xs - a.xs) * t,
+    sm: a.sm + (b.sm - a.sm) * t,
+    md: a.md + (b.md - a.md) * t,
+    lg: a.lg + (b.lg - a.lg) * t,
+    xl: a.xl + (b.xl - a.xl) * t,
+    xxl: a.xxl + (b.xxl - a.xxl) * t,
+    maxPad: a.maxPad + (b.maxPad - a.maxPad) * t,
+  );
 
   @override
   bool operator ==(Object other) {
@@ -110,11 +109,7 @@ class AppleRadii {
   final double pill;
 
   /// Scales [base] responsively for compact widths and short landscape screens.
-  double scaled(
-    double base, {
-    required double viewportWidth,
-    double viewportHeight = 800.0,
-  }) {
+  double scaled(double base, {required double viewportWidth, double viewportHeight = 800.0}) {
     if (viewportHeight <= 560.0) {
       return base * 0.70;
     }
@@ -126,12 +121,12 @@ class AppleRadii {
 
   /// Linearly interpolates between two [AppleRadii] instances.
   static AppleRadii lerp(AppleRadii a, AppleRadii b, double t) => AppleRadii(
-        card: a.card + (b.card - a.card) * t,
-        row: a.row + (b.row - a.row) * t,
-        chip: a.chip + (b.chip - a.chip) * t,
-        tap: a.tap + (b.tap - a.tap) * t,
-        pill: a.pill + (b.pill - a.pill) * t,
-      );
+    card: a.card + (b.card - a.card) * t,
+    row: a.row + (b.row - a.row) * t,
+    chip: a.chip + (b.chip - a.chip) * t,
+    tap: a.tap + (b.tap - a.tap) * t,
+    pill: a.pill + (b.pill - a.pill) * t,
+  );
 
   @override
   bool operator ==(Object other) {

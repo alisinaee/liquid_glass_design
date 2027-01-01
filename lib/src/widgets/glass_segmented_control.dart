@@ -61,16 +61,14 @@ class GlassSegmentedControl<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
     final bool enabled = onValueChanged != null;
-    final bool reduceMotion =
-        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final bool reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     final double outerRadius = borderRadius ?? theme.radii.pill;
     final List<MapEntry<T, Widget>> entries = children.entries.toList();
     if (entries.isEmpty) {
       return const SizedBox.shrink();
     }
 
-    int selectedIndex =
-        entries.indexWhere((MapEntry<T, Widget> e) => e.key == groupValue);
+    int selectedIndex = entries.indexWhere((MapEntry<T, Widget> e) => e.key == groupValue);
     if (selectedIndex < 0) {
       selectedIndex = 0;
     }
@@ -96,9 +94,7 @@ class GlassSegmentedControl<T> extends StatelessWidget {
             alignment: Alignment.centerLeft,
             children: <Widget>[
               AnimatedPositioned(
-                duration: reduceMotion
-                    ? Duration.zero
-                    : const Duration(milliseconds: 220),
+                duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
                 curve: Curves.easeOutCubic,
                 left: segmentWidth * selectedIndex,
                 top: 0,
@@ -143,9 +139,7 @@ class GlassSegmentedControl<T> extends StatelessWidget {
     );
 
     if (!enabled) {
-      return AbsorbPointer(
-        child: Opacity(opacity: 0.45, child: control),
-      );
+      return AbsorbPointer(child: Opacity(opacity: 0.45, child: control));
     }
 
     return control;
@@ -168,8 +162,7 @@ class _SegmentItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
-    final Color ink =
-        selected ? theme.colors.label : theme.colors.secondaryLabel;
+    final Color ink = selected ? theme.colors.label : theme.colors.secondaryLabel;
 
     return Semantics(
       button: true,
@@ -181,8 +174,7 @@ class _SegmentItem extends StatelessWidget {
         onTap: enabled ? onTap : null,
         child: FocusableActionDetector(
           enabled: enabled,
-          mouseCursor:
-              enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+          mouseCursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
           shortcuts: const <ShortcutActivator, Intent>{
             SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
             SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
@@ -196,18 +188,14 @@ class _SegmentItem extends StatelessWidget {
             ),
           },
           child: Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12.0, vertical: 7.0),
+            padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 7.0),
             child: DefaultTextStyle.merge(
               textAlign: TextAlign.center,
               style: theme.typography.footnote.copyWith(
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                 color: ink,
               ),
-              child: Center(
-                heightFactor: 1.0,
-                child: child,
-              ),
+              child: Center(heightFactor: 1.0, child: child),
             ),
           ),
         ),

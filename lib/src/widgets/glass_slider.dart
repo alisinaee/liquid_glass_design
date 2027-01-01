@@ -85,8 +85,7 @@ class _GlassSliderState extends State<GlassSlider> {
 
     final Widget sliderBody = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final double width =
-            constraints.maxWidth.isFinite ? constraints.maxWidth : 200.0;
+        final double width = constraints.maxWidth.isFinite ? constraints.maxWidth : 200.0;
         final double usable = (width - thumbSize).clamp(0.0, double.infinity);
         final double thumbLeft = usable * fraction;
 
@@ -124,16 +123,9 @@ class _GlassSliderState extends State<GlassSlider> {
                     decoration: BoxDecoration(
                       color: const Color(0xF5FFFFFF),
                       borderRadius: BorderRadius.circular(thumbSize / 2),
-                      border: Border.all(
-                        color: const Color(0x33FFFFFF),
-                        width: 0.75,
-                      ),
+                      border: Border.all(color: const Color(0x33FFFFFF), width: 0.75),
                       boxShadow: const <BoxShadow>[
-                        BoxShadow(
-                          color: Color(0x38000000),
-                          blurRadius: 8.0,
-                          offset: Offset(0, 2),
-                        ),
+                        BoxShadow(color: Color(0x38000000), blurRadius: 8.0, offset: Offset(0, 2)),
                       ],
                     ),
                   ),

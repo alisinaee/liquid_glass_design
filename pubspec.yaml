@@ -1,22 +1,27 @@
 name: liquid_glass_design
 description: >-
-  Adaptive 3-tier Liquid Glass engine and Apple HIG design system for Flutter:
-  Impeller shaders, fast blur fallback, and high-contrast accessibility across
-  all six platforms.
+  Liquid Glass for Flutter: real refraction, colour dispersion, rim light and
+  shadows, with a glass button, tab bar, navigation bar and sheets.
 version: 0.1.0
-homepage: https://github.com/alisinaee/liquid_glass_design
 repository: https://github.com/alisinaee/liquid_glass_design
 issue_tracker: https://github.com/alisinaee/liquid_glass_design/issues
+documentation: https://github.com/alisinaee/liquid_glass_design/tree/main/doc
 topics:
   - liquid-glass
   - glassmorphism
-  - design-system
+  - shader
   - ui
   - cupertino
 
+screenshots:
+  - description: Glass on the first page of the demo, a portfolio site.
+    path: screenshots/home.webp
+  - description: Glass on the experience page of the demo.
+    path: screenshots/experience.webp
+
 environment:
-  sdk: '>=3.5.0 <4.0.0'
-  flutter: '>=3.24.0'
+  sdk: ^3.11.0
+  flutter: '>=3.41.0'
 
 dependencies:
   flutter:
@@ -25,11 +30,12 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  flutter_lints: '>=5.0.0 <7.0.0'
 
 flutter:
   shaders:
     - shaders/liquid_glass.frag
+    - shaders/glass_shadow.frag
 
 platforms:
   android:

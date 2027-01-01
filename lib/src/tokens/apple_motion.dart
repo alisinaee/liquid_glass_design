@@ -6,10 +6,7 @@ import '../motion/glass_spring.dart';
 @immutable
 class AppleSpringPreset {
   /// Creates an [AppleSpringPreset].
-  const AppleSpringPreset({
-    required this.frequency,
-    required this.dampingRatio,
-  });
+  const AppleSpringPreset({required this.frequency, required this.dampingRatio});
 
   /// Natural oscillation frequency in Hz.
   final double frequency;
@@ -18,11 +15,7 @@ class AppleSpringPreset {
   final double dampingRatio;
 
   /// Instantiates a [GlassSpring] simulation using this preset.
-  GlassSpring create({
-    required double start,
-    required double end,
-    double velocity = 0.0,
-  }) =>
+  GlassSpring create({required double start, required double end, double velocity = 0.0}) =>
       GlassSpring(
         start: start,
         end: end,
@@ -32,11 +25,7 @@ class AppleSpringPreset {
       );
 
   /// Linearly interpolates between two [AppleSpringPreset] values.
-  static AppleSpringPreset lerp(
-    AppleSpringPreset a,
-    AppleSpringPreset b,
-    double t,
-  ) =>
+  static AppleSpringPreset lerp(AppleSpringPreset a, AppleSpringPreset b, double t) =>
       AppleSpringPreset(
         frequency: a.frequency + (b.frequency - a.frequency) * t,
         dampingRatio: a.dampingRatio + (b.dampingRatio - a.dampingRatio) * t,
@@ -91,15 +80,14 @@ class AppleMotion {
   final AppleSpringPreset menuGrow;
 
   /// Linearly interpolates between two [AppleMotion] bundles.
-  static AppleMotion lerp(AppleMotion a, AppleMotion b, double t) =>
-      AppleMotion(
-        snap: AppleSpringPreset.lerp(a.snap, b.snap, t),
-        morph: AppleSpringPreset.lerp(a.morph, b.morph, t),
-        detent: AppleSpringPreset.lerp(a.detent, b.detent, t),
-        dock: AppleSpringPreset.lerp(a.dock, b.dock, t),
-        hover: AppleSpringPreset.lerp(a.hover, b.hover, t),
-        menuGrow: AppleSpringPreset.lerp(a.menuGrow, b.menuGrow, t),
-      );
+  static AppleMotion lerp(AppleMotion a, AppleMotion b, double t) => AppleMotion(
+    snap: AppleSpringPreset.lerp(a.snap, b.snap, t),
+    morph: AppleSpringPreset.lerp(a.morph, b.morph, t),
+    detent: AppleSpringPreset.lerp(a.detent, b.detent, t),
+    dock: AppleSpringPreset.lerp(a.dock, b.dock, t),
+    hover: AppleSpringPreset.lerp(a.hover, b.hover, t),
+    menuGrow: AppleSpringPreset.lerp(a.menuGrow, b.menuGrow, t),
+  );
 
   @override
   bool operator ==(Object other) {

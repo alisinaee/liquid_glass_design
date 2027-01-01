@@ -29,10 +29,7 @@ void main() {
       await tester.pumpWidget(
         AppleTheme(
           data: AppleThemeData.resWeb(),
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: tree,
-          ),
+          child: Directionality(textDirection: TextDirection.ltr, child: tree),
         ),
       );
       await tester.pump();
@@ -45,20 +42,12 @@ void main() {
       (int i) => SizedBox(
         width: 120,
         height: 48,
-        child: GlassSurface(
-          borderRadius: 16,
-          child: Text('Item $i'),
-        ),
+        child: GlassSurface(borderRadius: 16, child: Text('Item $i')),
       ),
     );
 
     final Duration ungrouped = await measureBuild(Wrap(children: surfaces));
-    final Duration grouped = await measureBuild(
-      GlassLayerGroup(
-        mergeRadius: 12,
-        child: Wrap(children: surfaces),
-      ),
-    );
+    final Duration grouped = await measureBuild(GlassLayerGroup(child: Wrap(children: surfaces)));
 
     expect(ungrouped.inMilliseconds, lessThan(5000));
     expect(grouped.inMilliseconds, lessThan(5000));

@@ -69,10 +69,8 @@ void main() {
       );
     });
 
-    test('ignores accessibility downgrade when respectAccessibility is false',
-        () {
-      const GlassTierPolicy policy =
-          GlassTierPolicy(respectAccessibility: false);
+    test('ignores accessibility downgrade when respectAccessibility is false', () {
+      const GlassTierPolicy policy = GlassTierPolicy(respectAccessibility: false);
       expect(
         policy.resolve(
           impellerAvailable: true,
@@ -100,8 +98,7 @@ void main() {
     });
 
     test('forcedTier overrides all capability and accessibility signals', () {
-      const GlassTierPolicy policy =
-          GlassTierPolicy(forcedTier: GlassRendererTier.fastFallback);
+      const GlassTierPolicy policy = GlassTierPolicy(forcedTier: GlassRendererTier.fastFallback);
       expect(
         policy.resolve(
           impellerAvailable: true,
@@ -116,8 +113,7 @@ void main() {
 
     test('supports copyWith, equality, and hashCode', () {
       const GlassTierPolicy base = GlassTierPolicy();
-      final GlassTierPolicy forced =
-          base.copyWith(forcedTier: GlassRendererTier.accessible);
+      final GlassTierPolicy forced = base.copyWith(forcedTier: GlassRendererTier.accessible);
       expect(forced.forcedTier, GlassRendererTier.accessible);
       expect(forced == base, isFalse);
 

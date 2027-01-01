@@ -1,4 +1,4 @@
-/// Adaptive 3-tier Liquid Glass rendering engine and Apple HIG design system
+/// Adaptive Liquid Glass rendering engine and Apple HIG design system
 /// for Flutter.
 ///
 /// Provides [GlassSurface] and [GlassLayerGroup] backed by Impeller SDF
@@ -7,9 +7,11 @@
 /// geometry, analytical damped springs, and Apple HIG design tokens.
 library;
 
-export 'src/engine/glass_layer_group.dart';
+export 'src/engine/glass_layer_group.dart' hide glassGroupOf;
+export 'src/engine/glass_light.dart';
 export 'src/engine/glass_optical_spec.dart';
 export 'src/engine/glass_renderer_tier.dart';
+export 'src/engine/glass_scene.dart' show GlassScene;
 export 'src/engine/glass_shader_registry.dart';
 export 'src/engine/glass_surface.dart';
 export 'src/geometry/superellipse.dart';

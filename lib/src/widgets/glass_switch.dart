@@ -65,7 +65,8 @@ class GlassSwitch extends StatelessWidget {
     final bool enabled = onChanged != null;
     final MediaQueryData? mq = MediaQuery.maybeOf(context);
     final bool reduceMotion = mq?.disableAnimations ?? false;
-    final bool accessible = (tierPolicy ?? theme.tierPolicy).resolve(
+    final bool accessible =
+        (tierPolicy ?? theme.tierPolicy).resolve(
           impellerAvailable: false,
           shaderLoaded: false,
           highContrast: mq?.highContrast ?? false,
@@ -82,13 +83,10 @@ class GlassSwitch extends StatelessWidget {
     final Color trackColor = value ? active : inactiveTrack;
     final Color borderColor = value
         ? const Color(0x33FFFFFF)
-        : (theme.brightness == Brightness.dark
-            ? const Color(0x3DFFFFFF)
-            : const Color(0x1F000000));
+        : (theme.brightness == Brightness.dark ? const Color(0x3DFFFFFF) : const Color(0x1F000000));
 
     final Widget visual = AnimatedContainer(
-      duration:
-          reduceMotion ? Duration.zero : const Duration(milliseconds: 200),
+      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 200),
       curve: Curves.easeOutCubic,
       width: _width,
       height: _height,
@@ -100,8 +98,7 @@ class GlassSwitch extends StatelessWidget {
         ),
       ),
       child: AnimatedAlign(
-        duration:
-            reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
+        duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
         curve: Curves.easeOutBack,
         alignment: value ? Alignment.centerRight : Alignment.centerLeft,
         child: Padding(
@@ -111,11 +108,7 @@ class GlassSwitch extends StatelessWidget {
               color: const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(_thumbSize / 2),
               boxShadow: const <BoxShadow>[
-                BoxShadow(
-                  color: Color(0x38000000),
-                  blurRadius: 6.0,
-                  offset: Offset(0, 2),
-                ),
+                BoxShadow(color: Color(0x38000000), blurRadius: 6.0, offset: Offset(0, 2)),
               ],
             ),
             child: const SizedBox(width: _thumbSize, height: _thumbSize),

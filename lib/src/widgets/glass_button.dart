@@ -97,9 +97,9 @@ class _GlassButtonState extends State<GlassButton> {
     final Color accent = widget.accentColor ?? colors.sky.plate;
 
     final bool isIcon = widget.variant == GlassButtonVariant.icon;
-    final double radius =
-        widget.borderRadius ?? (isIcon ? theme.radii.pill : theme.radii.tap);
-    final EdgeInsetsGeometry resolvedPadding = widget.padding ??
+    final double radius = widget.borderRadius ?? (isIcon ? theme.radii.pill : theme.radii.tap);
+    final EdgeInsetsGeometry resolvedPadding =
+        widget.padding ??
         (isIcon
             ? const EdgeInsets.all(10.0)
             : const EdgeInsets.symmetric(horizontal: 18.0, vertical: 11.0));
@@ -107,46 +107,34 @@ class _GlassButtonState extends State<GlassButton> {
     final GlassOpticalSpec baseSpec = widget.spec ?? theme.glass;
     final GlassOpticalSpec effectiveSpec = switch (widget.variant) {
       GlassButtonVariant.prominent => baseSpec.copyWith(
-          rimStrength: baseSpec.rimStrength * 1.15,
-          gloss: baseSpec.gloss + 0.08,
-        ),
-      GlassButtonVariant.tinted => baseSpec.copyWith(
-          blurSigma: baseSpec.blurSigma * 0.9,
-        ),
+        rimStrength: baseSpec.rimStrength * 1.15,
+        gloss: baseSpec.gloss + 0.08,
+      ),
+      GlassButtonVariant.tinted => baseSpec.copyWith(blurSigma: baseSpec.blurSigma * 0.9),
       GlassButtonVariant.regular || GlassButtonVariant.icon => baseSpec,
     };
 
     final Color overlayFill = switch (widget.variant) {
       GlassButtonVariant.prominent => accent.withValues(alpha: 0.88),
       GlassButtonVariant.tinted => accent.withValues(alpha: 0.18),
-      GlassButtonVariant.regular ||
-      GlassButtonVariant.icon =>
-        const Color(0x00000000),
+      GlassButtonVariant.regular || GlassButtonVariant.icon => const Color(0x00000000),
     };
 
     final Color foreground = switch (widget.variant) {
       GlassButtonVariant.prominent => const Color(0xFFFFFFFF),
-      GlassButtonVariant.tinted =>
-        colors.brightness == Brightness.dark ? accent : colors.sky.line,
+      GlassButtonVariant.tinted => colors.brightness == Brightness.dark ? accent : colors.sky.line,
       GlassButtonVariant.regular || GlassButtonVariant.icon => colors.label,
     };
 
     final Widget styledChild = DefaultTextStyle.merge(
-      style: theme.typography.subheadline.copyWith(
-        fontWeight: FontWeight.w600,
-        color: foreground,
-      ),
+      style: theme.typography.subheadline.copyWith(fontWeight: FontWeight.w600, color: foreground),
       child: IconTheme.merge(
         data: IconThemeData(color: foreground, size: isIcon ? 18.0 : 17.0),
         child: ColoredBox(
           color: overlayFill,
           child: Padding(
             padding: resolvedPadding,
-            child: Center(
-              widthFactor: 1.0,
-              heightFactor: 1.0,
-              child: widget.child,
-            ),
+            child: Center(widthFactor: 1.0, heightFactor: 1.0, child: widget.child),
           ),
         ),
       ),
@@ -170,12 +158,7 @@ class _GlassButtonState extends State<GlassButton> {
         button: true,
         enabled: false,
         label: widget.semanticsLabel,
-        child: AbsorbPointer(
-          child: Opacity(
-            opacity: 0.45,
-            child: surface,
-          ),
-        ),
+        child: AbsorbPointer(child: Opacity(opacity: 0.45, child: surface)),
       );
     }
 

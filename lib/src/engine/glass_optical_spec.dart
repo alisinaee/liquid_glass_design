@@ -3,7 +3,10 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 
-/// Optical material parameters driving Tier 1 shaders and Tier 2 fallbacks.
+/// What a piece of glass is like: how it bends, blurs, tints and catches light.
+///
+/// The lengths are made for a box whose shorter side is 420 logical pixels. Smaller pieces are
+/// thinner glass: `GlassSurface` scales the rim, the bend and the shadow to its size.
 @immutable
 class GlassOpticalSpec {
   /// Creates a [GlassOpticalSpec].
@@ -37,7 +40,6 @@ class GlassOpticalSpec {
     this.shadowSize = 160.0,
     this.shadowOffsetY = 100.0,
     this.cornerExponent = 5.0,
-    this.mergeRadius = 0.0,
     this.grainOpacity = 1.0 / 255.0,
   });
 
@@ -117,10 +119,10 @@ class GlassOpticalSpec {
   /// Center backdrop blur standard deviation in logical pixels.
   final double blurSigma;
 
-  /// Rim backdrop blur standard deviation in logical pixels.
+  /// Blur on the rim in logical pixels. Never less than about half of [blurSigma].
   final double rimBlurSigma;
 
-  /// Distance inward from the edge over which blur transitions to [blurSigma].
+  /// How far from the edge the blur takes to get from [rimBlurSigma] to [blurSigma].
   final double clearWidth;
 
   /// Width of the beveled refracting edge in logical pixels.
@@ -138,7 +140,7 @@ class GlassOpticalSpec {
   /// Chromatic dispersion factor (`0.0`..`1.0`).
   final double prism;
 
-  /// Additional horizontal split bias for spectral fringes.
+  /// How much further the colours part (`0.0`..`1.0`).
   final double split;
 
   /// Whole-face lens magnification factor.
@@ -171,10 +173,10 @@ class GlassOpticalSpec {
   /// Broad bevel gloss strength.
   final double gloss;
 
-  /// Light direction angle in degrees (`0` = right, `90` = down).
+  /// Where the light comes from in degrees, clockwise (`0` = above, `90` = right).
   final double lightAngleDegrees;
 
-  /// Angular tightness of directional rim lighting.
+  /// How far the light spreads along the rim (`0.0` a tight spot, `1.0` all around).
   final double lightSpread;
 
   /// Transmitted highlight strength on the side opposite the light.
@@ -201,125 +203,16 @@ class GlassOpticalSpec {
   /// Continuous superellipse corner exponent (`2.0` circle, `5.0` squircle).
   final double cornerExponent;
 
-  /// Smooth-union merge radius for sibling surfaces in a group.
-  final double mergeRadius;
-
   /// Screen-space dither amplitude to prevent color banding.
   final double grainOpacity;
 
-  /// Unit light direction vector derived from [lightAngleDegrees].
+  /// Unit vector towards the light, worked out from [lightAngleDegrees].
   Offset get lightDirection {
-    final double radians = lightAngleDegrees * (math.pi / 180.0);
-    return Offset(math.cos(radians), math.sin(radians));
+    final double a = (lightAngleDegrees - 90) * (math.pi / 180);
+    return Offset(math.cos(a), math.sin(a));
   }
 
-  /// Packs this specification into the flat float uniform array consumed by
-  /// `shaders/liquid_glass.frag`, starting at uniform index `2` (indices `0..1`
-  /// are reserved for Flutter's auto-bound `uSize`).
-  List<double> toShaderUniforms({
-    required Size size,
-    required double cornerRadius,
-    Offset? center,
-    Size? halfSize,
-    Offset? lightDirectionOverride,
-    Offset? pointerPosition,
-    double glowRadius = 180.0,
-    double glowStrength = 0.0,
-    double hoverLens = 0.0,
-    double devicePixelRatio = 1.0,
-    double alpha = 1.0,
-  }) {
-    final Offset effectiveCenter =
-        center ?? Offset(size.width * 0.5, size.height * 0.5);
-    final Size effectiveHalf =
-        halfSize ?? Size(size.width * 0.5, size.height * 0.5);
-    final Offset light = lightDirectionOverride ?? lightDirection;
-    final Offset pointer = pointerPosition ?? effectiveCenter;
-
-    return <double>[
-      // uCenter (2..3)
-      effectiveCenter.dx,
-      effectiveCenter.dy,
-      // uHalfSize (4..5)
-      effectiveHalf.width,
-      effectiveHalf.height,
-      // uShape (6..9): cornerRadius, cornerExponent, edgeWidth, edgeBend
-      cornerRadius,
-      cornerExponent,
-      edgeWidth,
-      edgeBend,
-      // uOptics (10..13): edgeCurve, reflect, prism, zoom
-      edgeCurve,
-      reflect,
-      prism,
-      zoom,
-      // uLens (14..17): bulge, dome, twistRadians, clearWidth
-      bulge,
-      dome,
-      twistRadians,
-      clearWidth,
-      // uRim (18..21): rimStrength, rimWidth, gloss, innerDark
-      rimStrength,
-      rimWidth,
-      gloss,
-      innerDark,
-      // uLight (22..25): lightDirX, lightDirY, lightSpread, lightFar
-      light.dx,
-      light.dy,
-      lightSpread,
-      lightFar,
-      // uBody (26..29): contrast, tint, grainOpacity, alpha
-      contrast,
-      tint,
-      grainOpacity,
-      alpha,
-      // uPointer (30..33): pointerX, pointerY, glowRadius, glowStrength
-      pointer.dx,
-      pointer.dy,
-      glowRadius,
-      glowStrength,
-      // uTouch (34..37): hoverLens, devicePixelRatio, blurSigma, rimBlurSigma
-      hoverLens,
-      devicePixelRatio,
-      blurSigma,
-      rimBlurSigma,
-    ];
-  }
-
-  /// Writes [toShaderUniforms] directly into [shader] starting at slot `2`.
-  void applyToShader(
-    FragmentShader shader, {
-    required Size size,
-    required double cornerRadius,
-    Offset? center,
-    Size? halfSize,
-    Offset? lightDirectionOverride,
-    Offset? pointerPosition,
-    double glowRadius = 180.0,
-    double glowStrength = 0.0,
-    double hoverLens = 0.0,
-    double devicePixelRatio = 1.0,
-    double alpha = 1.0,
-  }) {
-    final List<double> values = toShaderUniforms(
-      size: size,
-      cornerRadius: cornerRadius,
-      center: center,
-      halfSize: halfSize,
-      lightDirectionOverride: lightDirectionOverride,
-      pointerPosition: pointerPosition,
-      glowRadius: glowRadius,
-      glowStrength: glowStrength,
-      hoverLens: hoverLens,
-      devicePixelRatio: devicePixelRatio,
-      alpha: alpha,
-    );
-    for (int i = 0; i < values.length; i++) {
-      shader.setFloat(i + 2, values[i]);
-    }
-  }
-
-  /// Returns a copy with selectively overridden optical properties.
+  /// A copy with some values replaced.
   GlassOpticalSpec copyWith({
     double? blurSigma,
     double? rimBlurSigma,
@@ -350,156 +243,112 @@ class GlassOpticalSpec {
     double? shadowSize,
     double? shadowOffsetY,
     double? cornerExponent,
-    double? mergeRadius,
     double? grainOpacity,
-  }) =>
+  }) => GlassOpticalSpec(
+    blurSigma: blurSigma ?? this.blurSigma,
+    rimBlurSigma: rimBlurSigma ?? this.rimBlurSigma,
+    clearWidth: clearWidth ?? this.clearWidth,
+    edgeWidth: edgeWidth ?? this.edgeWidth,
+    edgeBend: edgeBend ?? this.edgeBend,
+    edgeCurve: edgeCurve ?? this.edgeCurve,
+    reflect: reflect ?? this.reflect,
+    prism: prism ?? this.prism,
+    split: split ?? this.split,
+    zoom: zoom ?? this.zoom,
+    bulge: bulge ?? this.bulge,
+    dome: dome ?? this.dome,
+    twistRadians: twistRadians ?? this.twistRadians,
+    waveHeight: waveHeight ?? this.waveHeight,
+    waveSize: waveSize ?? this.waveSize,
+    waveSpeed: waveSpeed ?? this.waveSpeed,
+    rimStrength: rimStrength ?? this.rimStrength,
+    rimWidth: rimWidth ?? this.rimWidth,
+    gloss: gloss ?? this.gloss,
+    lightAngleDegrees: lightAngleDegrees ?? this.lightAngleDegrees,
+    lightSpread: lightSpread ?? this.lightSpread,
+    lightFar: lightFar ?? this.lightFar,
+    innerDark: innerDark ?? this.innerDark,
+    tint: tint ?? this.tint,
+    contrast: contrast ?? this.contrast,
+    shadowOpacity: shadowOpacity ?? this.shadowOpacity,
+    shadowSize: shadowSize ?? this.shadowSize,
+    shadowOffsetY: shadowOffsetY ?? this.shadowOffsetY,
+    cornerExponent: cornerExponent ?? this.cornerExponent,
+    grainOpacity: grainOpacity ?? this.grainOpacity,
+  );
+
+  /// The look on the way from [a] to [b].
+  static GlassOpticalSpec lerp(GlassOpticalSpec a, GlassOpticalSpec b, double t) =>
       GlassOpticalSpec(
-        blurSigma: blurSigma ?? this.blurSigma,
-        rimBlurSigma: rimBlurSigma ?? this.rimBlurSigma,
-        clearWidth: clearWidth ?? this.clearWidth,
-        edgeWidth: edgeWidth ?? this.edgeWidth,
-        edgeBend: edgeBend ?? this.edgeBend,
-        edgeCurve: edgeCurve ?? this.edgeCurve,
-        reflect: reflect ?? this.reflect,
-        prism: prism ?? this.prism,
-        split: split ?? this.split,
-        zoom: zoom ?? this.zoom,
-        bulge: bulge ?? this.bulge,
-        dome: dome ?? this.dome,
-        twistRadians: twistRadians ?? this.twistRadians,
-        waveHeight: waveHeight ?? this.waveHeight,
-        waveSize: waveSize ?? this.waveSize,
-        waveSpeed: waveSpeed ?? this.waveSpeed,
-        rimStrength: rimStrength ?? this.rimStrength,
-        rimWidth: rimWidth ?? this.rimWidth,
-        gloss: gloss ?? this.gloss,
-        lightAngleDegrees: lightAngleDegrees ?? this.lightAngleDegrees,
-        lightSpread: lightSpread ?? this.lightSpread,
-        lightFar: lightFar ?? this.lightFar,
-        innerDark: innerDark ?? this.innerDark,
-        tint: tint ?? this.tint,
-        contrast: contrast ?? this.contrast,
-        shadowOpacity: shadowOpacity ?? this.shadowOpacity,
-        shadowSize: shadowSize ?? this.shadowSize,
-        shadowOffsetY: shadowOffsetY ?? this.shadowOffsetY,
-        cornerExponent: cornerExponent ?? this.cornerExponent,
-        mergeRadius: mergeRadius ?? this.mergeRadius,
-        grainOpacity: grainOpacity ?? this.grainOpacity,
+        blurSigma: a.blurSigma + (b.blurSigma - a.blurSigma) * t,
+        rimBlurSigma: a.rimBlurSigma + (b.rimBlurSigma - a.rimBlurSigma) * t,
+        clearWidth: a.clearWidth + (b.clearWidth - a.clearWidth) * t,
+        edgeWidth: a.edgeWidth + (b.edgeWidth - a.edgeWidth) * t,
+        edgeBend: a.edgeBend + (b.edgeBend - a.edgeBend) * t,
+        edgeCurve: a.edgeCurve + (b.edgeCurve - a.edgeCurve) * t,
+        reflect: a.reflect + (b.reflect - a.reflect) * t,
+        prism: a.prism + (b.prism - a.prism) * t,
+        split: a.split + (b.split - a.split) * t,
+        zoom: a.zoom + (b.zoom - a.zoom) * t,
+        bulge: a.bulge + (b.bulge - a.bulge) * t,
+        dome: a.dome + (b.dome - a.dome) * t,
+        twistRadians: a.twistRadians + (b.twistRadians - a.twistRadians) * t,
+        waveHeight: a.waveHeight + (b.waveHeight - a.waveHeight) * t,
+        waveSize: a.waveSize + (b.waveSize - a.waveSize) * t,
+        waveSpeed: a.waveSpeed + (b.waveSpeed - a.waveSpeed) * t,
+        rimStrength: a.rimStrength + (b.rimStrength - a.rimStrength) * t,
+        rimWidth: a.rimWidth + (b.rimWidth - a.rimWidth) * t,
+        gloss: a.gloss + (b.gloss - a.gloss) * t,
+        lightAngleDegrees: a.lightAngleDegrees + (b.lightAngleDegrees - a.lightAngleDegrees) * t,
+        lightSpread: a.lightSpread + (b.lightSpread - a.lightSpread) * t,
+        lightFar: a.lightFar + (b.lightFar - a.lightFar) * t,
+        innerDark: a.innerDark + (b.innerDark - a.innerDark) * t,
+        tint: a.tint + (b.tint - a.tint) * t,
+        contrast: a.contrast + (b.contrast - a.contrast) * t,
+        shadowOpacity: a.shadowOpacity + (b.shadowOpacity - a.shadowOpacity) * t,
+        shadowSize: a.shadowSize + (b.shadowSize - a.shadowSize) * t,
+        shadowOffsetY: a.shadowOffsetY + (b.shadowOffsetY - a.shadowOffsetY) * t,
+        cornerExponent: a.cornerExponent + (b.cornerExponent - a.cornerExponent) * t,
+        grainOpacity: a.grainOpacity + (b.grainOpacity - a.grainOpacity) * t,
       );
 
-  /// Linearly interpolates between two [GlassOpticalSpec] instances.
-  static GlassOpticalSpec lerp(
-    GlassOpticalSpec a,
-    GlassOpticalSpec b,
-    double t,
-  ) {
-    double l(double x, double y) => x + (y - x) * t;
-    return GlassOpticalSpec(
-      blurSigma: l(a.blurSigma, b.blurSigma),
-      rimBlurSigma: l(a.rimBlurSigma, b.rimBlurSigma),
-      clearWidth: l(a.clearWidth, b.clearWidth),
-      edgeWidth: l(a.edgeWidth, b.edgeWidth),
-      edgeBend: l(a.edgeBend, b.edgeBend),
-      edgeCurve: l(a.edgeCurve, b.edgeCurve),
-      reflect: l(a.reflect, b.reflect),
-      prism: l(a.prism, b.prism),
-      split: l(a.split, b.split),
-      zoom: l(a.zoom, b.zoom),
-      bulge: l(a.bulge, b.bulge),
-      dome: l(a.dome, b.dome),
-      twistRadians: l(a.twistRadians, b.twistRadians),
-      waveHeight: l(a.waveHeight, b.waveHeight),
-      waveSize: l(a.waveSize, b.waveSize),
-      waveSpeed: l(a.waveSpeed, b.waveSpeed),
-      rimStrength: l(a.rimStrength, b.rimStrength),
-      rimWidth: l(a.rimWidth, b.rimWidth),
-      gloss: l(a.gloss, b.gloss),
-      lightAngleDegrees: l(a.lightAngleDegrees, b.lightAngleDegrees),
-      lightSpread: l(a.lightSpread, b.lightSpread),
-      lightFar: l(a.lightFar, b.lightFar),
-      innerDark: l(a.innerDark, b.innerDark),
-      tint: l(a.tint, b.tint),
-      contrast: l(a.contrast, b.contrast),
-      shadowOpacity: l(a.shadowOpacity, b.shadowOpacity),
-      shadowSize: l(a.shadowSize, b.shadowSize),
-      shadowOffsetY: l(a.shadowOffsetY, b.shadowOffsetY),
-      cornerExponent: l(a.cornerExponent, b.cornerExponent),
-      mergeRadius: l(a.mergeRadius, b.mergeRadius),
-      grainOpacity: l(a.grainOpacity, b.grainOpacity),
-    );
-  }
+  List<double> get _values => <double>[
+    blurSigma,
+    rimBlurSigma,
+    clearWidth,
+    edgeWidth,
+    edgeBend,
+    edgeCurve,
+    reflect,
+    prism,
+    split,
+    zoom,
+    bulge,
+    dome,
+    twistRadians,
+    waveHeight,
+    waveSize,
+    waveSpeed,
+    rimStrength,
+    rimWidth,
+    gloss,
+    lightAngleDegrees,
+    lightSpread,
+    lightFar,
+    innerDark,
+    tint,
+    contrast,
+    shadowOpacity,
+    shadowSize,
+    shadowOffsetY,
+    cornerExponent,
+    grainOpacity,
+  ];
 
   @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    return other is GlassOpticalSpec &&
-        other.blurSigma == blurSigma &&
-        other.rimBlurSigma == rimBlurSigma &&
-        other.clearWidth == clearWidth &&
-        other.edgeWidth == edgeWidth &&
-        other.edgeBend == edgeBend &&
-        other.edgeCurve == edgeCurve &&
-        other.reflect == reflect &&
-        other.prism == prism &&
-        other.split == split &&
-        other.zoom == zoom &&
-        other.bulge == bulge &&
-        other.dome == dome &&
-        other.twistRadians == twistRadians &&
-        other.waveHeight == waveHeight &&
-        other.waveSize == waveSize &&
-        other.waveSpeed == waveSpeed &&
-        other.rimStrength == rimStrength &&
-        other.rimWidth == rimWidth &&
-        other.gloss == gloss &&
-        other.lightAngleDegrees == lightAngleDegrees &&
-        other.lightSpread == lightSpread &&
-        other.lightFar == lightFar &&
-        other.innerDark == innerDark &&
-        other.tint == tint &&
-        other.contrast == contrast &&
-        other.shadowOpacity == shadowOpacity &&
-        other.shadowSize == shadowSize &&
-        other.shadowOffsetY == shadowOffsetY &&
-        other.cornerExponent == cornerExponent &&
-        other.mergeRadius == mergeRadius &&
-        other.grainOpacity == grainOpacity;
-  }
+  bool operator ==(Object other) =>
+      identical(this, other) || other is GlassOpticalSpec && listEquals(other._values, _values);
 
   @override
-  int get hashCode => Object.hashAll(<Object>[
-        blurSigma,
-        rimBlurSigma,
-        clearWidth,
-        edgeWidth,
-        edgeBend,
-        edgeCurve,
-        reflect,
-        prism,
-        split,
-        zoom,
-        bulge,
-        dome,
-        twistRadians,
-        waveHeight,
-        waveSize,
-        waveSpeed,
-        rimStrength,
-        rimWidth,
-        gloss,
-        lightAngleDegrees,
-        lightSpread,
-        lightFar,
-        innerDark,
-        tint,
-        contrast,
-        shadowOpacity,
-        shadowSize,
-        shadowOffsetY,
-        cornerExponent,
-        mergeRadius,
-        grainOpacity,
-      ]);
+  int get hashCode => Object.hashAll(_values);
 }
