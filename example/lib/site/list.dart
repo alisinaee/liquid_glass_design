@@ -198,7 +198,7 @@ class _SiteListState extends State<SiteList>
                   box.u * .75, box.u * .5, box.u * 1.125, box.u * .5)
               : EdgeInsets.symmetric(
                   horizontal: box.u * .75, vertical: box.u * .625),
-          decoration: BoxDecoration(
+          foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
               color: !on && (s.hovered || s.pressed)

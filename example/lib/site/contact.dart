@@ -163,8 +163,13 @@ class ContactSection extends StatelessWidget {
         ringOffset: -3,
         builder: (context, s) => Container(
           constraints: BoxConstraints(minHeight: box.u * 8),
-          padding: EdgeInsets.fromLTRB(box.u * (left ? .25 : 1.5),
-              box.u * 1.25, box.u, box.u * 1.25),
+          // The first and last rows reach into the room of the box.
+          padding: EdgeInsets.fromLTRB(
+              box.u * (left ? .25 : 1.5),
+              math.max(0, box.u * 1.25 - (i < 2 ? box.pad * .4 : 0)),
+              box.u,
+              math.max(
+                  0, box.u * 1.25 - (i >= count - 2 ? box.pad * .4 : 0))),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,

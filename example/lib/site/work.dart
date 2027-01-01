@@ -341,7 +341,6 @@ class WorkSection extends StatelessWidget {
 
   Widget _project(SiteScope scope, WorkItem x, String key, BoxCtx box) {
     final c = scope.content;
-    final look = box.look;
     final links = LinkedText(c.links.names, '/experience/$key');
     final stargazers =
         RegExp(r'^https://github\.com/[^/]+/[^/]+/?$', caseSensitive: false)

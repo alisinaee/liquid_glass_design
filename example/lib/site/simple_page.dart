@@ -8,7 +8,6 @@ import 'icons.dart';
 import 'look.dart';
 import 'packages.dart';
 import 'parts.dart';
-import 'site_controller.dart';
 import 'widgets.dart';
 
 class SimplePage extends StatefulWidget {
