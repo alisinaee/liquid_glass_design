@@ -199,7 +199,7 @@ class _HeroIn extends StatelessWidget {
               Heading(
                   1,
                   child: Transform.translate(
-                      offset: const Offset(1, -2),
+                      offset: Offset(1, box.width <= 520 ? 0 : -2),
                       child: plain(p.name, '/about', h1))),
               SizedBox(height: roleSize * .55 - (box.width <= 520 ? 2 : 0)),
               plain(p.role, '/experience', role, balance: false),
@@ -322,7 +322,7 @@ class _HeroIn extends StatelessWidget {
             if (i > 0) const Rule(),
             Padding(
               padding: EdgeInsets.only(
-                top: i == 0 ? 0 : box.u * (side ? .42 : .52) + (narrow ? 2 : 0),
+                top: i == 0 ? 0 : box.u * (side ? .42 : .52) + (narrow ? 3 : 0),
                 bottom: i == rows.length - 1
                     ? 0
                     : box.u * (side ? .42 : .52),
@@ -631,7 +631,7 @@ class _HeroIn extends StatelessWidget {
           line(installs),
         ],
         if (skills != null) ...[
-          SizedBox(height: low ? 12 : 14),
+          SizedBox(height: low ? 12 : (narrow ? 16 : 14)),
           line(skills),
         ],
         SizedBox(height: low ? 12 : 14),
