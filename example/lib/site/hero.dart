@@ -322,7 +322,7 @@ class _HeroIn extends StatelessWidget {
             if (i > 0) const Rule(),
             Padding(
               padding: EdgeInsets.only(
-                top: i == 0 ? 0 : box.u * (side ? .42 : .52) + (narrow ? 4 : 0),
+                top: i == 0 ? 0 : box.u * (side ? .42 : .52),
                 bottom: i == rows.length - 1
                     ? 0
                     : box.u * (side ? .42 : .52),
@@ -337,7 +337,7 @@ class _HeroIn extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (i, f) in rows.indexed) ...[
-            if (i > 0) const SizedBox(height: 7),
+            if (i > 0) const SizedBox(height: 8),
             fact(f, label: labelW),
           ],
         ],
