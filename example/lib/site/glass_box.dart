@@ -91,18 +91,9 @@ class GlassBox extends StatefulWidget {
 }
 
 class _GlassBoxState extends State<GlassBox> {
-  // A box is no stop for the keyboard; only what is in it is.
-  final _node = FocusNode(skipTraversal: true);
-
   // The surface puts widgets around its child while it moves. The child keeps
   // its state, such as how far it is scrolled.
   final _child = GlobalKey();
-
-  @override
-  void dispose() {
-    _node.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -126,12 +117,10 @@ class _GlassBoxState extends State<GlassBox> {
       clipBehavior: Clip.none,
       borderRadius: widget.radius,
       cornerExponent: 5,
-      interactive: move,
       hoverShift: move ? widget.shift : 0,
       hoverScale: move ? widget.scale : 0,
       hoverGlow: widget.glow,
       hoverLens: widget.lens,
-      focusNode: _node,
       child: Opacity(
         opacity: left,
         child: KeyedSubtree(key: _child, child: widget.child),
