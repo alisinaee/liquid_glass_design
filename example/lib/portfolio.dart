@@ -150,6 +150,7 @@ class _PortfolioAppState extends State<PortfolioApp> {
                   controller: _site,
                   content: widget.content,
                   onPoint: _lanes.point,
+                  laneAt: _lanes.menuIndexAt,
                   titles: () => <menu.MenuTitle>[
                     for (final MenuTitle t in _lanes.menuTitles)
                       (

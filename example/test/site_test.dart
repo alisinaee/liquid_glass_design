@@ -7,6 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_example/site/content.dart';
 import 'package:liquid_glass_design_example/site/icons.dart';
 import 'package:liquid_glass_design_example/site/look.dart';
+import 'package:liquid_glass_design_example/site/menu_layer.dart';
+import 'package:liquid_glass_design_example/site/paper_parts.dart';
+import 'package:liquid_glass_design_example/site/section.dart';
 import 'package:liquid_glass_design_example/site/site_controller.dart';
 import 'package:liquid_glass_design_example/site/site_shell.dart';
 import 'package:liquid_glass_design_example/site/widgets.dart';
@@ -214,5 +217,73 @@ void main() {
     );
     expect((box.decoration! as BoxDecoration).color, kWhite);
     expect((box.foregroundDecoration! as BoxDecoration).color, isNull);
+  });
+
+  testWidgets('a box that leaves is still there for a moment', (tester) async {
+    final c = SiteController();
+    await show(tester, c, const Size(1440, 900));
+    double seen() => tester
+        .widget<Opacity>(
+          find
+              .descendant(
+                of: find.byType(BoxArrival),
+                matching: find.byType(Opacity),
+              )
+              .first,
+        )
+        .opacity;
+    final before = tester.state(find.byType(BoxArrival));
+    c.toggleMenu();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    // The same box, which does not start to come in again.
+    expect(tester.state(find.byType(BoxArrival)), same(before));
+    expect(seen(), greaterThan(.9));
+    await tester.pumpAndSettle();
+    expect(find.byType(BoxArrival), findsNothing);
+  });
+
+  testWidgets('the simple page rises when it is there', (tester) async {
+    final c = SiteController();
+    await show(tester, c, const Size(1440, 900));
+    c.toggleSimple();
+    await tester.pump();
+    double first() => tester
+        .widget<Opacity>(
+          find
+              .descendant(of: find.byType(Rise), matching: find.byType(Opacity))
+              .first,
+        )
+        .opacity;
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(first(), 0);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(first(), greaterThan(0));
+    await tester.pumpAndSettle();
+    expect(first(), 1);
+  });
+
+  testWidgets('a finger that slides over the menu opens where it leaves', (
+    tester,
+  ) async {
+    final c = SiteController()..toggleMenu();
+    final pointed = <int?>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MenuLayer(
+          controller: c,
+          content: content,
+          onPoint: pointed.add,
+          titles: () => const [],
+          laneAt: (at) => at.dy < 300 ? 0 : 2,
+        ),
+      ),
+    );
+    final finger = await tester.startGesture(const Offset(200, 100));
+    await finger.moveTo(const Offset(200, 500));
+    await finger.up();
+    await tester.pump();
+    expect(pointed, containsAllInOrder([0, 2, null]));
+    expect(c.scene, SiteScene.sections[2]);
   });
 }

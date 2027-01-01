@@ -3,6 +3,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -25,7 +26,12 @@ class MenuLayer extends StatefulWidget {
     required this.content,
     required this.titles,
     required this.onPoint,
+    this.laneAt,
   });
+
+  /// The section whose lane is under a point of the screen. A finger may slide
+  /// over the lanes, and the one it leaves from opens.
+  final int? Function(Offset)? laneAt;
 
   final SiteController controller;
   final SiteContent content;
@@ -45,6 +51,28 @@ class _MenuLayerState extends State<MenuLayer> {
   );
   List<MenuTitle> _titles = const [];
   bool _waiting = false;
+
+  /// When a finger last opened a lane: the tap of the same touch says nothing.
+  bool _slid = false;
+
+  void _point(PointerEvent e) {
+    if (e.kind == PointerDeviceKind.mouse) return;
+    _slid = false;
+    widget.onPoint(widget.laneAt?.call(e.position));
+  }
+
+  void _lift(PointerUpEvent e) {
+    if (e.kind == PointerDeviceKind.mouse) return;
+    final lane = widget.laneAt?.call(e.position);
+    widget.onPoint(null);
+    if (lane == null) return;
+    _slid = true;
+    widget.controller.open(SiteScene.sections[lane]);
+  }
+
+  void _close() {
+    if (!_slid) widget.controller.closeMenu();
+  }
 
   @override
   void dispose() {
@@ -98,18 +126,25 @@ class _MenuLayerState extends State<MenuLayer> {
         container: true,
         label: 'Sections',
         explicitChildNodes: true,
-        child: Stack(
-          children: [
-            // Anywhere else closes the menu.
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                excludeFromSemantics: true,
-                onTap: widget.controller.closeMenu,
+        child: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: _point,
+          onPointerMove: _point,
+          onPointerUp: _lift,
+          onPointerCancel: (_) => widget.onPoint(null),
+          child: Stack(
+            children: [
+              // Anywhere else closes the menu.
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTap: _close,
+                ),
               ),
-            ),
-            for (final t in _titles) _link(t),
-          ],
+              for (final t in _titles) _link(t),
+            ],
+          ),
         ),
       );
     },
@@ -119,6 +154,7 @@ class _MenuLayerState extends State<MenuLayer> {
     final i = t.index.clamp(0, SiteScene.sections.length - 1);
     final scene = SiteScene.sections[i];
     void open() {
+      if (_slid) return;
       widget.onPoint(null);
       widget.controller.open(scene);
     }
