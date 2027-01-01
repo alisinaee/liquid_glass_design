@@ -32,6 +32,10 @@ enum Tone {
   Color get dark => Color.lerp(const Color(0xFF000000), line, 0.72)!;
 }
 
+const List<Shadow> kDarkInk = [
+  Shadow(color: kBlack, offset: Offset(0.25, 0)),
+  Shadow(color: kBlack, blurRadius: 0.6),
+];
 const List<Shadow> kHalo = [
   Shadow(color: Color(0x80000000), blurRadius: 0.2),
   Shadow(color: Color(0x6B000000), offset: Offset(0, 1), blurRadius: 1.73),

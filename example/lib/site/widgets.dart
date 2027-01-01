@@ -657,10 +657,8 @@ class Faded extends StatelessWidget {
 // --------------------------------------------------------------------- texts
 
 /// Hyphenated words stay on one line, and no line starts with a dash.
-String whole(String text) => text
-    .replaceAll(RegExp(r' (?=[-–] )'), '\u00a0')
-    .replaceAllMapped(RegExp(r'(?<=[\p{L}\p{N}])-(?=[\p{L}\p{N}])',
-        unicode: true), (_) => '-\u2060');
+String whole(String text) =>
+    text.replaceAll(RegExp(r' (?=[-–] )'), '\u00a0');
 
 /// A text whose names lead to their pages, each page once.
 class LinkedText {
@@ -749,7 +747,7 @@ class _LinkTextState extends State<LinkText> {
         text: whole(text),
         recognizer: tap,
         mouseCursor: SystemMouseCursors.click,
-        style: const TextStyle(
+        style: widget.style.copyWith(
           decoration: TextDecoration.underline,
           decorationColor: Color(0x73FFFFFF),
           decorationThickness: 1,
@@ -845,7 +843,7 @@ class Pill extends StatelessWidget {
           constraints: BoxConstraints(
               minHeight: minHeight ?? math.max(44, f * 2.7)),
           padding: EdgeInsets.symmetric(horizontal: padding ?? f * 1.05),
-          decoration: BoxDecoration(
+          foregroundDecoration: BoxDecoration(
             color: s.hovered ? kWhite : null,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(color: const Color(0xD9FFFFFF), width: 1.5),

@@ -43,6 +43,7 @@ class PaneHead extends StatelessWidget {
               ],
             ),
           ),
+          SizedBox(height: f * .09),
           if (note.isNotEmpty) ...[
             const SizedBox(height: 6),
             Balanced(
@@ -119,7 +120,8 @@ class AboutSection extends StatelessWidget {
       for (final f in c.about.facts)
         Fact(f.label, f.value, factLink(f.label, f.value)),
     ];
-    final prose = look.body(box.u * 1.0625, weight: look.wMid);
+    final prose =
+        look.body(box.u * 1.0625, weight: look.wMid, spacing: -.0012);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -127,7 +129,9 @@ class AboutSection extends StatelessWidget {
             icon: 'about', tone: Tone.sky, title: c.menu['about'] ?? 'About')),
         line(Measure(prose.fontSize! * .52 * 66,
             child: Paragraphs(c.about.summary,
-                style: prose, links: LinkedText(c.links.names)))),
+                style: prose,
+                links: LinkedText(c.links.names),
+                gap: look.wide ? .9 : .77))),
         if (facts.isNotEmpty) line(ruled(Facts(box, facts, columns: 2))),
         if (stores.isNotEmpty)
           line(ruled(Stores(box, stores, total, level: 3))),
@@ -293,12 +297,15 @@ class FilterPill extends StatelessWidget {
               : s.hovered
                   ? const Color(0x24FFFFFF)
                   : null,
+        ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
           border: pressed ? null : Border.all(color: kLine),
         ),
         child: DefaultTextStyle.merge(
           style: TextStyle(
               color: pressed ? kBlack : kInk,
-              shadows: pressed ? const [] : kHalo),
+              shadows: pressed ? kDarkInk : kHalo),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
