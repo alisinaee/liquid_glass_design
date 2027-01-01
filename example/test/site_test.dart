@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_example/site/content.dart';
+import 'package:liquid_glass_design_example/site/dock.dart';
 import 'package:liquid_glass_design_example/site/icons.dart';
 import 'package:liquid_glass_design_example/site/look.dart';
 import 'package:liquid_glass_design_example/site/menu_layer.dart';
@@ -285,5 +286,20 @@ void main() {
     await tester.pump();
     expect(pointed, containsAllInOrder([0, 2, null]));
     expect(c.scene, SiteScene.sections[2]);
+  });
+
+  testWidgets('Space flips the Simple switch', (tester) async {
+    final c = SiteController();
+    await show(tester, c, const Size(1440, 900));
+    final knob = tester.element(
+      find
+          .descendant(of: find.byType(Dock), matching: find.text('Simple'))
+          .first,
+    );
+    Focus.of(knob).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+    expect(c.scene, SiteScene.simple);
   });
 }

@@ -394,6 +394,10 @@ class LanesController extends ChangeNotifier {
     }
   }
 
+  /// The device leans to one side: the rows lean with it, as with the pointer.
+  /// `turned` of the site, -0.7 to 0.7.
+  void tilt(double turned) => _turned = turned;
+
   /// The pointer is gone.
   void _letGo() {
     _k.target = 0;

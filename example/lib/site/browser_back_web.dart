@@ -66,3 +66,30 @@ Future<bool> browserDownload(String url) async {
     return false;
   }
 }
+
+@JS('window.addEventListener')
+external void _listen(JSString type, JSFunction listener);
+
+@JS('DeviceOrientationEvent.requestPermission')
+external JSAny? get _asks;
+
+extension type _Tilt._(JSObject _) implements JSObject {
+  external double? get gamma;
+}
+
+/// Calls [on] with how far the device leans to one side, in degrees. Only on
+/// phones that share it without asking.
+void browserTilt(void Function(double gamma) on) {
+  try {
+    if (_asks != null) return;
+  } on Object {
+    return; // No such events at all.
+  }
+  _listen(
+    'deviceorientation'.toJS,
+    (_Tilt e) {
+      final gamma = e.gamma;
+      if (gamma != null) on(gamma);
+    }.toJS,
+  );
+}
