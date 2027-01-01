@@ -243,7 +243,7 @@ class WorkSection extends StatelessWidget {
         height: wide ? look.leading - .06 : look.leading,
         spacing: wide ? -.008 : 0);
     return Ruled(box,
-        padding: 1.375,
+        padding: 1.45,
         child: Measure(style.fontSize! * .52 * (wide ? 80 : 66),
             child: Paragraphs(x.summary, style: style, links: links)));
   }

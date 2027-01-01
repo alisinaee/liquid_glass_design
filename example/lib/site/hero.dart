@@ -627,7 +627,7 @@ class _HeroIn extends StatelessWidget {
         if (installs != null) ...[
           const SizedBox(height: 12),
           rule,
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           line(installs),
         ],
         if (skills != null) ...[
@@ -639,7 +639,7 @@ class _HeroIn extends StatelessWidget {
         const SizedBox(height: 14),
         line(reach),
         // Rounded line heights of the page add up to this.
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
       ],
     );
   }

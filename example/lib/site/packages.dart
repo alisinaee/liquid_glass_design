@@ -277,13 +277,14 @@ class PackagesSection extends StatelessWidget {
         ),
         SizedBox(width: f * .4),
         Text('Live', style: box.look.body(f, weight: box.look.wBold)),
+        const SizedBox(width: 3),
       ],
     );
   }
 
   Widget _install(BoxCtx box, String command) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 9, 10, 9),
+      padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
         color: const Color(0x14FFFFFF),
