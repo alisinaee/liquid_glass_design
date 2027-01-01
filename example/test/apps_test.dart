@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design/liquid_glass_design.dart';
+import 'package:liquid_glass_design_example/gallery/app.dart';
+import 'package:liquid_glass_design_example/gallery/backgrounds/backgrounds.dart';
+import 'package:liquid_glass_design_example/gallery/controls/code_block.dart';
+
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await loadCodeFont();
+    await GlassShaderRegistry.load();
+    await Wallpapers.load();
+    await pumpEventQueue();
+  });
+
+  // The players and backgrounds never rest, so there is no settling.
+  Future<void> pass(WidgetTester tester, [int times = 8]) async {
+    for (int i = 0; i < times; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> open(WidgetTester tester, String route, Size size) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(GalleryApp(key: UniqueKey(), initialRoute: route));
+    await pass(tester);
+  }
+
+  Future<void> leave(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  }
+
+  const List<Size> sizes = <Size>[Size(390, 844), Size(1440, 900)];
+
+  for (final Size size in sizes) {
+    final String at = 'at ${size.width.round()}';
+    final bool phone = size.width < 720;
+
+    testWidgets('music: play, Now Playing, queue and back $at', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await open(tester, '/examples/music', size);
+      expect(
+        find.bySemanticsLabel('Back to the examples'),
+        phone ? findsOneWidget : findsNothing,
+      );
+      await tester.tap(
+        find.bySemanticsLabel(
+          'Open Now Playing: Harbour Lights, Low Tide Society',
+        ),
+      );
+      await pass(tester);
+      expect(find.bySemanticsLabel('Position'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Play').first);
+      await pass(tester, 12);
+      expect(find.bySemanticsLabel('Pause'), findsWidgets);
+      expect(find.text('0:49'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Show the queue'));
+      await pass(tester);
+      expect(find.text('Queue'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await pass(tester);
+      expect(find.text('Queue'), findsNothing);
+      // Dragged down, Now Playing is the mini player again.
+      await tester.drag(find.bySemanticsLabel('Volume'), const Offset(0, 500));
+      await pass(tester);
+      expect(find.bySemanticsLabel('Position'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await leave(tester);
+      semantics.dispose();
+    });
+  }
+}

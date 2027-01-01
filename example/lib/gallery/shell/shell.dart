@@ -54,6 +54,10 @@ class Shell extends StatelessWidget {
     final double left = shellLeft(screen);
     // The pages get the room beside the sidebar, and take it for the screen.
     final MediaQueryData media = MediaQuery.of(context);
+    // An example app has no bars above it: on a phone it fills the screen and brings its
+    // own way back, and on a wide one a bar's glass would take a picture of the whole app
+    // in every frame.
+    final bool app = path.startsWith('/examples/');
 
     // Below: the quiet background, and on it the sidebar and the pages. Its glass sees the
     // background.
@@ -92,13 +96,14 @@ class Shell extends StatelessWidget {
           builder: (BuildContext context, PageInfo info, _) => Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              Positioned(
-                left: left,
-                right: 0,
-                top: 0,
-                child: TopBar(info: info, onSearch: search),
-              ),
-              if (!screen.wide)
+              if (!app)
+                Positioned(
+                  left: left,
+                  right: 0,
+                  top: 0,
+                  child: TopBar(info: info, onSearch: search),
+                ),
+              if (!screen.wide && !app)
                 Positioned(
                   left: Gap.s,
                   right: Gap.s,
