@@ -338,12 +338,17 @@ class _SectionState extends State<Section> {
         child: _glass(
           look,
           i,
-          _scroller(
-            i,
-            i == 0 ? widget.main : widget.detail,
-            box,
-            controller: i == 0 ? _mainScroll : _detailScroll,
-          ),
+          () {
+            final scroll = _scroller(
+              i,
+              i == 0 ? widget.main : widget.detail,
+              box,
+              controller: i == 0 ? _mainScroll : _detailScroll,
+            );
+            return i == 1 && widget.list
+                ? DetailIn(of: widget.detailKey, child: scroll)
+                : scroll;
+          }(),
           side: i == 0 ? -1 : 1,
           nudge: i == 1 && widget.list ? widget.detailKey : null,
         ),
@@ -556,5 +561,60 @@ class _GlideState extends State<Glide> with SingleTickerProviderStateMixin {
     width: widget.width,
     height: math.max(0, _height.value),
     child: widget.child,
+  );
+}
+
+/// `detail-in`: another entry fades in from 14 px below, in 0.42 seconds.
+class DetailIn extends StatefulWidget {
+  const DetailIn({super.key, required this.of, required this.child});
+
+  /// The entry that is shown.
+  final Object of;
+  final Widget child;
+
+  @override
+  State<DetailIn> createState() => _DetailInState();
+}
+
+class _DetailInState extends State<DetailIn>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 420),
+      value: 1,
+    );
+  }
+
+  @override
+  void didUpdateWidget(DetailIn old) {
+    super.didUpdateWidget(old);
+    if (old.of != widget.of && !calmOf(context)) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    child: widget.child,
+    builder: (context, child) {
+      final v = const Cubic(.2, .8, .2, 1).transform(_c.value);
+      return Opacity(
+        opacity: v,
+        child: Transform.translate(
+          offset: Offset(0, 14 * (1 - v)),
+          child: child,
+        ),
+      );
+    },
   );
 }

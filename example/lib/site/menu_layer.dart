@@ -1,5 +1,7 @@
 // The menu is drawn by the rows behind. This only lays invisible links, which
 // the keyboard and screen readers reach, on top of its titles.
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -121,11 +123,14 @@ class _MenuLayerState extends State<MenuLayer> {
       widget.controller.open(scene);
     }
 
+    // The link is the whole lane, not only its word, as far as the screen goes.
+    final window = MediaQuery.sizeOf(context);
+    final long = 3.0 * math.max(window.width, window.height);
     return Positioned(
       key: ValueKey(i),
-      left: t.center.dx - t.size.width / 2,
+      left: t.center.dx - long / 2,
       top: t.center.dy - t.size.height / 2,
-      width: t.size.width,
+      width: long,
       height: t.size.height,
       child: Transform.rotate(
         angle: t.angle,
@@ -188,11 +193,15 @@ class _MenuLinkState extends State<_MenuLink> {
         excludeFromSemantics: true,
         onTapDown: (_) => widget.onPoint(true),
         onTap: widget.onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: _ring ? Border.all(color: kInk, width: 4) : null,
+        // The ring stays 10 px inside the lane.
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: _ring ? Border.all(color: kInk, width: 4) : null,
+            ),
+            child: const SizedBox.expand(),
           ),
-          child: const SizedBox.expand(),
         ),
       ),
     ),
