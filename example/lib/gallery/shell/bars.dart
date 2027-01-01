@@ -65,7 +65,14 @@ class TopBar extends StatelessWidget {
                   height: 52 - 8 * t,
                   borderRadius: Round.pill,
                   padding: const EdgeInsets.symmetric(horizontal: Gap.xs),
-                  spec: theme.glass.copyWith(blurSigma: 8 + 10 * t),
+                  // At rest over the bare page it is clear; with content under it, it
+                  // darkens as far as its title needs.
+                  spec: theme.glass.copyWith(
+                    blurSigma: 4 + 8 * t,
+                    tint: page == Brightness.dark
+                        ? -0.1 - 0.46 * t
+                        : 0.5 + 0.2 * t,
+                  ),
                   leading: info.deep
                       ? round(
                           Icons.arrow_back_ios_new_rounded,

@@ -1,6 +1,8 @@
 /// The scaffold of every page: one smooth scroll view that the bars of the shell follow.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
@@ -64,14 +66,42 @@ class _SitePageState extends State<SitePage> {
     debugLabel: pageScroll,
   );
 
+  // How far beyond the screen the page is built. It starts with what shows, so that the
+  // page is there at once, and then builds on while nothing moves.
+  double _ahead = 0;
+  static const double _step = 260;
+  static const double _most = 9000;
+  Timer? _next;
+
   @override
   void initState() {
     super.initState();
     _scroll.addListener(() => widget.onScroll?.call(_scroll));
+    // After the page has come in.
+    _next = Timer(Motion.page + const Duration(milliseconds: 80), _build);
+  }
+
+  void _build() {
+    if (!mounted || _ahead >= _most) return;
+    // Never during a scroll, and not behind another page.
+    final bool busy =
+        !(ModalRoute.isCurrentOf(context) ?? true) ||
+        (_scroll.hasClients &&
+            _scroll.positions.last.isScrollingNotifier.value);
+    if (!busy) {
+      final bool all =
+          _scroll.hasClients &&
+          _scroll.positions.last.extentAfter + _scroll.positions.last.pixels <
+              _ahead;
+      if (all) return;
+      setState(() => _ahead += _step);
+    }
+    _next = Timer(Duration(milliseconds: busy ? 300 : 48), _build);
   }
 
   @override
   void dispose() {
+    _next?.cancel();
     _scroll.dispose();
     super.dispose();
   }
@@ -101,8 +131,7 @@ class _SitePageState extends State<SitePage> {
       controller: _scroll,
       child: CustomScrollView(
         controller: _scroll,
-        // Made a screen ahead, so that nothing arrives empty.
-        scrollCacheExtent: const ScrollCacheExtent.pixels(700),
+        scrollCacheExtent: ScrollCacheExtent.pixels(_ahead),
         slivers: <Widget>[
           SliverPadding(padding: EdgeInsets.only(top: pageTop(context))),
           ...widget.slivers,

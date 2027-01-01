@@ -11,8 +11,10 @@ class Wallpaper {
     this.name,
     this.swatch,
     this.still, {
-    this.tint = -0.42,
+    this.tint = -0.36,
     this.follows = false,
+    required this.peak,
+    this.shade,
   });
 
   /// The name of its shader in `shaders/`, and its part of an address.
@@ -28,6 +30,11 @@ class Wallpaper {
   /// How far the glass on it is darkened, so that white text on it keeps 4.5:1.
   final double tint;
 
+  /// The brightest colour the dark side draws, and the darkest of the light side. The
+  /// contrast of text on glass is checked against them.
+  final Color peak;
+  final Color? shade;
+
   /// Whether it has a light side, and takes the appearance of the page.
   final bool follows;
 
@@ -37,16 +44,20 @@ class Wallpaper {
 
 /// Every background, in the order of the switch.
 const List<Wallpaper> wallpapers = <Wallpaper>[
-  Wallpaper('ribbon', 'Obsidian Ribbon', <Color>[
-    Color(0xFF38BDF8),
-    Color(0xFF2563EB),
-  ], 5),
+  Wallpaper(
+    'ribbon',
+    'Obsidian Ribbon',
+    <Color>[Color(0xFF38BDF8), Color(0xFF2563EB)],
+    5,
+    peak: Color(0xFF38BDF8),
+  ),
   Wallpaper(
     'orbits',
     'Solaris Orbits',
     <Color>[Color(0xFFFFB020), Color(0xFFFF5A1F)],
     3,
-    tint: -0.48,
+    tint: -0.4,
+    peak: Color(0xFFFFB020),
   ),
   Wallpaper(
     'grid',
@@ -54,18 +65,24 @@ const List<Wallpaper> wallpapers = <Wallpaper>[
     <Color>[Color(0xFF10B981), Color(0xFF2A313D)],
     8,
     follows: true,
+    peak: Color(0xFF3B82F6),
+    shade: Color(0xFF10B981),
   ),
   Wallpaper(
     'mercury',
     'Mercury Horizon',
     <Color>[Color(0xFFE5E7EB), Color(0xFFA855F7)],
     2,
-    tint: -0.58,
+    tint: -0.4,
+    peak: Color(0xFFB8BAC1),
   ),
-  Wallpaper('arcs', 'Chromatic Arcs', <Color>[
-    Color(0xFFF43F5E),
-    Color(0xFF06B6D4),
-  ], 7),
+  Wallpaper(
+    'arcs',
+    'Chromatic Arcs',
+    <Color>[Color(0xFFF43F5E), Color(0xFF06B6D4)],
+    7,
+    peak: Color(0xFFF59E0B),
+  ),
 ];
 
 Wallpaper wallpaperOf(String id) => wallpapers.firstWhere(

@@ -20,11 +20,27 @@ AppleThemeData shellTheme(Brightness page) {
       : AppleThemeData.light();
   return base.copyWith(
     glass: base.glass.copyWith(
-      blurSigma: 10,
-      rimBlurSigma: 1.5,
-      tint: dark ? -0.16 : 0.55,
+      blurSigma: 4,
+      rimBlurSigma: 0.6,
+      edgeWidth: 70,
+      edgeBend: 150,
+      tint: dark ? -0.1 : 0.5,
       rimStrength: dark ? 0.55 : 0.8,
       shadowOpacity: dark ? 0.35 : 0.12,
+    ),
+  );
+}
+
+/// The look of what opens over a page, such as sheets and toasts: frosted, so that its
+/// text can be read on whatever lies under it.
+AppleThemeData overlayTheme(Brightness page) {
+  final bool dark = page == Brightness.dark;
+  final AppleThemeData base = shellTheme(page);
+  return base.copyWith(
+    glass: base.glass.copyWith(
+      blurSigma: 24,
+      rimBlurSigma: 3,
+      tint: dark ? -0.62 : 0.74,
     ),
   );
 }
@@ -83,46 +99,49 @@ class Shell extends StatelessWidget {
 
     // Above: the bars. Their glass sees all that is below, so that the content scrolls
     // under them.
-    return DefaultTextStyle(
-      style: type(15, color: Shade.of(context).ink),
-      child: GlassScene(
-        background: below,
-        child: ValueListenableBuilder<PageInfo>(
-          valueListenable: state.page,
-          builder: (BuildContext context, PageInfo info, _) => Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              Positioned(
-                left: left,
-                right: 0,
-                top: 0,
-                child: TopBar(info: info, onSearch: search),
-              ),
-              if (!screen.wide)
+    return AppleTheme(
+      data: shellTheme(Theme.of(context).brightness),
+      child: DefaultTextStyle(
+        style: type(15, color: Shade.of(context).ink),
+        child: GlassScene(
+          background: below,
+          child: ValueListenableBuilder<PageInfo>(
+            valueListenable: state.page,
+            builder: (BuildContext context, PageInfo info, _) => Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
                 Positioned(
-                  left: Gap.s,
-                  right: Gap.s,
-                  bottom: media.padding.bottom + Gap.s,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: <Widget>[
-                      if (info.action != null) ...<Widget>[
-                        info.action!,
-                        const SizedBox(height: Gap.s),
-                      ],
-                      Center(
-                        heightFactor: 1,
-                        child: SiteTabBar(
-                          path: path,
-                          info: info,
-                          onSearch: search,
-                        ),
-                      ),
-                    ],
-                  ),
+                  left: left,
+                  right: 0,
+                  top: 0,
+                  child: TopBar(info: info, onSearch: search),
                 ),
-            ],
+                if (!screen.wide)
+                  Positioned(
+                    left: Gap.s,
+                    right: Gap.s,
+                    bottom: media.padding.bottom + Gap.s,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: <Widget>[
+                        if (info.action != null) ...<Widget>[
+                          info.action!,
+                          const SizedBox(height: Gap.s),
+                        ],
+                        Center(
+                          heightFactor: 1,
+                          child: SiteTabBar(
+                            path: path,
+                            info: info,
+                            onSearch: search,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

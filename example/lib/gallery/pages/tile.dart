@@ -9,32 +9,51 @@ import '../stage/stage.dart';
 /// A live part of a component on a small stage, which moves under the pointer, and its name
 /// below, which opens its page. The stage grows into the stage of the page.
 class ComponentTile extends StatelessWidget {
-  const ComponentTile(this.component, {super.key, this.height = 240});
+  const ComponentTile(
+    this.component, {
+    super.key,
+    this.height = 240,
+    this.caption,
+    this.size,
+    this.maxScale = 1.4,
+  });
 
   final Component component;
 
   /// Of the stage.
   final double height;
 
+  /// A shorter text than the summary of the component.
+  final String? caption;
+
+  /// The box the component is laid out in, where its own leaves it small.
+  final Size? size;
+  final double maxScale;
+
   @override
   Widget build(BuildContext context) {
     final Shade shade = Shade.of(context);
     final ComponentInfo info = component.info;
     final spec = component.spec;
+    final (String wallpaper, double phase) = lookOf(component);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Stage(
           natural: spec == null,
           heroTag: 'stage-${info.slug}',
-          wallpaper: component.wallpaper,
+          wallpaper: wallpaper,
+          phase: phase,
           height: height,
           toolbar: false,
           playOnHover: true,
           radius: Round.card,
           fill: 0.72,
-          maxScale: 1.4,
-          size: spec?.size ?? Size(component.demo.width, component.demo.height),
+          maxScale: maxScale,
+          size:
+              size ??
+              spec?.size ??
+              Size(component.demo.width, component.demo.height),
           child: spec != null
               ? _SpecDemo(component)
               : Center(child: Builder(builder: component.demo.demo)),
@@ -61,8 +80,8 @@ class ComponentTile extends StatelessWidget {
                       style: Type.ui(shade.ink, weight: 600),
                     ),
                     Text(
-                      info.summary,
-                      maxLines: 1,
+                      caption ?? info.summary,
+                      maxLines: caption == null ? 3 : 1,
                       overflow: TextOverflow.ellipsis,
                       style: Type.ui(shade.dim, weight: 400),
                     ),

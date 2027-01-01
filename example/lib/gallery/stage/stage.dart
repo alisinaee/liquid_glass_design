@@ -6,6 +6,7 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import '../backgrounds/backgrounds.dart';
 import '../backgrounds/player.dart';
+import '../catalog/registry.dart';
 import '../design/tokens.dart';
 import '../shell/nav.dart';
 
@@ -15,13 +16,21 @@ AppleThemeData stageTheme(Wallpaper wallpaper, Brightness page) {
   final AppleThemeData base = dark
       ? AppleThemeData.dark()
       : AppleThemeData.light();
+  // The look of the kit, which is clear, with a deeper rim: lines are seen to bend well
+  // inside the shape. A little less contrast lifts black backgrounds out of black.
   return base.copyWith(
+    // Clear glass is no place for faint text.
+    colors: base.colors.copyWith(secondaryLabel: base.colors.label),
     glass: base.glass.copyWith(
-      // Clear enough that the moving edges are seen to bend, dark or light
-      // enough that text on it stays readable.
-      blurSigma: 7,
-      rimBlurSigma: 0.8,
-      tint: dark ? wallpaper.tint : 0.5,
+      blurSigma: 1.8,
+      rimBlurSigma: 0.3,
+      edgeWidth: 84,
+      edgeBend: 180,
+      bulge: 0.16,
+      innerDark: 0.1,
+      rimStrength: dark ? 1.5 : 1.2,
+      contrast: 0.92,
+      tint: dark ? wallpaper.tint : 0.38,
     ),
   );
 }
@@ -36,12 +45,14 @@ class StageScene extends StatelessWidget {
     this.priority = 1,
     this.pointer,
     this.under,
+    this.phase = 0,
   });
 
   final Wallpaper wallpaper;
   final Widget child;
   final bool playing;
   final double priority;
+  final double phase;
   final ValueNotifier<Offset>? pointer;
 
   /// Painted on the wallpaper, where the glass sees it too.
@@ -68,6 +79,7 @@ class StageScene extends StatelessWidget {
                   playing: playing,
                   priority: priority,
                   pointer: pointer,
+                  phase: phase,
                 ),
                 ?under,
               ],
@@ -128,6 +140,7 @@ class Stage extends StatefulWidget {
     this.radius = Round.stage,
     this.playOnHover = false,
     this.natural = false,
+    this.phase = 0,
   });
 
   /// The id of the background it starts with.
@@ -150,6 +163,9 @@ class Stage extends StatefulWidget {
   /// The [child] has a height of its own: only the width of [size] is given to it, and
   /// the height is what the scale is chosen by.
   final bool natural;
+
+  /// See [MovingWallpaper.phase].
+  final double phase;
 
   /// A small tile moves only while the pointer is over it.
   final bool playOnHover;
@@ -201,6 +217,7 @@ class _StageState extends State<Stage> {
           playing: _playing && (!widget.playOnHover || _hovered),
           priority: widget.playOnHover ? 4 : 1,
           pointer: _pointer,
+          phase: widget.phase,
           child: Stack(
             fit: StackFit.expand,
             children: <Widget>[
@@ -274,7 +291,7 @@ class _StageState extends State<Stage> {
                   painter: WallpaperPainter(
                     wallpaper,
                     AlwaysStoppedAnimation<WallpaperMoment>(
-                      WallpaperMoment(wallpaper.still),
+                      WallpaperMoment(wallpaper.still + widget.phase),
                     ),
                     MediaQuery.devicePixelRatioOf(context),
                     light: Theme.of(context).brightness == Brightness.light,
@@ -380,4 +397,16 @@ class _Toolbar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The background of a component, and where in its movement it starts. Components without a
+/// playground share a wallpaper by category, so each takes the next one and another moment.
+(String, double) lookOf(Component component) {
+  if (component.spec != null) return (component.wallpaper, 0);
+  final int i = components
+      .where((Component c) => c.info.category == component.info.category)
+      .toList()
+      .indexOf(component);
+  final int from = wallpapers.indexOf(wallpaperOf(component.wallpaper));
+  return (wallpapers[(from + i) % wallpapers.length].id, i * 7.3);
 }

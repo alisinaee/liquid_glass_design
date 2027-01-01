@@ -8,6 +8,7 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 import 'catalog/registry.dart';
 import 'design/scroll.dart';
 import 'design/tokens.dart';
+import 'design/warmup.dart';
 import 'pages/component.dart';
 import 'pages/components.dart';
 import 'pages/examples.dart';
@@ -89,8 +90,8 @@ class _GalleryAppState extends State<GalleryApp> {
     routeInformationProvider: _routes,
     backButtonDispatcher: RootBackButtonDispatcher(),
     builder: (BuildContext context, Widget? child) => AppleTheme(
-      data: shellTheme(Theme.of(context).brightness),
-      child: child!,
+      data: overlayTheme(Theme.of(context).brightness),
+      child: WarmUp(child: child!),
     ),
   );
 }

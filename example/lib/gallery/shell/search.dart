@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
@@ -48,6 +50,23 @@ class _SearchState extends State<_Search> {
 
   List<(String, String, String)> get _found {
     final String q = _query.trim().toLowerCase();
+    // Before anything is typed: the pages, and what people look for first.
+    if (q.isEmpty) {
+      return <(String, String, String)>[
+        ..._places,
+        for (final String slug in const <String>[
+          'button',
+          'slider',
+          'tab-bar',
+          'merge',
+        ])
+          (
+            '/$slug',
+            componentOf(slug)!.info.name,
+            componentOf(slug)!.info.category.title,
+          ),
+      ];
+    }
     return <(String, String, String)>[
       ..._places,
       for (final Component c in components)
@@ -97,7 +116,10 @@ class _SearchState extends State<_Search> {
           ),
           const SizedBox(height: Gap.s),
           SizedBox(
-            height: (MediaQuery.sizeOf(context).height * 0.5).clamp(160, 392),
+            height: math.min(
+              math.max(1, found.length) * _row,
+              (MediaQuery.sizeOf(context).height * 0.6).clamp(160.0, 496.0),
+            ),
             child: found.isEmpty
                 ? Center(
                     child: Text(

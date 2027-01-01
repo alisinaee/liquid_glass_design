@@ -11,7 +11,7 @@ void main() {
   vec2 mid = vec2(0.02 * wide, 0.02);
   vec3 orange = vec3(1.000, 0.353, 0.122);
   vec3 amber = vec3(1.000, 0.690, 0.125);
-  vec3 cream = vec3(1.000, 0.953, 0.839);
+  vec3 cream = vec3(0.780, 0.720, 0.600);
 
   // The paths themselves, as hairlines.
   for (int i = 1; i <= 3; i++) {

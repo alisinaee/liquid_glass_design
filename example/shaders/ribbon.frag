@@ -29,7 +29,7 @@ void main() {
     // 32 px of blue, and 10 px of sky beside it.
     c = over(c, mix(blue, vec3(0.09, 0.20, 0.55), clamp(d / (32.0 * px) + 0.5, 0.0, 1.0)), fill(abs(d) - 20.0 * px));
     c = over(c, sky, fill(abs(d + 38.0 * px) - 5.0 * px));
-    c = over(c, vec3(0.86, 0.95, 1.0), fill(abs(d - 31.0 * px) - 0.8 * px) * 0.75);
+    c = over(c, vec3(0.22, 0.741, 0.973), fill(abs(d - 31.0 * px) - 0.8 * px) * 0.75);
   }
   fragColor = vec4(dither(c), 1.0);
 }

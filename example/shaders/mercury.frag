@@ -9,7 +9,7 @@ void main() {
   vec2 q = turn(-tilt) * (p - vec2(0.0, 0.07 * sin(t * 2.0) + uPointer.y * 0.04));
   float px = 1.0 / unit();
   vec3 black = vec3(0.039, 0.039, 0.047);
-  vec3 silver = vec3(0.898, 0.906, 0.922);
+  vec3 silver = vec3(0.722, 0.729, 0.757);
   vec3 violet = vec3(0.659, 0.333, 0.969);
   float d = q.y - 0.022 * sin(q.x * 5.0 + t);
   vec3 c = mix(black, silver, fill(-d));

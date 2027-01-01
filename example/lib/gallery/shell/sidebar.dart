@@ -131,79 +131,90 @@ class _SiteSidebarState extends State<SiteSidebar> {
           ),
           const SizedBox(height: Gap.s),
           Expanded(
-            child: SingleChildScrollView(
-              controller: _scroll,
-              child: Stack(
-                children: <Widget>[
-                  if (at >= 0)
-                    AnimatedPositioned(
-                      duration: Motion.of(context, Motion.base),
-                      curve: Motion.move,
-                      left: 0,
-                      right: 0,
-                      top: at * _height,
-                      height: _height,
-                      child: DecoratedBox(
-                        decoration: ShapeDecoration(
-                          color: ink.withValues(alpha: 0.12),
-                          shape: const SuperellipseBorder(
-                            radius: Round.control,
+            child: ListenableBuilder(
+              listenable: _scroll,
+              // No fade at the top before anything is under it.
+              builder: (BuildContext context, Widget? list) => GlassScrollEdge(
+                top: _scroll.hasClients
+                    ? _scroll.position.pixels.clamp(0.0, 28.0)
+                    : 0,
+                bottom: 28,
+                child: list!,
+              ),
+              child: SingleChildScrollView(
+                controller: _scroll,
+                child: Stack(
+                  children: <Widget>[
+                    if (at >= 0)
+                      AnimatedPositioned(
+                        duration: Motion.of(context, Motion.base),
+                        curve: Motion.move,
+                        left: 0,
+                        right: 0,
+                        top: at * _height,
+                        height: _height,
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            color: ink.withValues(alpha: 0.12),
+                            shape: const SuperellipseBorder(
+                              radius: Round.control,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      for (final _Row r in _rows)
-                        SizedBox(
-                          height: _height,
-                          child: r.path == null
-                              ? Align(
-                                  alignment: Alignment.bottomLeft,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(
-                                      left: Gap.s,
-                                      bottom: 6,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        for (final _Row r in _rows)
+                          SizedBox(
+                            height: _height,
+                            child: r.path == null
+                                ? Align(
+                                    alignment: Alignment.bottomLeft,
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(
+                                        left: Gap.s,
+                                        bottom: 6,
+                                      ),
+                                      child: Text(
+                                        r.label.toUpperCase(),
+                                        style: Type.over(dim),
+                                      ),
                                     ),
-                                    child: Text(
-                                      r.label.toUpperCase(),
-                                      style: Type.over(dim),
+                                  )
+                                : GlassPressable(
+                                    onPressed: () => routing.go(r.path!),
+                                    selected: _rows.indexOf(r) == at,
+                                    radius: Round.control,
+                                    minSize: _height,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: Gap.s,
                                     ),
-                                  ),
-                                )
-                              : GlassPressable(
-                                  onPressed: () => routing.go(r.path!),
-                                  selected: _rows.indexOf(r) == at,
-                                  radius: Round.control,
-                                  minSize: _height,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: Gap.s,
-                                  ),
-                                  child: SizedBox(
-                                    width: double.infinity,
-                                    child: Row(
-                                      children: <Widget>[
-                                        if (r.icon != null) ...<Widget>[
-                                          Icon(r.icon, size: 18, color: ink),
-                                          const SizedBox(width: Gap.xs),
-                                        ],
-                                        Expanded(
-                                          child: Text(
-                                            r.label,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: Type.ui(ink),
+                                    child: SizedBox(
+                                      width: double.infinity,
+                                      child: Row(
+                                        children: <Widget>[
+                                          if (r.icon != null) ...<Widget>[
+                                            Icon(r.icon, size: 18, color: ink),
+                                            const SizedBox(width: Gap.xs),
+                                          ],
+                                          Expanded(
+                                            child: Text(
+                                              r.label,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Type.ui(ink),
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                ),
-                        ),
-                    ],
-                  ),
-                ],
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

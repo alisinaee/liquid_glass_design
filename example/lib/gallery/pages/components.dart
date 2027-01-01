@@ -121,7 +121,7 @@ class _ComponentsPageState extends State<ComponentsPage> {
             sliver: SliverGrid.builder(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: columns,
-                mainAxisExtent: 306,
+                mainAxisExtent: 348,
                 mainAxisSpacing: Gap.l,
                 crossAxisSpacing: Gap.m,
               ),

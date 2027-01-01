@@ -22,6 +22,17 @@ const List<List<(String, int)>> _bento = <List<(String, int)>>[
   <(String, int)>[('merge', 7), ('segmented-control', 5)],
 ];
 
+/// What each of them says here, and how large it is drawn where its own size is small.
+const Map<String, (String, Size?, double)> _looks =
+    <String, (String, Size?, double)>{
+      'tab-bar': ('Tabs that shrink as you scroll.', null, 1.4),
+      'slider': ('A value along a track.', null, 1.4),
+      'switch': ('On or off, at once.', Size(190, 64), 2.6),
+      'navigation-bar': ('A title between back and actions.', null, 1.4),
+      'merge': ('Shapes that flow into one.', Size(250, 170), 2),
+      'segmented-control': ('One of a few choices.', null, 1.4),
+    };
+
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -54,9 +65,7 @@ class HomePage extends StatelessWidget {
         part(
           const SectionHeading(
             'Speed',
-            note:
-                'What the site is held to, and how fast this frame of it was '
-                'drawn on your machine.',
+            note: 'Measured now, in your browser, while you read.',
           ),
           top: Gap.huge,
         ),
@@ -163,8 +172,17 @@ class _Bento extends StatelessWidget {
     builder: (BuildContext context, BoxConstraints room) {
       const double gap = 20;
       final double width = room.maxWidth;
-      Widget tile(String slug, {required double height}) =>
-          ComponentTile(componentOf(slug)!, height: height);
+      Widget tile(String slug, {required double height}) {
+        final (String caption, Size? size, double maxScale) = _looks[slug]!;
+        return ComponentTile(
+          componentOf(slug)!,
+          height: height,
+          caption: caption,
+          size: size,
+          maxScale: maxScale,
+        );
+      }
+
       if (width < 600) {
         return Column(
           children: <Widget>[
@@ -202,63 +220,15 @@ class _Bento extends StatelessWidget {
   );
 }
 
-class _Speed extends StatelessWidget {
+// How long the last frames took to draw on this machine.
+class _Speed extends StatefulWidget {
   const _Speed();
 
   @override
-  Widget build(BuildContext context) {
-    final Shade shade = Shade.of(context);
-    Widget fact(String number, String what) => Pane(
-      padding: const EdgeInsets.all(Gap.m),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              number,
-              style: type(28, weight: 700, color: shade.ink, height: 1.2),
-            ),
-          ),
-          Text(what, style: Type.ui(shade.dim, weight: 400)),
-        ],
-      ),
-    );
-    final List<Widget> facts = <Widget>[
-      fact('60 fps', 'while glass moves'),
-      fact('17 ms', 'for 95 of 100 frames'),
-      fact('0', 'dependencies besides Flutter'),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              for (int i = 0; i < facts.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(width: Gap.s),
-                Expanded(child: facts[i]),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: Gap.s),
-        const _FrameChart(),
-      ],
-    );
-  }
+  State<_Speed> createState() => _SpeedState();
 }
 
-// How long the last frames took to draw on this machine.
-class _FrameChart extends StatefulWidget {
-  const _FrameChart();
-
-  @override
-  State<_FrameChart> createState() => _FrameChartState();
-}
-
-class _FrameChartState extends State<_FrameChart> {
+class _SpeedState extends State<_Speed> {
   final List<double> _ms = <double>[];
   final ValueNotifier<int> _tick = ValueNotifier<int>(0);
   int _seen = 0;
@@ -292,21 +262,56 @@ class _FrameChartState extends State<_FrameChart> {
   @override
   Widget build(BuildContext context) {
     final Shade shade = Shade.of(context);
-    return Pane(
+    Widget fact(String number, String what) => Pane(
       padding: const EdgeInsets.all(Gap.m),
-      child: ValueListenableBuilder<int>(
-        valueListenable: _tick,
-        builder: (BuildContext context, _, _) {
-          final List<double> sorted = <double>[..._ms]..sort();
-          final String now = sorted.isEmpty
-              ? 'measuring'
-              : 'median ${sorted[sorted.length ~/ 2].toStringAsFixed(1)} ms';
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text('Frames on this machine: $now', style: Type.ui(shade.dim)),
-              const SizedBox(height: Gap.xs),
-              SizedBox(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              number,
+              style: type(28, weight: 700, color: shade.ink, height: 1.2),
+            ),
+          ),
+          // Made smaller rather than broken inside a word.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(what, style: Type.ui(shade.dim, weight: 400)),
+          ),
+        ],
+      ),
+    );
+    return ValueListenableBuilder<int>(
+      valueListenable: _tick,
+      builder: (BuildContext context, _, _) {
+        final List<double> sorted = <double>[..._ms]..sort();
+        String at(double part) => sorted.isEmpty
+            ? '…'
+            : '${sorted[(sorted.length * part).floor()].toStringAsFixed(1)} ms';
+        final List<Widget> facts = <Widget>[
+          fact(at(0.5), 'median frame'),
+          fact(at(0.95), '95 of 100 within'),
+          fact('0', 'dependencies'),
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  for (int i = 0; i < facts.length; i++) ...<Widget>[
+                    if (i > 0) const SizedBox(width: Gap.s),
+                    Expanded(child: facts[i]),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: Gap.s),
+            Pane(
+              padding: const EdgeInsets.all(Gap.m),
+              child: SizedBox(
                 height: 40,
                 width: double.infinity,
                 child: RepaintBoundary(
@@ -315,10 +320,10 @@ class _FrameChartState extends State<_FrameChart> {
                   ),
                 ),
               ),
-            ],
-          );
-        },
-      ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

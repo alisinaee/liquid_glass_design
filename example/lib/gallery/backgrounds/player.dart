@@ -43,10 +43,14 @@ class MovingWallpaper extends StatefulWidget {
     this.playing = true,
     this.priority = 1,
     this.pointer,
+    this.phase = 0,
   });
 
   final Wallpaper wallpaper;
   final bool playing;
+
+  /// Seconds added to its time, so that neighbours with one wallpaper differ.
+  final double phase;
 
   /// Ranks it among the others on the screen; more wins.
   final double priority;
@@ -61,7 +65,7 @@ class MovingWallpaper extends StatefulWidget {
 class _MovingWallpaperState extends State<MovingWallpaper>
     with SingleTickerProviderStateMixin {
   late final ValueNotifier<WallpaperMoment> _moment = ValueNotifier(
-    WallpaperMoment(widget.wallpaper.still),
+    WallpaperMoment(widget.wallpaper.still + widget.phase),
   );
   late final Ticker _ticker;
   ScrollPosition? _scroll;
@@ -110,7 +114,9 @@ class _MovingWallpaperState extends State<MovingWallpaper>
       if (!_started) {
         _started = true;
         _moment.value = WallpaperMoment(
-          widget.wallpaper.still + wallpaperClock.elapsedMicroseconds / 1e6,
+          widget.wallpaper.still +
+              widget.phase +
+              wallpaperClock.elapsedMicroseconds / 1e6,
         );
       }
       _last = Duration.zero;
@@ -169,7 +175,7 @@ class _MovingWallpaperState extends State<MovingWallpaper>
     super.didUpdateWidget(old);
     if (old.wallpaper != widget.wallpaper && !_ticker.isActive) {
       _started = false;
-      _moment.value = WallpaperMoment(widget.wallpaper.still);
+      _moment.value = WallpaperMoment(widget.wallpaper.still + widget.phase);
     }
     if (old.playing != widget.playing || old.priority != widget.priority) {
       _lookSoon();

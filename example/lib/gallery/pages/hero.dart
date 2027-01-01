@@ -63,6 +63,51 @@ class _HomeHeroState extends State<HomeHero> {
   }
 }
 
+String _words(bool phone) =>
+    phone ? 'Liquid\nGlass\nDesign' : 'Liquid Glass\nDesign';
+
+TextStyle _wordsStyle(bool phone) => type(
+  phone ? 76 : 148,
+  weight: 800,
+  color: const Color(0xFFF5F5F7),
+  height: 0.96,
+  spacing: phone ? -3 : -7,
+);
+
+// The space under the words, where the install command is.
+double _below(bool phone) => phone ? 88 : 96;
+
+/// Where the loupe rests, from the middle of the hero: beside the last word, or under it on a
+/// phone, with its rim over the edge of one letter.
+Offset _restingPlace(Size hero, Size loupe, bool phone) {
+  final TextPainter words = TextPainter(
+    text: TextSpan(text: _words(phone), style: _wordsStyle(phone)),
+    textAlign: TextAlign.center,
+    textDirection: TextDirection.ltr,
+  )..layout();
+  // As in [_Type]: made smaller until it fits.
+  final double room = hero.height - Gap.l - _below(phone);
+  final double scale = math.min(
+    1,
+    math.min((hero.width - 2 * Gap.m) / words.width, room / words.height),
+  );
+  final List<LineMetrics> lines = words.computeLineMetrics();
+  final double last = lines.last.width * scale;
+  final double bottom = words.height * scale / 2;
+  // The words stand in the middle of the room above the command.
+  final double middle = (Gap.l - _below(phone)) / 2;
+  words.dispose();
+  return phone
+      ? Offset(
+          last / 2 - loupe.width * 0.2,
+          middle + bottom + loupe.height / 2 - 20,
+        )
+      : Offset(
+          last / 2 + loupe.width / 2 - 46,
+          middle + bottom - lines.last.height * scale / 2,
+        );
+}
+
 // The words and the grid. They lie under the glass, which bends them.
 class _Type extends StatelessWidget {
   const _Type({required this.phone});
@@ -74,7 +119,7 @@ class _Type extends StatelessWidget {
     child: CustomPaint(
       painter: const _GridPainter(),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(Gap.m, Gap.l, Gap.m, phone ? 88 : 96),
+        padding: EdgeInsets.fromLTRB(Gap.m, Gap.l, Gap.m, _below(phone)),
         child: Center(
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -83,15 +128,9 @@ class _Type extends StatelessWidget {
               label: 'Liquid Glass Design',
               excludeSemantics: true,
               child: Text(
-                phone ? 'Liquid\nGlass\nDesign' : 'Liquid Glass\nDesign',
+                _words(phone),
                 textAlign: TextAlign.center,
-                style: type(
-                  phone ? 76 : 148,
-                  weight: 800,
-                  color: const Color(0xFFF5F5F7),
-                  height: 0.96,
-                  spacing: phone ? -3 : -7,
-                ),
+                style: _wordsStyle(phone),
               ),
             ),
           ),
@@ -142,7 +181,13 @@ class _LoupeState extends State<_Loupe> with SingleTickerProviderStateMixin {
   Duration _last = Duration.zero;
   Size _room = Size.zero;
   bool _held = false;
-  bool _placed = false;
+
+  // It drifts around its resting place until somebody takes it.
+  bool _taken = false;
+  Offset _home = Offset.zero;
+  Size _placedFor = Size.zero;
+  double _drifted = 0;
+  ScrollPosition? _scroll;
 
   Size get _size => widget.phone ? const Size(168, 84) : const Size(280, 128);
 
@@ -156,6 +201,14 @@ class _LoupeState extends State<_Loupe> with SingleTickerProviderStateMixin {
     final double dt = ((now - _last).inMicroseconds / 1e6).clamp(0.0, 0.033);
     _last = now;
     Offset at = _at.value;
+    if (!_taken) {
+      _drifted += dt;
+      _at.value = _inside(
+        _home +
+            Offset(math.sin(_drifted * 0.5) * 12, math.sin(_drifted * 0.8) * 7),
+      );
+      return;
+    }
     final Offset? goal = _goal;
     if (goal != null) {
       // A spring of about 0.34 s to the pointer.
@@ -174,6 +227,13 @@ class _LoupeState extends State<_Loupe> with SingleTickerProviderStateMixin {
     final bool there = goal == null || (_inside(goal) - at).distance < 0.5;
     if (_speed.distance < 6 && there && !_held) {
       _speed = Offset.zero;
+      if (goal == _home) {
+        // Back home: it drifts again.
+        _goal = null;
+        _taken = false;
+        _drifted = 0;
+        return;
+      }
       _ticker.stop();
     }
   }
@@ -188,7 +248,15 @@ class _LoupeState extends State<_Loupe> with SingleTickerProviderStateMixin {
 
   void _follow(Offset inHero) {
     if (Motion.calm(context) || _held) return;
+    _taken = true;
     _goal = _local(inHero);
+    _wake();
+  }
+
+  // A pointer that leaves gives the loupe back: it glides home, off the words.
+  void _leave() {
+    if (!_taken || _held) return;
+    _goal = _home;
     _wake();
   }
 
@@ -198,8 +266,35 @@ class _LoupeState extends State<_Loupe> with SingleTickerProviderStateMixin {
     _ticker = createTicker(_tick);
   }
 
+  // Drifting stops where the hero is out of sight.
+  void _drift() {
+    if (!mounted || _taken) return;
+    final bool still =
+        Motion.calm(context) ||
+        (_scroll != null &&
+            _scroll!.hasPixels &&
+            _scroll!.pixels > _room.height * 0.8);
+    if (still) {
+      _ticker.stop();
+    } else {
+      _wake();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ScrollPosition? scroll = Scrollable.maybeOf(context)?.position;
+    if (scroll != _scroll) {
+      _scroll?.removeListener(_drift);
+      _scroll = scroll?..addListener(_drift);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _drift());
+  }
+
   @override
   void dispose() {
+    _scroll?.removeListener(_drift);
     _ticker.dispose();
     _at.dispose();
     super.dispose();
@@ -212,12 +307,10 @@ class _LoupeState extends State<_Loupe> with SingleTickerProviderStateMixin {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints room) {
         _room = room.biggest;
-        if (!_placed) {
-          _placed = true;
-          // Over the end of the first line, where there is something to bend.
-          _at.value = _inside(
-            Offset(phone ? 24 : _room.width * 0.14, phone ? -112 : -78),
-          );
+        if (_placedFor != _room) {
+          _placedFor = _room;
+          _home = _inside(_restingPlace(_room, _size, phone));
+          if (!_taken) _at.value = _home;
         }
         final Offset mid = _room.center(Offset.zero);
         Widget drop(Offset at, double side) => Positioned(
@@ -235,7 +328,7 @@ class _LoupeState extends State<_Loupe> with SingleTickerProviderStateMixin {
         return MouseRegion(
           opaque: false,
           onHover: (event) => _follow(event.localPosition),
-          onExit: (_) => _goal = null,
+          onExit: (_) => _leave(),
           child: Stack(
             children: <Widget>[
               Positioned.fill(
@@ -250,8 +343,8 @@ class _LoupeState extends State<_Loupe> with SingleTickerProviderStateMixin {
                     clearWidth: 200,
                     edgeWidth: 30,
                     edgeBend: 34,
-                    zoom: 1.14,
-                    bulge: 0.08,
+                    zoom: 1.04,
+                    bulge: 0.04,
                     prism: 0.16,
                     rimStrength: 1.9,
                     rimWidth: 1.5,
@@ -282,6 +375,7 @@ class _LoupeState extends State<_Loupe> with SingleTickerProviderStateMixin {
                           top: mid.dy + at.dy - _size.height / 2,
                           child: GestureDetector(
                             onPanStart: (_) {
+                              _taken = true;
                               _held = true;
                               _goal = null;
                               _speed = Offset.zero;

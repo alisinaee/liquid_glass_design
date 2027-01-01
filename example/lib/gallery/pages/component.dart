@@ -27,8 +27,22 @@ class _ComponentPageState extends State<ComponentPage> {
       ? null
       : PlaygroundController(widget.component.spec!);
 
+  final ValueNotifier<bool> _stageInView = ValueNotifier<bool>(true);
+  final GlobalKey _stage = GlobalKey();
+
+  // Whether enough of the stage shows above the bars to change something on it.
+  void _look(ScrollController _) {
+    final RenderObject? box = _stage.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) {
+      _stageInView.value = false;
+      return;
+    }
+    _stageInView.value = box.localToGlobal(Offset(0, box.size.height)).dy > 200;
+  }
+
   @override
   void dispose() {
+    _stageInView.dispose();
     _controller?.dispose();
     super.dispose();
   }
@@ -79,20 +93,31 @@ class _ComponentPageState extends State<ComponentPage> {
       title: info.name,
       deep: true,
       action: _controller != null && screen.phone
-          ? GlassButton(
-              variant: GlassButtonVariant.prominent,
-              onPressed: _inspect,
-              semanticsLabel: 'Inspect the properties',
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(Icons.tune_rounded),
-                  SizedBox(width: Gap.xs),
-                  Text('Inspect'),
-                ],
+          ? ValueListenableBuilder<bool>(
+              valueListenable: _stageInView,
+              builder: (BuildContext context, bool shows, Widget? button) =>
+                  AnimatedSwitcher(
+                    duration: Motion.of(context, Motion.base),
+                    switchInCurve: Motion.ease,
+                    transitionBuilder: (Widget child, Animation<double> a) =>
+                        ScaleTransition(scale: a, child: child),
+                    child: shows ? button : const SizedBox(height: 44),
+                  ),
+              child: GlassButton(
+                onPressed: _inspect,
+                semanticsLabel: 'Inspect the properties',
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(Icons.tune_rounded),
+                    SizedBox(width: Gap.xs),
+                    Text('Inspect'),
+                  ],
+                ),
               ),
             )
           : null,
+      onScroll: _look,
       side: beside
           ? SizedBox(
               width: Measure.inspector + screen.edge,
@@ -161,9 +186,11 @@ class _ComponentPageState extends State<ComponentPage> {
         ),
         box(
           Stage(
+            key: _stage,
             natural: spec == null,
             heroTag: 'stage-${info.slug}',
-            wallpaper: component.wallpaper,
+            wallpaper: lookOf(component).$1,
+            phase: lookOf(component).$2,
             height: screen.phone ? Measure.phoneStage : Measure.stage,
             size:
                 spec?.size ?? Size(component.demo.width, component.demo.height),
@@ -227,7 +254,8 @@ class _ComponentPageState extends State<ComponentPage> {
                   Text(name, style: Type.ui(shade.dim)),
                   const SizedBox(height: Gap.xs),
                   Stage(
-                    wallpaper: component.wallpaper,
+                    wallpaper: lookOf(component).$1,
+                    phase: lookOf(component).$2,
                     height: 240,
                     toolbar: false,
                     playOnHover: true,
