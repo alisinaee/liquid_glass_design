@@ -244,7 +244,7 @@ class _SiteRouter extends RouterDelegate<Uri>
       case 'examples':
         return parts.length > 1 ? ExamplePage(parts[1]) : const ExamplesPage();
       case 'playground':
-        return const PlaygroundPage();
+        return PlaygroundPage(uri);
       case 'shot' when parts.length == 2:
         if (parts[1] == 'hero') return const HeroShot();
         if (componentOf(parts[1]) case final Component c) return ShotPage(c);

@@ -78,7 +78,11 @@ class Shell extends StatelessWidget {
     // Below: the quiet background, and on it the sidebar and the pages. Its glass sees the
     // background.
     final Widget below = GlassScene(
-      background: const ShellBackdrop(),
+      // The studio covers nearly all of it, and its own glass wants the frames.
+      background: TickerMode(
+        enabled: path != '/playground',
+        child: const ShellBackdrop(),
+      ),
       child: Stack(
         children: <Widget>[
           Positioned.fill(left: left, child: child),
