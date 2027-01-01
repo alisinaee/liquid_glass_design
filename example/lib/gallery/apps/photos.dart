@@ -406,25 +406,27 @@ class _PhotosAppState extends State<PhotosApp> with TickerProviderStateMixin {
         return Row(
           children: <Widget>[
             if (back) ...<Widget>[const BackGlass(), const SizedBox(width: 8)],
-            Flexible(
-              child: GlassSurface(
-                borderRadius: Round.pill,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type(17, weight: 700),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: GlassSurface(
+                  borderRadius: Round.pill,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type(17, weight: 700),
+                    ),
                   ),
                 ),
               ),
             ),
-            const Spacer(),
             const SizedBox(width: 8),
             GlassButton(
               onPressed: _viewing ? _close : () => _select(!_selecting),
