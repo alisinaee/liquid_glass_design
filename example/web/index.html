@@ -1,11 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <base href="$FLUTTER_BASE_HREF">
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Ali Sinaee — Senior Flutter Developer &amp; AI-Agent Engineer. Built with liquid_glass_design.">
-  <title>Ali Sinaee — Flutter Portfolio (liquid_glass_design)</title>
+  <meta name="description" content="Ali Sinaee, Senior Flutter Developer and AI-Agent Engineer. Interactive portfolio demo built with liquid_glass_design.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://alisinaee.github.io/">
+  <meta name="theme-color" content="#09090a">
+  <title>Ali Sinaee in Flutter: liquid_glass_design demo</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <style>
     html, body {
       margin: 0;
@@ -14,9 +21,46 @@
       color: #fbfbfb;
       height: 100%;
     }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #09090a;
+      z-index: 1;
+    }
+
+    #loading.hidden {
+      display: none;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid rgba(251, 251, 251, 0.18);
+      border-top-color: #fbfbfb;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
   </style>
 </head>
 <body>
+  <div id="loading" role="status" aria-label="Loading">
+    <div class="spinner"></div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      document.getElementById('loading').classList.add('hidden');
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
