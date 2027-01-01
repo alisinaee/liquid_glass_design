@@ -263,6 +263,9 @@ class _SvgPainter extends CustomPainter {
                 ..color = const Color(0x8C000000)
                 ..maskFilter = MaskFilter.blur(BlurStyle.normal, 0.9 / k));
         }
+        if (s.attrs['fill'] == 'currentColor') {
+          canvas.drawPath(s.path, Paint()..color = color);
+        }
         canvas.drawPath(s.path, paint);
         continue;
       }
