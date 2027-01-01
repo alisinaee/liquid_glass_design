@@ -1,0 +1,1901 @@
+{
+ "profile": {
+  "photo": "assets/media/photo.webp",
+  "name": "Ali Sinaee",
+  "role": "Senior Flutter Developer",
+  "role2": "AI-Agent Engineer",
+  "place": "Tehran, Iran",
+  "intro": "I build production Flutter apps, and the AI-agent tooling that ships them faster.",
+  "skills": [
+   "Flutter",
+   "Dart",
+   "iOS",
+   "Android",
+   "MCP servers",
+   "AI agents"
+  ],
+  "status": "Open to remote freelance and contract projects",
+  "resume": "https://alisinaee.github.io/media/AliSinaee.pdf"
+ },
+ "about": {
+  "summary": "I build production Flutter apps, and the AI-agent tooling that ships them faster. Since 2017 I have shipped apps for iOS, Android and the web with 2.3M+ installs in total: ToBank, the neobank of Tourism Bank (1.6M+), the school super-app Hamkelasi (360K+), Aban VPN (205K+), Tanin Vahy (122K+), and Home Palette, an AI interior-design app of my own.\n\nRight now I build ToBank SDUI, the next ToBank: 200+ screens that change without an app-store release, on AppStudio Runtime, our Flutter engine. Most of my engineering runs through AI agents, and I build what keeps them reliable: MCP servers, agent skills, validators and evals. I also publish Flutter and Dart packages on pub.dev: LogSpy, flutter_atlas, pubpilot and back_button_handler.",
+  "facts": [
+   {
+    "label": "Location",
+    "value": "Tehran, Iran, working remotely"
+   },
+   {
+    "label": "Experience",
+    "value": "9+ years with Flutter (since 2017)"
+   },
+   {
+    "label": "Languages",
+    "value": "Persian (native), English (fluent)"
+   },
+   {
+    "label": "Education",
+    "value": "B.Sc. Computer Engineering (Artificial Intelligence), Bu-Ali Sina University, 2015 to 2020"
+   }
+  ],
+  "servicesTitle": "How I can help",
+  "services": [
+   {
+    "title": "MVPs from scratch",
+    "text": "For startups: iOS, Android and web from one Flutter codebase, all the way through App Store and Google Play review."
+   },
+   {
+    "title": "AI features in your app",
+    "text": "Image generation, LLM-powered features, in-app purchases and subscriptions."
+   },
+   {
+    "title": "AI-agent setup for your team",
+    "text": "MCP servers, agent rules and skills, validators and evals, so agents work safely on your codebase."
+   },
+   {
+    "title": "Flutter rescue and refactor",
+    "text": "Server-driven UI, Clean Architecture, BLoC, automated tests, CI/CD with Fastlane."
+   },
+   {
+    "title": "Bluetooth and IoT companion apps",
+    "text": "BLE, real-time tracking, firmware updates."
+   }
+  ],
+  "more": [
+   {
+    "title": "Achievements",
+    "items": [
+     {
+      "title": "Banking",
+      "text": "Led the Flutter development of ToBank, with encrypted storage, device and session binding, anti-fraud checks and automated tests for every financial flow."
+     },
+     {
+      "title": "Server-driven banking",
+      "text": "A bank app as data: the 200+ screens of ToBank SDUI change on Android, iOS and the web without a store release, on a Flutter engine with 144 widgets and 52 actions."
+     },
+     {
+      "title": "AI and interior design",
+      "text": "Built Home Palette alone, for iOS and Android, from the first line to both store reviews."
+     },
+     {
+      "title": "AI-agent engineering",
+      "text": "The agent workflow behind the 200+ screens of ToBank SDUI, and open-source tools that people and agents use alike."
+     },
+     {
+      "title": "Every platform, 10+ app stores",
+      "text": "Apps for Android, iOS, web, Windows, macOS and Linux, in Google Play, the App Store and all major Iranian stores."
+     },
+     {
+      "title": "School software",
+      "text": "Hamkelasi, the super-app with a role for every student, parent, teacher and member of staff, and messaging in real time."
+     },
+     {
+      "title": "VPN and security",
+      "text": "Aban VPN and Dusk VPN, with servers in America, Europe and Asia and protocols from V2Ray and Trojan to TUIC, Hysteria and Reality."
+     },
+     {
+      "title": "Fleets and IoT",
+      "text": "Dolphin Tracker and Radar Tracker: live GPS tracking, Bluetooth Low Energy, and alerts about the security and health of vehicles."
+     },
+     {
+      "title": "Culture",
+      "text": "Tanin Vahy, the first dramatized audio translation of the Quran, with 160+ voice actors, honored by the President of Iran."
+     }
+    ]
+   },
+   {
+    "title": "With AI agents",
+    "items": [
+     {
+      "title": "Agents plan, a human decides",
+      "text": "The main agent plans and reviews, heavy work goes to subagents, and commits, pushes and uploads wait for my approval."
+     },
+     {
+      "title": "Knowledge over prompts",
+      "text": "Project rules, runtime facts and API contracts live in versioned docs and MCP servers that every agent reads."
+     },
+     {
+      "title": "Verify, don't trust",
+      "text": "Every change of an agent goes through validators, tests and review before it counts as done."
+     },
+     {
+      "title": "Measure it",
+      "text": "Eval tasks with graders show whether a new rule or model really helps."
+     },
+     {
+      "title": "Cost-aware",
+      "text": "Simple work goes to cheaper models, and the context stays small."
+     }
+    ]
+   },
+   {
+    "title": "Right now",
+    "items": [
+     {
+      "title": "ToBank SDUI",
+      "text": "Server-driven UI and AI agents for the next ToBank app."
+     },
+     {
+      "title": "AppStudio Runtime",
+      "text": "The Flutter engine that turns JSON into a banking app."
+     },
+     {
+      "title": "Home Palette",
+      "text": "AI decor and design for iOS and Android."
+     },
+     {
+      "title": "pub.dev packages",
+      "text": "LogSpy, flutter_atlas, pubpilot and back_button_handler for Flutter and Dart developers."
+     },
+     {
+      "title": "Open-source agent tools",
+      "text": "Codex Account Manager, Helm and Windows Manager."
+     },
+     {
+      "title": "Freelance work",
+      "text": "Open to remote Flutter and AI projects, for startups and teams."
+     }
+    ]
+   }
+  ]
+ },
+ "skills": [
+  {
+   "name": "Mobile",
+   "note": "Expert",
+   "items": [
+    "Flutter",
+    "Dart",
+    "iOS",
+    "Android",
+    "Flutter Web",
+    "Platform channels",
+    "Bluetooth Low Energy",
+    "In-app purchases",
+    "Push notifications",
+    "PWA",
+    "App Store and Google Play releases",
+    "Desktop apps",
+    "iBeacon",
+    "REST APIs",
+    "Fintech apps",
+    "Right-to-left and localization"
+   ]
+  },
+  {
+   "name": "Native iOS",
+   "note": "Mid-level",
+   "items": [
+    "Swift and SwiftUI",
+    "UIKit",
+    "Xcode",
+    "Method channels",
+    "Plugins in Swift and Objective-C",
+    "Face ID and Touch ID",
+    "APNs",
+    "Universal Links and deep links",
+    "Background tasks",
+    "Keychain",
+    "iOS permissions",
+    "Code signing and provisioning",
+    "CocoaPods",
+    "App Store optimization"
+   ]
+  },
+  {
+   "name": "AI agents and LLMs",
+   "note": "Daily work",
+   "items": [
+    "Claude Code",
+    "OpenAI Codex",
+    "Gemini CLI",
+    "Cursor",
+    "GitHub Copilot",
+    "MCP servers",
+    "Agent skills",
+    "Subagents",
+    "Agent rules",
+    "Validators and hooks",
+    "Eval harnesses",
+    "Prompt engineering",
+    "LLM features in apps",
+    "Generative AI",
+    "Multi-model routing",
+    "Sandboxed agents"
+   ]
+  },
+  {
+   "name": "Architecture",
+   "note": "Expert",
+   "items": [
+    "Server-driven UI (STAC)",
+    "Clean Architecture",
+    "Melos monorepo",
+    "BLoC",
+    "MVVM",
+    "MVC",
+    "Repository",
+    "SOLID",
+    "TDD",
+    "DDD",
+    "Dependency injection",
+    "Factory",
+    "Observer",
+    "Singleton",
+    "Builder",
+    "Layered",
+    "Hexagonal",
+    "Scoped Model",
+    "DRY",
+    "KISS",
+    "Separation of concerns",
+    "Law of Demeter",
+    "Inversion of control",
+    "Single level of abstraction"
+   ]
+  },
+  {
+   "name": "State management",
+   "note": "Expert",
+   "items": [
+    "BLoC and Cubit",
+    "GetX",
+    "Provider",
+    "Riverpod"
+   ]
+  },
+  {
+   "name": "Security and identity",
+   "note": "In production",
+   "items": [
+    "OTP and biometrics",
+    "End-to-end encryption",
+    "Android Keystore",
+    "iOS Keychain",
+    "WebCrypto",
+    "Certificates and PDF signing",
+    "Device and session binding",
+    "Device integrity checks",
+    "Secure storage",
+    "Face and video identity checks"
+   ]
+  },
+  {
+   "name": "Tools and CI/CD",
+   "note": "Daily work",
+   "items": [
+    "Git",
+    "GitHub",
+    "GitLab",
+    "Bitbucket",
+    "Fastlane",
+    "Codemagic",
+    "Firebase",
+    "Sentry",
+    "Xcode",
+    "Android Studio",
+    "VS Code",
+    "Postman",
+    "Swagger",
+    "Jira",
+    "Notion",
+    "IntelliJ IDEA",
+    "Visual Studio",
+    "Docker",
+    "Google Cloud",
+    "App Store Connect",
+    "Google Play Console",
+    "TestFlight",
+    "Firebase App Distribution",
+    "Trello",
+    "Slack",
+    "Playwright",
+    "OpenAPI"
+   ]
+  },
+  {
+   "name": "Design",
+   "note": "Working knowledge",
+   "items": [
+    "Figma",
+    "Adobe XD",
+    "User interface design",
+    "User experience",
+    "After Effects",
+    "Premiere Pro"
+   ]
+  },
+  {
+   "name": "Other languages",
+   "note": "Working knowledge",
+   "items": [
+    "Swift",
+    "Kotlin",
+    "Java",
+    "Python",
+    "Django",
+    "PHP",
+    "Laravel",
+    "Vue.js",
+    "SQL and MySQL",
+    "C and C++",
+    "C#",
+    "Go",
+    "JavaScript",
+    "HTML and CSS",
+    "Bash",
+    "Fiber (basics)",
+    "WPF (basics)",
+    "Qt (basics)"
+   ]
+  },
+  {
+   "name": "Flutter packages",
+   "note": "In production",
+   "items": [
+    "LogSpy (my own)",
+    "flutter_atlas (my own)",
+    "pubpilot (my own)",
+    "back_button_handler (my own)",
+    "flutter_bloc",
+    "riverpod",
+    "get_it",
+    "injectable",
+    "dio",
+    "retrofit",
+    "freezed",
+    "json_serializable",
+    "go_router",
+    "auto_route",
+    "hive",
+    "sqlite3",
+    "grpc",
+    "protobuf",
+    "rxdart",
+    "stomp",
+    "in_app_purchase",
+    "STAC",
+    "hooks_riverpod",
+    "flutter_hooks",
+    "provider",
+    "get",
+    "get_storage",
+    "shared_preferences",
+    "http",
+    "dio_smart_retry",
+    "flutter_loggy_dio",
+    "swagger_parser",
+    "json_annotation",
+    "freezed_annotation",
+    "dart_jsonwebtoken",
+    "sqlite3_flutter_libs",
+    "path_provider",
+    "intl",
+    "firebase_core",
+    "firebase_messaging",
+    "sentry_flutter",
+    "mockito"
+   ]
+  },
+  {
+   "name": "UI and device packages",
+   "note": "In production",
+   "items": [
+    "flutter_blue_plus",
+    "nordic_dfu",
+    "just_audio",
+    "record",
+    "lottie",
+    "audioplayers",
+    "audio_service",
+    "flutter_animate",
+    "animations",
+    "fl_chart",
+    "flutter_svg",
+    "cached_network_image",
+    "google_fonts",
+    "dynamic_color",
+    "flutter_adaptive_scaffold",
+    "fluentui_system_icons",
+    "wolt_modal_sheet",
+    "carousel_slider",
+    "flutter_slidable",
+    "percent_indicator",
+    "animated_toggle_switch",
+    "easy_refresh",
+    "flutter_list_view",
+    "pinput",
+    "qr_flutter",
+    "image_picker",
+    "in_app_review",
+    "flutter_local_notifications",
+    "flutter_foreground_task",
+    "background_fetch",
+    "background_service",
+    "neat_periodic_task",
+    "device_info_plus",
+    "flutter_displaymode",
+    "flutter_easy_permission",
+    "flutter_keyboard_visibility",
+    "flutter_fgbg",
+    "flutter_native_splash",
+    "flutter_launcher_icons",
+    "flutterwebapp_reload_detector",
+    "url_launcher"
+   ]
+  }
+ ],
+ "experience": [
+  {
+   "icon": "assets/media/app-tobank.webp",
+   "name": "ToBank SDUI",
+   "company": "Arsham - IPAAM Fintech, Tourism Bank",
+   "role": "Senior Flutter Developer",
+   "type": "Full-time",
+   "place": "Tehran",
+   "platforms": [
+    "Android",
+    "iOS",
+    "Web"
+   ],
+   "start": "2026-07",
+   "end": "",
+   "what": "neobank app with server-driven UI",
+   "summary": "The next ToBank app, built as server-driven UI in AppStudio with an AI-agent workflow of my own. Every screen is a JSON flow that a Flutter runtime turns into native UI, so changes need no app-store release. The source is private.",
+   "points": [
+    "200+ banking screens, from sign-in and identity checks to cards, loans and promissory notes; 95% of the commits are mine",
+    "My own AI toolchain: 12 agent skills, 2 subagents, and MCP servers for the UI schema, API contracts, knowledge and flows",
+    "Machines check every page first: a linter with 40+ rules, and a headless render in the real Flutter runtime",
+    "An eval harness with 30 real tasks and 8 graders shows whether a new rule or model really helps",
+    "Guardrails in code: no commit, push, upload or runtime change without a human yes"
+   ],
+   "stack": [
+    "Flutter",
+    "Dart",
+    "STAC",
+    "Server-driven UI",
+    "MCP",
+    "Claude Code",
+    "Codex",
+    "Gemini CLI",
+    "Cursor",
+    "Agent skills",
+    "Subagents",
+    "Eval harnesses",
+    "OpenAPI",
+    "Python",
+    "Playwright"
+   ],
+   "details": [
+    {
+     "title": "Why server-driven",
+     "text": "A banking app waits days for store reviews, and in Iran for ten stores at once. Here the server sends the screen, so Android, iOS and the web change together, and every revision is kept and can be compared."
+    },
+    {
+     "title": "Agents that know the project",
+     "text": "The flows are half a million lines of JSON, far too much for a prompt. So the knowledge lives in MCP servers that an agent can ask: which widgets and actions exist, which screen writes which state, where a route leads, and what the backend really answers."
+    },
+    {
+     "title": "Proof before people",
+     "text": "A harness starts the real runtime in a headless browser, opens one page with every backend call blocked, and reports blank screens, missing data and errors. Nothing is uploaded until I have seen the difference and said yes."
+    },
+    {
+     "title": "More than one model",
+     "text": "One subagent writes a page, and a read-only one reviews it. Cheaper models do the mechanical work in a sandbox copy, and their result only comes back when every gate is green. One rule file serves Claude Code, Codex, Gemini CLI, Cursor and Grok."
+    },
+    {
+     "title": "The version before",
+     "text": "From November 2025 to June 2026 I worked on the first server-driven ToBank, a hybrid STAC framework: JSON parsers, declarative navigation, a mock backend, and release builds without any screen code in them. Half of its commits are mine."
+    }
+   ],
+   "markets": [],
+   "links": [
+    {
+     "label": "STAC framework",
+     "url": "https://stac.dev/"
+    }
+   ]
+  },
+  {
+   "icon": "assets/media/app-tobank.webp",
+   "name": "AppStudio Runtime",
+   "company": "Arsham - IPAAM Fintech, Tourism Bank",
+   "role": "Senior Flutter Developer",
+   "type": "Full-time",
+   "place": "Tehran",
+   "platforms": [
+    "Android",
+    "iOS",
+    "Web"
+   ],
+   "start": "2026-10",
+   "end": "",
+   "what": "server-driven UI in Flutter",
+   "summary": "The core runtime of the next ToBank app: a server-driven UI engine in Flutter that turns JSON into a full banking app for Android, iOS and the web. It is a team project. I build features in the engine, and the screens that run on it. The source is private.",
+   "points": [
+    "Built push notifications for Android, iOS and the PWA in one service, with Firebase",
+    "Made face-video identity checks reliable in the app and the browser, from permissions to camera and microphone errors",
+    "Fixed what people feel: a capped image cache, uploads that survive a token refresh, a real back button on the web"
+   ],
+   "stack": [
+    "Flutter",
+    "Dart",
+    "STAC",
+    "Server-driven UI",
+    "Flutter Web",
+    "PWA",
+    "Dio",
+    "go_router",
+    "Provider",
+    "Hive",
+    "Firebase",
+    "Sentry",
+    "WebCrypto",
+    "Biometrics"
+   ],
+   "details": [
+    {
+     "title": "The engine",
+     "text": "144 widgets and 52 actions that JSON can use, state that binds to nested data with its real types, and requests that are cached, deduplicated, paged and refreshed the way TanStack Query does it on the web."
+    },
+    {
+     "title": "Opens without a network",
+     "text": "The first screen comes from the last saved copy, or from one that ships with the app. Fresh content follows for the next start."
+    },
+    {
+     "title": "Security of a bank",
+     "text": "Signing keys that never leave the secure store of the device, certificates and PDF signing in the app, biometrics, and checks of the device itself."
+    },
+    {
+     "title": "Problems are seen early",
+     "text": "Crash reports, traces and masked session replays, with secrets and personal data removed before anything is sent."
+    },
+    {
+     "title": "Tests without a build",
+     "text": "Journeys written in YAML run step by step against the live preview in the browser, so a new screen is tested without building the app."
+    }
+   ],
+   "markets": [],
+   "links": []
+  },
+  {
+   "icon": "assets/media/co-tobank.webp",
+   "name": "ToBank",
+   "company": "Arsham - IPAAM Fintech, Tourism Bank",
+   "role": "Senior Flutter Developer",
+   "type": "Full-time",
+   "place": "Tehran",
+   "platforms": [
+    "Android",
+    "iOS",
+    "Web"
+   ],
+   "start": "2024-10",
+   "end": "",
+   "what": "Flutter neobank app of Tourism Bank",
+   "summary": "The neobank and virtual branch of Tourism Bank (Bank Gardeshgari), launched in 2021 for Android, iOS and web: account opening, Shetab card transfers, bill payment, top-up, wallet, insurance and loans.",
+   "points": [
+    "Led Flutter development of financial and security-critical modules: wallet, Shetab transfers and bill payment",
+    "Built authentication and device security: OTP, biometric login, session and device binding, encrypted storage",
+    "Worked with backend and DevOps on anti-fraud checks, validation of high-value transactions and regulatory compliance",
+    "Automated unit, widget and integration tests for financial and security flows, with regular code reviews and audits",
+    "Shipped multi-platform releases to Google Play, iOS channels and the major Iranian app stores"
+   ],
+   "stack": [
+    "Flutter",
+    "Dart",
+    "BLoC",
+    "GetX",
+    "Clean Architecture",
+    "Melos",
+    "Dio",
+    "Firebase",
+    "Sentry",
+    "Fastlane",
+    "TDD",
+    "DDD",
+    "Full RTL",
+    "Firebase App Distribution",
+    "OTP and biometrics",
+    "End-to-end encryption",
+    "Unit, widget and integration tests",
+    "GitHub",
+    "Notion",
+    "Agile Scrum"
+   ],
+   "details": [
+    {
+     "title": "Payments",
+     "text": "Card-to-card transfers over the Shetab network, bills, mobile top-up, internet packages, vehicle fines, charity, travel insurance and a digital wallet."
+    },
+    {
+     "title": "Security",
+     "text": "End-to-end encryption of sensitive data, hardware-backed storage, device and session binding, real-time anti-fraud checks, multi-layer input validation and secure payment gateways."
+    },
+    {
+     "title": "Quality",
+     "text": "A modular monorepo, developed test-first and domain-driven. Every financial and security flow has automated tests, which cut incidents and regressions drastically."
+    },
+    {
+     "title": "Releases",
+     "text": "Timely launches on Android, iOS and web across all app stores, with Fastlane and Firebase App Distribution."
+    },
+    {
+     "title": "Language and themes",
+     "text": "Full right-to-left support for Persian, and several themes."
+    },
+    {
+     "title": "Monitoring",
+     "text": "Sentry and Firebase for errors, messages and analytics."
+    },
+    {
+     "title": "Name in Persian",
+     "text": "توبانک, also known as نئوبانک گردشگری, the neobank of بانک گردشگری (Tourism Bank)."
+    }
+   ],
+   "markets": [
+    {
+     "store": "Café Bazaar",
+     "downloads": "1.1M+",
+     "url": "https://cafebazaar.ir/app/com.gardeshpay.app"
+    },
+    {
+     "store": "Myket",
+     "downloads": "500K+",
+     "url": "https://myket.ir/app/com.gardeshpay.app"
+    },
+    {
+     "store": "Sibche",
+     "downloads": "iOS",
+     "url": "https://sibche.com/applications/gardesh-pay-1"
+    },
+    {
+     "store": "SibApp",
+     "downloads": "iOS",
+     "url": "https://sibapp.com/applications/tobank"
+    },
+    {
+     "store": "Sibirani",
+     "downloads": "",
+     "url": "https://sibirani.com/apps/tobank/"
+    },
+    {
+     "store": "SibBazar",
+     "downloads": "",
+     "url": "https://sibbazar.com/apps/%D8%AA%D9%88%D8%A8%D8%A7%D9%86%DA%A9-TOBANK/"
+    },
+    {
+     "store": "Anardoni",
+     "downloads": "",
+     "url": "https://anardoni.com/ios/app/yF0s1kwml"
+    },
+    {
+     "store": "iTips",
+     "downloads": "",
+     "url": "https://appstore.itips.ir/App/com.ipaam.tobank/644"
+    },
+    {
+     "store": "Apple Apps",
+     "downloads": "",
+     "url": "https://app.appleapps.ir/id/917844/"
+    },
+    {
+     "store": "App-Star",
+     "downloads": "",
+     "url": "https://app-star.store/app.php?id=tobank&source=home"
+    },
+    {
+     "store": "iApps",
+     "downloads": "",
+     "url": "https://iapps.ir/app/%D8%AA%D9%88%D8%A8%D8%A7%D9%86%DA%A9-tobank/544488975"
+    }
+   ],
+   "links": [
+    {
+     "label": "tobank.ir",
+     "url": "https://tobank.ir/"
+    },
+    {
+     "label": "Café Bazaar",
+     "url": "https://cafebazaar.ir/app/com.gardeshpay.app"
+    },
+    {
+     "label": "Myket",
+     "url": "https://myket.ir/app/com.gardeshpay.app"
+    },
+    {
+     "label": "Web app",
+     "url": "https://pwa.tobank.ir/"
+    },
+    {
+     "label": "LinkedIn",
+     "url": "https://www.linkedin.com/company/tobank/"
+    },
+    {
+     "label": "Telegram",
+     "url": "https://t.me/tobank"
+    },
+    {
+     "label": "Tourism Bank",
+     "url": "https://www.tourismbank.ir/"
+    },
+    {
+     "label": "IPAAM",
+     "url": "https://ipaam.ir/"
+    },
+    {
+     "label": "Tehran Times",
+     "url": "https://www.tehrantimes.com/news/532998/TOBANK-Driving-Digital-Transformation-and-Smart-Banking-Innovation"
+    },
+    {
+     "label": "Zoomit",
+     "url": "https://www.zoomit.ir/tech-iran/413897-best-iranian-neobanks/"
+    },
+    {
+     "label": "Tourism Bank on LinkedIn",
+     "url": "https://www.linkedin.com/company/tourism-bank/"
+    },
+    {
+     "label": "IPAAM on LinkedIn",
+     "url": "https://www.linkedin.com/company/gardeshpay/"
+    }
+   ]
+  },
+  {
+   "icon": "assets/media/app-homepalette.webp",
+   "name": "Home Palette",
+   "company": "IDA Company",
+   "role": "Senior Flutter Developer",
+   "type": "Freelance",
+   "place": "Remote",
+   "platforms": [
+    "Android",
+    "iOS"
+   ],
+   "start": "2024-10",
+   "end": "",
+   "what": "AI interior-design app in Flutter",
+   "summary": "AI interior-design app: people photograph a room and get realistic redesigns with new furniture, colors, floors and decor.",
+   "points": [
+    "Sole Flutter developer: designed and built the whole app for iOS and Android from scratch",
+    "AI room redesign with image processing and third-party AI generation services",
+    "In-app purchases and subscriptions, store submissions, reviews and ongoing releases on both platforms"
+   ],
+   "stack": [
+    "Flutter",
+    "BLoC",
+    "Clean Architecture",
+    "In-app purchases",
+    "Crash reporting and analytics",
+    "AI image generation",
+    "Image processing",
+    "TDD",
+    "DDD",
+    "GitHub"
+   ],
+   "details": [
+    {
+     "title": "From a photo to a new room",
+     "text": "Take a photo of any room, then try other furniture layouts, wall colors, floors and decor styles."
+    },
+    {
+     "title": "Images that stay fast",
+     "text": "Photo capture, image editing and AI generation, tuned so that large pictures and long AI jobs stay smooth."
+    },
+    {
+     "title": "The whole product",
+     "text": "Design, development, subscriptions, crash reports, user analytics, store reviews and every release since, all by myself."
+    }
+   ],
+   "markets": [
+    {
+     "store": "App Store",
+     "downloads": "5.0★ · Live",
+     "url": "https://apps.apple.com/app/home-palette-ai-decor-design/id6756274814"
+    }
+   ],
+   "links": [
+    {
+     "label": "App Store",
+     "url": "https://apps.apple.com/app/home-palette-ai-decor-design/id6756274814"
+    }
+   ]
+  },
+  {
+   "icon": "assets/media/app-dusk.webp",
+   "name": "Dusk VPN",
+   "company": "Dusk",
+   "role": "Senior Flutter Expert and PM",
+   "type": "Project",
+   "place": "Tehran",
+   "platforms": [
+    "Windows",
+    "macOS",
+    "Linux",
+    "Android",
+    "iOS"
+   ],
+   "start": "2024-06",
+   "end": "2024-10",
+   "what": "Flutter VPN client, Sing-box & Xray",
+   "summary": "Cross-platform VPN client built on the Sing-box and Xray cores, for reaching restricted services fast and privately.",
+   "points": [
+    "One Flutter app for Windows, macOS, Linux, Android and iOS, with VPN, proxy and system-proxy modes",
+    "TUIC, Hysteria, Reality, Trojan and SSH on a Go proxy core, with a Django backend, Docker, Python and Bash automation",
+    "Ran the project as PM, with Fastlane releases to App Store, Play Store, Microsoft Store, Flathub and GitHub"
+   ],
+   "stack": [
+    "Flutter",
+    "BLoC",
+    "Clean Architecture",
+    "Go",
+    "Firebase",
+    "Google Cloud",
+    "Sing-box",
+    "Xray",
+    "Django",
+    "Python",
+    "Bash",
+    "Docker",
+    "Fastlane",
+    "Notion",
+    "TDD",
+    "DDD",
+    "Unit and widget tests"
+   ],
+   "details": [
+    {
+     "title": "Cores and modes",
+     "text": "Sing-box and Xray manage the traffic. It runs as a VPN, as a proxy, as the proxy of the whole system or as a VPN service."
+    },
+    {
+     "title": "Behind the app",
+     "text": "Go for the proxy core and the backend, Django, Python and Bash for automation, Docker for the servers, on Google Cloud and Firebase."
+    },
+    {
+     "title": "Stores",
+     "text": "Released on GitHub and made for Google Play, the App Store, the Microsoft Store and FlatHub."
+    }
+   ],
+   "markets": [],
+   "links": [
+    {
+     "label": "GitHub",
+     "url": "https://github.com/dusk-net/dusk"
+    }
+   ]
+  },
+  {
+   "icon": "assets/media/co-dolphin.webp",
+   "name": "Dolphin Tracker",
+   "company": "Dolphin Spadana",
+   "role": "Senior Flutter Expert",
+   "type": "Project",
+   "place": "Tehran",
+   "platforms": [
+    "Android",
+    "iOS"
+   ],
+   "start": "2024-04",
+   "end": "2024-06",
+   "what": "GPS fleet tracker app in Flutter",
+   "summary": "Flutter companion app for the Dolphin DC100 fleet GPS tracker (2G/4G): live tracking, BLE setup, sensor details, firmware updates and alerts.",
+   "points": [
+    "Bluetooth Low Energy scanning, connection and live sensor details, with settings and firmware updates over the internet",
+    "Real-time fleet tracking, route history, and security alerts for ignition and shutdown"
+   ],
+   "stack": [
+    "Flutter",
+    "GetX",
+    "Clean Architecture",
+    "BLE",
+    "Firmware updates",
+    "TDD",
+    "DDD",
+    "Unit and widget tests",
+    "GitHub",
+    "Trello"
+   ],
+   "details": [
+    {
+     "title": "The device",
+     "text": "The DC100 comes in a 2G and a 4G model. It is the smallest fleet tracker on the market and fits light, heavy and semi-heavy vehicles."
+    },
+    {
+     "title": "Setting it up",
+     "text": "The app finds trackers nearby, connects to one, shows the details of its sensors, changes its settings and updates its firmware."
+    }
+   ],
+   "markets": [],
+   "links": [
+    {
+     "label": "2lphin.com",
+     "url": "https://2lphin.com"
+    }
+   ]
+  },
+  {
+   "icon": "assets/media/app-hamkelasi.webp",
+   "name": "Hamkelasi",
+   "company": "Rastak Company (Hamkelasi System)",
+   "role": "Senior Flutter Expert",
+   "type": "Full-time",
+   "place": "Isfahan",
+   "platforms": [
+    "Android",
+    "iOS",
+    "PWA"
+   ],
+   "start": "2021-06",
+   "end": "2024-06",
+   "what": "school management app in Flutter",
+   "summary": "School-management super-app for students, parents, teachers and staff: online classes and exams, homework, report cards, discipline records, food and library booking, and in-app messaging.",
+   "points": [
+    "260K+ installs on Café Bazaar, plus 100K+ on Google Play while it was listed there; also on the App Store and as a PWA",
+    "Role-based access, real-time messaging over WebSocket and STOMP, offline class register, audio, several app flavors"
+   ],
+   "stack": [
+    "Flutter",
+    "GetX",
+    "Clean Architecture",
+    "REST",
+    "WebSocket",
+    "STOMP",
+    "Jira",
+    "PHP",
+    "Role-based access",
+    "Audio recording and playback",
+    "App flavors",
+    "TDD",
+    "DDD",
+    "Unit and widget tests",
+    "GitHub"
+   ],
+   "details": [
+    {
+     "title": "For students",
+     "text": "Join online classes and exams, get and hand in homework, reserve food and ask the library for books."
+    },
+    {
+     "title": "For parents",
+     "text": "Talk to the school directly, and follow report cards, performance and discipline."
+    },
+    {
+     "title": "For teachers",
+     "text": "Keep the class register, even offline, give and receive homework, record marks and behavior, and write to students and parents."
+    },
+    {
+     "title": "For the school office",
+     "text": "Oversee everything that goes on, see performance in charts, and record disciplinary issues."
+    },
+    {
+     "title": "Access levels",
+     "text": "Everybody sees and manages only the parts that belong to their role."
+    },
+    {
+     "title": "Messages without extra cost",
+     "text": "Notifications and internal messaging are part of the app, free for every member of the school."
+    }
+   ],
+   "markets": [
+    {
+     "store": "Café Bazaar",
+     "downloads": "260K+",
+     "url": "https://cafebazaar.ir/app/com.hamkelasisoftware.app"
+    },
+    {
+     "store": "Google Play",
+     "downloads": "100K+",
+     "url": ""
+    },
+    {
+     "store": "App Store",
+     "downloads": "iOS · PWA",
+     "url": "https://hamkelasi.co/app/help/"
+    }
+   ],
+   "links": [
+    {
+     "label": "hamkelasi.co/app",
+     "url": "https://hamkelasi.co/app/"
+    },
+    {
+     "label": "Café Bazaar",
+     "url": "https://cafebazaar.ir/app/com.hamkelasisoftware.app"
+    }
+   ]
+  },
+  {
+   "icon": "assets/media/app-aban.webp",
+   "name": "Aban VPN",
+   "company": "Aban VPN",
+   "role": "Senior Flutter Expert",
+   "type": "Project",
+   "place": "Vilnius, Lithuania",
+   "platforms": [
+    "Android",
+    "iOS"
+   ],
+   "start": "2021-03",
+   "end": "2021-09",
+   "what": "V2Ray VPN app in Flutter",
+   "summary": "Global VPN app with servers in America, Europe and Asia (V2Ray, Shadowsocks, Trojan), no sign-up and a strict no-logging policy.",
+   "points": [
+    "Smart server selection on Wi-Fi, 5G, LTE and every mobile carrier"
+   ],
+   "stack": [
+    "Flutter",
+    "Riverpod with hooks",
+    "Clean Architecture",
+    "Go",
+    "PHP",
+    "TDD",
+    "DDD",
+    "Unit and widget tests",
+    "GitHub",
+    "Trello"
+   ],
+   "details": [
+    {
+     "title": "Safe on public Wi-Fi",
+     "text": "The connection is encrypted, so nobody on the way can follow what you do online."
+    },
+    {
+     "title": "Many fast servers",
+     "text": "Most of them are free to use. A tap on a flag changes the server at any time."
+    },
+    {
+     "title": "Small and simple",
+     "text": "A tiny download, no registration, no setup, no extra permissions and only a few ads."
+    }
+   ],
+   "markets": [
+    {
+     "store": "App Store",
+     "downloads": "200K+",
+     "url": ""
+    },
+    {
+     "store": "Google Play",
+     "downloads": "5K+",
+     "url": "https://play.google.com/store/apps/details?id=com.sail_tunnel.sail3"
+    }
+   ],
+   "links": [
+    {
+     "label": "abanvpn.com",
+     "url": "https://abanvpn.com/iran/"
+    },
+    {
+     "label": "Google Play",
+     "url": "https://play.google.com/store/apps/details?id=com.sail_tunnel.sail3"
+    }
+   ]
+  },
+  {
+   "icon": "assets/media/app-taninvahy.webp",
+   "name": "Tanin Vahy",
+   "company": "Raimun",
+   "role": "Senior Flutter Developer",
+   "type": "Full-time",
+   "place": "Isfahan",
+   "platforms": [
+    "Android",
+    "iOS"
+   ],
+   "start": "2021-03",
+   "end": "2021-06",
+   "what": "Quran audio app in Flutter",
+   "summary": "The first dramatized audio translation of the Holy Quran, recorded with 160+ voice actors, with verse-by-verse Persian translation, search, sharing and an audio player.",
+   "points": [
+    "Named \"Servant of the Quran\" by the President of Iran in 2023"
+   ],
+   "stack": [
+    "Flutter",
+    "GetX",
+    "Clean Architecture",
+    "Local storage",
+    "Audio playback",
+    "TDD",
+    "Unit and widget tests",
+    "GitHub",
+    "Jira"
+   ],
+   "details": [
+    {
+     "title": "Like a radio play",
+     "text": "All verses are read with feeling. Where a verse has a role or a dialogue, actors perform it, with ambience and sound effects."
+    },
+    {
+     "title": "More than seven years of work",
+     "text": "160+ voice actors and 80 technical and executive staff made the recording, together with advisors."
+    },
+    {
+     "title": "In the app",
+     "text": "The verses with the fluent Persian translation by Hojjat al-Islam Qaraati, to search, to share and to listen to."
+    }
+   ],
+   "markets": [
+    {
+     "store": "Café Bazaar",
+     "downloads": "100K+",
+     "url": "https://cafebazaar.ir/app/com.taninevahy.android"
+    },
+    {
+     "store": "Myket",
+     "downloads": "22K+",
+     "url": "https://myket.ir/app/com.taninevahy.android"
+    },
+    {
+     "store": "SibApp",
+     "downloads": "iOS",
+     "url": "https://sibapp.com/applications/TanineVahy"
+    }
+   ],
+   "links": [
+    {
+     "label": "Café Bazaar",
+     "url": "https://cafebazaar.ir/app/com.taninevahy.android"
+    }
+   ]
+  },
+  {
+   "icon": "assets/media/co-entekhab.webp",
+   "name": "EPS Man",
+   "company": "Entekhab Industrial Group",
+   "role": "Senior Flutter Developer",
+   "type": "Full-time",
+   "place": "Isfahan",
+   "platforms": [
+    "Windows",
+    "macOS",
+    "Linux",
+    "Android",
+    "Web"
+   ],
+   "start": "2020-12",
+   "end": "2021-03",
+   "what": "HR app in Flutter for desktop and web",
+   "summary": "Human-resources management app for a polystyrene company, built with Flutter for Windows, Android, macOS, Linux and the web.",
+   "points": [
+    "To try the web app, type \"...\" in the mobile number field and tap Login"
+   ],
+   "stack": [
+    "Flutter",
+    "Desktop",
+    "Web",
+    "GetX",
+    "MVC",
+    "TDD",
+    "Unit and widget tests",
+    "GitHub",
+    "Trello"
+   ],
+   "details": [],
+   "markets": [],
+   "links": [
+    {
+     "label": "Web app",
+     "url": "https://epsman-dd8b8.web.app/"
+    }
+   ]
+  },
+  {
+   "icon": "assets/media/app-radar.webp",
+   "name": "Radar Tracker",
+   "company": "Radar GPS",
+   "role": "Senior Flutter Expert",
+   "type": "Project",
+   "place": "Mashhad",
+   "platforms": [
+    "Android",
+    "iOS"
+   ],
+   "start": "2020-06",
+   "end": "2021-02",
+   "what": "vehicle tracking app in Flutter",
+   "summary": "Vehicle tracker app: live location, remote engine cut-off and door lock, statistics, reports and alerts.",
+   "points": [],
+   "stack": [
+    "Flutter",
+    "BLoC",
+    "Clean Architecture",
+    "Jira",
+    "TDD",
+    "DDD",
+    "Unit and widget tests",
+    "GitHub"
+   ],
+   "details": [
+    {
+     "title": "From anywhere",
+     "text": "See where the vehicle is at any moment, turn it off or lock its doors from any place."
+    },
+    {
+     "title": "Reports and alerts",
+     "text": "Statistics and reports about the vehicle, and alerts about its security and health."
+    },
+    {
+     "title": "Several models",
+     "text": "The tracker comes in different models, each with features of its own."
+    }
+   ],
+   "markets": [
+    {
+     "store": "Café Bazaar",
+     "downloads": "15K+",
+     "url": "https://cafebazaar.ir/app/org.radargps.cargps"
+    },
+    {
+     "store": "Myket",
+     "downloads": "7K+",
+     "url": "https://myket.ir/app/org.radargps.cargps"
+    },
+    {
+     "store": "SibApp",
+     "downloads": "1K+",
+     "url": "https://sibapp.com/applications/RadarCarGPS"
+    },
+    {
+     "store": "Sibche",
+     "downloads": "iOS",
+     "url": "https://sibche.com/applications/347802"
+    }
+   ],
+   "links": [
+    {
+     "label": "radargps.org",
+     "url": "https://radargps.org/"
+    },
+    {
+     "label": "Café Bazaar",
+     "url": "https://cafebazaar.ir/app/org.radargps.cargps"
+    }
+   ]
+  },
+  {
+   "icon": "",
+   "name": "Zigorat",
+   "company": "Niko Dade Majazi Zigorat",
+   "role": "Software Engineer",
+   "type": "Full-time",
+   "place": "Isfahan",
+   "platforms": [],
+   "start": "2020",
+   "end": "2020",
+   "what": "software engineering",
+   "summary": "",
+   "points": [],
+   "stack": [],
+   "details": [],
+   "markets": [],
+   "links": []
+  },
+  {
+   "icon": "",
+   "name": "ZigZag",
+   "company": "Rock Machine Co",
+   "role": "Flutter Developer",
+   "type": "",
+   "place": "Isfahan",
+   "platforms": [
+    "Android",
+    "iOS"
+   ],
+   "start": "2019-01",
+   "end": "2020-11",
+   "what": "heavy machinery marketplace in Flutter",
+   "summary": "Trade platform for heavy machinery: people browse, buy and sell crushers and other equipment for road construction and mining.",
+   "points": [],
+   "stack": [
+    "Flutter",
+    "Dart",
+    "Provider",
+    "Clean Architecture",
+    "GitHub",
+    "Trello"
+   ],
+   "details": [],
+   "markets": [],
+   "links": [
+    {
+     "label": "rockmachineco.com",
+     "url": "https://www.rockmachineco.com/"
+    }
+   ]
+  },
+  {
+   "icon": "",
+   "name": "Mocatag",
+   "company": "mocatag (موکاتگ)",
+   "role": "Computer Engineer",
+   "type": "Freelance",
+   "place": "",
+   "platforms": [],
+   "start": "2018-01",
+   "end": "2020",
+   "what": "freelance engineering",
+   "summary": "",
+   "points": [],
+   "stack": [],
+   "details": [],
+   "markets": [],
+   "links": []
+  },
+  {
+   "icon": "",
+   "name": "Kargozar",
+   "company": "Nicode",
+   "role": "Flutter Developer",
+   "type": "",
+   "place": "Isfahan",
+   "platforms": [
+    "Android",
+    "iOS"
+   ],
+   "start": "2017",
+   "end": "2019",
+   "what": "insurance app in Flutter",
+   "summary": "App that makes insurance tasks easier, with more than 10,000 active users.",
+   "points": [],
+   "stack": [
+    "Flutter",
+    "Dart",
+    "GetX",
+    "MVC",
+    "Trello"
+   ],
+   "details": [],
+   "markets": [],
+   "links": []
+  }
+ ],
+ "projects": [
+  {
+   "icon": "assets/media/oss-codex.webp",
+   "name": "Codex Account Manager",
+   "url": "https://github.com/alisinaee/Codex-Account-Manager",
+   "repo": "alisinaee/Codex-Account-Manager",
+   "stars": 13,
+   "pub": "",
+   "downloads": 0,
+   "start": "2026-04",
+   "what": "Codex account switcher app",
+   "summary": "Desktop app for OpenAI Codex accounts that keeps switching, quota monitoring and automation in one local workflow.",
+   "points": [
+    "Local-first profile switching, with rules that change the account by itself at a limit",
+    "Usage tracking with native notifications and tray controls",
+    "Packaged app for macOS, Windows and Linux on top of a Python core with a CLI"
+   ],
+   "stack": [
+    "Electron",
+    "Python",
+    "OpenAI Codex"
+   ],
+   "links": []
+  },
+  {
+   "icon": "assets/media/oss-lightning.webp",
+   "name": "Lightning",
+   "url": "https://github.com/alisinaee/Lightning",
+   "repo": "alisinaee/Lightning",
+   "stars": 3,
+   "pub": "",
+   "downloads": 0,
+   "start": "2026-10",
+   "what": "multi-network download manager",
+   "summary": "Download manager that combines Wi-Fi, Ethernet, tethering and VPN to fetch one file over every network at once.",
+   "points": [
+    "Splits a file into ranges and fetches each one through a specific network interface, in parallel",
+    "Faster networks take more pieces, so a slow one never holds the others back",
+    "The file is written once, straight into its final place"
+   ],
+   "stack": [
+    "Electron",
+    "React",
+    "TypeScript"
+   ],
+   "links": []
+  },
+  {
+   "icon": "assets/media/oss-wm.webp",
+   "name": "Windows Manager",
+   "url": "https://github.com/alisinaee/windows-manager",
+   "repo": "alisinaee/windows-manager",
+   "stars": 0,
+   "pub": "",
+   "downloads": 0,
+   "start": "2026-10",
+   "what": "save window layouts on macOS",
+   "summary": "macOS menu bar app that saves how your windows are arranged and puts them back with one click.",
+   "points": [
+    "Profiles record monitor, position, size, full-screen state and Desktop",
+    "Opens apps that are closed and moves windows that are already open",
+    "A wm command line tool for scripts and AI agents"
+   ],
+   "stack": [
+    "Swift",
+    "macOS"
+   ],
+   "links": []
+  },
+  {
+   "icon": "assets/media/oss-helm.webp",
+   "name": "Helm",
+   "url": "https://github.com/alisinaee/helm",
+   "repo": "alisinaee/helm",
+   "stars": 0,
+   "pub": "",
+   "downloads": 0,
+   "start": "2026-10",
+   "what": "dashboard for Claude Code projects",
+   "summary": "Live dashboard and job tracker for projects built with Claude Code. People use the GUI; AI agents use the same data through a --json CLI.",
+   "points": [
+    "Roadmap with phases, planner, workflow map, running jobs, usage limits and agent rules",
+    "Runs as a local service, nothing leaves the machine",
+    "Python standard library only: nothing to install, no build step"
+   ],
+   "stack": [
+    "Python",
+    "Claude Code"
+   ],
+   "links": []
+  },
+  {
+   "icon": "assets/media/oss-rashnu.webp",
+   "name": "Rashnu",
+   "url": "https://github.com/alisinaee/rashnu",
+   "repo": "alisinaee/rashnu",
+   "stars": 3,
+   "pub": "",
+   "downloads": 0,
+   "start": "2026-04",
+   "what": "price comparison Chrome extension",
+   "summary": "Chrome side-panel extension that compares prices across shopping sites while you browse.",
+   "points": [
+    "Compares Basalam, Torob, Digikala, Technolife, Emalls, Divar, Amazon and eBay",
+    "Works on listing and product pages, with list, grid and compact views"
+   ],
+   "stack": [
+    "JavaScript",
+    "Chrome extension"
+   ],
+   "links": []
+  }
+ ],
+ "packages": [
+  {
+   "icon": "assets/media/oss-logspy.webp",
+   "name": "LogSpy",
+   "pub": "logspy",
+   "version": "1.5.1",
+   "score": "160/160",
+   "downloads": 496,
+   "stars": 2,
+   "repo": "alisinaee/logspy",
+   "start": "2026-12",
+   "install": "flutter pub add logspy",
+   "platforms": [
+    "Android",
+    "iOS",
+    "Web",
+    "macOS",
+    "Windows",
+    "Linux"
+   ],
+   "what": "remote debugging and logs for Flutter",
+   "summary": "Remote debugging for Flutter: console, errors, network calls, screens and storage from any device, live in your browser. Includes 14 companion packages for Dio, Talker, Riverpod, Bloc, MCP and CLI.",
+   "points": [
+    "Open a link on your laptop and watch what a tester phone logs while it happens, with no cable or proxy certificate",
+    "Works on Android, iOS, web, macOS, Windows and Linux, with an on-device viewer when you have no server",
+    "Record a bug session and replay it later, copy any request as cURL or export as HAR",
+    "A CLI and MCP server so Claude Code, Codex and Cursor can inspect live apps and write reports",
+    "Off unless you turn it on, secrets redacted before leaving the device, 160/160 on pub.dev"
+   ],
+   "companions": [
+    {
+     "name": "logspy_mcp",
+     "text": "MCP server for Claude Code, Codex and Cursor"
+    },
+    {
+     "name": "logspy_talker",
+     "text": "Talker logs, errors and HTTP observer adapter"
+    },
+    {
+     "name": "logspy_dio",
+     "text": "Read-only Dio HTTP inspector interceptor"
+    },
+    {
+     "name": "logspy_cli",
+     "text": "Command-line tool and local server runner"
+    },
+    {
+     "name": "logspy_core",
+     "text": "Pure-Dart core client and secret scrubber"
+    },
+    {
+     "name": "logspy_riverpod",
+     "text": "Riverpod provider observer adapter"
+    },
+    {
+     "name": "logspy_logger",
+     "text": "package:logger output adapter"
+    },
+    {
+     "name": "logspy_logging",
+     "text": "Dart package:logging root records adapter"
+    },
+    {
+     "name": "logspy_bloc",
+     "text": "Read-only BlocObserver adapter"
+    },
+    {
+     "name": "logspy_chopper",
+     "text": "Chopper HTTP client interceptor"
+    },
+    {
+     "name": "logspy_drift",
+     "text": "Drift database query observer"
+    },
+    {
+     "name": "logspy_graphql",
+     "text": "GraphQL operation link adapter"
+    },
+    {
+     "name": "logspy_hive",
+     "text": "Hive storage observer adapter"
+    },
+    {
+     "name": "logspy_grpc",
+     "text": "gRPC client call interceptor"
+    }
+   ],
+   "stack": [
+    "Dart",
+    "Flutter",
+    "DevTools",
+    "MCP",
+    "Go"
+   ],
+   "links": [
+    {
+     "label": "Live demo",
+     "url": "https://alisinaee.github.io/logspy/"
+    },
+    {
+     "label": "Documentation",
+     "url": "https://alisinaee.github.io/logspy/docs/"
+    }
+   ]
+  },
+  {
+   "icon": "assets/media/pkg-flutter-atlas.webp",
+   "name": "flutter_atlas",
+   "pub": "flutter_atlas",
+   "version": "0.1.0",
+   "score": "160/160",
+   "downloads": 0,
+   "stars": 1,
+   "repo": "alisinaee/flutter_atlas",
+   "start": "2026-12",
+   "install": "dart pub global activate flutter_atlas",
+   "platforms": [
+    "Android",
+    "iOS",
+    "macOS",
+    "Windows",
+    "Linux"
+   ],
+   "what": "static architecture map and API explorer for Flutter",
+   "summary": "Scans a Flutter project statically — without running, building or modifying it — and builds an offline HTML studio with screens, navigation, state, API calls, storage, health rules and a 15-tool MCP server. Every fact carries a file:line source link.",
+   "points": [
+    "Categorized Start-to-End App Map DAG connecting features, shared code and external services",
+    "Swagger-style API Explorer and OpenAPI 3.1 export for REST, WebSocket, Firestore and Supabase calls",
+    "Texts Studio comparing ARB, Slang, easy_localization and GetX keys with hardcoded strings",
+    "8 inline engineering diagrams and 35 static health rules with SARIF 2.1.0 and baseline diffing",
+    "15-tool read-only MCP server for AI coding agents, zero network requests and 160/160 on pub.dev"
+   ],
+   "companions": [],
+   "stack": [
+    "Dart",
+    "Flutter",
+    "Static Analysis",
+    "OpenAPI",
+    "MCP"
+   ],
+   "links": [
+    {
+     "label": "Live demo",
+     "url": "https://alisinaee.github.io/flutter_atlas/"
+    },
+    {
+     "label": "Documentation",
+     "url": "https://alisinaee.github.io/flutter_atlas/docs/"
+    },
+    {
+     "label": "Article on dev.to",
+     "url": "https://dev.to/alisinaee/i-gave-an-ai-agent-a-map-of-the-lichess-app-it-didnt-help-948"
+    },
+    {
+     "label": "LinkedIn post",
+     "url": "https://www.linkedin.com/posts/alisinaee_flutter-dart-opensource-ugcPost-7544646723223302144-MbK5/"
+    }
+   ]
+  },
+  {
+   "icon": "assets/media/pkg-pubpilot.webp",
+   "name": "pubpilot",
+   "pub": "pubpilot",
+   "version": "0.3.0",
+   "score": "160/160",
+   "downloads": 218,
+   "stars": 1,
+   "repo": "alisinaee/pubpilot",
+   "start": "2026-12",
+   "install": "dart install pubpilot",
+   "platforms": [
+    "macOS",
+    "Windows",
+    "Linux"
+   ],
+   "what": "pub.dev maintainer CLI and MCP server",
+   "summary": "A command-line tool and MCP server that helps humans, CI and AI agents audit, bump, prepare and safely publish Dart and Flutter packages to pub.dev — including pub workspace and Melos monorepos.",
+   "points": [
+    "Full preflight gate: git, pubspec, changelog, format, analyze, tests, dry-run, score and live pub.dev checks",
+    "Comment-preserving version bumps with sibling dependency syncing and CHANGELOG updates",
+    "Workspace publish waves that order dependencies and skip private packages automatically",
+    "Generates zero-secret GitHub Actions OIDC publish workflows and tracks approval gates live",
+    "Native MCP server with 14 tools and 4 embedded Agent Skills, 160/160 on pub.dev"
+   ],
+   "companions": [],
+   "stack": [
+    "Dart",
+    "Flutter",
+    "CLI",
+    "MCP",
+    "GitHub Actions"
+   ],
+   "links": [
+    {
+     "label": "Documentation",
+     "url": "https://github.com/alisinaee/pubpilot/blob/main/docs/README.md"
+    }
+   ]
+  },
+  {
+   "icon": "assets/media/pkg-back-button-handler.webp",
+   "name": "back_button_handler",
+   "pub": "back_button_handler",
+   "version": "0.2.0",
+   "score": "160/160",
+   "downloads": 92,
+   "stars": 1,
+   "repo": "alisinaee/back_button_handler",
+   "start": "2026-12",
+   "install": "flutter pub add back_button_handler",
+   "platforms": [
+    "Android",
+    "iOS",
+    "Web",
+    "macOS",
+    "Windows",
+    "Linux"
+   ],
+   "what": "unified back button handling for Flutter",
+   "summary": "One back behavior for your whole Flutter app. Android system back, iOS edge swipe, browser back and desktop mouse/keyboard back all follow the same rule, with any router.",
+   "points": [
+    "Turns iOS swipe back, browser back and desktop back into the same popRoute signal as Android",
+    "Works with MaterialApp, CupertinoApp, GetMaterialApp, go_router, auto_route and nested navigators",
+    "Simple BackScope widget for confirm-discard prompts, blocking async tasks and tab resets",
+    "Prevents double dialogs when users press back twice quickly, with full root-exit control",
+    "Tested across mobile, web and desktop with 160/160 on pub.dev"
+   ],
+   "companions": [],
+   "stack": [
+    "Dart",
+    "Flutter",
+    "Navigation",
+    "Web"
+   ],
+   "links": [
+    {
+     "label": "Live demo",
+     "url": "https://alisinaee.github.io/back_button_handler/"
+    },
+    {
+     "label": "How it works",
+     "url": "https://github.com/alisinaee/back_button_handler/blob/main/doc/how-it-works.md"
+    }
+   ]
+  }
+ ],
+ "contact": {
+  "headline": "Have a Flutter app or an AI-agent project in mind?",
+  "text": "Hire me for remote freelance and contract work: Flutter MVPs, AI features, fintech-grade apps, MCP servers, and AI-agent setup for teams. Email is the fastest way to reach me.",
+  "email": "alisinaiasl@gmail.com",
+  "links": [
+   {
+    "label": "LinkedIn",
+    "note": "in/alisinaee",
+    "url": "https://www.linkedin.com/in/alisinaee"
+   },
+   {
+    "label": "GitHub",
+    "note": "@alisinaee",
+    "url": "https://github.com/alisinaee"
+   },
+   {
+    "label": "pub.dev",
+    "note": "logspy",
+    "url": "https://pub.dev/packages/logspy"
+   }
+  ]
+ },
+ "menu": {
+  "about": "About",
+  "skills": "Skills",
+  "experience": "Work",
+  "packages": "Packages",
+  "contact": "Contact"
+ },
+ "look": {
+  "bulge": 0,
+  "dome": 2,
+  "zoom": 1,
+  "wave": 0,
+  "waveSize": 300,
+  "waveSpeed": 1,
+  "twist": 0,
+  "touch": 0,
+  "edge": 34,
+  "bend": 80,
+  "curve": 2,
+  "reflect": 12,
+  "split": 0,
+  "blur": 8.5,
+  "rimBlur": 4,
+  "clear": 60,
+  "rim": 90,
+  "rimWidth": 1.3,
+  "gloss": 18,
+  "lightAngle": 325,
+  "spread": 55,
+  "far": 70,
+  "follow": 60,
+  "shadow": 80,
+  "shadowSize": 160,
+  "shadowY": 100,
+  "inner": 100,
+  "tint": -70,
+  "contrast": 100,
+  "heroWidth": 42,
+  "heroHeight": 0,
+  "boxFit": "need",
+  "boxWidth": 85,
+  "boxHeight": 77,
+  "splitText": 50,
+  "splitList": 34,
+  "boxGap": 48,
+  "phoneWidth": 83,
+  "phoneHeight": 95,
+  "cardPad": 36,
+  "radius": 38,
+  "corner": 5,
+  "flex": 300,
+  "barSize": 100,
+  "barWords": "words",
+  "headFont": "geist",
+  "headSize": 100,
+  "headWeight": 800,
+  "headSpace": -3,
+  "headLight": 100,
+  "headSolid": 100,
+  "titleFont": "google",
+  "titleSize": 100,
+  "titleWeight": 500,
+  "titleSpace": -2,
+  "titleLight": 100,
+  "titleSolid": 100,
+  "wordSize": 100,
+  "wordWeight": 480,
+  "textFont": "snpro",
+  "text": 90,
+  "textWeight": 200,
+  "textLines": 150,
+  "textLight": 100,
+  "textSolid": 100,
+  "noteSize": 100,
+  "noteLight": 100,
+  "noteSolid": 92,
+  "lineSolid": 34,
+  "halo": 100,
+  "outline": 0,
+  "font": "shoulders",
+  "rowWeight": 800,
+  "letters": 100,
+  "gap": 300,
+  "rowDim": 100,
+  "smallFont": "monawide",
+  "weight": 480,
+  "smallLetters": 100,
+  "small": 19,
+  "smallDim": 100,
+  "rows": 16,
+  "angle": -20,
+  "white": 40,
+  "black": 0,
+  "rowIconSize": 94,
+  "rowIcons": 100,
+  "menuFont": "shoulders",
+  "menuWeight": 900,
+  "menuWhite": 100,
+  "menuBlack": 0,
+  "menuHeight": 94,
+  "menuOuterHeight": 20,
+  "menuOuterFade": 100,
+  "menuOuterShade": 48,
+  "menuOuterStyle": "alt",
+  "grow": 140,
+  "growSpeed": 100,
+  "growBounce": 50,
+  "growDim": 0,
+  "boxIn": "zoom",
+  "boxSpeed": 100,
+  "boxBounce": 45,
+  "boxDelay": 140,
+  "float": 5,
+  "textIn": "grow",
+  "textStep": 40,
+  "countUp": "on",
+  "turn": "spin",
+  "turnFrom": "near",
+  "turnSpeed": 80,
+  "turnStep": 50,
+  "speed": 0.2,
+  "sectionSpeed": 70,
+  "menuSpeed": 200,
+  "flow": "mixed",
+  "breathe": 20,
+  "lean": 6,
+  "away": 5,
+  "wheel": 100,
+  "hoverShift": 8,
+  "hoverScale": 2,
+  "hoverGlow": 30,
+  "hoverLens": 30,
+  "lightSpin": 90,
+  "simplePaper": "auto",
+  "simpleHead": "geist",
+  "simpleFont": "mona",
+  "simpleSize": 100,
+  "simpleWidth": 64,
+  "simpleInk": 92,
+  "pdfFrom": "data",
+  "pdfTop": "dark",
+  "pdfPhoto": "on",
+  "pdfHead": "geist",
+  "pdfFont": "mona",
+  "pdfSize": 100,
+  "pdfInk": 90,
+  "pdfMargin": 12
+ }
+}
