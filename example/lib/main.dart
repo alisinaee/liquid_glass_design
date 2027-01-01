@@ -64,6 +64,10 @@ class _PortfolioAppState extends State<PortfolioApp> {
     super.dispose();
   }
 
+  // The light turns by up to about 50 degrees towards the pointer.
+  void _lean(PointerEvent e) => _light.lean =
+      (e.position.dx / MediaQuery.sizeOf(context).width - 0.5) * _look('follow', 60) / 100 * 1.4;
+
   void _turn() => _lanes.show(SceneId.values.byName(_site.scene.name));
 
   // Larger rows need a wider blur, and how large they are is known after the first layout.
@@ -80,6 +84,8 @@ class _PortfolioAppState extends State<PortfolioApp> {
     return Material(
       type: MaterialType.transparency,
       child: Listener(
+        onPointerHover: _lean,
+        onPointerMove: _lean,
         onPointerSignal: (PointerSignalEvent e) {
           if (e is PointerScrollEvent) _lanes.boost(e.scrollDelta.dx + e.scrollDelta.dy);
         },
@@ -95,6 +101,7 @@ class _PortfolioAppState extends State<PortfolioApp> {
             child: GlassLook(
               lane: _lane == 0 ? 148 : _lane,
               float: _look('float', 5),
+              stretch: _look('flex', 300) / 100,
               child: SiteShell(
                 controller: _site,
                 content: widget.content,

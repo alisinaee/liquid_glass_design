@@ -5,13 +5,22 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 /// What all glass on the site has in common.
 class GlassLook extends InheritedWidget {
-  const GlassLook({super.key, this.lane = 148, this.float = 0, required super.child});
+  const GlassLook({
+    super.key,
+    this.lane = 148,
+    this.float = 0,
+    this.stretch = 1,
+    required super.child,
+  });
 
   /// Height of a big row in px: larger letters need a wider blur.
   final double lane;
 
   /// How far the boxes float up and down, in px.
   final double float;
+
+  /// How far they stretch when they are pulled, 1 is the usual setting.
+  final double stretch;
 
   /// Shorter side of the hero box, which the look is tuned on. All boxes are as thick as it.
   static double box = 480;
@@ -20,7 +29,7 @@ class GlassLook extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<GlassLook>();
 
   @override
-  bool updateShouldNotify(GlassLook old) => old.lane != lane || old.float != float;
+  bool updateShouldNotify(GlassLook old) => old.lane != lane || old.float != float || old.stretch != stretch;
 }
 
 /// How much of a place is still there while it leaves, 1 to 0.
@@ -101,6 +110,7 @@ class _GlassBoxState extends State<GlassBox> {
       presence: widget.presence * left,
       float: widget.bar ? 0 : look?.float ?? 0,
       floatPhase: widget.side,
+      stretch: look?.stretch ?? 1,
       clipBehavior: Clip.none,
       borderRadius: widget.radius,
       cornerExponent: 5,
