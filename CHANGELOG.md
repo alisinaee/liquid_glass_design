@@ -2,7 +2,7 @@
 
 ## 0.1.0
 
-- Initial release of `hig_glass`:
+- Initial release of `liquid_glass_design`:
   - **3-tier adaptive rendering engine**: `GlassRendererTier`, `GlassTierPolicy`, `GlassOpticalSpec` (with `resWebDefault`, `iosRegular`, `iosClear`, `frosted`, `droplet` presets), `GlassShaderRegistry`, `GlassLayerGroup`, and `GlassSurface`.
   - **Impeller fragment shader**: `shaders/liquid_glass.frag` with continuous superellipse SDF, bevel refraction, directional and far-side specular rim lighting, bounded chromatic dispersion, tint thickness, and subtle grain dithering.
   - **Geometry & motion**: `SuperellipsePath`, `SuperellipseBorder`, `GlassSpring`, and `rubberBand`.

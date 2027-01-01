@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hig_glass/hig_glass.dart';
+import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import 'views/lab_view.dart';
 import 'views/paper_view.dart';
@@ -11,7 +11,7 @@ void main() {
 }
 
 /// Interactive Flutter portfolio showcase of `alisinaee.github.io` powered by
-/// `hig_glass`.
+/// `liquid_glass_design`.
 class PortfolioGlassApp extends StatefulWidget {
   const PortfolioGlassApp({super.key});
 
@@ -37,7 +37,7 @@ class _PortfolioGlassAppState extends State<PortfolioGlassApp> {
     return AppleTheme(
       data: theme,
       child: MaterialApp(
-        title: 'Ali Sinaee — hig_glass Portfolio',
+        title: 'Ali Sinaee — liquid_glass_design Portfolio',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           brightness: theme.brightness,
@@ -136,7 +136,7 @@ class _PortfolioShell extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          'hig_glass showcase',
+                          'liquid_glass_design showcase',
                           style: theme.typography.caption1.copyWith(
                             color: theme.colors.secondaryLabel,
                           ),

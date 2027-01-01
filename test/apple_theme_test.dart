@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hig_glass/hig_glass.dart';
+import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 void main() {
   group('AppleColorScheme WCAG contrast', () {

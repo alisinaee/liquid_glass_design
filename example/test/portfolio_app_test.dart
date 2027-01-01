@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hig_glass/hig_glass.dart';
-import 'package:hig_glass_example/main.dart';
+import 'package:liquid_glass_design/liquid_glass_design.dart';
+import 'package:liquid_glass_design_example/main.dart';
 
 void main() {
   testWidgets('desktop viewport navigates all 4 views with zero overflow', (

@@ -5,13 +5,13 @@ import 'package:flutter/foundation.dart';
 
 /// Immutable cache for the compiled Liquid Glass [ui.FragmentProgram].
 ///
-/// Loads `packages/hig_glass/shaders/liquid_glass.frag` at most once and vends
+/// Loads `packages/liquid_glass_design/shaders/liquid_glass.frag` at most once and vends
 /// independent [ui.FragmentShader] instances for each surface pass so sibling
 /// surfaces never clobber one another's uniforms.
 abstract final class GlassShaderRegistry {
   /// Canonical package-prefixed asset path for the fragment shader.
   static const String shaderAssetPath =
-      'packages/hig_glass/shaders/liquid_glass.frag';
+      'packages/liquid_glass_design/shaders/liquid_glass.frag';
 
   static const String _localFallbackAssetPath = 'shaders/liquid_glass.frag';
 

@@ -1,4 +1,4 @@
-# hig_glass
+# liquid_glass_design
 
 Adaptive 3-tier Liquid Glass rendering engine and Apple HIG design system for Flutter.
 
@@ -20,7 +20,7 @@ The [`example/`](example/) app recreates Ali Sinaee's portfolio (`alisinaee.gith
 - **Site**: Hero, About, `pub.dev` Packages, filterable Work timeline, Open-Source Projects, Skills, and Contact.
 - **Lab (Glass Inspector)**: Live Tier 1 / Tier 2 / Tier 3 switcher, optical presets, blur/refraction/rim/tint sliders, light/dark toggle, draggable glass sample, and live FPS readout.
 - **Paper**: Clean editorial resume layout.
-- **Kit**: Interactive gallery of every `hig_glass` component.
+- **Kit**: Interactive gallery of every `liquid_glass_design` component.
 
 ```bash
 cd example
@@ -32,12 +32,12 @@ flutter run -d chrome
 
 ```yaml
 dependencies:
-  hig_glass: ^0.1.0
+  liquid_glass_design: ^0.1.0
 ```
 
 ```dart
 import 'package:flutter/widgets.dart';
-import 'package:hig_glass/hig_glass.dart';
+import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 class Example extends StatelessWidget {
   const Example({super.key});

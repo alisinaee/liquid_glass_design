@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:hig_glass/hig_glass.dart';
+import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 /// Interactive Glass Inspector mirroring `res_web/lab.html`.
 class LabView extends StatefulWidget {

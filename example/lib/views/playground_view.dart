@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hig_glass/hig_glass.dart';
+import 'package:liquid_glass_design/liquid_glass_design.dart';
 
-/// Interactive component playground exercising every Phase 3 `hig_glass` widget.
+/// Interactive component playground exercising every Phase 3 `liquid_glass_design` widget.
 class PlaygroundView extends StatefulWidget {
   const PlaygroundView({super.key});
 
