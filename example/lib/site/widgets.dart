@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -759,7 +760,7 @@ class _LinkTextState extends State<LinkText> {
       }
       at += length;
     }
-    if (boxes.join() != _boxes.join()) setState(() => _boxes = boxes);
+    if (!listEquals(boxes, _boxes)) setState(() => _boxes = boxes);
   }
 
   @override

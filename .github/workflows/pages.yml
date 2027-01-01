@@ -25,7 +25,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          # The version that was compared with the site.
+          flutter-version: 3.44.4
           cache: true
       - working-directory: example
         run: flutter build web --wasm --release --base-href /liquid_glass_design/

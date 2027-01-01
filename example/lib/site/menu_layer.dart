@@ -1,5 +1,6 @@
 // The menu is drawn by the rows behind. This only lays invisible links, which
 // the keyboard and screen readers reach, on top of its titles.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -59,7 +60,8 @@ class _MenuLayerState extends State<MenuLayer> {
       _waiting = false;
       if (!mounted || widget.controller.scene != SiteScene.menu) return;
       final next = widget.titles();
-      if (next.join() != _titles.join()) {
+      // By value: as text all positions are the same in a release build.
+      if (!listEquals(next, _titles)) {
         setState(() => _titles = next);
       } else {
         _follow();

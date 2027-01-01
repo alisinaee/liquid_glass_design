@@ -307,8 +307,10 @@ class StripCache {
         source.dispose();
         return;
       }
-      icon.image = _cut(source);
+      final cut = await _cut(source);
       source.dispose();
+      if (_disposed) return cut.dispose();
+      icon.image = cut;
     } catch (_) {
       icon.broken = true;
       for (final s in _map.values.toList()) {
@@ -319,7 +321,7 @@ class StripCache {
   }
 
   /// Cuts an icon to a round square.
-  static ui.Image _cut(ui.Image img) {
+  static Future<ui.Image> _cut(ui.Image img) async {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     const size = iconSide - _air * 2;
@@ -339,7 +341,8 @@ class StripCache {
       Paint()..filterQuality = FilterQuality.high,
     );
     final picture = recorder.endRecording();
-    final out = picture.toImageSync(iconSide, iconSide);
+    // Not `toImageSync`: some versions draw that later, when [img] is gone.
+    final out = await picture.toImage(iconSide, iconSide);
     picture.dispose();
     return out;
   }
