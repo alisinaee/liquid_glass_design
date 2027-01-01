@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -12,8 +13,17 @@ import 'package:liquid_glass_design/src/motion/glass_body.dart';
 // Run it with `flutter test --enable-impeller` too: then the live screen is read, and not the scene.
 
 const GlassOpticalSpec clear = GlassOpticalSpec(
-  blurSigma: 0, rimBlurSigma: 0, edgeBend: 0, reflect: 0, prism: 0, rimStrength: 0, gloss: 0, //
-  innerDark: 0, tint: 0, shadowOpacity: 0, grainOpacity: 0,
+  blurSigma: 0,
+  rimBlurSigma: 0,
+  edgeBend: 0,
+  reflect: 0,
+  prism: 0,
+  rimStrength: 0,
+  gloss: 0, //
+  innerDark: 0,
+  tint: 0,
+  shadowOpacity: 0,
+  grainOpacity: 0,
 );
 const GlassRendererTier best = GlassRendererTier.impellerShader;
 final GlobalKey screen = GlobalKey();
@@ -36,6 +46,15 @@ class Stripes extends CustomPainter {
   bool shouldRepaint(Stripes old) => false;
 }
 
+class Plain extends CustomPainter {
+  const Plain();
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawColor(const Color(0xFFB4B4B4), BlendMode.src);
+
+  @override
+  bool shouldRepaint(Plain old) => false;
+}
+
 class TwoColours extends CustomPainter {
   const TwoColours();
   @override
@@ -49,14 +68,19 @@ class TwoColours extends CustomPainter {
   bool shouldRepaint(TwoColours old) => false;
 }
 
-Widget glass({GlassOpticalSpec spec = clear, Widget child = const SizedBox.expand()}) => GlassSurface(
+Widget glass({GlassOpticalSpec spec = clear, Widget child = const SizedBox.expand()}) =>
+    GlassSurface(
       spec: spec,
       tierPolicy: const GlassTierPolicy(forcedTier: best),
       borderRadius: 20,
       child: child,
     );
 
-Future<Uint8List> shoot(WidgetTester tester, Widget child, {CustomPainter behind = const Stripes()}) async {
+Future<Uint8List> shoot(
+  WidgetTester tester,
+  Widget child, {
+  CustomPainter behind = const Stripes(),
+}) async {
   tester.view
     ..devicePixelRatio = 2
     ..physicalSize = const Size(800, 600);
@@ -82,17 +106,19 @@ Future<Uint8List> shoot(WidgetTester tester, Widget child, {CustomPainter behind
 }
 
 Future<Uint8List> picture(WidgetTester tester) async => (await tester.runAsync(() async {
-      final RenderRepaintBoundary b =
-          screen.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final ui.Image image = await b.toImage(pixelRatio: 2);
-      return (await image.toByteData())!.buffer.asUint8List();
-    }))!;
+  final RenderRepaintBoundary b =
+      screen.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final ui.Image image = await b.toImage(pixelRatio: 2);
+  return (await image.toByteData())!.buffer.asUint8List();
+}))!;
 
 /// The share of pixels that differ by more than a rounding error.
 double difference(Uint8List a, Uint8List b) {
   int off = 0;
   for (int i = 0; i < a.length; i += 4) {
-    if ((a[i] - b[i]).abs() > 12 || (a[i + 1] - b[i + 1]).abs() > 12 || (a[i + 2] - b[i + 2]).abs() > 12) {
+    if ((a[i] - b[i]).abs() > 12 ||
+        (a[i + 1] - b[i + 1]).abs() > 12 ||
+        (a[i + 2] - b[i + 2]).abs() > 12) {
       off++;
     }
   }
@@ -108,19 +134,42 @@ void main() {
   group('clear glass shows what is right behind it', () {
     final ScrollController scroll = ScrollController();
     final Map<String, Widget> places = <String, Widget>{
-      'at the corner': Stack(children: <Widget>[Positioned(left: 0, top: 0, width: 160, height: 90, child: glass())]),
-      'somewhere else': Stack(children: <Widget>[Positioned(left: 190, top: 130, width: 160, height: 90, child: glass())]),
-      'scaled': Stack(children: <Widget>[
-        Positioned(left: 150, top: 80, width: 120, height: 90, child: Transform.scale(scale: 1.5, child: glass())),
-      ]),
-      'turned': Stack(children: <Widget>[
-        Positioned(left: 130, top: 90, width: 160, height: 90, child: Transform.rotate(angle: 0.5, child: glass())),
-      ]),
-      'in a list': ListView(controller: scroll, children: <Widget>[
-        const SizedBox(height: 200),
-        SizedBox(height: 90, child: RepaintBoundary(child: glass())),
-        const SizedBox(height: 600),
-      ]),
+      'at the corner': Stack(
+        children: <Widget>[Positioned(left: 0, top: 0, width: 160, height: 90, child: glass())],
+      ),
+      'somewhere else': Stack(
+        children: <Widget>[Positioned(left: 190, top: 130, width: 160, height: 90, child: glass())],
+      ),
+      'scaled': Stack(
+        children: <Widget>[
+          Positioned(
+            left: 150,
+            top: 80,
+            width: 120,
+            height: 90,
+            child: Transform.scale(scale: 1.5, child: glass()),
+          ),
+        ],
+      ),
+      'turned': Stack(
+        children: <Widget>[
+          Positioned(
+            left: 130,
+            top: 90,
+            width: 160,
+            height: 90,
+            child: Transform.rotate(angle: 0.5, child: glass()),
+          ),
+        ],
+      ),
+      'in a list': ListView(
+        controller: scroll,
+        children: <Widget>[
+          const SizedBox(height: 200),
+          SizedBox(height: 90, child: RepaintBoundary(child: glass())),
+          const SizedBox(height: 600),
+        ],
+      ),
     };
     places.forEach((String name, Widget child) {
       testWidgets(name, (WidgetTester tester) async {
@@ -138,13 +187,41 @@ void main() {
     });
   });
 
-  testWidgets('the rim shows what lies further inside', (WidgetTester tester) async {
-    final Widget child = Stack(children: <Widget>[
-      Positioned(
-        left: 60, top: 50, width: 300, height: 200, //
-        child: glass(spec: clear.copyWith(edgeBend: 120, edgeWidth: 60)),
+  testWidgets('over one colour there is one colour, up to the edge', (WidgetTester tester) async {
+    final Uint8List got = await shoot(
+      tester,
+      Center(
+        child: SizedBox(
+          width: 200,
+          height: 120,
+          child: glass(
+            spec: clear.copyWith(blurSigma: 14, edgeBend: 60, edgeWidth: 30, clearWidth: 50),
+          ),
+        ),
       ),
-    ]);
+      behind: const Plain(),
+    );
+    // A row and a column through the middle, in from just behind the smooth edge.
+    final Set<int> seen = <int>{
+      for (int x = 204; x < 596; x++) got[(300 * 800 + x) * 4 + 1],
+      for (int y = 184; y < 416; y++) got[(y * 800 + 400) * 4 + 1],
+    };
+    expect(seen.reduce(math.min), greaterThan(178), reason: '$seen');
+    expect(seen.reduce(math.max), lessThan(182), reason: '$seen');
+  });
+
+  testWidgets('the rim shows what lies further inside', (WidgetTester tester) async {
+    final Widget child = Stack(
+      children: <Widget>[
+        Positioned(
+          left: 60,
+          top: 50,
+          width: 300,
+          height: 200, //
+          child: glass(spec: clear.copyWith(edgeBend: 120, edgeWidth: 60)),
+        ),
+      ],
+    );
     final Uint8List p = await shoot(tester, child, behind: const TwoColours());
     expect(at(p, 40, 150), <int>[0, 255, 0], reason: 'outside nothing changes');
     expect(at(p, 62, 150).first, greaterThan(200), reason: 'the rim is bent inwards');
@@ -153,19 +230,27 @@ void main() {
 
   testWidgets('shadows of a group never fall on its glass', (WidgetTester tester) async {
     Widget two(bool both) => GlassLayerGroup(
-          child: Stack(children: <Widget>[
-            Positioned(left: 30, top: 60, width: 150, height: 150, child: glass()),
-            if (both)
-              Positioned(
-                left: 200, top: 60, width: 150, height: 150, //
-                child: glass(spec: clear.copyWith(shadowOpacity: 1, shadowSize: 160)),
-              ),
-          ]),
-        );
+      child: Stack(
+        children: <Widget>[
+          Positioned(left: 30, top: 60, width: 150, height: 150, child: glass()),
+          if (both)
+            Positioned(
+              left: 200,
+              top: 60,
+              width: 150,
+              height: 150, //
+              child: glass(spec: clear.copyWith(shadowOpacity: 1, shadowSize: 160)),
+            ),
+        ],
+      ),
+    );
     final List<int> alone = at(await shoot(tester, two(false)), 110, 130);
     final Uint8List both = await shoot(tester, two(true));
     if (!ui.ImageFilter.isShaderFilterSupported) expect(at(both, 110, 130), alone);
-    expect(at(both, 190, 130).reduce((int a, int b) => a + b), lessThan(at(await shoot(tester, two(false)), 190, 130).reduce((int a, int b) => a + b)));
+    expect(
+      at(both, 190, 130).reduce((int a, int b) => a + b),
+      lessThan(at(await shoot(tester, two(false)), 190, 130).reduce((int a, int b) => a + b)),
+    );
   });
 
   test('a lens knows where a turned, scaled and moved glass is on the screen', () {
@@ -178,9 +263,21 @@ void main() {
     expect(p.scale, closeTo(4.5, 1e-9));
     final Offset there = p.at(const Offset(12, 34));
     expect((p.inverse.at(there) - const Offset(12, 34)).distance, lessThan(1e-9));
-    final List<double> u = GlassLens(
-      spec: clear, size: const Size(200, 100), body: GlassBody(), radius: 20, cornerExponent: 5, //
-    ).uniforms(toFragments: p, toPicture: p, picture: const Size(1, 1), pixel: 1, pictureBlur: 0, light: Offset.zero);
+    final List<double> u =
+        GlassLens(
+          spec: clear,
+          size: const Size(200, 100),
+          body: GlassBody(),
+          radius: 20,
+          cornerExponent: 5, //
+        ).uniforms(
+          toFragments: p,
+          toPicture: p,
+          picture: const Size(1, 1),
+          pixel: 1,
+          pictureBlur: 0,
+          light: Offset.zero,
+        );
     expect(u.length, 58, reason: 'as many as liquid_glass.frag has');
     expect(Offset(u[2], u[3]), p.at(const Offset(100, 50)));
   });

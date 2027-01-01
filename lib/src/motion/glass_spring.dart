@@ -22,8 +22,8 @@ class GlassSpring extends Simulation {
     this.positionTolerance = 1e-4,
     this.velocityTolerance = 1e-3,
     super.tolerance,
-  })  : assert(frequency > 0.0, 'frequency must be positive'),
-        assert(dampingRatio > 0.0, 'dampingRatio must be positive');
+  }) : assert(frequency > 0.0, 'frequency must be positive'),
+       assert(dampingRatio > 0.0, 'dampingRatio must be positive');
 
   /// Initial position at `t = 0`.
   final double start;
@@ -119,16 +119,15 @@ class GlassSpring extends Simulation {
     double? velocity,
     double? frequency,
     double? dampingRatio,
-  }) =>
-      GlassSpring(
-        start: start ?? this.start,
-        end: end ?? this.end,
-        velocity: velocity ?? this.velocity,
-        frequency: frequency ?? this.frequency,
-        dampingRatio: dampingRatio ?? this.dampingRatio,
-        positionTolerance: positionTolerance,
-        velocityTolerance: velocityTolerance,
-      );
+  }) => GlassSpring(
+    start: start ?? this.start,
+    end: end ?? this.end,
+    velocity: velocity ?? this.velocity,
+    frequency: frequency ?? this.frequency,
+    dampingRatio: dampingRatio ?? this.dampingRatio,
+    positionTolerance: positionTolerance,
+    velocityTolerance: velocityTolerance,
+  );
 }
 
 /// Applies hyperbolic rubber-band resistance to an over-drag [offset].

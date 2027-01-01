@@ -90,10 +90,8 @@ class GlassTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
-    final bool reduceMotion =
-        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    final int safeIndex =
-        items.isEmpty ? 0 : currentIndex.clamp(0, items.length - 1);
+    final bool reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final int safeIndex = items.isEmpty ? 0 : currentIndex.clamp(0, items.length - 1);
 
     final Color activePillColor = theme.brightness == Brightness.dark
         ? const Color(0x2EFFFFFF)
@@ -126,9 +124,7 @@ class GlassTabBar extends StatelessWidget {
                 children: <Widget>[
                   if (items.isNotEmpty)
                     AnimatedPositioned(
-                      duration: reduceMotion
-                          ? Duration.zero
-                          : const Duration(milliseconds: 260),
+                      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 260),
                       curve: Curves.easeOutCubic,
                       left: itemWidth * safeIndex,
                       top: 0,
@@ -139,10 +135,7 @@ class GlassTabBar extends StatelessWidget {
                           color: activePillColor,
                           shape: SuperellipseBorder(
                             radius: theme.radii.pill,
-                            side: BorderSide(
-                              color: activePillBorder,
-                              width: 0.75,
-                            ),
+                            side: BorderSide(color: activePillBorder, width: 0.75),
                           ),
                         ),
                       ),
@@ -198,19 +191,12 @@ class GlassTabBar extends StatelessWidget {
           )
         : pillBar;
 
-    return GlassLayerGroup(
-      tierPolicy: tierPolicy,
-      child: row,
-    );
+    return GlassLayerGroup(tierPolicy: tierPolicy, child: row);
   }
 }
 
 class _TabSlot extends StatelessWidget {
-  const _TabSlot({
-    required this.item,
-    required this.selected,
-    required this.onTap,
-  });
+  const _TabSlot({required this.item, required this.selected, required this.onTap});
 
   final GlassTabItem item;
   final bool selected;
@@ -219,8 +205,7 @@ class _TabSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
-    final Color ink =
-        selected ? theme.colors.label : theme.colors.secondaryLabel;
+    final Color ink = selected ? theme.colors.label : theme.colors.secondaryLabel;
 
     return Semantics(
       button: true,

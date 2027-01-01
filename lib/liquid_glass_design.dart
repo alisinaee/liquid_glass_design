@@ -1,4 +1,4 @@
-/// Adaptive 3-tier Liquid Glass rendering engine and Apple HIG design system
+/// Adaptive Liquid Glass rendering engine and Apple HIG design system
 /// for Flutter.
 ///
 /// Provides [GlassSurface] and [GlassLayerGroup] backed by Impeller SDF

@@ -143,7 +143,11 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
 
   bool get _isInteractive => widget.interactive || widget.onPressed != null;
   bool get _feelsPointer =>
-      _isInteractive || widget.hoverShift != 0 || widget.hoverScale != 0 || widget.hoverGlow != 0 || widget.hoverLens != 0;
+      _isInteractive ||
+      widget.hoverShift != 0 ||
+      widget.hoverScale != 0 ||
+      widget.hoverGlow != 0 ||
+      widget.hoverLens != 0;
   FocusNode get _node => widget.focusNode ?? (_ownNode ??= FocusNode());
 
   @override
@@ -163,7 +167,13 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
   void _tick(Duration now) {
     final double dt = ((now - _last).inMicroseconds / 1e6).clamp(0.0, 0.05);
     _last = now;
-    _body.step(dt, calm: _calm, give: widget.stretch, float: widget.float, phase: widget.floatPhase);
+    _body.step(
+      dt,
+      calm: _calm,
+      give: widget.stretch,
+      float: widget.float,
+      phase: widget.floatPhase,
+    );
     if (_body.isSettled && !_endless) _ticker.stop();
   }
 
@@ -196,9 +206,11 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     final bool needed = policy.forcedTier != GlassRendererTier.accessible;
     if (_asked || !needed || GlassShaderRegistry.isLoaded || GlassShaderRegistry.hasFailed) return;
     _asked = true;
-    unawaited(GlassShaderRegistry.load().then((ui.FragmentProgram? program) {
-      if (mounted && program != null) setState(() {});
-    }));
+    unawaited(
+      GlassShaderRegistry.load().then((ui.FragmentProgram? program) {
+        if (mounted && program != null) setState(() {});
+      }),
+    );
   }
 
   @override
@@ -209,7 +221,8 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     final MediaQueryData? media = MediaQuery.maybeOf(context);
     final AppleColorScheme colors = theme?.colors ?? AppleColorScheme.resWeb;
     final GlassOpticalSpec spec = widget.spec ?? theme?.glass ?? GlassOpticalSpec.resWebDefault;
-    final GlassTierPolicy policy = widget.tierPolicy ?? group?.tierPolicy ?? theme?.tierPolicy ?? const GlassTierPolicy();
+    final GlassTierPolicy policy =
+        widget.tierPolicy ?? group?.tierPolicy ?? theme?.tierPolicy ?? const GlassTierPolicy();
     final double pixelRatio = media?.devicePixelRatio ?? 1;
     _calm = media?.disableAnimations ?? false;
     _waves = spec.waveHeight > 0;
@@ -228,7 +241,8 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     if (_tier == GlassRendererTier.impellerShader && !(live && GlassShaderRegistry.isLoaded)) {
       _tier = GlassRendererTier.sceneShader;
     }
-    if (_tier == GlassRendererTier.sceneShader && (scene == null || !GlassShaderRegistry.isLoaded)) {
+    if (_tier == GlassRendererTier.sceneShader &&
+        (scene == null || !GlassShaderRegistry.isLoaded)) {
       _tier = GlassRendererTier.fastFallback;
     }
     if (_ownLight.angleDegrees != spec.lightAngleDegrees) {
@@ -243,7 +257,10 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
       content = ClipPath(
         clipBehavior: widget.clipBehavior,
         clipper: ShapeBorderClipper(
-          shape: SuperellipseBorder(radius: widget.borderRadius, cornerExponent: widget.cornerExponent),
+          shape: SuperellipseBorder(
+            radius: widget.borderRadius,
+            cornerExponent: widget.cornerExponent,
+          ),
         ),
         child: content,
       );

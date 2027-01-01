@@ -163,8 +163,10 @@ class _Capture extends SingleChildRenderObjectWidget {
 
   @override
   void updateRenderObject(BuildContext context, covariant RenderProxyBox renderObject) =>
-      (renderObject as _RenderCapture)
-          .update(backdrop, MediaQuery.maybeDevicePixelRatioOf(context) ?? 1);
+      (renderObject as _RenderCapture).update(
+        backdrop,
+        MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+      );
 }
 
 /// Lets glass bend light where Flutter cannot read the screen: on the web and with Skia.
@@ -209,16 +211,16 @@ class _GlassSceneState extends State<GlassScene> {
 
   @override
   Widget build(BuildContext context) => _GlassSceneScope(
-        backdrop: _backdrop,
-        child: Stack(
-          alignment: Alignment.topLeft,
-          fit: StackFit.passthrough,
-          children: <Widget>[
-            Positioned.fill(child: _Capture(_backdrop, child: widget.background)),
-            widget.child,
-          ],
-        ),
-      );
+    backdrop: _backdrop,
+    child: Stack(
+      alignment: Alignment.topLeft,
+      fit: StackFit.passthrough,
+      children: <Widget>[
+        Positioned.fill(child: _Capture(_backdrop, child: widget.background)),
+        widget.child,
+      ],
+    ),
+  );
 }
 
 class _GlassSceneScope extends InheritedWidget {

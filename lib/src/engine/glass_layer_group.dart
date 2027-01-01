@@ -99,7 +99,8 @@ class _GlassLayerGroupState extends State<GlassLayerGroup> with SingleTickerProv
 
   // Light that goes round needs frames. They redraw the glass by themselves.
   void _turn() {
-    final bool moves = (widget.light?.spin ?? 0) != 0 && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final bool moves =
+        (widget.light?.spin ?? 0) != 0 && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     if (moves == _ticker.isActive) return;
     _last = Duration.zero;
     moves ? _ticker.start() : _ticker.stop();
@@ -113,10 +114,10 @@ class _GlassLayerGroupState extends State<GlassLayerGroup> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) => _GroupScope(
-        data: GlassLayerGroupData(tierPolicy: widget.tierPolicy, light: widget.light),
-        group: _group,
-        child: _Group(_group, child: widget.child),
-      );
+    data: GlassLayerGroupData(tierPolicy: widget.tierPolicy, light: widget.light),
+    group: _group,
+    child: _Group(_group, child: widget.child),
+  );
 }
 
 class _Group extends SingleChildRenderObjectWidget {

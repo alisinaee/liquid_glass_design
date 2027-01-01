@@ -38,7 +38,11 @@ abstract final class SuperellipsePath {
     if (radius <= 0.0) {
       return Path()..addRect(rect);
     }
-    return fromCorner(rect, corner(radius, cornerExponent, maxRadius), cornerSegments: cornerSegments);
+    return fromCorner(
+      rect,
+      corner(radius, cornerExponent, maxRadius),
+      cornerSegments: cornerSegments,
+    );
   }
 
   /// Builds the outline of [rect] with corners that [corner] has worked out.
@@ -51,8 +55,7 @@ abstract final class SuperellipsePath {
     final double n = corner.exponent;
     // Standard circular shortcut for fast exact arcs.
     if ((n - 2.0).abs() < 1e-3) {
-      return Path()
-        ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(r)));
+      return Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(r)));
     }
 
     final double exponent = 2.0 / n;
@@ -69,10 +72,7 @@ abstract final class SuperellipsePath {
     Offset cornerPoint(double t) {
       final double ct = math.cos(t).clamp(0.0, 1.0);
       final double st = math.sin(t).clamp(0.0, 1.0);
-      return Offset(
-        math.pow(ct, exponent).toDouble() * r,
-        math.pow(st, exponent).toDouble() * r,
-      );
+      return Offset(math.pow(ct, exponent).toDouble() * r, math.pow(st, exponent).toDouble() * r);
     }
 
     // Start at top-right edge entering top-right corner.
@@ -129,8 +129,11 @@ abstract final class SuperellipsePath {
     required double radius,
     double cornerExponent = 5.0,
   }) {
-    final ({double size, double exponent}) c =
-        corner(radius, cornerExponent, math.min(halfSize.width, halfSize.height));
+    final ({double size, double exponent}) c = corner(
+      radius,
+      cornerExponent,
+      math.min(halfSize.width, halfSize.height),
+    );
     final double clampedR = radius <= 0 ? 0 : c.size;
     final double qx = point.dx.abs() - halfSize.width + clampedR;
     final double qy = point.dy.abs() - halfSize.height + clampedR;
@@ -139,10 +142,7 @@ abstract final class SuperellipsePath {
     }
     final double n = c.exponent;
     final double l = math
-        .pow(
-          math.pow(qx, n).toDouble() + math.pow(qy, n).toDouble(),
-          1.0 / n,
-        )
+        .pow(math.pow(qx, n).toDouble() + math.pow(qy, n).toDouble(), 1.0 / n)
         .toDouble();
     final double gx = math.pow(qx / l, n - 1.0).toDouble();
     final double gy = math.pow(qy / l, n - 1.0).toDouble();
@@ -171,18 +171,11 @@ class SuperellipseBorder extends OutlinedBorder {
   EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.strokeInset);
 
   @override
-  ShapeBorder scale(double t) => SuperellipseBorder(
-        radius: radius * t,
-        cornerExponent: cornerExponent,
-        side: side.scale(t),
-      );
+  ShapeBorder scale(double t) =>
+      SuperellipseBorder(radius: radius * t, cornerExponent: cornerExponent, side: side.scale(t));
 
   @override
-  SuperellipseBorder copyWith({
-    BorderSide? side,
-    double? radius,
-    double? cornerExponent,
-  }) =>
+  SuperellipseBorder copyWith({BorderSide? side, double? radius, double? cornerExponent}) =>
       SuperellipseBorder(
         side: side ?? this.side,
         radius: radius ?? this.radius,
@@ -226,11 +219,7 @@ class SuperellipseBorder extends OutlinedBorder {
 
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
-      SuperellipsePath.build(
-        rect,
-        radius: radius,
-        cornerExponent: cornerExponent,
-      );
+      SuperellipsePath.build(rect, radius: radius, cornerExponent: cornerExponent);
 
   @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
@@ -266,6 +255,5 @@ class SuperellipseBorder extends OutlinedBorder {
       'SuperellipseBorder(radius: $radius, cornerExponent: $cornerExponent, side: $side)';
 
   /// Linearly interpolates between two finite doubles.
-  static double lerpDoubleValue(double a, double b, double t) =>
-      a + (b - a) * t;
+  static double lerpDoubleValue(double a, double b, double t) => a + (b - a) * t;
 }

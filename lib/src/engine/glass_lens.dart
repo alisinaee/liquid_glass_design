@@ -72,8 +72,11 @@ class GlassLens {
     final double w = size.width * body.scaleX / 2;
     final double h = size.height * body.scaleY / 2;
     final double half = math.min(w, h);
-    final ({double size, double exponent}) corner =
-        SuperellipsePath.corner(radius * math.min(body.scaleX, body.scaleY), cornerExponent, half);
+    final ({double size, double exponent}) corner = SuperellipsePath.corner(
+      radius * math.min(body.scaleX, body.scaleY),
+      cornerExponent,
+      half,
+    );
     final double edge = math.max(0.001, math.min(spec.edgeWidth * s, room * 0.48));
     final double blur = spec.blurSigma * soft;
     final double preBlur = math.max(spec.rimBlurSigma * soft, blur * 0.47);
@@ -92,11 +95,18 @@ class GlassLens {
       blur: math.max(blur, preBlur),
       preBlur: preBlur,
       clear: math.max(0.001, spec.clearWidth * s),
-      glow: (at: light, radius: size.longestSide * (hovered > pressed ? 0.5 : 0.55), strength: math.max(pressed, hovered)),
+      glow: (
+        at: light,
+        radius: size.longestSide * (hovered > pressed ? 0.5 : 0.55),
+        strength: math.max(pressed, hovered),
+      ),
       tint: spec.tint * k,
       before: <double>[
         w, h, corner.size, corner.exponent, //
-        1 / _lerp(1, math.max(spec.zoom, 0.01), k), spec.bulge * come, math.max(spec.dome, 0.25), spec.twistRadians * k,
+        1 / _lerp(1, math.max(spec.zoom, 0.01), k),
+        spec.bulge * come,
+        math.max(spec.dome, 0.25),
+        spec.twistRadians * k,
         edge, spec.edgeBend * s * come * body.flex, math.max(spec.edgeCurve, 0.5), spec.reflect * k,
       ],
       body: <double>[_lerp(1, spec.contrast, k), spec.tint * k, spec.grainOpacity, alpha],
@@ -104,9 +114,14 @@ class GlassLens {
       far: spec.lightFar,
       after: <double>[
         spec.rimStrength, spec.rimWidth, spec.gloss, spec.innerDark, //
-        light.dx, light.dy, size.longestSide * (hovered > pressed ? 0.5 : 0.55), math.max(pressed, hovered),
+        light.dx,
+        light.dy,
+        size.longestSide * (hovered > pressed ? 0.5 : 0.55),
+        math.max(pressed, hovered),
         touch.dx, touch.dy, 170 * s, body.hover * k * hoverLens,
-        spec.waveHeight * s * come * body.flex, math.pi * 2 / math.max(spec.waveSize * s, 1), time * spec.waveSpeed,
+        spec.waveHeight * s * come * body.flex,
+        math.pi * 2 / math.max(spec.waveSize * s, 1),
+        time * spec.waveSpeed,
         math.min(half, math.max(corner.size, edge)),
         spec.prism * _lerp(0.24, 0.6, spec.split.clamp(0.0, 1.0)), math.min(spec.prism * 2, 1) * k,
       ],
@@ -133,12 +148,12 @@ class GlassLens {
     required double far,
     required List<double> after,
     required List<double> shadow,
-  })  : _before = before,
-        _body = body,
-        _spread = spread,
-        _far = far,
-        _after = after,
-        _shadow = shadow;
+  }) : _before = before,
+       _body = body,
+       _spread = spread,
+       _far = far,
+       _after = after,
+       _shadow = shadow;
 
   /// Its middle, from the top left corner at rest.
   final Offset center;
@@ -176,10 +191,15 @@ class GlassLens {
   final List<double> _shadow;
 
   /// The box it takes up.
-  Rect get bounds => Rect.fromCenter(center: center, width: half.width * 2, height: half.height * 2);
+  Rect get bounds =>
+      Rect.fromCenter(center: center, width: half.width * 2, height: half.height * 2);
 
   /// Its outline.
   Path get path => SuperellipsePath.fromCorner(bounds, corner);
+
+  /// How far around the glass its picture is read: the blur looks to all sides, and a reflection
+  /// outwards.
+  double get reach => 2 * blur + _before[8] * 1.2 * _before[11] + 4;
 
   /// How far its shadow reaches around it.
   double get shadowReach => _shadow[2] <= 0 ? 0 : _shadow[0].abs() + _shadow[1] + 12;

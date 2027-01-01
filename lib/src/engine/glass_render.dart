@@ -147,8 +147,22 @@ class RenderGlass extends RenderProxyBox {
     final double x = _body.scaleX;
     final double y = _body.scaleY;
     return Matrix4(
-      x, 0, 0, 0, 0, y, 0, 0, 0, 0, 1, 0, //
-      c.dx + s.dx - c.dx * x, c.dy + s.dy - c.dy * y, 0, 1,
+      x,
+      0,
+      0,
+      0,
+      0,
+      y,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0, //
+      c.dx + s.dx - c.dx * x,
+      c.dy + s.dy - c.dy * y,
+      0,
+      1,
     );
   }
 
@@ -165,24 +179,30 @@ class RenderGlass extends RenderProxyBox {
       );
 
   GlassLens get _lens => GlassLens(
-        spec: _paint.spec,
-        size: size,
-        body: _body,
-        radius: _paint.radius,
-        cornerExponent: _paint.cornerExponent,
-        thickness: _paint.thickness,
-        presence: _paint.presence,
-        hoverGlow: _paint.hoverGlow,
-        hoverLens: _paint.hoverLens,
-        time: _body.time,
-      );
+    spec: _paint.spec,
+    size: size,
+    body: _body,
+    radius: _paint.radius,
+    cornerExponent: _paint.cornerExponent,
+    thickness: _paint.thickness,
+    presence: _paint.presence,
+    hoverGlow: _paint.hoverGlow,
+    hoverLens: _paint.hoverLens,
+    time: _body.time,
+  );
 
   @override
   void paint(PaintingContext context, Offset offset) {
     if (size.isEmpty) return;
     if (_paint.tier == GlassRendererTier.sceneShader) _backdrop?.want(this, _lens.preBlur);
     context.addLayer(_glass.layer ??= _GlassLayer(this));
-    _content.layer = context.pushTransform(true, offset, _place, super.paint, oldLayer: _content.layer);
+    _content.layer = context.pushTransform(
+      true,
+      offset,
+      _place,
+      super.paint,
+      oldLayer: _content.layer,
+    );
     final Color? focus = _paint.focus;
     if (focus != null) {
       context.canvas.drawPath(
@@ -244,7 +264,8 @@ class RenderGlass extends RenderProxyBox {
       );
     }
     layer.keep(
-      builder.pushClipRect(lens.bounds.inflate(1.5)),
+      // The picture ends where the clip does, and the rim looks further than the glass is.
+      builder.pushClipRect(lens.bounds.inflate(lens.reach)),
       builder.pushBackdropFilter(filter),
     );
     builder
@@ -305,8 +326,9 @@ class RenderGlass extends RenderProxyBox {
       canvas.drawPath(
         path,
         Paint()
-          ..color = (lens.tint < 0 ? const Color(0xFF000000) : const Color(0xFFFFFFFF))
-              .withValues(alpha: lens.tint.abs().clamp(0.0, 1.0)),
+          ..color = (lens.tint < 0 ? const Color(0xFF000000) : const Color(0xFFFFFFFF)).withValues(
+            alpha: lens.tint.abs().clamp(0.0, 1.0),
+          ),
       );
     }
     if (lens.glow.strength > 0.001) {
@@ -334,7 +356,11 @@ class RenderGlass extends RenderProxyBox {
           ..shader = ui.Gradient.linear(
             box.center + reach,
             box.center - reach,
-            <Color>[white(rim), white(rim * 0.12), white(rim * (0.12 + _paint.spec.lightFar) * 0.8)],
+            <Color>[
+              white(rim),
+              white(rim * 0.12),
+              white(rim * (0.12 + _paint.spec.lightFar) * 0.8),
+            ],
             <double>[0, 0.5, 1],
           ),
       )

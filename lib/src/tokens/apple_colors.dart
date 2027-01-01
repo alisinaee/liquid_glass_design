@@ -7,10 +7,7 @@ import 'package:flutter/foundation.dart';
 @immutable
 class AppleAccentPair {
   /// Creates an accent pair with a [line] stroke color and filled [plate] color.
-  const AppleAccentPair({
-    required this.line,
-    required this.plate,
-  });
+  const AppleAccentPair({required this.line, required this.plate});
 
   /// Crisp foreground line or glyph color.
   final Color line;
@@ -19,24 +16,17 @@ class AppleAccentPair {
   final Color plate;
 
   /// Linearly interpolates between two [AppleAccentPair] values.
-  static AppleAccentPair lerp(
-    AppleAccentPair a,
-    AppleAccentPair b,
-    double t,
-  ) =>
-      AppleAccentPair(
-        line: Color.lerp(a.line, b.line, t)!,
-        plate: Color.lerp(a.plate, b.plate, t)!,
-      );
+  static AppleAccentPair lerp(AppleAccentPair a, AppleAccentPair b, double t) => AppleAccentPair(
+    line: Color.lerp(a.line, b.line, t)!,
+    plate: Color.lerp(a.plate, b.plate, t)!,
+  );
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    return other is AppleAccentPair &&
-        other.line == line &&
-        other.plate == plate;
+    return other is AppleAccentPair && other.line == line && other.plate == plate;
   }
 
   @override
@@ -224,41 +214,34 @@ class AppleColorScheme {
     AppleAccentPair? coral,
     AppleAccentPair? teal,
     AppleAccentPair? grey,
-  }) =>
-      AppleColorScheme(
-        brightness: brightness ?? this.brightness,
-        label: label ?? this.label,
-        secondaryLabel: secondaryLabel ?? this.secondaryLabel,
-        systemBackground: systemBackground ?? this.systemBackground,
-        elevatedBackground: elevatedBackground ?? this.elevatedBackground,
-        separator: separator ?? this.separator,
-        vibrancyTint: vibrancyTint ?? this.vibrancyTint,
-        sky: sky ?? this.sky,
-        violet: violet ?? this.violet,
-        indigo: indigo ?? this.indigo,
-        green: green ?? this.green,
-        amber: amber ?? this.amber,
-        orange: orange ?? this.orange,
-        pink: pink ?? this.pink,
-        coral: coral ?? this.coral,
-        teal: teal ?? this.teal,
-        grey: grey ?? this.grey,
-      );
+  }) => AppleColorScheme(
+    brightness: brightness ?? this.brightness,
+    label: label ?? this.label,
+    secondaryLabel: secondaryLabel ?? this.secondaryLabel,
+    systemBackground: systemBackground ?? this.systemBackground,
+    elevatedBackground: elevatedBackground ?? this.elevatedBackground,
+    separator: separator ?? this.separator,
+    vibrancyTint: vibrancyTint ?? this.vibrancyTint,
+    sky: sky ?? this.sky,
+    violet: violet ?? this.violet,
+    indigo: indigo ?? this.indigo,
+    green: green ?? this.green,
+    amber: amber ?? this.amber,
+    orange: orange ?? this.orange,
+    pink: pink ?? this.pink,
+    coral: coral ?? this.coral,
+    teal: teal ?? this.teal,
+    grey: grey ?? this.grey,
+  );
 
   /// Linearly interpolates between two [AppleColorScheme] instances.
-  static AppleColorScheme lerp(
-    AppleColorScheme a,
-    AppleColorScheme b,
-    double t,
-  ) =>
+  static AppleColorScheme lerp(AppleColorScheme a, AppleColorScheme b, double t) =>
       AppleColorScheme(
         brightness: t < 0.5 ? a.brightness : b.brightness,
         label: Color.lerp(a.label, b.label, t)!,
         secondaryLabel: Color.lerp(a.secondaryLabel, b.secondaryLabel, t)!,
-        systemBackground:
-            Color.lerp(a.systemBackground, b.systemBackground, t)!,
-        elevatedBackground:
-            Color.lerp(a.elevatedBackground, b.elevatedBackground, t)!,
+        systemBackground: Color.lerp(a.systemBackground, b.systemBackground, t)!,
+        elevatedBackground: Color.lerp(a.elevatedBackground, b.elevatedBackground, t)!,
         separator: Color.lerp(a.separator, b.separator, t)!,
         vibrancyTint: Color.lerp(a.vibrancyTint, b.vibrancyTint, t)!,
         sky: AppleAccentPair.lerp(a.sky, b.sky, t),
@@ -300,22 +283,22 @@ class AppleColorScheme {
 
   @override
   int get hashCode => Object.hash(
-        brightness,
-        label,
-        secondaryLabel,
-        systemBackground,
-        elevatedBackground,
-        separator,
-        vibrancyTint,
-        sky,
-        violet,
-        indigo,
-        green,
-        amber,
-        orange,
-        pink,
-        coral,
-        teal,
-        grey,
-      );
+    brightness,
+    label,
+    secondaryLabel,
+    systemBackground,
+    elevatedBackground,
+    separator,
+    vibrancyTint,
+    sky,
+    violet,
+    indigo,
+    green,
+    amber,
+    orange,
+    pink,
+    coral,
+    teal,
+    grey,
+  );
 }

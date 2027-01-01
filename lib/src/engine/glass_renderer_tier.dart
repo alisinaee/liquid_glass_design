@@ -71,12 +71,11 @@ class GlassTierPolicy {
     bool clearForcedTier = false,
     bool? lowPowerMode,
     bool? respectAccessibility,
-  }) =>
-      GlassTierPolicy(
-        forcedTier: clearForcedTier ? null : (forcedTier ?? this.forcedTier),
-        lowPowerMode: lowPowerMode ?? this.lowPowerMode,
-        respectAccessibility: respectAccessibility ?? this.respectAccessibility,
-      );
+  }) => GlassTierPolicy(
+    forcedTier: clearForcedTier ? null : (forcedTier ?? this.forcedTier),
+    lowPowerMode: lowPowerMode ?? this.lowPowerMode,
+    respectAccessibility: respectAccessibility ?? this.respectAccessibility,
+  );
 
   @override
   bool operator ==(Object other) {
@@ -90,11 +89,7 @@ class GlassTierPolicy {
   }
 
   @override
-  int get hashCode => Object.hash(
-        forcedTier,
-        lowPowerMode,
-        respectAccessibility,
-      );
+  int get hashCode => Object.hash(forcedTier, lowPowerMode, respectAccessibility);
 
   @override
   String toString() =>

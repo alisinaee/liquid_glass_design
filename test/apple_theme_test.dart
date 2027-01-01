@@ -4,8 +4,7 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 void main() {
   group('AppleColorScheme WCAG contrast', () {
-    for (final (String name, AppleColorScheme scheme)
-        in <(String, AppleColorScheme)>[
+    for (final (String name, AppleColorScheme scheme) in <(String, AppleColorScheme)>[
       ('light', AppleColorScheme.light),
       ('dark', AppleColorScheme.dark),
       ('resWeb', AppleColorScheme.resWeb),
@@ -16,24 +15,15 @@ void main() {
           greaterThanOrEqualTo(4.5),
         );
         expect(
-          AppleColorScheme.contrastRatio(
-            scheme.label,
-            scheme.elevatedBackground,
-          ),
+          AppleColorScheme.contrastRatio(scheme.label, scheme.elevatedBackground),
           greaterThanOrEqualTo(4.5),
         );
         expect(
-          AppleColorScheme.contrastRatio(
-            scheme.secondaryLabel,
-            scheme.systemBackground,
-          ),
+          AppleColorScheme.contrastRatio(scheme.secondaryLabel, scheme.systemBackground),
           greaterThanOrEqualTo(4.5),
         );
         expect(
-          AppleColorScheme.contrastRatio(
-            scheme.secondaryLabel,
-            scheme.elevatedBackground,
-          ),
+          AppleColorScheme.contrastRatio(scheme.secondaryLabel, scheme.elevatedBackground),
           greaterThanOrEqualTo(4.5),
         );
       });
@@ -44,19 +34,13 @@ void main() {
     test('tabularFigures enables tabular numeral font feature', () {
       final AppleTypography type = AppleTypography.standard();
       final TextStyle tabular = AppleTypography.tabularFigures(type.body);
-      expect(
-        tabular.fontFeatures,
-        contains(const FontFeature.tabularFigures()),
-      );
+      expect(tabular.fontFeatures, contains(const FontFeature.tabularFigures()));
       expect(tabular.fontSize, 17);
     });
 
     test('AppleRadii.scaled adapts for compact width and short landscape', () {
       const AppleRadii radii = AppleRadii.standard;
-      expect(
-        radii.scaled(radii.card, viewportWidth: 1024, viewportHeight: 768),
-        38.0,
-      );
+      expect(radii.scaled(radii.card, viewportWidth: 1024, viewportHeight: 768), 38.0);
       expect(
         radii.scaled(radii.card, viewportWidth: 390, viewportHeight: 844),
         closeTo(38.0 * 0.82, 1e-6),
@@ -90,8 +74,7 @@ void main() {
       expect(mid.colors.label, isNot(light.colors.label));
     });
 
-    testWidgets('AppleTheme exposes tokens via of() and maybeOf()',
-        (WidgetTester tester) async {
+    testWidgets('AppleTheme exposes tokens via of() and maybeOf()', (WidgetTester tester) async {
       final AppleThemeData expected = AppleThemeData.resWeb();
       AppleThemeData? captured;
       AppleThemeData? outside;

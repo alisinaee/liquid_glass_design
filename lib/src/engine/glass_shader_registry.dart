@@ -10,8 +10,7 @@ import 'package:flutter/foundation.dart';
 /// surfaces never clobber one another's uniforms.
 abstract final class GlassShaderRegistry {
   /// Canonical package-prefixed asset path for the fragment shader.
-  static const String shaderAssetPath =
-      'packages/liquid_glass_design/shaders/liquid_glass.frag';
+  static const String shaderAssetPath = 'packages/liquid_glass_design/shaders/liquid_glass.frag';
 
   static const String _shadowAssetPath = 'packages/liquid_glass_design/shaders/glass_shadow.frag';
 

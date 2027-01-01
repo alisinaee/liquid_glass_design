@@ -103,12 +103,9 @@ class _ContextMenuRowState extends State<_ContextMenuRow> {
   @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
-    final Color ink =
-        widget.item.destructive ? theme.colors.coral.line : theme.colors.label;
+    final Color ink = widget.item.destructive ? theme.colors.coral.line : theme.colors.label;
     final Color hoverFill = _hovered
-        ? (theme.brightness == Brightness.dark
-            ? const Color(0x1FFFFFFF)
-            : const Color(0x12000000))
+        ? (theme.brightness == Brightness.dark ? const Color(0x1FFFFFFF) : const Color(0x12000000))
         : const Color(0x00000000);
 
     return Semantics(
@@ -125,8 +122,7 @@ class _ContextMenuRowState extends State<_ContextMenuRow> {
           child: ColoredBox(
             color: hoverFill,
             child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+              padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
               child: Row(
                 children: <Widget>[
                   Expanded(
@@ -267,16 +263,8 @@ Future<T?> showGlassSheet<T>({
         ),
       );
     },
-    transitionBuilder: (
-      BuildContext context,
-      Animation<double> animation,
-      _,
-      Widget child,
-    ) {
-      final CurvedAnimation curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-      );
+    transitionBuilder: (BuildContext context, Animation<double> animation, _, Widget child) {
+      final CurvedAnimation curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
       return FadeTransition(
         opacity: curved,
         child: SlideTransition(
@@ -329,11 +317,9 @@ class GlassSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
-    final bool reduceMotion =
-        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final bool reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     return AnimatedContainer(
-      duration:
-          reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
+      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
       width: collapsed ? 0.0 : width,
       clipBehavior: Clip.hardEdge,
