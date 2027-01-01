@@ -138,7 +138,7 @@ class AboutSection extends StatelessWidget {
         // A name stays on one line.
         Fact(
           f.label,
-          f.value.replaceAll('Bu-Ali Sina', 'Bu-Ali\u00A0Sina'),
+          whole(f.value.replaceAll('Bu-Ali Sina', 'Bu-Ali\u00A0Sina')),
           factLink(f.label, f.value),
         ),
     ];

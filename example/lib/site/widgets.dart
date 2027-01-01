@@ -711,7 +711,13 @@ class Faded extends StatelessWidget {
 // --------------------------------------------------------------------- texts
 
 /// Hyphenated words stay on one line, and no line starts with a dash.
-String whole(String text) => text.replaceAll(RegExp(r' (?=[-–] )'), '\u00a0');
+String whole(String text) => text
+    .replaceAll(RegExp(r' (?=[-–] )'), '\u00a0')
+    // A word with a hyphen in it stays in one piece, as `.whole` does.
+    .replaceAll(
+      RegExp(r'(?<=[\p{L}\p{N}])-(?=[\p{L}\p{N}])', unicode: true),
+      '-\u2060',
+    );
 
 /// A text whose names lead to their pages, each page once.
 class LinkedText {
