@@ -573,11 +573,15 @@ class RenderGlass extends RenderProxyBox {
     final RenderBox? scene = _backdrop?.scene;
     final ui.FragmentShader? shader = _shader ??= GlassShaderRegistry.createShader();
     if (shot == null || scene == null || shader == null) return false;
+    _backdrop!.check(this, shot);
     final double screen = GlassPlacement.of(getTransformTo(null), _paint.pixelRatio).scale;
     lens.upload(
       shader,
       toFragments: GlassPlacement.same,
-      toPicture: GlassPlacement.of(getTransformTo(scene), shot.scale),
+      toPicture: GlassPlacement.of(
+        getTransformTo(scene),
+        shot.scale,
+      ).from(shot.origin * shot.scale),
       picture: Size(shot.image.width.toDouble(), shot.image.height.toDouble()),
       pixel: 1 / math.max(screen, 0.01),
       pictureBlur: shot.blur,

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'content.dart';
 import 'icons.dart';
 import 'look.dart';
+import 'motion.dart';
 import 'parts.dart';
 import 'section.dart';
 import 'widgets.dart';
@@ -137,7 +138,7 @@ class AboutSection extends StatelessWidget {
         // A name stays on one line.
         Fact(
           f.label,
-          f.value.replaceAll('Bu-Ali Sina', 'Bu-Ali\u00A0Sina'),
+          whole(f.value.replaceAll('Bu-Ali Sina', 'Bu-Ali\u00A0Sina')),
           factLink(f.label, f.value),
         ),
     ];
@@ -153,7 +154,7 @@ class AboutSection extends StatelessWidget {
             title: c.menu['about'] ?? 'About',
           ),
         ),
-        line(
+        numbered(
           Measure(
             ch(prose, 66),
             child: Paragraphs(
@@ -162,10 +163,12 @@ class AboutSection extends StatelessWidget {
               links: LinkedText(c.links.names),
             ),
           ),
+          line,
         ),
-        if (facts.isNotEmpty) line(ruled(Facts(box, facts, columns: 2))),
+        if (facts.isNotEmpty)
+          ruled(numbered(Facts(box, facts, columns: 2), line)),
         if (stores.isNotEmpty)
-          line(ruled(Stores(box, stores, total, level: 3))),
+          ruled(numbered(Stores(box, stores, total, level: 3), line)),
       ],
     );
   }
@@ -330,7 +333,9 @@ class FilterPill extends StatelessWidget {
       radius: 999,
       toggled: pressed,
       label: semantics,
-      builder: (context, s) => Container(
+      builder: (context, s) => AnimatedContainer(
+        duration: Duration(milliseconds: calmOf(context) ? 0 : 200),
+        curve: kEase,
         constraints: const BoxConstraints(minHeight: 34),
         padding: EdgeInsets.symmetric(horizontal: f * .85),
         decoration: BoxDecoration(
@@ -339,16 +344,22 @@ class FilterPill extends StatelessWidget {
               ? kWhite
               : s.hovered
               ? const Color(0x24FFFFFF)
-              : null,
+              : const Color(0x00FFFFFF),
         ),
         foregroundDecoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
           border: pressed ? null : Border.all(color: kLine),
         ),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(
-            color: pressed ? kBlack : kInk,
-            shadows: pressed ? const [] : kHalo,
+        // `color .2s ease`: the text turns as its ground does. The shadow
+        // under it does not turn, it is there or not.
+        child: Eased(
+          pressed,
+          builder: (context, t, child) => DefaultTextStyle.merge(
+            style: TextStyle(
+              color: Color.lerp(kInk, kBlack, t),
+              shadows: pressed ? const [] : kHalo,
+            ),
+            child: child!,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -373,15 +384,17 @@ class FilterPill extends StatelessWidget {
                 const SizedBox(width: 6),
               ],
               Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: look.body(
-                    f,
-                    weight: look.wBold,
-                    height: 1.25,
-                    color: pressed ? kBlack : kInk,
+                child: Builder(
+                  builder: (context) => Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: look.body(
+                      f,
+                      weight: look.wBold,
+                      height: 1.25,
+                      color: DefaultTextStyle.of(context).style.color!,
+                    ),
                   ),
                 ),
               ),

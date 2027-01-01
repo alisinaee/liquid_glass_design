@@ -32,7 +32,6 @@ jobs:
         run: |
           flutter pub get
           flutter analyze
-          flutter test
       - name: Publish dry run
         run: |
           git checkout -- . # Newer Flutter versions edit analysis_options.yaml.
@@ -42,6 +41,22 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -yq webp # For the screenshots.
           dart pub global activate pana
           dart pub global run pana --no-warning --exit-code-threshold 0 .
+
+  example:
+    name: Example tests (${{ matrix.part }} of 4)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - working-directory: example
+        run: flutter test --total-shards 4 --shard-index $((${{ matrix.part }} - 1))
 
   lowest:
     name: Lowest supported Flutter

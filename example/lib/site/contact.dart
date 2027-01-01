@@ -7,6 +7,7 @@ import 'about.dart';
 import 'content.dart';
 import 'icons.dart';
 import 'look.dart';
+import 'motion.dart';
 import 'parts.dart';
 import 'section.dart';
 import 'widgets.dart';
@@ -62,11 +63,12 @@ class ContactSection extends StatelessWidget {
         ),
         line(Balanced(child: Text(whole(x.headline), style: headline))),
         SizedBox(height: headline.fontSize! * .6),
-        line(
+        numbered(
           Paragraphs(
             x.text,
             style: look.body(box.u * 1.0625, weight: look.wMid),
           ),
+          line,
         ),
         if (x.email.isNotEmpty)
           line(
@@ -200,21 +202,27 @@ class ContactSection extends StatelessWidget {
                   children: [
                     logo(w, logoSize),
                     const Spacer(),
-                    AnimatedSlide(
-                      duration: Duration(
-                        milliseconds: calmOf(context) ? 0 : 400,
+                    Eased(
+                      s.hovered,
+                      ms: 400,
+                      curve: kSpring,
+                      builder: (context, t, child) => Transform.translate(
+                        offset: Offset(3 * t, -3 * t),
+                        child: child,
                       ),
-                      curve: Curves.easeOutBack,
-                      offset: s.hovered ? const Offset(.15, -.15) : Offset.zero,
                       child: SiteIcon('out', size: box.u * 1.375, opacity: .7),
                     ),
                   ],
                 ),
                 const SizedBox(height: 7),
-                AnimatedPadding(
-                  duration: Duration(milliseconds: calmOf(context) ? 0 : 400),
-                  curve: Curves.easeOutCubic,
-                  padding: EdgeInsets.only(left: s.hovered ? 6 : 0),
+                Eased(
+                  s.hovered,
+                  ms: 500,
+                  curve: kSpring,
+                  builder: (context, t, child) => Transform.translate(
+                    offset: Offset(6 * t, 0),
+                    child: child,
+                  ),
                   child: Text(
                     w.label,
                     style: look.heading(label, height: 1.15),

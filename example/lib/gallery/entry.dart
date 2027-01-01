@@ -1,30 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
-/// A part of the gallery's start page.
-enum Category {
-  material('Material'),
-  bars('Bars'),
-  controls('Buttons and controls'),
-  overlays('Menus and overlays'),
-  input('Input and content');
-
-  const Category(this.title);
-
-  final String title;
-}
-
-/// One component of the gallery.
-class Entry {
-  const Entry({
+/// The live part of one component. What is said about it is in `catalog/info.dart`.
+class Demo {
+  const Demo({
     required this.slug,
-    required this.name,
-    required this.category,
-    required this.summary,
     required this.demo,
-    required this.code,
     this.states = const <(String, WidgetBuilder)>[],
     this.width = 300,
+    this.height = 200,
     this.open,
     this.shot,
     double? shotWidth,
@@ -33,22 +17,15 @@ class Entry {
   /// Its part of the address.
   final String slug;
 
-  /// The name of the class or function.
-  final String name;
-  final Category category;
-  final String summary;
-
   /// The real component, as it is shown on its tile and large on its page.
   final WidgetBuilder demo;
-
-  /// A short example to copy.
-  final String code;
 
   /// Further states with a caption each.
   final List<(String, WidgetBuilder)> states;
 
-  /// The width the [demo] is laid out in; it is scaled down where there is less room.
+  /// The size the [demo] is laid out in; it is scaled to the stage.
   final double width;
+  final double height;
 
   /// The width of what the [demo] draws, so that a picture can fill its frame with it.
   final double shotWidth;
@@ -78,7 +55,7 @@ class Plate extends StatelessWidget {
     decoration: BoxDecoration(
       color: AppleTheme.of(
         context,
-      ).colors.systemBackground.withValues(alpha: 0.84),
+      ).colors.systemBackground.withValues(alpha: 0.72),
       borderRadius: BorderRadius.circular(radius),
     ),
     child: Padding(padding: padding, child: child),

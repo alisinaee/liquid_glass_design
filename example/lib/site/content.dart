@@ -54,7 +54,10 @@ class Profile {
       intro = _s(v['intro']),
       skills = _strings(v['skills']),
       status = _s(v['status']),
-      resume = _s(v['resume']);
+      // The site makes its PDF from the content, and offers that one.
+      resume = _s(v['resume']).isEmpty
+          ? ''
+          : 'https://alisinaee.github.io/Ali-Sinaee-Resume.pdf';
   final String photo, name, role, role2, phone, place, intro, status, resume;
   final List<String> skills;
 }
@@ -110,6 +113,7 @@ class WorkItem {
       type = _s(_m(v)['type']),
       place = _s(_m(v)['place']),
       platforms = _strings(_m(v)['platforms']),
+      what = _s(_m(v)['what']),
       start = _s(_m(v)['start']),
       end = _s(_m(v)['end']),
       summary = _s(_m(v)['summary']),
@@ -124,7 +128,7 @@ class WorkItem {
       links = _l(_m(v)['links'], Link.of);
   final bool isProject;
   final String icon, name, company, role, type, place, start, end;
-  final String summary, url, pub;
+  final String summary, url, pub, what;
   final int stars, downloads;
   final List<String> platforms, points, stack;
   final List<TitledText> details;
@@ -579,4 +583,72 @@ class Links {
         ? null
         : (kind: 'with', key: skill!, name: match.first.text, entries: at);
   }
+}
+
+// -------------------------------------------------------------------- titles
+
+/// What the owner chose for the pages of the site, which the content of this
+/// copy does not carry.
+const Map<String, String> _chosen = {
+  'about': 'Freelance Flutter Developer & AI-Agent Engineer',
+  'skills': 'Flutter, Dart, iOS, MCP and AI-agent skills',
+  'experience': 'Flutter Portfolio: Fintech, AI, VPN & IoT Apps',
+  'packages': 'Flutter & Dart Packages on pub.dev',
+  'contact': 'Hire a Remote Flutter & AI-Agent Developer',
+};
+
+/// `pageOf`: what the tab says is open.
+String titleOf(SiteContent c, String section, String? item) {
+  final name = c.profile.name, role = c.profile.role;
+  final role2 = c.profile.role2;
+  final home = role2.isEmpty ? '$name, $role' : '$name, $role and $role2';
+  final chosen = _chosen[section];
+  if (chosen == null) return home;
+  String by(String what, [String? job]) {
+    final long = '$what | $name, ${job ?? role}';
+    return long.length <= 60 ? long : '$what | $name';
+  }
+
+  String named(String what) =>
+      what.contains(name) || what.length + name.length + 3 > 64
+      ? what
+      : '$what | $name';
+  if (item != null) {
+    if (section == 'skills') {
+      final at = c.skillKeys.indexOf(item);
+      if (at >= 0) {
+        final g = c.skills[at];
+        var words = '';
+        for (final w in g.items) {
+          final next = words.isEmpty ? w : '$words, $w';
+          if (words.isNotEmpty &&
+              words.length + w.length + 2 > 55 - g.name.length - name.length) {
+            continue;
+          }
+          words = next;
+        }
+        return words.isEmpty ? by(g.name) : '${g.name}: $words | $name';
+      }
+    }
+    if (section == 'packages') {
+      final at = c.packageKeys.indexOf(item);
+      if (at >= 0) {
+        final p = c.packages[at];
+        return p.what.isEmpty
+            ? by('${p.name}, Flutter package')
+            : named('${p.name}: ${p.what}');
+      }
+    }
+    if (section == 'experience') {
+      final at = c.workKeys.indexOf(item);
+      if (at >= 0) {
+        final x = c.work[at];
+        if (x.what.isNotEmpty) return named('${x.name}: ${x.what}');
+        return x.isProject
+            ? by('${x.name}, open source')
+            : by(x.name, x.role.isEmpty ? role : x.role);
+      }
+    }
+  }
+  return named(chosen);
 }

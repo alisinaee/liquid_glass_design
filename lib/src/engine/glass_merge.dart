@@ -559,7 +559,7 @@ class RenderGlassMerge extends RenderProxyBox {
       ..._uniforms(
         lens,
         GlassPlacement.same,
-        GlassPlacement.of(getTransformTo(scene), shot.scale),
+        GlassPlacement.of(getTransformTo(scene), shot.scale).from(shot.origin * shot.scale),
         Size(shot.image.width.toDouble(), shot.image.height.toDouble()),
         shot.blur,
         glow,

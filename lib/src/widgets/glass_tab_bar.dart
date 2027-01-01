@@ -51,8 +51,13 @@ class GlassTabBar extends StatelessWidget {
     this.maxWidth = 520.0,
     this.enableHaptics = true,
     this.minimized = false,
+    this.minimizeProgress,
     this.accessory,
   });
+
+  /// How far it is minimized, from `0.0` to `1.0`, for a bar that follows a scroll position.
+  /// It is drawn at once as it is, and [minimized] is then ignored.
+  final double? minimizeProgress;
 
   /// Ordered list of tabs.
   final List<GlassTabItem> items;
@@ -107,6 +112,9 @@ class GlassTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (minimizeProgress case final double progress) {
+      return _buildBar(context, progress.clamp(0.0, 1.0));
+    }
     // Runs a ticker only while it moves between the two states.
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(end: minimized ? 1.0 : 0.0),
@@ -184,7 +192,7 @@ class GlassTabBar extends StatelessWidget {
                             _collapsible(
                               width: i == safeIndex ? currentWidth : otherWidth,
                               fullWidth: i == safeIndex ? currentWidth : itemWidth,
-                              hidden: minimized && i != safeIndex,
+                              hidden: t > 0.5 && i != safeIndex,
                               opacity: i == safeIndex ? 1.0 : 1.0 - t,
                               child: _TabSlot(
                                 item: items[i],

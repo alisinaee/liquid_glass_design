@@ -1,6 +1,9 @@
 // The menu is drawn by the rows behind. This only lays invisible links, which
 // the keyboard and screen readers reach, on top of its titles.
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -23,7 +26,12 @@ class MenuLayer extends StatefulWidget {
     required this.content,
     required this.titles,
     required this.onPoint,
+    this.laneAt,
   });
+
+  /// The section whose lane is under a point of the screen. A finger may slide
+  /// over the lanes, and the one it leaves from opens.
+  final int? Function(Offset)? laneAt;
 
   final SiteController controller;
   final SiteContent content;
@@ -43,6 +51,28 @@ class _MenuLayerState extends State<MenuLayer> {
   );
   List<MenuTitle> _titles = const [];
   bool _waiting = false;
+
+  /// When a finger last opened a lane: the tap of the same touch says nothing.
+  bool _slid = false;
+
+  void _point(PointerEvent e) {
+    if (e.kind == PointerDeviceKind.mouse) return;
+    _slid = false;
+    widget.onPoint(widget.laneAt?.call(e.position));
+  }
+
+  void _lift(PointerUpEvent e) {
+    if (e.kind == PointerDeviceKind.mouse) return;
+    final lane = widget.laneAt?.call(e.position);
+    widget.onPoint(null);
+    if (lane == null) return;
+    _slid = true;
+    widget.controller.open(SiteScene.sections[lane]);
+  }
+
+  void _close() {
+    if (!_slid) widget.controller.closeMenu();
+  }
 
   @override
   void dispose() {
@@ -96,18 +126,25 @@ class _MenuLayerState extends State<MenuLayer> {
         container: true,
         label: 'Sections',
         explicitChildNodes: true,
-        child: Stack(
-          children: [
-            // Anywhere else closes the menu.
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                excludeFromSemantics: true,
-                onTap: widget.controller.closeMenu,
+        child: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: _point,
+          onPointerMove: _point,
+          onPointerUp: _lift,
+          onPointerCancel: (_) => widget.onPoint(null),
+          child: Stack(
+            children: [
+              // Anywhere else closes the menu.
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTap: _close,
+                ),
               ),
-            ),
-            for (final t in _titles) _link(t),
-          ],
+              for (final t in _titles) _link(t),
+            ],
+          ),
         ),
       );
     },
@@ -117,15 +154,19 @@ class _MenuLayerState extends State<MenuLayer> {
     final i = t.index.clamp(0, SiteScene.sections.length - 1);
     final scene = SiteScene.sections[i];
     void open() {
+      if (_slid) return;
       widget.onPoint(null);
       widget.controller.open(scene);
     }
 
+    // The link is the whole lane, not only its word, as far as the screen goes.
+    final window = MediaQuery.sizeOf(context);
+    final long = 3.0 * math.max(window.width, window.height);
     return Positioned(
       key: ValueKey(i),
-      left: t.center.dx - t.size.width / 2,
+      left: t.center.dx - long / 2,
       top: t.center.dy - t.size.height / 2,
-      width: t.size.width,
+      width: long,
       height: t.size.height,
       child: Transform.rotate(
         angle: t.angle,
@@ -188,11 +229,15 @@ class _MenuLinkState extends State<_MenuLink> {
         excludeFromSemantics: true,
         onTapDown: (_) => widget.onPoint(true),
         onTap: widget.onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: _ring ? Border.all(color: kInk, width: 4) : null,
+        // The ring stays 10 px inside the lane.
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: _ring ? Border.all(color: kInk, width: 4) : null,
+            ),
+            child: const SizedBox.expand(),
           ),
-          child: const SizedBox.expand(),
         ),
       ),
     ),

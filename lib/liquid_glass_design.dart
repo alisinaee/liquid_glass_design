@@ -33,6 +33,7 @@ export 'src/widgets/glass_menu_button.dart';
 export 'src/widgets/glass_navigation_bar.dart';
 export 'src/widgets/glass_overlays.dart';
 export 'src/widgets/glass_page_control.dart';
+export 'src/widgets/glass_pressable.dart';
 export 'src/widgets/glass_progress.dart';
 export 'src/widgets/glass_scroll_edge.dart';
 export 'src/widgets/glass_search_bar.dart';

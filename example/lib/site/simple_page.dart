@@ -1,4 +1,6 @@
 // The simple mode: one page to read, with nothing that moves.
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import 'contact.dart';
@@ -7,7 +9,9 @@ import 'dock.dart';
 import 'icons.dart';
 import 'look.dart';
 import 'packages.dart';
+import 'paper_parts.dart';
 import 'parts.dart';
+import 'pub.dart';
 import 'widgets.dart';
 
 class SimplePage extends StatefulWidget {
@@ -22,8 +26,34 @@ class _SimplePageState extends State<SimplePage> {
   String? _shown;
   final _scroll = ScrollController();
 
+  bool _asked = false;
+
+  /// 360 ms when the page comes over another one, none when it opens first.
+  late final int _wait;
+
+  @override
+  void initState() {
+    super.initState();
+    pubNumbers.addListener(_numbers);
+  }
+
+  void _numbers() => setState(() {});
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_asked) return;
+    _asked = true;
+    _wait = SiteScope.of(context).controller.previous == null ? 0 : 360;
+    final c = SiteScope.of(context).content;
+    for (final p in c.packages) {
+      if (p.downloads > 0) unawaited(pubNumbers.ask(p.pubName));
+    }
+  }
+
   @override
   void dispose() {
+    pubNumbers.removeListener(_numbers);
     _scroll.dispose();
     super.dispose();
   }
@@ -65,8 +95,8 @@ class _SimplePageState extends State<SimplePage> {
     );
   }
 
-  Widget _link(String url, Widget child) =>
-      Tap(url: url, radius: 6, builder: (context, _) => child);
+  Widget _link(String url, Widget child, {bool faint = false}) =>
+      PaperLink(url, ink: _ink, faint: faint, child: child);
 
   @override
   Widget build(BuildContext context) {
@@ -141,7 +171,14 @@ class _SimplePageState extends State<SimplePage> {
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [_top(c, width), ..._body(c, width)],
+                        children: [
+                          for (final (i, x) in [
+                            _top(c, width),
+                            ..._body(c, width),
+                          ].indexed)
+                            // Only what can be seen at once is worth it.
+                            i < 3 ? Rise(i, wait: _wait, child: x) : x,
+                        ],
                       ),
                     ),
                   ),
@@ -289,8 +326,9 @@ class _SimplePageState extends State<SimplePage> {
           ],
         ],
       );
+      final key = _parts.putIfAbsent(id, GlobalKey.new);
       return Container(
-        key: _parts.putIfAbsent(id, GlobalKey.new),
+        key: key,
         decoration: BoxDecoration(
           border: Border(top: BorderSide(color: _line)),
         ),
@@ -304,7 +342,15 @@ class _SimplePageState extends State<SimplePage> {
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(width: headW, child: head),
+                  SizedBox(
+                    width: headW,
+                    child: Sticky(
+                      within: key,
+                      top: 104,
+                      space: const EdgeInsets.fromLTRB(0, 45, 0, 52),
+                      child: head,
+                    ),
+                  ),
                   const SizedBox(width: 40),
                   Expanded(child: child),
                 ],
@@ -423,6 +469,31 @@ class _SimplePageState extends State<SimplePage> {
           (logoOf('', job.url), 'View on GitHub', job.url),
         if (job != null)
           for (final x in job.links) (logoOf(x.label, x.url), x.label, x.url),
+        if (job != null &&
+            job.isProject &&
+            job.pub.isNotEmpty &&
+            job.downloads > 0)
+          (
+            'pub',
+            '${exact(pubNumbers.of(job.pub) ?? job.downloads)} '
+                'downloads in the last 30 days',
+            'https://pub.dev/packages/${job.pub}/score',
+          ),
+        if (pkg != null && pkg.pubName.isNotEmpty) ...[
+          if (pkg.downloads > 0)
+            (
+              'pub',
+              '${exact(pubNumbers.of(pkg.pubName) ?? pkg.downloads)} '
+                  'downloads in the last 30 days',
+              'https://pub.dev/packages/${pkg.pubName}/score',
+            ),
+          if (pkg.score.isNotEmpty)
+            (
+              'pub',
+              '${pkg.score} pub points',
+              'https://pub.dev/packages/${pkg.pubName}/score',
+            ),
+        ],
         if (pkg != null)
           for (final x in packageLinks(pkg))
             (logoOf(x.label, x.url), x.label, x.url),
@@ -489,6 +560,7 @@ class _SimplePageState extends State<SimplePage> {
                               ],
                             ),
                           ),
+                          faint: true,
                         ),
                     ],
                   ),
@@ -552,6 +624,74 @@ class _SimplePageState extends State<SimplePage> {
                       ),
                     ),
                   ),
+                if (job != null && job.details.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  More(
+                    'More about $name',
+                    style: _text(_f, weight: 610, color: _full),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final d in job.details) ...[
+                          if (d.title.isNotEmpty)
+                            Text(
+                              d.title,
+                              style: _text(_f, weight: 610, color: _full),
+                            ),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Measure(
+                              _f * 44,
+                              child: LinkText(
+                                l.split(d.text),
+                                style: _text(_f),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+                if (pkg != null && pkg.companions.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  More(
+                    '${pkg.companions.length} companion '
+                    '${pkg.companions.length == 1 ? 'package' : 'packages'} '
+                    'on pub.dev',
+                    style: _text(_f, weight: 610, color: _full),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final m in pkg.companions)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 4, bottom: 6),
+                            child: Wrap(
+                              children: [
+                                _link(
+                                  'https://pub.dev/packages/${m.name}',
+                                  Text(
+                                    m.name,
+                                    style: TextStyle(
+                                      fontFamily: 'monospace',
+                                      fontFamilyFallback: kMono,
+                                      fontSize: _f * .9,
+                                    ),
+                                  ),
+                                  faint: true,
+                                ),
+                                if (m.text.isNotEmpty)
+                                  Text(
+                                    ' — ${m.text}',
+                                    style: _text(_f, color: _ink2),
+                                  ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
                 if (stack.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   Text.rich(
@@ -689,7 +829,19 @@ class _SimplePageState extends State<SimplePage> {
                     SizedBox(width: look.vw <= 560 ? 0 : 28, height: 4),
                     SizedBox(
                       width: look.vw <= 560 ? width : body - _f * 12 - 28,
-                      child: Text(g.items.join(', ')),
+                      child: g.items.length <= 30
+                          ? Text(g.items.join(', '))
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(g.items.take(18).join(', ')),
+                                More(
+                                  '${g.items.length - 18} more',
+                                  style: _text(_f, weight: 610, color: _full),
+                                  child: Text(g.items.skip(18).join(', ')),
+                                ),
+                              ],
+                            ),
                     ),
                   ],
                 ),
@@ -716,7 +868,11 @@ class _SimplePageState extends State<SimplePage> {
           for (final (i, x) in c.packages.indexed)
             entry(null, x, c.packageKeys[i]),
         ]),
-        '${c.packages.length} packages',
+        [
+          '${c.packages.length} packages',
+          if (c.packages.any((x) => x.companions.isNotEmpty))
+            '${c.packages.fold(c.packages.length, (n, x) => n + x.companions.length)} on pub.dev',
+        ].join(', '),
       ),
       part(
         'projects',
@@ -753,11 +909,9 @@ class _SimplePageState extends State<SimplePage> {
                         w.url,
                         Text(
                           soft(w.note.isEmpty ? w.url : w.note),
-                          style: _text(_f).copyWith(
-                            decoration: TextDecoration.underline,
-                            decorationColor: _ink.withValues(alpha: .35),
-                          ),
+                          style: _text(_f),
                         ),
+                        faint: true,
                       ),
                     ),
                   ],

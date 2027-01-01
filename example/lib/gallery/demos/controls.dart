@@ -171,46 +171,22 @@ Widget _badges(BuildContext context) => _row(<Widget>[
   _badged(Icons.storefront_outlined, 'Store', text: 'NEW'),
 ]);
 
-final List<Entry> controlEntries = <Entry>[
-  Entry(
+final List<Demo> controlEntries = <Demo>[
+  Demo(
     slug: 'button',
+    height: 110,
     shotWidth: 390,
     width: 390,
-    name: 'GlassButton',
-    category: Category.controls,
-    summary:
-        'Four weights of button. One prominent button for the main action of a screen.',
     demo: _buttons,
     states: <(String, WidgetBuilder)>[
       ('Disabled', (BuildContext context) => _buttons(context, enabled: false)),
     ],
-    code: '''
-GlassButton(
-  variant: GlassButtonVariant.prominent,
-  onPressed: save,
-  child: const Text('Save'),
-)''',
   ),
-  Entry(
-    slug: 'chip',
-    shotWidth: 300,
-    name: 'GlassChip',
-    category: Category.controls,
-    summary: 'A small capsule to filter, choose or remove.',
-    demo: _chips,
-    code: '''
-GlassChip(
-  label: 'Music',
-  selected: music,
-  onPressed: () => setState(() => music = !music),
-)''',
-  ),
-  Entry(
+  Demo(slug: 'chip', height: 110, shotWidth: 300, demo: _chips),
+  Demo(
     slug: 'segmented-control',
+    height: 50,
     shotWidth: 280,
-    name: 'GlassSegmentedControl',
-    category: Category.controls,
-    summary: 'One of a few views, with a pill that slides to it.',
     demo: _segments,
     width: 280,
     states: <(String, WidgetBuilder)>[
@@ -219,37 +195,21 @@ GlassChip(
         (BuildContext context) => _segments(context, enabled: false),
       ),
     ],
-    code: '''
-GlassSegmentedControl<int>(
-  children: const {0: Text('Day'), 1: Text('Week')},
-  groupValue: view,
-  onValueChanged: (v) => setState(() => view = v),
-)''',
   ),
-  Entry(
+  Demo(
     slug: 'slider',
+    height: 40,
     shotWidth: 260,
-    name: 'GlassSlider',
-    category: Category.controls,
-    summary: 'A value along a track.',
     demo: _slider,
     width: 260,
     states: <(String, WidgetBuilder)>[
       ('Disabled', (BuildContext context) => _slider(context, enabled: false)),
     ],
-    code: '''
-GlassSlider(
-  value: volume,
-  onChanged: (v) => setState(() => volume = v),
-  semanticsLabel: 'Volume',
-)''',
   ),
-  Entry(
+  Demo(
     slug: 'switch',
+    height: 60,
     shotWidth: 180,
-    name: 'GlassSwitch',
-    category: Category.controls,
-    summary: 'On or off, at once.',
     demo: (BuildContext context) => Transform.scale(
       scale: 1.4,
       child: _row(<Widget>[
@@ -266,73 +226,23 @@ GlassSlider(
         ]),
       ),
     ],
-    code: '''
-GlassSwitch(
-  value: wifi,
-  onChanged: (v) => setState(() => wifi = v),
-  semanticsLabel: 'Wi-Fi',
-)''',
   ),
-  Entry(
+  Demo(
     slug: 'stepper',
+    height: 50,
     shotWidth: 260,
-    name: 'GlassStepper',
-    category: Category.controls,
-    summary: 'One step down or up.',
     demo: _stepper,
     states: <(String, WidgetBuilder)>[
       ('Disabled', (BuildContext context) => _stepper(context, enabled: false)),
     ],
-    code: '''
-GlassStepper(
-  value: guests,
-  max: 8,
-  onChanged: (v) => setState(() => guests = v),
-  semanticsLabel: 'Guests',
-)''',
   ),
-  Entry(
-    slug: 'page-control',
-    shotWidth: 170,
-    name: 'GlassPageControl',
-    category: Category.controls,
-    summary: 'Which of a few pages is shown. Tap either half to move.',
-    demo: _pages,
-    code: '''
-GlassPageControl(
-  count: 5,
-  currentIndex: page,
-  onChanged: (i) => setState(() => page = i),
-)''',
-  ),
-  Entry(
+  Demo(slug: 'page-control', height: 40, shotWidth: 170, demo: _pages),
+  Demo(
     slug: 'progress',
+    height: 160,
     shotWidth: 240,
-    name: 'GlassProgress',
-    category: Category.controls,
-    summary: 'A bar or a ring, for a known share or an unknown wait.',
     demo: _progress,
     width: 240,
-    code: '''
-const GlassProgress.linear(value: 0.65)
-const GlassProgress.circular() // unknown wait''',
   ),
-  Entry(
-    slug: 'badge',
-    shotWidth: 236,
-    name: 'GlassBadge',
-    category: Category.controls,
-    summary: 'A count, a word or a dot on the corner of something.',
-    demo: _badges,
-    code: '''
-GlassBadge(
-  count: 3,
-  child: GlassButton(
-    variant: GlassButtonVariant.icon,
-    semanticsLabel: 'Mail',
-    onPressed: openMail,
-    child: const Icon(Icons.mail_outline),
-  ),
-)''',
-  ),
+  Demo(slug: 'badge', height: 70, shotWidth: 236, demo: _badges),
 ];

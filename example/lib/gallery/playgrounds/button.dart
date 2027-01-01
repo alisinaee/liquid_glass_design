@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+import 'package:liquid_glass_design/liquid_glass_design.dart';
+
+import '../controls/controls.dart';
+
+const Map<String, IconData> _icons = <String, IconData>{
+  'play': Icons.play_arrow_rounded,
+  'add': Icons.add_rounded,
+  'share': Icons.ios_share_rounded,
+};
+
+const Map<String, String> _labels = <String, String>{
+  'play': 'Play album',
+  'add': 'New note',
+  'share': 'Share',
+};
+
+String _code(Values v) {
+  final String variant = v.choice('variant');
+  final String icon = v.choice('icon');
+  final String glyph = switch (icon) {
+    'add' => 'Icons.add',
+    'share' => 'Icons.ios_share',
+    _ => 'Icons.play_arrow',
+  };
+  final bool iconOnly = variant == 'icon';
+  final Color? accent = v.colour('accent');
+  final double radius = v.number('radius');
+  final String child = iconOnly
+      ? 'const Icon($glyph)'
+      : v.flag('withIcon')
+      ? "const Row(\n  mainAxisSize: MainAxisSize.min,\n  children: [Icon($glyph), SizedBox(width: 8), Text('${_labels[icon]}')],\n)"
+      : "const Text('${_labels[icon]}')";
+  return dartCall('GlassButton', <(String, String?)>[
+    ('variant', variant == 'regular' ? null : 'GlassButtonVariant.$variant'),
+    (
+      'accentColor',
+      accent == null || (variant != 'prominent' && variant != 'tinted')
+          ? null
+          : 'const ${dartColour(accent)}',
+    ),
+    ('borderRadius', radius >= 32 ? null : radius.round().toString()),
+    ('semanticsLabel', iconOnly ? "'${_labels[icon]}'" : null),
+    ('onPressed', v.flag('enabled') ? 'save' : 'null'),
+    ('child', child),
+  ]);
+}
+
+Widget _build(BuildContext context, Values v, SetValue set) {
+  final GlassButtonVariant variant = GlassButtonVariant.values.byName(
+    v.choice('variant'),
+  );
+  final String icon = v.choice('icon');
+  final bool iconOnly = variant == GlassButtonVariant.icon;
+  final double radius = v.number('radius');
+  return Center(
+    child: GlassButton(
+      variant: variant,
+      accentColor: v.colour('accent'),
+      borderRadius: radius >= 32 ? null : radius,
+      semanticsLabel: iconOnly ? _labels[icon] : null,
+      onPressed: v.flag('enabled') ? () {} : null,
+      child: iconOnly
+          ? Icon(_icons[icon], size: 28)
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (v.flag('withIcon')) ...<Widget>[
+                  Icon(_icons[icon]),
+                  const SizedBox(width: 8),
+                ],
+                Text(_labels[icon]!),
+              ],
+            ),
+    ),
+  );
+}
+
+const ComponentSpec buttonSpec = ComponentSpec(
+  size: Size(220, 80),
+  wallpaper: 'orbits',
+  build: _build,
+  code: _code,
+  controls: <Control<Object>>[
+    ChoiceControl(
+      'variant',
+      'Variant',
+      initial: 'regular',
+      options: <String, String>{
+        'regular': 'Regular',
+        'prominent': 'Prominent',
+        'tinted': 'Tinted',
+        'icon': 'Icon',
+      },
+    ),
+    ChoiceControl(
+      'icon',
+      'Action',
+      initial: 'play',
+      options: <String, String>{'play': 'Play', 'add': 'New', 'share': 'Share'},
+    ),
+    FlagControl('withIcon', 'Icon before the label', initial: true),
+    FlagControl('enabled', 'Enabled', initial: true),
+    NumberControl(
+      'radius',
+      'Corner radius',
+      initial: 32,
+      min: 8,
+      max: 32,
+      unit: ' px',
+    ),
+    ColourControl(
+      'accent',
+      'Accent',
+      options: <int, String>{
+        0: 'Default',
+        0xFF7B38C9: 'Violet',
+        0xFF1A843B: 'Green',
+        0xFFB94311: 'Orange',
+        0xFFB51E50: 'Pink',
+      },
+    ),
+  ],
+  variants: <Variant>[
+    Variant('Regular', <String, Object>{}),
+    Variant('Prominent', <String, Object>{'variant': 'prominent'}),
+    Variant('Tinted', <String, Object>{'variant': 'tinted', 'icon': 'add'}),
+    Variant('Icon only', <String, Object>{'variant': 'icon', 'icon': 'share'}),
+    Variant('Disabled', <String, Object>{'enabled': false}),
+  ],
+);

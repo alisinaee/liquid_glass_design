@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 
 import '../engine/glass_optical_spec.dart';
 import '../engine/glass_renderer_tier.dart';
-import '../engine/glass_surface.dart';
 import '../geometry/superellipse.dart';
 import '../tokens/apple_theme.dart';
+import 'glass_pressable.dart';
 
 /// Segmented control with a sliding Liquid Glass active pill indicator.
 class GlassSegmentedControl<T> extends StatelessWidget {
@@ -130,10 +130,11 @@ class GlassSegmentedControl<T> extends StatelessWidget {
       },
     );
 
-    final Widget control = GlassSurface(
-      spec: spec ?? theme.glass,
+    // On other glass it is a plain plate: glass never lies on glass.
+    final Widget control = GlassPlate(
+      spec: spec,
       tierPolicy: tierPolicy,
-      borderRadius: outerRadius,
+      radius: outerRadius,
       padding: padding,
       child: track,
     );

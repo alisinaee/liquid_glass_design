@@ -1,423 +1,417 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
-import '../catalog.dart';
-import '../entry.dart';
-import 'common.dart';
+import '../backgrounds/backgrounds.dart';
+import '../catalog/registry.dart';
+import '../design/reveal.dart';
+import '../design/tokens.dart';
+import '../shell/nav.dart';
+import '../stage/stage.dart';
+import 'examples.dart';
+import 'hero.dart';
+import 'page.dart';
+import 'tile.dart';
 
-const Map<Category, (String, IconData, IconData)> _tabs =
-    <Category, (String, IconData, IconData)>{
-      Category.material: (
-        'Material',
-        Icons.water_drop_outlined,
-        Icons.water_drop_rounded,
-      ),
-      Category.bars: ('Bars', Icons.web_asset_rounded, Icons.web_asset_rounded),
-      Category.controls: (
-        'Controls',
-        Icons.toggle_on_outlined,
-        Icons.toggle_on_rounded,
-      ),
-      Category.overlays: (
-        'Overlays',
-        Icons.layers_outlined,
-        Icons.layers_rounded,
-      ),
-      Category.input: ('Input', Icons.edit_outlined, Icons.edit_rounded),
+/// The parts that the start page shows live, by rows of a grid of twelve.
+const List<List<(String, int)>> _bento = <List<(String, int)>>[
+  <(String, int)>[('tab-bar', 6), ('slider', 6)],
+  <(String, int)>[('switch', 4), ('navigation-bar', 8)],
+  <(String, int)>[('merge', 7), ('segmented-control', 5)],
+];
+
+/// What each of them says here, and how large it is drawn where its own size is small.
+const Map<String, (String, Size?, double)> _looks =
+    <String, (String, Size?, double)>{
+      'tab-bar': ('Tabs that shrink as you scroll.', null, 1.4),
+      'slider': ('A value along a track.', null, 1.4),
+      'switch': ('On or off, at once.', Size(190, 64), 2.6),
+      'navigation-bar': ('A title between back and actions.', null, 1.4),
+      'merge': ('Shapes that flow into one.', Size(250, 170), 2),
+      'segmented-control': ('One of a few choices.', null, 1.4),
     };
 
-/// The name of the kit, one line and every component, live.
-class HomePage extends StatefulWidget {
+class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  final ScrollController _scroll = ScrollController();
-  final Map<Category, GlobalKey> _headers = <Category, GlobalKey>{
-    for (final Category c in Category.values) c: GlobalKey(),
-  };
-  Category _at = Category.material;
-  bool _minimized = false;
-  bool _jumping = false;
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  double _offsetOf(Category c) {
-    final RenderObject box = _headers[c]!.currentContext!.findRenderObject()!;
-    final double top = RenderAbstractViewport.of(
-      box,
-    ).getOffsetToReveal(box, 0).offset;
-    return top - topBarHeight - MediaQuery.paddingOf(context).top;
-  }
-
-  Future<void> _jump(Category c) async {
-    if (_minimized) {
-      setState(() => _minimized = false);
-      if (c == _at) return;
-    }
-    setState(() => _at = c);
-    final double to = _offsetOf(c).clamp(0, _scroll.position.maxScrollExtent);
-    _jumping = true;
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _scroll.jumpTo(to);
-    } else {
-      await _scroll.animateTo(
-        to,
-        duration: const Duration(milliseconds: 420),
-        curve: Curves.easeInOutCubic,
-      );
-    }
-    _jumping = false;
-  }
-
-  bool _scrolled(ScrollNotification n) {
-    // Only the page itself, not the lists inside the tiles.
-    if (n.depth != 0 || _jumping) return false;
-    if (n is UserScrollNotification && n.direction != ScrollDirection.idle) {
-      final bool down = n.direction == ScrollDirection.reverse;
-      if (down != _minimized) setState(() => _minimized = down);
-    }
-    if (n is ScrollUpdateNotification) {
-      Category at = Category.material;
-      for (final Category c in Category.values) {
-        // The category whose heading has passed the upper third.
-        if (_offsetOf(c) <=
-            n.metrics.pixels + n.metrics.viewportDimension / 3) {
-          at = c;
-        }
-      }
-      if (at != _at) setState(() => _at = at);
-    }
-    return false;
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final AppleThemeData theme = AppleTheme.of(context);
-    final EdgeInsets safe = MediaQuery.paddingOf(context);
-    final double width = MediaQuery.sizeOf(context).width;
-    final double side = width > 1180 + 32 ? (width - 1180) / 2 : 16;
-    EdgeInsets inset([double top = 0, double bottom = 0]) =>
-        EdgeInsets.fromLTRB(side, top, side, bottom);
-    return Stack(
-      children: <Widget>[
-        Positioned.fill(
-          child: Semantics(
-            sortKey: const OrdinalSortKey(1),
-            child: edgeFade(
-              bottom: 96,
-              child: NotificationListener<ScrollNotification>(
-                onNotification: _scrolled,
-                child: CustomScrollView(
-                  controller: _scroll,
-                  slivers: <Widget>[
-                    SliverPadding(
-                      padding: inset(safe.top + topBarHeight + 24, 16),
-                      sliver: const SliverToBoxAdapter(
-                        child: Center(
-                          child: Plate(
-                            radius: 30,
-                            padding: EdgeInsets.fromLTRB(20, 20, 20, 18),
-                            child: _Intro(),
-                          ),
-                        ),
+    final Screen screen = Screen.of(context);
+    final Shade shade = Shade.of(context);
+    final double heroHeight = screen.phone
+        ? screen.height * 0.8 - 76
+        : math.max(560, screen.height * 0.92 - 76);
+    Widget part(Widget child, {double top = Gap.xxl, int order = 0}) => pageBox(
+      context,
+      Reveal(page: 'home', order: order, child: child),
+      top: top,
+    );
+    return SitePage(
+      title: 'Liquid Glass Design',
+      slivers: <Widget>[
+        part(HomeHero(height: heroHeight), top: 0),
+        part(const _Lead(), top: Gap.xl, order: 1),
+        part(
+          const SectionHeading(
+            'Live parts',
+            note:
+                'Use them here. Their pages have every property and the code.',
+          ),
+          top: Gap.huge,
+        ),
+        part(const _Bento(), top: Gap.l),
+        part(
+          const SectionHeading(
+            'Speed',
+            note: 'Measured now, in your browser, while you read.',
+          ),
+          top: Gap.huge,
+        ),
+        part(const _Speed(), top: Gap.l),
+        part(
+          const SectionHeading(
+            'Example apps',
+            note: 'Complete small apps made of the kit.',
+          ),
+          top: Gap.huge,
+        ),
+        part(const ExampleCards(), top: Gap.l),
+        part(const _PlaygroundBanner(), top: Gap.huge),
+        pageBox(
+          context,
+          Container(
+            padding: const EdgeInsets.only(top: Gap.l),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: shade.line)),
+            ),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              runSpacing: Gap.xs,
+              children: <Widget>[
+                Text(
+                  'liquid_glass_design · MIT licence · made with the kit itself',
+                  style: Type.ui(shade.dim),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    for (final (String name, String url)
+                        in const <(String, String)>[
+                          ('pub.dev', pubPage),
+                          ('GitHub', repository),
+                        ])
+                      GlassPressable(
+                        onPressed: () => openLink(url),
+                        padding: const EdgeInsets.symmetric(horizontal: Gap.s),
+                        child: Text(name, style: Type.ui(shade.ink)),
                       ),
-                    ),
-                    for (final Category category
-                        in Category.values) ...<Widget>[
-                      SliverPadding(
-                        padding: inset(28, 14),
-                        sliver: SliverToBoxAdapter(
-                          child: Align(
-                            key: _headers[category],
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Plate(
-                              child: Semantics(
-                                header: true,
-                                child: Text(
-                                  category.title,
-                                  style: theme.typography.title2.copyWith(
-                                    color: theme.colors.label,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      SliverPadding(
-                        padding: inset(),
-                        sliver: _grid(
-                          catalog
-                              .where((Entry e) => e.category == category)
-                              .toList(),
-                        ),
-                      ),
-                    ],
-                    SliverPadding(
-                      padding: inset(44, safe.bottom + 120),
-                      sliver: const SliverToBoxAdapter(child: _Examples()),
-                    ),
                   ],
                 ),
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          // Read first, though it is painted above the content.
-          child: Semantics(
-            sortKey: const OrdinalSortKey(0),
-            child: const TopBar(),
-          ),
-        ),
-        Positioned(
-          left: 12,
-          right: 12,
-          bottom: safe.bottom + 12,
-          child: Center(
-            heightFactor: 1,
-            child: GlassTabBar(
-              maxWidth: 460,
-              items: <GlassTabItem>[
-                for (final (String label, IconData icon, IconData active)
-                    in _tabs.values)
-                  GlassTabItem(
-                    label: label,
-                    icon: Icon(icon),
-                    activeIcon: Icon(active),
-                  ),
               ],
-              currentIndex: _at.index,
-              minimized: _minimized,
-              onTap: (int i) => _jump(Category.values[i]),
             ),
           ),
+          top: Gap.huge,
         ),
       ],
     );
   }
+}
 
-  Widget _grid(List<Entry> entries) => SliverGrid.builder(
-    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-      maxCrossAxisExtent: 400,
-      mainAxisExtent: 300,
-      mainAxisSpacing: 16,
-      crossAxisSpacing: 16,
-    ),
-    itemCount: entries.length,
-    itemBuilder: (BuildContext context, int i) => _Tile(entries[i]),
+class _Lead extends StatelessWidget {
+  const _Lead();
+
+  @override
+  Widget build(BuildContext context) {
+    final Screen screen = Screen.of(context);
+    final Shade shade = Shade.of(context);
+    final SiteRouting routing = SiteNav.of(context);
+    return Column(
+      children: <Widget>[
+        Text(
+          'A complete Liquid Glass kit for Flutter.\n'
+          '${components.length} components that bend, blur and merge, live on every platform.',
+          textAlign: TextAlign.center,
+          style: type(
+            screen.phone ? 17 : 22,
+            weight: 500,
+            color: shade.ink,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: Gap.l),
+        Wrap(
+          spacing: Gap.s,
+          runSpacing: Gap.s,
+          alignment: WrapAlignment.center,
+          children: <Widget>[
+            GlassButton(
+              variant: GlassButtonVariant.prominent,
+              accentColor: const Color(0xFF2563EB),
+              onPressed: () => routing.go('/components'),
+              child: const Text('Browse components'),
+            ),
+            GlassButton(
+              onPressed: () => routing.go('/playground'),
+              child: const Text('Open the playground'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Bento extends StatelessWidget {
+  const _Bento();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints room) {
+      const double gap = 20;
+      final double width = room.maxWidth;
+      Widget tile(String slug, {required double height}) {
+        final (String caption, Size? size, double maxScale) = _looks[slug]!;
+        return ComponentTile(
+          componentOf(slug)!,
+          height: height,
+          caption: caption,
+          size: size,
+          maxScale: maxScale,
+        );
+      }
+
+      if (width < 600) {
+        return Column(
+          children: <Widget>[
+            for (final List<(String, int)> row in _bento)
+              for (final (String slug, _) in row)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: gap),
+                  child: tile(slug, height: 240),
+                ),
+          ],
+        );
+      }
+      return Column(
+        children: <Widget>[
+          for (final List<(String, int)> row in _bento)
+            Padding(
+              padding: const EdgeInsets.only(bottom: gap),
+              child: Row(
+                children: <Widget>[
+                  for (final (int i, (String slug, int span))
+                      in row.indexed) ...<Widget>[
+                    if (i > 0) const SizedBox(width: gap),
+                    Expanded(
+                      // Two columns of one width where twelve are too narrow.
+                      flex: width < 900 ? 6 : span,
+                      child: tile(slug, height: width < 900 ? 240 : 300),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+        ],
+      );
+    },
   );
 }
 
-class _Intro extends StatelessWidget {
-  const _Intro();
+// How long the last frames took to draw on this machine.
+class _Speed extends StatefulWidget {
+  const _Speed();
 
   @override
-  Widget build(BuildContext context) {
-    final AppleThemeData theme = AppleTheme.of(context);
-    final bool narrow = MediaQuery.sizeOf(context).width < 600;
-    return Column(
-      children: <Widget>[
-        Semantics(
-          header: true,
-          child: Text(
-            'Liquid Glass Design',
-            textAlign: TextAlign.center,
-            style: theme.typography.largeTitle.copyWith(
-              color: theme.colors.label,
-              fontSize: narrow ? 34 : 56,
-              fontWeight: FontWeight.w700,
-              letterSpacing: narrow ? -0.6 : -1.4,
-              height: 1.1,
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          'A complete Liquid Glass kit for Flutter. Every piece below is live.',
-          textAlign: TextAlign.center,
-          style: theme.typography.body.copyWith(
-            color: theme.colors.label.withValues(alpha: 0.8),
-            fontSize: narrow ? 16 : 19,
-          ),
-        ),
-      ],
-    );
-  }
+  State<_Speed> createState() => _SpeedState();
 }
 
-class _Tile extends StatelessWidget {
-  const _Tile(this.entry);
+class _SpeedState extends State<_Speed> {
+  final List<double> _ms = <double>[];
+  final ValueNotifier<int> _tick = ValueNotifier<int>(0);
+  int _seen = 0;
 
-  final Entry entry;
+  void _timings(List<FrameTiming> timings) {
+    for (final FrameTiming t in timings) {
+      _ms.add(t.totalSpan.inMicroseconds / 1000);
+    }
+    if (_ms.length > 90) _ms.removeRange(0, _ms.length - 90);
+    // A few times a second is enough to read.
+    _seen += timings.length;
+    if (_seen >= 20) {
+      _seen = 0;
+      _tick.value++;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    SchedulerBinding.instance.addTimingsCallback(_timings);
+  }
+
+  @override
+  void dispose() {
+    SchedulerBinding.instance.removeTimingsCallback(_timings);
+    _tick.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final AppleThemeData theme = AppleTheme.of(context);
-    // A focused tile goes to the middle, or the tab bar could cover what has the focus.
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      onFocusChange: (bool focused) {
-        // Only when it was reached with the keyboard.
-        if (focused &&
-            HardwareKeyboard.instance.isLogicalKeyPressed(
-              LogicalKeyboardKey.tab,
-            )) {
-          Scrollable.ensureVisible(context, alignment: 0.5);
-        }
-      },
-      child: _frame(context, theme),
-    );
-  }
-
-  Widget _frame(BuildContext context, AppleThemeData theme) {
-    return Container(
-      decoration: frame(context),
+    final Shade shade = Shade.of(context);
+    Widget fact(String number, String what) => Pane(
+      padding: const EdgeInsets.all(Gap.m),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
-              child: Center(child: Stage.of(entry)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              number,
+              style: type(28, weight: 700, color: shade.ink, height: 1.2),
             ),
           ),
-          Semantics(
-            link: true,
-            label: 'Open ${entry.name}',
-            excludeSemantics: true,
-            onTap: () => Navigator.of(context).pushNamed('/${entry.slug}'),
-            child: InkWell(
-              focusColor: theme.colors.sky.line.withValues(alpha: 0.35),
-              onTap: () => Navigator.of(context).pushNamed('/${entry.slug}'),
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(28),
-              ),
-              // A solid foot: the name must be readable over any background.
-              child: Ink(
-                decoration: BoxDecoration(
-                  color: theme.colors.systemBackground.withValues(alpha: 0.84),
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(27),
-                  ),
-                ),
-                padding: const EdgeInsets.fromLTRB(20, 12, 16, 14),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        entry.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.typography.subheadline.copyWith(
-                          color: theme.colors.label,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      size: 20,
-                      color: theme.colors.label.withValues(alpha: 0.7),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          // Made smaller rather than broken inside a word.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(what, style: Type.ui(shade.dim, weight: 400)),
           ),
         ],
       ),
     );
-  }
-}
-
-class _Examples extends StatelessWidget {
-  const _Examples();
-
-  @override
-  Widget build(BuildContext context) {
-    final AppleThemeData theme = AppleTheme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Plate(
-          child: Semantics(
-            header: true,
-            child: Text(
-              'Live examples',
-              style: theme.typography.title2.copyWith(
-                color: theme.colors.label,
-                fontWeight: FontWeight.w700,
+    return ValueListenableBuilder<int>(
+      valueListenable: _tick,
+      builder: (BuildContext context, _, _) {
+        final List<double> sorted = <double>[..._ms]..sort();
+        String at(double part) => sorted.isEmpty
+            ? '…'
+            : '${sorted[(sorted.length * part).floor()].toStringAsFixed(1)} ms';
+        final List<Widget> facts = <Widget>[
+          fact(at(0.5), 'median frame'),
+          fact(at(0.95), '95 of 100 within'),
+          fact('0', 'dependencies'),
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  for (int i = 0; i < facts.length; i++) ...<Widget>[
+                    if (i > 0) const SizedBox(width: Gap.s),
+                    Expanded(child: facts[i]),
+                  ],
+                ],
               ),
             ),
-          ),
-        ),
-        const SizedBox(height: 14),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 400),
-          child: const GlassCard(
-            onPressed: openPortfolio,
-            semanticsLabel: 'Open the portfolio example',
-            child: _ExampleText(
-              title: 'Portfolio',
-              text:
-                  'A whole site built with the kit: glass panes and a dock over moving words.',
+            const SizedBox(height: Gap.s),
+            Pane(
+              padding: const EdgeInsets.all(Gap.m),
+              child: SizedBox(
+                height: 40,
+                width: double.infinity,
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: _Bars(List<double>.of(_ms), shade),
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 }
 
-class _ExampleText extends StatelessWidget {
-  const _ExampleText({required this.title, required this.text});
+class _Bars extends CustomPainter {
+  const _Bars(this.ms, this.shade);
 
-  final String title;
-  final String text;
+  final List<double> ms;
+  final Shade shade;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double step = size.width / 90;
+    final Paint bar = Paint()..color = shade.accent;
+    for (int i = 0; i < ms.length; i++) {
+      final double h = (ms[i] / 34).clamp(0.05, 1.0) * size.height;
+      canvas.drawRect(
+        Rect.fromLTWH(i * step, size.height - h, step * 0.6, h),
+        bar,
+      );
+    }
+    // The line of 17 ms.
+    canvas.drawRect(
+      Rect.fromLTWH(0, size.height / 2, size.width, 1),
+      Paint()..color = shade.line,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Bars old) => true;
+}
+
+class _PlaygroundBanner extends StatelessWidget {
+  const _PlaygroundBanner();
 
   @override
   Widget build(BuildContext context) {
-    final AppleThemeData theme = AppleTheme.of(context);
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                title,
-                style: theme.typography.headline.copyWith(
-                  color: theme.colors.label,
+    final Screen screen = Screen.of(context);
+    final SiteRouting routing = SiteNav.of(context);
+    return Container(
+      height: screen.phone ? 260 : 280,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Round.stage),
+      ),
+      child: RepaintBoundary(
+        child: StageScene(
+          wallpaper: wallpaperOf('arcs'),
+          child: Builder(
+            builder: (BuildContext context) {
+              final Color ink = AppleTheme.of(context).colors.label;
+              return Center(
+                child: GlassSurface(
+                  borderRadius: Round.stage,
+                  draggable: true,
+                  interactive: true,
+                  padding: const EdgeInsets.all(Gap.l),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        'Make your own glass',
+                        textAlign: TextAlign.center,
+                        style: Type.h2(ink),
+                      ),
+                      const SizedBox(height: Gap.xxs),
+                      Text(
+                        'Every value of the look, live.',
+                        style: Type.body(ink),
+                      ),
+                      const SizedBox(height: Gap.m),
+                      GlassPressable(
+                        onPressed: () => routing.go('/playground'),
+                        fill: const Color(0xFFF5F5F7),
+                        padding: const EdgeInsets.symmetric(horizontal: Gap.l),
+                        child: Text(
+                          'Open the playground',
+                          style: Type.ui(const Color(0xFF0A0A0C), weight: 600),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                text,
-                style: theme.typography.footnote.copyWith(
-                  color: theme.colors.secondaryLabel,
-                ),
-              ),
-            ],
+              );
+            },
           ),
         ),
-        const SizedBox(width: 12),
-        Icon(Icons.arrow_outward_rounded, color: theme.colors.label),
-      ],
+      ),
     );
   }
 }

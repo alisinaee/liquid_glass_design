@@ -3,10 +3,13 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'glass_box.dart';
 import 'look.dart';
+import 'pull.dart';
 import 'widgets.dart';
 
 /// What a part of a box has to know to lay itself out.
@@ -54,10 +57,17 @@ Future<bool> closest(
   return true;
 }
 
+/// Seconds before the first box of a place comes: less when it was only the
+/// menu that lay over it.
+double waitOf(BuildContext context) =>
+    SiteScope.of(context).controller.fromMenu ? .16 : .4;
+
 /// A box comes in: it shrinks into its place, as `boxIn: zoom` does.
 class BoxArrival extends StatefulWidget {
-  const BoxArrival({super.key, required this.delay, required this.builder});
-  final double delay;
+  const BoxArrival({super.key, this.order = 0, required this.builder});
+
+  /// Which box of the place it is. They come in one after the other.
+  final int order;
 
   /// [presence] is how far the glass has appeared.
   final Widget Function(double presence) builder;
@@ -78,7 +88,10 @@ class BoxArrival extends StatefulWidget {
 
 class _BoxArrivalState extends State<BoxArrival>
     with SingleTickerProviderStateMixin {
-  late final _seconds = widget.delay + 1.4;
+  late final _delay =
+      waitOf(context) +
+      widget.order * SiteScope.of(context).look.n('boxDelay', 140) / 1000;
+  late final _seconds = _delay + 1.4;
   late final _c = AnimationController(
     vsync: this,
     duration: Duration(milliseconds: (_seconds * 1000).round()),
@@ -105,11 +118,13 @@ class _BoxArrivalState extends State<BoxArrival>
     animation: _c,
     builder: (context, _) {
       final done = _c.value == 1;
-      final t = _c.value * _seconds - widget.delay;
+      final t = _c.value * _seconds - _delay;
       final on = done ? 1.0 : BoxArrival._spring(t, 1.55, 1);
       final s = done ? 0.0 : 1 - BoxArrival._spring(t, 1.15, 0.53);
+      // The glass is there a little before its text shows.
+      final seen = clampD((on - .05) / .7, 0, 1);
       return Opacity(
-        opacity: clampD(on, 0, 1),
+        opacity: seen * seen * (3 - 2 * seen),
         child: Transform.scale(
           scale: 1 + 0.5 * s,
           child: widget.builder(clampD(on, 0, 1)),
@@ -237,42 +252,65 @@ class _SectionState extends State<Section> {
     int i,
     BoxBuilder build,
     BoxCtx box, {
-    ScrollController? controller,
+    required ScrollController controller,
     EdgeInsets? padding,
     double top = 26,
   }) {
+    // `scrollbar-width: thin` of the site, which shows as its system has it:
+    // always on Windows and Linux, elsewhere only while it moves.
+    final os = defaultTargetPlatform;
+    final phone = os == TargetPlatform.android || os == TargetPlatform.iOS;
     return Faded(
       top: top,
-      child: SingleChildScrollView(
+      child: RawScrollbar(
         controller: controller,
-        child: MeasureSize(
-          onSize: (s) => _measured(i, s.height),
-          child: Padding(
-            padding: padding ?? EdgeInsets.all(box.pad),
-            child: Builder(builder: (context) => build(context, box)),
+        thumbVisibility:
+            os == TargetPlatform.windows || os == TargetPlatform.linux,
+        thickness: phone ? 3 : 6,
+        radius: const Radius.circular(3),
+        crossAxisMargin: 2,
+        mainAxisMargin: 2,
+        thumbColor: kLine,
+        child: SingleChildScrollView(
+          controller: controller,
+          child: MeasureSize(
+            onSize: (s) => _measured(i, s.height),
+            child: Padding(
+              padding: padding ?? EdgeInsets.all(box.pad),
+              child: Builder(builder: (context) => build(context, box)),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _glass(SiteLook look, int order, Widget child, {double side = 1}) =>
-      BoxArrival(
-        delay: 0.16 + order * look.n('boxDelay', 140) / 1000,
-        builder: (presence) => Entrance(
-          delay: 0.4 + order * look.n('boxDelay', 140) / 1000,
-          child: GlassBox(
-            side: side,
-            presence: presence,
-            radius: look.radius,
-            shift: look.n('hoverShift', 8),
-            scale: look.n('hoverScale', 2) / 100,
-            glow: look.n('hoverGlow', 30) / 100,
-            lens: look.n('hoverLens', 30) / 100,
-            child: child,
-          ),
+  Widget _glass(
+    SiteLook look,
+    int order,
+    Widget child, {
+    double side = 1,
+    Object? nudge,
+  }) => BoxArrival(
+    order: order,
+    builder: (presence) => Builder(
+      builder: (context) => Entrance(
+        // The text follows its glass.
+        delay: waitOf(context) + .24 + order * look.n('boxDelay', 140) / 1000,
+        child: GlassBox(
+          side: side,
+          nudge: nudge,
+          presence: presence,
+          radius: look.radius,
+          shift: look.n('hoverShift', 8),
+          scale: look.n('hoverScale', 2) / 100,
+          glow: look.n('hoverGlow', 30) / 100,
+          lens: look.n('hoverLens', 30) / 100,
+          child: child,
         ),
-      );
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -308,19 +346,26 @@ class _SectionState extends State<Section> {
     final widths = [left, both - left];
     Widget pane(int i) {
       final box = BoxCtx(look, widths[i], look.pad, _fits[i]);
-      return SizedBox(
+      return Glide(
         width: widths[i],
         height: math.min(_heights[i] ?? maxH, maxH),
+        soft: (widget.mainKey, widget.detailKey, look.window),
         child: _glass(
           look,
           i,
-          _scroller(
-            i,
-            i == 0 ? widget.main : widget.detail,
-            box,
-            controller: i == 0 ? _mainScroll : _detailScroll,
-          ),
+          () {
+            final scroll = _scroller(
+              i,
+              i == 0 ? widget.main : widget.detail,
+              box,
+              controller: i == 0 ? _mainScroll : _detailScroll,
+            );
+            return i == 1 && widget.list
+                ? DetailIn(of: widget.detailKey, child: scroll)
+                : scroll;
+          }(),
           side: i == 0 ? -1 : 1,
+          nudge: i == 1 && widget.list ? widget.detailKey : null,
         ),
       );
     }
@@ -442,12 +487,149 @@ class _SectionState extends State<Section> {
       alignment: Alignment.topCenter,
       child: Padding(
         padding: EdgeInsets.only(top: look.top + 12),
-        child: SizedBox(
+        child: Glide(
           width: width,
           height: height,
+          soft: (widget.mainKey, widget.detailKey, widget.showDetail),
           child: _glass(look, 0, content),
         ),
       ),
     );
   }
+}
+
+/// `measure(soft)`: after another entry or part is chosen, the glass glides to
+/// its new height instead of jumping there.
+class Glide extends StatefulWidget {
+  const Glide({
+    super.key,
+    required this.width,
+    required this.height,
+    required this.soft,
+    required this.child,
+  });
+  final double width, height;
+
+  /// What is shown. A new height glides only soon after this has changed.
+  final Object soft;
+  final Widget child;
+
+  @override
+  State<Glide> createState() => _GlideState();
+}
+
+class _GlideState extends State<Glide> with SingleTickerProviderStateMixin {
+  late final Spring _height = Spring(widget.height, 2.1, .84);
+  late final Ticker _ticker;
+  Duration _last = Duration.zero;
+  bool _soft = false;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker(_tick);
+  }
+
+  @override
+  void didUpdateWidget(Glide old) {
+    super.didUpdateWidget(old);
+    final window = MediaQuery.sizeOf(context);
+    if (old.soft != widget.soft && window == _window) {
+      // The new text is measured over the next frames.
+      _soft = !calmOf(context);
+      _timer?.cancel();
+      _timer = Timer(const Duration(milliseconds: 400), () => _soft = false);
+    }
+    _window = window;
+    if (old.height == widget.height) return;
+    if (_soft) {
+      _height.to(widget.height);
+      if (!_ticker.isActive) {
+        _last = Duration.zero;
+        _ticker.start();
+      }
+    } else {
+      _height.snap(widget.height);
+    }
+  }
+
+  Size? _window;
+
+  void _tick(Duration now) {
+    setState(() {
+      _height.step(((now - _last).inMicroseconds / 1e6).clamp(0.0, 1 / 24));
+    });
+    _last = now;
+    if (_height.settled) _ticker.stop();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: widget.width,
+    height: math.max(0, _height.value),
+    child: widget.child,
+  );
+}
+
+/// `detail-in`: another entry fades in from 14 px below, in 0.42 seconds.
+class DetailIn extends StatefulWidget {
+  const DetailIn({super.key, required this.of, required this.child});
+
+  /// The entry that is shown.
+  final Object of;
+  final Widget child;
+
+  @override
+  State<DetailIn> createState() => _DetailInState();
+}
+
+class _DetailInState extends State<DetailIn>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 420),
+      value: 1,
+    );
+  }
+
+  @override
+  void didUpdateWidget(DetailIn old) {
+    super.didUpdateWidget(old);
+    if (old.of != widget.of && !calmOf(context)) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    child: widget.child,
+    builder: (context, child) {
+      final v = const Cubic(.2, .8, .2, 1).transform(_c.value);
+      return Opacity(
+        opacity: v,
+        child: Transform.translate(
+          offset: Offset(0, 14 * (1 - v)),
+          child: child,
+        ),
+      );
+    },
+  );
 }

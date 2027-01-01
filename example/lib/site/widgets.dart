@@ -14,6 +14,8 @@ import 'package:flutter/widgets.dart';
 import 'content.dart';
 import 'icons.dart';
 import 'look.dart';
+import 'motion.dart';
+import 'pull.dart';
 import 'site_controller.dart';
 
 class SiteScope extends InheritedWidget {
@@ -32,9 +34,10 @@ class SiteScope extends InheritedWidget {
   static SiteScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SiteScope>()!;
 
+  /// The shell builds a new scope when the place, the entry, the filter or the
+  /// window changes: the sections are const, and this is how they learn it.
   @override
-  bool updateShouldNotify(SiteScope old) =>
-      old.look.window != look.window || old.content != content;
+  bool updateShouldNotify(SiteScope old) => true;
 }
 
 bool calmOf(BuildContext context) =>
@@ -95,6 +98,9 @@ class Tap extends StatefulWidget {
 
 class _TapState extends State<Tap> {
   bool _hovered = false, _focused = false, _pressed = false;
+
+  /// The focus came with a click: a browser draws no ring for that.
+  bool _clicked = false;
   FocusNode? _own;
   FocusNode get _node =>
       widget.focusNode ??
@@ -107,6 +113,12 @@ class _TapState extends State<Tap> {
   }
 
   void _press() {
+    if (!Pulled.click) return;
+    // A clicked link has the focus, so that the arrows go on from it.
+    if (widget.focusNode != null && !_node.hasFocus) {
+      _clicked = true;
+      _node.requestFocus();
+    }
     final tap = widget.onTap;
     if (tap != null) return tap();
     SiteScope.of(context).controller.follow(widget.url ?? '');
@@ -123,7 +135,7 @@ class _TapState extends State<Tap> {
       TapState(_hovered, _focused, _pressed),
     );
     child = CustomPaint(
-      foregroundPainter: _focused
+      foregroundPainter: _focused && !_clicked
           ? _Ring(
               widget.radius,
               widget.ringOffset,
@@ -141,7 +153,10 @@ class _TapState extends State<Tap> {
         setState(() => _hovered = v);
         widget.onHover?.call(v);
       },
-      onFocusChange: widget.onFocus,
+      onFocusChange: (v) {
+        if (!v) _clicked = false;
+        widget.onFocus?.call(v);
+      },
       actions: {
         ActivateIntent: CallbackAction<ActivateIntent>(
           onInvoke: (_) => _press(),
@@ -233,14 +248,14 @@ class Lit extends StatelessWidget {
   Widget build(BuildContext context) => Tap(
     url: url,
     radius: radius,
-    builder: (context, s) => CustomPaint(
-      painter: s.hovered || s.pressed
-          ? _Wash(
-              bleed,
-              radius,
-              Color.fromRGBO(255, 255, 255, s.pressed ? 0.16 : 0.11),
-            )
-          : null,
+    builder: (context, s) => TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: s.pressed ? .16 : (s.hovered ? .11 : 0)),
+      duration: Duration(milliseconds: calmOf(context) ? 0 : 200),
+      curve: kEase,
+      builder: (context, alpha, child) => CustomPaint(
+        painter: _Wash(bleed, radius, Color.fromRGBO(255, 255, 255, alpha)),
+        child: child,
+      ),
       child: builder?.call(context, s.hovered) ?? child!,
     ),
   );
@@ -253,13 +268,16 @@ class _Wash extends CustomPainter {
   final Color color;
 
   @override
-  void paint(Canvas canvas, Size size) => canvas.drawRRect(
-    RRect.fromRectAndRadius(
-      bleed.inflateRect(Offset.zero & size),
-      Radius.circular(radius),
-    ),
-    Paint()..color = color,
-  );
+  void paint(Canvas canvas, Size size) {
+    if (color.a == 0) return;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        bleed.inflateRect(Offset.zero & size),
+        Radius.circular(radius),
+      ),
+      Paint()..color = color,
+    );
+  }
 
   @override
   bool shouldRepaint(_Wash old) => old.color != color;
@@ -281,18 +299,21 @@ class Arrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final out = url.startsWith('http');
-    return AnimatedSlide(
-      duration: Duration(milliseconds: calmOf(context) ? 0 : 300),
-      curve: Curves.easeOutBack,
-      offset: !hovered
-          ? Offset.zero
-          : out
-          ? const Offset(.12, -.12)
-          : const Offset(.19, 0),
-      child: SiteIcon(
-        out ? 'out' : 'go',
-        size: size,
-        opacity: hovered ? 1 : opacity,
+    return Eased(
+      hovered,
+      ms: 400,
+      curve: kSpring,
+      builder: (context, t, child) => Transform.translate(
+        offset: out ? Offset(2 * t, -2 * t) : Offset(3 * t, 0),
+        child: child,
+      ),
+      child: Eased(
+        hovered,
+        builder: (context, t, _) => SiteIcon(
+          out ? 'out' : 'go',
+          size: size,
+          opacity: opacity + (1 - opacity) * t,
+        ),
       ),
     );
   }
@@ -406,6 +427,13 @@ class Line extends StatelessWidget {
 class Liner {
   int _next = 0;
   Widget call(Widget child) => Line(_next++, child: child);
+
+  /// Keeps [count] numbers for lines that are built later, and gives the first.
+  int take(int count) {
+    final from = _next;
+    _next += count;
+    return from;
+  }
 }
 
 /// "1.4M+" counting up to what it is.
@@ -625,6 +653,15 @@ class Columns extends StatelessWidget {
     this.gapY = 0,
     required this.children,
   });
+
+  /// The same, with each of the children as one line.
+  Columns lined(Liner line) => Columns(
+    count: count,
+    gapX: gapX,
+    gapY: gapY,
+    children: [for (final c in children) line(c)],
+  );
+
   final int count;
   final double gapX, gapY;
   final List<Widget> children;
@@ -701,7 +738,13 @@ class Faded extends StatelessWidget {
 // --------------------------------------------------------------------- texts
 
 /// Hyphenated words stay on one line, and no line starts with a dash.
-String whole(String text) => text.replaceAll(RegExp(r' (?=[-–] )'), '\u00a0');
+String whole(String text) => text
+    .replaceAll(RegExp(r' (?=[-–] )'), '\u00a0')
+    // A word with a hyphen in it stays in one piece, as `.whole` does.
+    .replaceAll(
+      RegExp(r'(?<=[\p{L}\p{N}])-(?=[\p{L}\p{N}])', unicode: true),
+      '-\u2060',
+    );
 
 /// A text whose names lead to their pages, each page once.
 class LinkedText {
@@ -745,6 +788,9 @@ class _LinkTextState extends State<LinkText> {
   final _taps = <TapGestureRecognizer>[];
   List<(String, Rect)> _boxes = const [];
 
+  /// The link under the mouse.
+  String? _over;
+
   void _measure() {
     final paragraph = _key.currentContext?.findRenderObject();
     if (!mounted || paragraph is! RenderParagraph) return;
@@ -785,16 +831,21 @@ class _LinkTextState extends State<LinkText> {
         spans.add(TextSpan(text: whole(text)));
         continue;
       }
-      final tap = TapGestureRecognizer()..onTap = () => controller.follow(url);
+      final tap = TapGestureRecognizer()
+        ..onTap = () => Pulled.click ? controller.follow(url) : null;
       _taps.add(tap);
       spans.add(
         TextSpan(
           text: whole(text),
           recognizer: tap,
           mouseCursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _over = url),
+          onExit: (_) => setState(() => _over = null),
           style: widget.style.copyWith(
             decoration: TextDecoration.underline,
-            decorationColor: Color(0x73FFFFFF),
+            decorationColor: _over == url
+                ? widget.style.color
+                : const Color(0x73FFFFFF),
             decorationThickness: 1,
           ),
         ),
@@ -879,47 +930,56 @@ class Pill extends StatelessWidget {
       onTap: onTap,
       button: url == null,
       radius: 999,
-      builder: (context, s) {
-        final color = s.hovered ? kBlack : kInk;
-        final style = look.body(
-          f,
-          weight: look.wBold,
-          height: 1.25,
-          color: color,
-        );
-        return Container(
-          constraints: BoxConstraints(
-            minHeight: minHeight ?? math.max(44, f * 2.7),
-          ),
-          padding: EdgeInsets.symmetric(horizontal: padding ?? f * 1.05),
-          foregroundDecoration: BoxDecoration(
-            color: s.hovered ? kWhite : null,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: const Color(0xD9FFFFFF), width: 1.5),
-          ),
-          child: DefaultTextStyle.merge(
-            style: style.copyWith(shadows: s.hovered ? const [] : null),
-            child: Row(
-              mainAxisSize: center ? MainAxisSize.max : MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (lead != null) ...[lead!(f * 1.1), SizedBox(width: f * .4)],
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (out) ...[
-                  SizedBox(width: f * .4),
-                  SiteIcon('out', size: f * 1.1),
-                ],
-              ],
+      builder: (context, s) => Eased(
+        s.hovered,
+        builder: (context, t, _) {
+          // White fills it, and what is on it turns black on the way.
+          final style = look.body(
+            f,
+            weight: look.wBold,
+            height: 1.25,
+            color: Color.lerp(kInk, kBlack, t)!,
+          );
+          return Container(
+            constraints: BoxConstraints(
+              minHeight: minHeight ?? math.max(44, f * 2.7),
             ),
-          ),
-        );
-      },
+            padding: EdgeInsets.symmetric(horizontal: padding ?? f * 1.05),
+            decoration: BoxDecoration(
+              color: kWhite.withValues(alpha: t),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            foregroundDecoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: const Color(0xD9FFFFFF), width: 1.5),
+            ),
+            child: DefaultTextStyle.merge(
+              style: style.copyWith(shadows: s.hovered ? const [] : null),
+              child: Row(
+                mainAxisSize: center ? MainAxisSize.max : MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (lead != null) ...[
+                    lead!(f * 1.1),
+                    SizedBox(width: f * .4),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (out) ...[
+                    SizedBox(width: f * .4),
+                    SiteIcon('out', size: f * 1.1),
+                  ],
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

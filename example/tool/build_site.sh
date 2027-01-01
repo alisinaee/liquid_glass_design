@@ -12,9 +12,11 @@ flutter build web --wasm --release --no-web-resources-cdn --base-href "${base}po
   -t lib/portfolio.dart
 
 # Neither needs what only the other one shows.
-rm -rf build/site/assets/assets/media build/site/assets/assets/fonts build/site/assets/assets/content.json
+rm -rf build/site/assets/assets/media build/site/assets/assets/content.json
+# Of the portfolio's fonts the gallery uses Geist only.
+find build/site/assets/assets/fonts -type f ! -name Geist.ttf -delete
 
-# The gallery's Roboto has its real weights. The portfolio looks as it did without it.
+# The gallery gives Geist the name Roboto. The portfolio looks as it did without that.
 python3 - <<'PY'
 import json
 p = 'build/portfolio/assets/FontManifest.json'
@@ -22,6 +24,17 @@ fonts = [f for f in json.load(open(p)) if f['family'] != 'Roboto']
 json.dump(fonts, open(p, 'w'))
 PY
 rm -rf build/portfolio/assets/assets/gallery
+
+# On a host with cross-origin isolation the portfolio would draw on a second thread, and Skia's
+# glyph cache there breaks about every other time the large text of About is drawn. One thread,
+# which is also what GitHub Pages gives, does not.
+python3 - <<'PY'
+p = 'build/portfolio/flutter_bootstrap.js'
+s = open(p).read()
+at = s.rindex('_flutter.loader.load({')
+at += len('_flutter.loader.load({')
+open(p, 'w').write(s[:at] + '\n  config: { forceSingleThreadedSkwasm: true },' + s[at:])
+PY
 
 # The portfolio has a title, a description and colours of its own.
 page=build/portfolio/index.html

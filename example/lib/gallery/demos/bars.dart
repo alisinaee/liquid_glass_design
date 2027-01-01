@@ -6,8 +6,11 @@ import '../entry.dart';
 Color _ink(BuildContext context) => AppleTheme.of(context).colors.label;
 
 /// A round button of a bar. It is not glass itself: a bar is glass already.
-Widget _barIcon(IconData icon, String label) =>
-    IconButton(onPressed: () {}, tooltip: label, icon: Icon(icon, size: 20));
+Widget _barIcon(IconData icon, String label) => GlassPressable(
+  onPressed: () {},
+  semanticsLabel: label,
+  child: Icon(icon, size: 20),
+);
 
 Widget _navigationBar(BuildContext context) => GlassNavigationBar(
   title: const Text('Library'),
@@ -115,10 +118,10 @@ Widget _player(BuildContext context) => Padding(
           ).typography.subheadline.copyWith(color: _ink(context)),
         ),
       ),
-      IconButton(
+      GlassPressable(
         onPressed: () {},
-        tooltip: 'Play',
-        icon: Icon(Icons.play_arrow_rounded, color: _ink(context)),
+        semanticsLabel: 'Play',
+        child: Icon(Icons.play_arrow_rounded, color: _ink(context)),
       ),
     ],
   ),
@@ -237,10 +240,10 @@ Widget _sidebar(BuildContext context) => Keep<bool>(
             child: Plate(
               padding: EdgeInsets.zero,
               radius: 22,
-              child: IconButton(
+              child: GlassPressable(
                 onPressed: () => set(!collapsed),
-                tooltip: collapsed ? 'Show sidebar' : 'Hide sidebar',
-                icon: Icon(Icons.view_sidebar_outlined, color: _ink(context)),
+                semanticsLabel: collapsed ? 'Show sidebar' : 'Hide sidebar',
+                child: Icon(Icons.view_sidebar_outlined, color: _ink(context)),
               ),
             ),
           ),
@@ -288,49 +291,25 @@ Widget _scrollEdge(BuildContext context) => _screen(
   ),
 );
 
-final List<Entry> barEntries = <Entry>[
-  Entry(
+final List<Demo> barEntries = <Demo>[
+  Demo(
     slug: 'navigation-bar',
+    height: 64,
     shotWidth: 320,
-    name: 'GlassNavigationBar',
-    category: Category.bars,
-    summary: 'A title between a way back and the actions of the screen.',
     demo: _navigationBar,
     width: 320,
-    code: '''
-GlassNavigationBar(
-  title: const Text('Library'),
-  leading: IconButton(onPressed: back, icon: const Icon(Icons.arrow_back)),
-  trailing: IconButton(onPressed: more, icon: const Icon(Icons.more_horiz)),
-)''',
   ),
-  Entry(
+  Demo(
     slug: 'sliver-navigation-bar',
+    height: 220,
     shotWidth: 290,
-    name: 'SliverGlassNavigationBar',
-    category: Category.bars,
-    summary:
-        'A large title that becomes a small one as the content scrolls under the bar.',
     demo: _sliver,
     width: 320,
-    code: '''
-CustomScrollView(
-  slivers: [
-    const SliverGlassNavigationBar(title: Text('Inbox')),
-    SliverList.builder(
-      itemBuilder: (context, i) => Text('Message \$i'),
-    ),
-  ],
-)''',
   ),
-  Entry(
+  Demo(
     slug: 'tab-bar',
+    height: 80,
     shotWidth: 330,
-    name: 'GlassTabBar',
-    category: Category.bars,
-    summary:
-        'A floating capsule of tabs with its own search button. It can shrink to the current '
-        'tab while content scrolls, with an accessory such as a mini player beside it.',
     demo: _tabBar,
     width: 340,
     states: <(String, WidgetBuilder)>[
@@ -344,49 +323,12 @@ CustomScrollView(
             _tabBar(context, accessory: true, minimized: true),
       ),
     ],
-    code: '''
-GlassTabBar(
-  items: const [
-    GlassTabItem(label: 'Home', icon: Icon(Icons.home)),
-    GlassTabItem(label: 'Library', icon: Icon(Icons.library_music)),
-  ],
-  currentIndex: index,
-  onTap: (i) => setState(() => index = i),
-  minimized: scrollingDown,
-  accessory: const Text('Morning light'),
-  searchIcon: const Icon(Icons.search),
-  onSearchTap: openSearch,
-)''',
   ),
-  Entry(
-    slug: 'toolbar',
-    shotWidth: 300,
-    name: 'GlassToolbar',
-    category: Category.bars,
-    summary: 'Actions in groups of glass, set apart by spacers.',
-    demo: _toolbar,
-    width: 320,
-    code: '''
-GlassToolbar(
-  children: [
-    GlassToolbarGroup([
-      GlassToolbarItem(
-        onPressed: back,
-        icon: const Icon(Icons.arrow_back),
-        semanticsLabel: 'Back',
-      ),
-    ]),
-    const GlassToolbarSpacer.flexible(),
-    GlassToolbarGroup([GlassToolbarItem(onPressed: done, label: 'Done')]),
-  ],
-)''',
-  ),
-  Entry(
+  Demo(slug: 'toolbar', height: 60, shotWidth: 300, demo: _toolbar, width: 320),
+  Demo(
     slug: 'button-group',
+    height: 60,
     shotWidth: 190,
-    name: 'GlassButtonGroup',
-    category: Category.bars,
-    summary: 'Related actions on one capsule, lying or standing.',
     demo: _buttonGroup,
     states: <(String, WidgetBuilder)>[
       (
@@ -394,66 +336,26 @@ GlassToolbar(
         (BuildContext context) => _buttonGroup(context, axis: Axis.vertical),
       ),
     ],
-    code: '''
-GlassButtonGroup(
-  items: [
-    GlassToolbarItem(
-      onPressed: bold,
-      icon: const Icon(Icons.format_bold),
-      semanticsLabel: 'Bold',
-    ),
-    GlassToolbarItem(
-      onPressed: italic,
-      icon: const Icon(Icons.format_italic),
-      semanticsLabel: 'Italic',
-    ),
-  ],
-)''',
   ),
-  Entry(
+  Demo(
     slug: 'sidebar',
+    height: 180,
     shotWidth: 260,
-    name: 'GlassSidebar',
-    category: Category.bars,
-    summary: 'A pane of navigation at the side that can be put away.',
     demo: _sidebar,
     width: 300,
-    code: '''
-GlassSidebar(
-  width: 220,
-  collapsed: hidden,
-  child: Column(children: rows),
-)''',
   ),
-  Entry(
+  Demo(
     slug: 'split-view',
+    height: 200,
     shotWidth: 340,
-    name: 'GlassSplitView',
-    category: Category.bars,
-    summary: 'A glass sidebar beside the content it chooses.',
     demo: _splitView,
     width: 340,
-    code: '''
-GlassSplitView(
-  sidebar: Column(children: rows),
-  detail: NoteView(note: current),
-  sidebarCollapsed: hidden,
-)''',
   ),
-  Entry(
+  Demo(
     slug: 'scroll-edge',
+    height: 200,
     shotWidth: 280,
-    name: 'GlassScrollEdge',
-    category: Category.bars,
-    summary:
-        'Content fades out where it runs under a floating bar, with no hard line.',
     demo: _scrollEdge,
     width: 280,
-    code: '''
-GlassScrollEdge(
-  top: 80,
-  bottom: 96,
-  child: ListView(children: rows),
-)''',
   ),
 ];

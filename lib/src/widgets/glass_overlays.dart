@@ -243,6 +243,7 @@ Future<T?> showGlassSheet<T>({
   required WidgetBuilder builder,
   double desktopMaxWidth = 520.0,
   bool barrierDismissible = true,
+  Color barrierColor = const Color(0x73000000),
   GlassTierPolicy? tierPolicy,
 }) {
   final AppleThemeData theme = AppleTheme.of(context);
@@ -252,7 +253,7 @@ Future<T?> showGlassSheet<T>({
     context: context,
     barrierDismissible: barrierDismissible,
     barrierLabel: 'Dismiss',
-    barrierColor: const Color(0x73000000),
+    barrierColor: barrierColor,
     transitionDuration: glassEntranceDuration(context, const Duration(milliseconds: 240)),
     pageBuilder: (BuildContext dialogContext, _, _) {
       final Widget body = AppleTheme(

@@ -143,58 +143,19 @@ Widget _morph(BuildContext context, {bool open = false}) => Keep<bool>(open, (
   );
 });
 
-final List<Entry> mergeEntries = <Entry>[
-  Entry(
+final List<Demo> mergeEntries = <Demo>[
+  Demo(
     slug: 'merge',
-    name: 'GlassMerge',
-    category: Category.material,
-    summary:
-        'Glass that comes closer than the spacing flows into one shape, with one rim and one '
-        'shadow. Pull the lone drop into the others.',
+    height: 188,
     demo: _merge,
     states: <(String, WidgetBuilder)>[
       ('One shape at rest: glassUnion', _union),
     ],
-    code: '''
-GlassMerge(
-  spacing: 28, // closer than this, glass flows together
-  child: Row(
-    children: const [
-      GlassSurface(child: Text('One')),
-      SizedBox(width: 10),
-      GlassSurface(draggable: true, child: Text('Two')),
-    ],
   ),
-)
-
-// One shape, however far apart:
-GlassSurface(glassUnion: 'zoom', child: minus)
-GlassSurface(glassUnion: 'zoom', child: plus)''',
-  ),
-  Entry(
+  Demo(
     slug: 'morph',
-    name: 'Morphing',
-    category: Category.material,
-    summary:
-        'Glass that appears in a GlassMerge grows out of its neighbour and melts back into it. '
-        'Press the button.',
+    height: 190,
     demo: _morph,
     shot: (BuildContext context) => _morph(context, open: true),
-    code: '''
-GlassMerge(
-  spacing: 24,
-  child: Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      if (open)
-        const GlassSurface(glassId: 'photo', child: Icon(Icons.photo)),
-      GlassSurface(
-        glassId: 'toggle',
-        onPressed: () => setState(() => open = !open),
-        child: const Icon(Icons.add),
-      ),
-    ],
-  ),
-)''',
   ),
 ];
