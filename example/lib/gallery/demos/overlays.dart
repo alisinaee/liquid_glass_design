@@ -85,14 +85,13 @@ Widget _sheetBody(BuildContext context, {VoidCallback? done}) {
         ),
       ),
       const SizedBox(height: 16),
-      TextButton(
+      GlassPressable(
         onPressed: done ?? () {},
-        style: TextButton.styleFrom(
-          backgroundColor: const Color(0xFF0066D6),
-          foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(44),
+        fill: const Color(0xFF0066D6),
+        child: Text(
+          'Done',
+          style: theme.typography.headline.copyWith(color: Colors.white),
         ),
-        child: const Text('Done'),
       ),
     ],
   );
@@ -100,10 +99,8 @@ Widget _sheetBody(BuildContext context, {VoidCallback? done}) {
 
 void _openSheet(BuildContext context) => showGlassSheet<void>(
   context: context,
-  builder: (BuildContext sheet) => Material(
-    type: MaterialType.transparency,
-    child: _sheetBody(sheet, done: () => Navigator.of(sheet).pop()),
-  ),
+  builder: (BuildContext sheet) =>
+      _sheetBody(sheet, done: () => Navigator.of(sheet).pop()),
 );
 
 const List<GlassAlertAction<void>> _alertActions = <GlassAlertAction<void>>[
@@ -142,13 +139,11 @@ void _openToast(BuildContext context) => showGlassToast(
   onAction: () {},
 );
 
-final List<Entry> overlayEntries = <Entry>[
-  Entry(
+final List<Demo> overlayEntries = <Demo>[
+  Demo(
     slug: 'menu-button',
+    height: 80,
     shotWidth: 240,
-    name: 'GlassMenuButton',
-    category: Category.overlays,
-    summary: 'A button that opens its menu right beside itself.',
     demo: _menuButton,
     // A picture shows it open, with the same two widgets.
     shot: (BuildContext context) => Column(
@@ -159,41 +154,18 @@ final List<Entry> overlayEntries = <Entry>[
         _contextMenu(context),
       ],
     ),
-    code: '''
-GlassMenuButton(
-  semanticsLabel: 'More actions',
-  items: [
-    GlassMenuItem(label: 'Copy', onSelected: copy),
-    GlassMenuItem(label: 'Delete', destructive: true, onSelected: delete),
-  ],
-  child: const Icon(Icons.more_horiz),
-)''',
   ),
-  Entry(
+  Demo(
     slug: 'context-menu',
+    height: 160,
     shotWidth: 240,
-    name: 'GlassContextMenu',
-    category: Category.overlays,
-    summary: 'The panel of a menu, to place where you need it.',
     demo: _contextMenu,
     width: 240,
-    code: '''
-GlassContextMenu(
-  items: [
-    GlassMenuItem(
-      label: 'Copy',
-      icon: const Icon(Icons.copy),
-      onSelected: copy,
-    ),
-  ],
-)''',
   ),
-  Entry(
+  Demo(
     slug: 'popover',
+    height: 130,
     shotWidth: 260,
-    name: 'GlassPopover',
-    category: Category.overlays,
-    summary: 'A small pane of detail next to what it explains.',
     demo: _popover,
     width: 260,
     open: (BuildContext context) => showGlassPopover<void>(
@@ -201,67 +173,29 @@ GlassContextMenu(
       maxWidth: 260,
       builder: (BuildContext context) => const Text('48 of 64 GB are used.'),
     ),
-    code: '''
-Builder(
-  // The popover opens beside the widget of this context.
-  builder: (context) => GlassButton(
-    onPressed: () => showGlassPopover<void>(
-      context: context,
-      builder: (context) => const Text('48 of 64 GB are used.'),
-    ),
-    child: const Text('Storage'),
   ),
-)
-
-// The panel by itself, placed by your app:
-const GlassPopover(child: Text('48 of 64 GB are used.'))''',
-  ),
-  Entry(
+  Demo(
     slug: 'sheet',
+    height: 200,
     shotWidth: 300,
-    name: 'showGlassSheet',
-    category: Category.overlays,
-    summary: 'From the bottom on a phone, in the middle on a wide screen.',
     demo: (BuildContext context) => GlassSheet(child: _sheetBody(context)),
     open: _openSheet,
-    code: '''
-showGlassSheet<void>(
-  context: context,
-  builder: (context) => const PlaylistPicker(),
-);''',
   ),
-  Entry(
+  Demo(
     slug: 'alert',
+    height: 190,
     shotWidth: 300,
-    name: 'showGlassAlert',
-    category: Category.overlays,
-    summary: 'A question that must be answered before going on.',
     demo: (BuildContext context) => const GlassAlert<void>(
       title: _alertTitle,
       message: _alertMessage,
       actions: _alertActions,
     ),
     open: _openAlert,
-    code: '''
-final bool? allow = await showGlassAlert<bool>(
-  context: context,
-  title: 'Allow notifications?',
-  actions: const [
-    GlassAlertAction(
-      label: 'Cancel',
-      value: false,
-      role: GlassActionRole.cancel,
-    ),
-    GlassAlertAction(label: 'Allow', value: true, isDefault: true),
-  ],
-);''',
   ),
-  Entry(
+  Demo(
     slug: 'action-sheet',
+    height: 240,
     shotWidth: 290,
-    name: 'showGlassActionSheet',
-    category: Category.overlays,
-    summary: 'Choices about one thing, with a way out.',
     demo: (BuildContext context) => const GlassAlert<void>(
       title: 'This photo',
       stacked: true,
@@ -271,26 +205,11 @@ final bool? allow = await showGlassAlert<bool>(
       ],
     ),
     open: _openActions,
-    code: '''
-showGlassActionSheet<void>(
-  context: context,
-  title: 'This photo',
-  actions: [
-    GlassAlertAction(label: 'Duplicate', onPressed: duplicate),
-    GlassAlertAction(
-      label: 'Delete photo',
-      role: GlassActionRole.destructive,
-      onPressed: delete,
-    ),
-  ],
-);''',
   ),
-  Entry(
+  Demo(
     slug: 'toast',
+    height: 80,
     shotWidth: 236,
-    name: 'showGlassToast',
-    category: Category.overlays,
-    summary: 'A short note at the top that goes away by itself.',
     demo: (BuildContext context) => const Center(
       heightFactor: 1,
       child: GlassToast(
@@ -301,14 +220,6 @@ showGlassActionSheet<void>(
       ),
     ),
     open: _openToast,
-    code: '''
-showGlassToast(
-  context: context,
-  message: 'Moved to Archive',
-  icon: const Icon(Icons.archive_outlined),
-  actionLabel: 'Undo',
-  onAction: undo,
-);''',
   ),
 ];
 

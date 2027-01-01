@@ -1,0 +1,131 @@
+/// The frame around every page: the quiet background, the sidebar and the floating bars.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:liquid_glass_design/liquid_glass_design.dart';
+
+import '../design/tokens.dart';
+import 'bars.dart';
+import 'nav.dart';
+import 'search.dart';
+import 'shell_backdrop.dart';
+import 'shell_state.dart';
+import 'sidebar.dart';
+
+/// The look of the shell's glass.
+AppleThemeData shellTheme(Brightness page) {
+  final bool dark = page == Brightness.dark;
+  final AppleThemeData base = dark
+      ? AppleThemeData.dark()
+      : AppleThemeData.light();
+  return base.copyWith(
+    glass: base.glass.copyWith(
+      blurSigma: 10,
+      rimBlurSigma: 1.5,
+      tint: dark ? -0.16 : 0.55,
+      rimStrength: dark ? 0.55 : 0.8,
+      shadowOpacity: dark ? 0.35 : 0.12,
+    ),
+  );
+}
+
+/// Where the content begins at the left.
+double shellLeft(Screen screen) => screen.wide ? Measure.sidebar + Gap.m : 0;
+
+class Shell extends StatelessWidget {
+  const Shell({
+    super.key,
+    required this.state,
+    required this.path,
+    required this.child,
+  });
+
+  final ShellState state;
+  final String path;
+
+  /// The pages.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final Screen screen = Screen.of(context);
+    final SiteRouting routing = SiteNav.of(context);
+    void search() => showSiteSearch(context, routing);
+    final double left = shellLeft(screen);
+    // The pages get the room beside the sidebar, and take it for the screen.
+    final MediaQueryData media = MediaQuery.of(context);
+
+    // Below: the quiet background, and on it the sidebar and the pages. Its glass sees the
+    // background.
+    final Widget below = GlassScene(
+      background: const ShellBackdrop(),
+      child: Stack(
+        children: <Widget>[
+          Positioned.fill(left: left, child: child),
+          if (screen.wide)
+            Positioned(
+              left: Gap.xs,
+              top: Gap.xs,
+              bottom: Gap.xs,
+              width: Measure.sidebar,
+              child: ListenableBuilder(
+                listenable: state.section,
+                builder: (BuildContext context, _) => SiteSidebar(
+                  path: path,
+                  section: state.section.value,
+                  onSearch: search,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    // Above: the bars. Their glass sees all that is below, so that the content scrolls
+    // under them.
+    return DefaultTextStyle(
+      style: type(15, color: Shade.of(context).ink),
+      child: GlassScene(
+        background: below,
+        child: ValueListenableBuilder<PageInfo>(
+          valueListenable: state.page,
+          builder: (BuildContext context, PageInfo info, _) => Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              Positioned(
+                left: left,
+                right: 0,
+                top: 0,
+                child: TopBar(info: info, onSearch: search),
+              ),
+              if (!screen.wide)
+                Positioned(
+                  left: Gap.s,
+                  right: Gap.s,
+                  bottom: media.padding.bottom + Gap.s,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: <Widget>[
+                      if (info.action != null) ...<Widget>[
+                        info.action!,
+                        const SizedBox(height: Gap.s),
+                      ],
+                      Center(
+                        heightFactor: 1,
+                        child: SiteTabBar(
+                          path: path,
+                          info: info,
+                          onSearch: search,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

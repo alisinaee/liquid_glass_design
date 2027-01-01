@@ -1,15 +1,23 @@
+import 'dart:io';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design/liquid_glass_design.dart';
 import 'package:liquid_glass_design_example/gallery/app.dart';
-import 'package:liquid_glass_design_example/gallery/catalog.dart';
-import 'package:liquid_glass_design_example/gallery/entry.dart';
-import 'package:liquid_glass_design_example/gallery/pages/component.dart';
+import 'package:liquid_glass_design_example/gallery/backgrounds/backgrounds.dart';
+import 'package:liquid_glass_design_example/gallery/catalog/registry.dart';
+import 'package:liquid_glass_design_example/gallery/controls/code_block.dart';
+import 'package:liquid_glass_design_example/gallery/design/scroll.dart';
 
 void main() {
-  // A font that arrives while a test ends leaves a frame callback behind.
+  // A font or a shader that arrives while a test ends leaves a frame callback behind.
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await loadCodeFont();
+    await GlassShaderRegistry.load();
+    await Wallpapers.load();
     await pumpEventQueue();
   });
 
@@ -30,32 +38,130 @@ void main() {
             : '$route?theme=${brightness.name}',
       ),
     );
-    // Some demos never rest, so there is no settling.
-    await tester.pump(const Duration(milliseconds: 400));
+    // The backgrounds never rest, so there is no settling.
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+  }
+
+  Future<void> leave(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   }
 
   test('every address is used once', () {
-    final Set<String> slugs = <String>{for (final Entry e in catalog) e.slug};
-    expect(slugs.length, catalog.length);
-    expect(slugs.contains('hero'), isFalse);
+    final Set<String> slugs = <String>{
+      for (final Component c in components) c.slug,
+    };
+    expect(slugs.length, components.length);
+    expect(slugs.length, 38);
+    for (final String taken in <String>[
+      'hero',
+      'components',
+      'examples',
+      'playground',
+      'shot',
+    ]) {
+      expect(slugs, isNot(contains(taken)));
+    }
+  });
+
+  test('the data of the components needs no widget', () {
+    for (final String file in <String>['lib/gallery/catalog/info.dart']) {
+      expect(File(file).readAsStringSync(), isNot(contains('\nimport ')));
+    }
+    for (final Component c in components) {
+      expect(c.info.summary, isNotEmpty, reason: c.slug);
+      expect(c.info.code, isNotEmpty, reason: c.slug);
+      expect(c.info.apple, isNotEmpty, reason: c.slug);
+      if (c.spec != null) {
+        expect(c.info.properties, isNotEmpty, reason: c.slug);
+        expect(c.info.dos, isNotEmpty, reason: c.slug);
+      }
+    }
+  });
+
+  test('the code of a component says what its controls say', () {
+    final Component button = componentOf('button')!;
+    expect(button.spec!.code(button.spec!.defaults), '''
+GlassButton(
+  variant: GlassButtonVariant.prominent,
+  onPressed: save,
+  child: const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [Icon(Icons.play_arrow), SizedBox(width: 8), Text('Play album')],
+  ),
+)''');
+    for (final Component c in components.where((c) => c.spec != null)) {
+      for (final v in c.spec!.variants) {
+        final String code = c.spec!.code(c.spec!.valuesOf(v));
+        expect(code, startsWith('Glass'), reason: '${c.slug} ${v.name}');
+        expect(code, endsWith(')'), reason: '${c.slug} ${v.name}');
+      }
+    }
+  });
+
+  // The catalog is built with the kit: no Material control that the kit has.
+  test('the catalog uses no Material control that the kit offers', () {
+    final RegExp material = RegExp(
+      r'(?<![A-Za-z])(TextButton|ElevatedButton|FilledButton|OutlinedButton|'
+      r'IconButton|FloatingActionButton|InkWell|InkResponse|Switch|Slider|'
+      r'Checkbox|Radio|Chip|ChoiceChip|FilterChip|ActionChip|InputChip|TabBar|'
+      r'AppBar|SliverAppBar|NavigationBar|NavigationRail|BottomNavigationBar|'
+      r'Drawer|SegmentedButton|TextField|TextFormField|SearchBar|SnackBar|'
+      r'AlertDialog|SimpleDialog|BottomSheet|PopupMenuButton|DropdownButton|'
+      r'DropdownMenu|MenuAnchor|CircularProgressIndicator|'
+      r'LinearProgressIndicator|Card|ListTile|Badge|Tooltip|'
+      r'showDialog|showModalBottomSheet|showSearch)(\.adaptive)?(<[^>]*>)?\(',
+    );
+    final List<String> found = <String>[];
+    for (final FileSystemEntity f in Directory(
+      'lib/gallery',
+    ).listSync(recursive: true)) {
+      // The data holds code as text.
+      if (f is! File || !f.path.endsWith('.dart')) continue;
+      if (f.path.endsWith('info.dart')) continue;
+      final String text = f.readAsStringSync().replaceAll(
+        RegExp(r"'''.*?'''", dotAll: true),
+        "''",
+      );
+      for (final RegExpMatch m in material.allMatches(text)) {
+        found.add('${f.path}: ${m[0]}');
+      }
+    }
+    expect(found, isEmpty);
   });
 
   for (final Brightness brightness in Brightness.values) {
-    testWidgets('every component page fits 320 px in ${brightness.name}', (
-      WidgetTester tester,
-    ) async {
-      for (final Entry e in catalog) {
-        await open(tester, '/${e.slug}', const Size(320, 640), brightness);
-        expect(tester.takeException(), isNull, reason: e.slug);
-        expect(find.text(e.summary), findsOneWidget, reason: e.slug);
-      }
-    });
+    for (final Size size in const <Size>[
+      Size(320, 640),
+      Size(768, 900),
+      Size(1440, 900),
+    ]) {
+      testWidgets(
+        'every page fits ${size.width.round()} px in ${brightness.name}',
+        (WidgetTester tester) async {
+          for (final String route in <String>[
+            '/',
+            '/components',
+            '/examples',
+            '/examples/music',
+            '/playground',
+            for (final Component c in components) '/${c.slug}',
+          ]) {
+            await open(tester, route, size, brightness);
+            expect(tester.takeException(), isNull, reason: route);
+          }
+          await leave(tester);
+        },
+      );
+    }
 
     testWidgets('every bare picture fits in ${brightness.name}', (
       WidgetTester tester,
     ) async {
       for (final String slug in <String>[
-        for (final Entry e in catalog) e.slug,
+        for (final Component c in components) c.slug,
         'hero',
       ]) {
         await open(
@@ -64,33 +170,117 @@ void main() {
           const Size(480, 320),
         );
         expect(tester.takeException(), isNull, reason: slug);
-        expect(find.byTooltip('Source on GitHub'), findsNothing);
+        expect(find.bySemanticsLabel('Source on GitHub'), findsNothing);
       }
+      await leave(tester);
     });
   }
 
-  testWidgets('the start page opens a component and comes back', (
+  testWidgets('the sidebar opens a component, Back returns', (
     WidgetTester tester,
   ) async {
-    await open(tester, '/', const Size(1200, 900));
-    expect(find.text('Liquid Glass Design'), findsOneWidget);
-    await tester.tap(find.text('GlassOpticalSpec'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('States'), findsNothing);
-    expect(find.text('Code'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('All components'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Code'), findsNothing);
+    await open(tester, '/components', const Size(1440, 900));
+    expect(find.text('Buttons and controls'), findsWidgets);
+    await tester.tap(find.widgetWithText(GlassPressable, 'GlassMerge').first);
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('Properties'), findsWidgets);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('Properties'), findsNothing);
+    await leave(tester);
   });
 
-  testWidgets('the tab bar goes to a category', (WidgetTester tester) async {
-    await open(tester, '/', const Size(390, 800));
-    await tester.tap(find.text('Input'));
+  testWidgets('a control changes the component and its code', (
+    WidgetTester tester,
+  ) async {
+    await open(tester, '/button', const Size(1440, 900));
+    expect(find.textContaining('prominent', findRichText: true), findsWidgets);
+    await tester.tap(find.widgetWithText(GlassChip, 'Regular').first);
+    for (int i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(
+      find.textContaining('GlassButtonVariant', findRichText: true),
+      findsNothing,
+    );
+    await leave(tester);
+  });
+
+  testWidgets('on a phone the controls are in a sheet, and tabs navigate', (
+    WidgetTester tester,
+  ) async {
+    await open(tester, '/slider', const Size(390, 844));
+    expect(find.text('Divisions'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Inspect the properties'));
+    for (int i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('Divisions'), findsOneWidget);
+    await tester.tapAt(const Offset(20, 40));
+    for (int i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    await tester.tap(find.bySemanticsLabel('Playground').last);
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('Playground'), findsWidgets);
+    await leave(tester);
+  });
+
+  testWidgets('Ctrl K searches and Enter opens', (WidgetTester tester) async {
+    await open(tester, '/', const Size(1440, 900));
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    for (int i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    await tester.enterText(find.byType(EditableText), 'stepper');
     await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Input and content'), findsOneWidget);
-    expect(tester.getTopLeft(find.text('Input and content')).dy, lessThan(500));
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('One step down or up.'), findsOneWidget);
+    await leave(tester);
+  });
+
+  testWidgets('a wheel glides, a trackpad moves at once', (
+    WidgetTester tester,
+  ) async {
+    final SmoothScrollController scroll = SmoothScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ListView(
+          controller: scroll,
+          children: const <Widget>[SizedBox(height: 4000)],
+        ),
+      ),
+    );
+    Future<void> turn(double by, PointerDeviceKind kind) async {
+      final TestPointer pointer = TestPointer(1, kind);
+      pointer.hover(const Offset(100, 100));
+      await tester.sendEventToBinding(pointer.scroll(Offset(0, by)));
+    }
+
+    await turn(300, PointerDeviceKind.mouse);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    final double early = scroll.offset;
+    expect(early, greaterThan(0));
+    expect(early, lessThan(200));
+    // A second turn adds to where it was going.
+    await turn(300, PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(scroll.offset, moreOrLessEquals(600, epsilon: 1));
+
+    await turn(-100, PointerDeviceKind.trackpad);
+    expect(scroll.offset, moreOrLessEquals(500, epsilon: 1));
   });
 }

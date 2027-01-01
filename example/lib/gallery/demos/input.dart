@@ -79,27 +79,18 @@ Widget _list(BuildContext context) => Keep<bool>(
   ),
 );
 
-final List<Entry> inputEntries = <Entry>[
-  Entry(
+final List<Demo> inputEntries = <Demo>[
+  Demo(
     slug: 'search-bar',
+    height: 50,
     shotWidth: 300,
-    name: 'GlassSearchBar',
-    category: Category.input,
-    summary: 'A capsule to search in, with a button to clear it.',
     demo: _search,
     width: 300,
-    code: '''
-GlassSearchBar(
-  placeholder: 'Search songs',
-  onChanged: (query) => setState(() => this.query = query),
-)''',
   ),
-  Entry(
+  Demo(
     slug: 'text-field',
+    height: 70,
     shotWidth: 280,
-    name: 'GlassTextField',
-    category: Category.input,
-    summary: 'A line of text, with an icon, a hint and an error.',
     demo: _field,
     width: 280,
     states: <(String, WidgetBuilder)>[
@@ -116,48 +107,7 @@ GlassSearchBar(
             const GlassTextField(placeholder: 'Not yet', enabled: false),
       ),
     ],
-    code: '''
-GlassTextField(
-  placeholder: 'Email',
-  keyboardType: TextInputType.emailAddress,
-  errorText: valid ? null : 'Enter an email address.',
-)''',
   ),
-  Entry(
-    slug: 'card',
-    shotWidth: 280,
-    name: 'GlassCard',
-    category: Category.input,
-    summary:
-        'A pane for a piece of content that floats above the rest, and can be pressed.',
-    demo: _card,
-    width: 280,
-    code: '''
-GlassCard(
-  onPressed: open,
-  child: const Text('Sunset'),
-)''',
-  ),
-  Entry(
-    slug: 'list',
-    shotWidth: 300,
-    name: 'GlassListSection',
-    category: Category.input,
-    summary: 'Rows on one pane of glass, with a header and a footer.',
-    demo: _list,
-    width: 300,
-    code: '''
-GlassListSection(
-  header: 'Network',
-  children: [
-    GlassListTile(
-      title: 'Bluetooth',
-      leading: const Icon(Icons.bluetooth),
-      trailing: const Text('On'),
-      showChevron: true,
-      onTap: openBluetooth,
-    ),
-  ],
-)''',
-  ),
+  Demo(slug: 'card', height: 90, shotWidth: 280, demo: _card, width: 280),
+  Demo(slug: 'list', height: 200, shotWidth: 300, demo: _list, width: 300),
 ];

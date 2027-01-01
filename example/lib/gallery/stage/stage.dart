@@ -1,0 +1,383 @@
+/// A rounded panel with a moving background, where the glass of the catalog lives.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:liquid_glass_design/liquid_glass_design.dart';
+
+import '../backgrounds/backgrounds.dart';
+import '../backgrounds/player.dart';
+import '../design/tokens.dart';
+import '../shell/nav.dart';
+
+/// The look of text and glass on [wallpaper], on a page of [page].
+AppleThemeData stageTheme(Wallpaper wallpaper, Brightness page) {
+  final bool dark = wallpaper.on(page) == Brightness.dark;
+  final AppleThemeData base = dark
+      ? AppleThemeData.dark()
+      : AppleThemeData.light();
+  return base.copyWith(
+    glass: base.glass.copyWith(
+      // Clear enough that the moving edges are seen to bend, dark or light
+      // enough that text on it stays readable.
+      blurSigma: 7,
+      rimBlurSigma: 0.8,
+      tint: dark ? wallpaper.tint : 0.5,
+    ),
+  );
+}
+
+/// A scene with [wallpaper] behind [child], and the theme that goes with it.
+class StageScene extends StatelessWidget {
+  const StageScene({
+    super.key,
+    required this.wallpaper,
+    required this.child,
+    this.playing = true,
+    this.priority = 1,
+    this.pointer,
+    this.under,
+  });
+
+  final Wallpaper wallpaper;
+  final Widget child;
+  final bool playing;
+  final double priority;
+  final ValueNotifier<Offset>? pointer;
+
+  /// Painted on the wallpaper, where the glass sees it too.
+  final Widget? under;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppleThemeData theme = stageTheme(
+      wallpaper,
+      Theme.of(context).brightness,
+    );
+    return AppleTheme(
+      data: theme,
+      child: DefaultTextStyle.merge(
+        style: type(15, color: theme.colors.label),
+        child: IconTheme.merge(
+          data: IconThemeData(color: theme.colors.label),
+          child: GlassScene(
+            background: Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                MovingWallpaper(
+                  wallpaper: wallpaper,
+                  playing: playing,
+                  priority: priority,
+                  pointer: pointer,
+                ),
+                ?under,
+              ],
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Follows the pointer over [child], from -1 to 1 around the middle.
+class PointerLean extends StatelessWidget {
+  const PointerLean({
+    super.key,
+    required this.pointer,
+    required this.child,
+    this.onHover,
+  });
+
+  final ValueNotifier<Offset> pointer;
+  final Widget child;
+  final ValueChanged<bool>? onHover;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    onEnter: (_) => onHover?.call(true),
+    onHover: (event) {
+      final Size size = context.size ?? Size.zero;
+      if (size.isEmpty) return;
+      pointer.value = Offset(
+        event.localPosition.dx / size.width * 2 - 1,
+        event.localPosition.dy / size.height * 2 - 1,
+      );
+    },
+    onExit: (_) {
+      pointer.value = Offset.zero;
+      onHover?.call(false);
+    },
+    child: child,
+  );
+}
+
+/// A component on a stage: scaled to fill about two thirds of it, with a toolbar to switch
+/// the background and to stop its movement.
+class Stage extends StatefulWidget {
+  const Stage({
+    super.key,
+    required this.wallpaper,
+    required this.child,
+    required this.size,
+    required this.height,
+    this.toolbar = true,
+    this.heroTag,
+    this.fill = 0.66,
+    this.maxScale = 2.2,
+    this.radius = Round.stage,
+    this.playOnHover = false,
+    this.natural = false,
+  });
+
+  /// The id of the background it starts with.
+  final String wallpaper;
+
+  /// The component, laid out in [size].
+  final Widget child;
+  final Size size;
+  final double height;
+  final bool toolbar;
+
+  /// The tile and the page that share it grow into each other.
+  final String? heroTag;
+
+  /// How much of the width or height the component takes.
+  final double fill;
+  final double maxScale;
+  final double radius;
+
+  /// The [child] has a height of its own: only the width of [size] is given to it, and
+  /// the height is what the scale is chosen by.
+  final bool natural;
+
+  /// A small tile moves only while the pointer is over it.
+  final bool playOnHover;
+
+  @override
+  State<Stage> createState() => _StageState();
+}
+
+class _StageState extends State<Stage> {
+  late String _wallpaper = widget.wallpaper;
+  final ValueNotifier<Offset> _pointer = ValueNotifier<Offset>(Offset.zero);
+  bool _playing = true;
+  bool _hovered = false;
+
+  @override
+  void didUpdateWidget(Stage old) {
+    super.didUpdateWidget(old);
+    if (old.wallpaper != widget.wallpaper) _wallpaper = widget.wallpaper;
+  }
+
+  @override
+  void dispose() {
+    _pointer.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Wallpaper wallpaper = wallpaperOf(_wallpaper);
+    final Shade shade = Shade.of(context);
+    final bool phone = MediaQuery.sizeOf(context).width < 720;
+    Widget stage = Container(
+      height: widget.height,
+      clipBehavior: Clip.antiAlias,
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(widget.radius),
+        border: Border.all(color: shade.line),
+      ),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(widget.radius),
+      ),
+      child: PointerLean(
+        pointer: _pointer,
+        onHover: widget.playOnHover
+            ? (bool over) => setState(() => _hovered = over)
+            : null,
+        child: StageScene(
+          wallpaper: wallpaper,
+          playing: _playing && (!widget.playOnHover || _hovered),
+          priority: widget.playOnHover ? 4 : 1,
+          pointer: _pointer,
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              Padding(
+                padding: EdgeInsets.only(top: widget.toolbar ? 56 : 0),
+                child: LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints room) {
+                    final double w = room.maxWidth;
+                    final double h = room.maxHeight;
+                    // On a narrow stage the component may take nearly all of the width.
+                    final double across = w < 480 ? 0.9 : widget.fill;
+                    final double fit =
+                        (w * across / widget.size.width) <
+                            (h * (widget.fill + 0.14) / widget.size.height)
+                        ? w * across / widget.size.width
+                        : h * (widget.fill + 0.14) / widget.size.height;
+                    final double scale = fit.clamp(0.3, widget.maxScale);
+                    return Center(
+                      child: SizedBox(
+                        width: widget.size.width * scale,
+                        height: widget.size.height * scale,
+                        child: FittedBox(
+                          child: widget.natural
+                              ? SizedBox(
+                                  width: widget.size.width,
+                                  child: Center(
+                                    heightFactor: 1,
+                                    child: GlassLayerGroup(child: widget.child),
+                                  ),
+                                )
+                              : SizedBox.fromSize(
+                                  size: widget.size,
+                                  child: GlassLayerGroup(child: widget.child),
+                                ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              if (widget.toolbar)
+                PositionedDirectional(
+                  top: Gap.s,
+                  end: Gap.s,
+                  child: _Toolbar(
+                    wallpaper: wallpaper,
+                    playing: _playing,
+                    compact: phone,
+                    onWallpaper: (String id) => setState(() => _wallpaper = id),
+                    onPlaying: () => setState(() => _playing = !_playing),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final String? tag = widget.heroTag;
+    if (tag != null) {
+      stage = Hero(
+        tag: tag,
+        // In flight there is no glass: the background alone, which is cheap and never empty.
+        flightShuttleBuilder: (_, Animation<double> flight, _, _, _) =>
+            AnimatedBuilder(
+              animation: flight,
+              builder: (BuildContext context, _) => ClipRRect(
+                borderRadius: BorderRadius.circular(
+                  Round.card + (Round.stage - Round.card) * flight.value,
+                ),
+                child: CustomPaint(
+                  painter: WallpaperPainter(
+                    wallpaper,
+                    AlwaysStoppedAnimation<WallpaperMoment>(
+                      WallpaperMoment(wallpaper.still),
+                    ),
+                    MediaQuery.devicePixelRatioOf(context),
+                    light: Theme.of(context).brightness == Brightness.light,
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+        child: stage,
+      );
+    }
+    return RepaintBoundary(child: stage);
+  }
+}
+
+class _Toolbar extends StatelessWidget {
+  const _Toolbar({
+    required this.wallpaper,
+    required this.playing,
+    required this.compact,
+    required this.onWallpaper,
+    required this.onPlaying,
+  });
+
+  final Wallpaper wallpaper;
+  final bool playing;
+  final bool compact;
+  final ValueChanged<String> onWallpaper;
+  final VoidCallback onPlaying;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color ink = AppleTheme.of(context).colors.label;
+    final Brightness page = Theme.of(context).brightness;
+    final double side = compact ? 32 : 34;
+    return GlassSurface(
+      borderRadius: Round.pill,
+      padding: const EdgeInsets.all(2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          for (final Wallpaper w in wallpapers)
+            GlassPressable(
+              onPressed: () => onWallpaper(w.id),
+              semanticsLabel: 'Background: ${w.name}',
+              selected: w.id == wallpaper.id,
+              minSize: side,
+              child: AnimatedContainer(
+                duration: Motion.of(context, Motion.quick),
+                width: w.id == wallpaper.id ? 22 : 16,
+                height: w.id == wallpaper.id ? 22 : 16,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: w.swatch,
+                    stops: const <double>[0.45, 0.55],
+                  ),
+                  border: Border.all(
+                    color: ink.withValues(
+                      alpha: w.id == wallpaper.id ? 1 : 0.35,
+                    ),
+                    width: w.id == wallpaper.id ? 2 : 1,
+                  ),
+                ),
+              ),
+            ),
+          Container(
+            width: 1,
+            height: 18,
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            color: ink.withValues(alpha: 0.25),
+          ),
+          GlassPressable(
+            onPressed: onPlaying,
+            semanticsLabel: playing
+                ? 'Pause the background'
+                : 'Play the background',
+            minSize: side,
+            child: Icon(
+              playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+              size: 20,
+              color: ink,
+            ),
+          ),
+          if (!compact)
+            GlassPressable(
+              onPressed: () => SiteNav.of(context).toggleTheme(),
+              semanticsLabel: page == Brightness.dark
+                  ? 'Light appearance'
+                  : 'Dark appearance',
+              minSize: side,
+              child: Icon(
+                page == Brightness.dark
+                    ? Icons.light_mode_outlined
+                    : Icons.dark_mode_outlined,
+                size: 19,
+                color: ink,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

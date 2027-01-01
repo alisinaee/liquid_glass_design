@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
+import '../backgrounds/backgrounds.dart';
+import '../backgrounds/player.dart';
 import '../entry.dart';
 import 'merge.dart';
 
@@ -168,39 +170,36 @@ class _SpringDotState extends State<_SpringDot>
   @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
-    return Semantics(
-      button: true,
-      label: '${widget.name} spring, damping ${widget.damping}. Run',
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: _go,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              _label(context, '${widget.name} · ${widget.damping}', size: 13),
-              const SizedBox(height: 6),
-              SizedBox(
-                height: 24,
-                child: AnimatedBuilder(
-                  animation: _at,
-                  builder: (BuildContext context, _) => Align(
-                    // The track leaves room for the overshoot.
-                    alignment: Alignment(-0.8 + 1.6 * _at.value, 0),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: theme.colors.sky.plate,
-                      ),
-                      child: const SizedBox.square(dimension: 22),
+    return GlassPressable(
+      onPressed: _go,
+      semanticsLabel: '${widget.name} spring, damping ${widget.damping}. Run',
+      radius: 12,
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            _label(context, '${widget.name} · ${widget.damping}', size: 13),
+            const SizedBox(height: 6),
+            SizedBox(
+              height: 24,
+              child: AnimatedBuilder(
+                animation: _at,
+                builder: (BuildContext context, _) => Align(
+                  // The track leaves room for the overshoot.
+                  alignment: Alignment(-0.8 + 1.6 * _at.value, 0),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: theme.colors.sky.plate,
                     ),
+                    child: const SizedBox.square(dimension: 22),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -419,50 +418,20 @@ Widget _curves(BuildContext context) => GlassSurface(
   ),
 );
 
-class _ScenePainter extends CustomPainter {
-  const _ScenePainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = const Color(0xFF14213D),
-    );
-    const List<int> colors = <int>[
-      0xFFFCA311,
-      0xFFE5E5E5,
-      0xFFEF476F,
-      0xFF06D6A0,
-    ];
-    for (int i = 0; i * 18 < size.width + size.height; i++) {
-      canvas.drawLine(
-        Offset(i * 18, 0),
-        Offset(i * 18 - size.height, size.height),
-        Paint()
-          ..strokeWidth = 7
-          ..color = Color(colors[i % colors.length]),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ScenePainter old) => false;
-}
-
 Widget _scene(BuildContext context) => ClipRRect(
-  borderRadius: BorderRadius.circular(20),
+  borderRadius: BorderRadius.circular(16),
   child: SizedBox(
     width: 300,
     height: 170,
     child: GlassScene(
-      background: const CustomPaint(painter: _ScenePainter()),
+      background: MovingWallpaper(wallpaper: wallpaperOf('arcs')),
       child: Center(
         child: GlassSurface(
           spec: GlassOpticalSpec.iosClear,
           draggable: true,
           interactive: true,
           borderRadius: 36,
-          semanticsLabel: 'Clear glass over stripes',
+          semanticsLabel: 'Clear glass over moving arcs',
           child: const SizedBox(
             width: 150,
             height: 76,
@@ -483,15 +452,11 @@ Widget _scene(BuildContext context) => ClipRRect(
   ),
 );
 
-final List<Entry> materialEntries = <Entry>[
-  Entry(
+final List<Demo> materialEntries = <Demo>[
+  Demo(
     slug: 'surface',
+    height: 130,
     shotWidth: 236,
-    name: 'GlassSurface',
-    category: Category.material,
-    summary:
-        'The material itself. It bends, blurs and tints what lies behind it, catches light on '
-        'its rim and throws a shadow. Every other piece of the kit is made of it.',
     demo: (BuildContext context) =>
         _piece(context, 'Glass', width: 220, height: 120, radius: 40),
     states: <(String, WidgetBuilder)>[
@@ -510,53 +475,13 @@ final List<Entry> materialEntries = <Entry>[
         ),
       ),
     ],
-    code: '''
-GlassSurface(
-  borderRadius: 40,
-  padding: const EdgeInsets.all(24),
-  child: const Text('Glass'),
-)''',
   ),
-  Entry(
-    slug: 'variants',
-    shotWidth: 276,
-    name: 'GlassOpticalSpec',
-    category: Category.material,
-    summary:
-        'Four looks. Regular for most controls, clear only over rich pictures, frosted where '
-        'text must stay calm, droplet as a lens.',
-    demo: _variants,
-    code: '''
-GlassSurface(
-  spec: GlassOpticalSpec.iosClear, // or iosRegular, frosted, droplet
-  child: const SizedBox(width: 132, height: 72),
-)''',
-  ),
-  Entry(
-    slug: 'tint',
-    width: 300,
-    shotWidth: 300,
-    name: 'Tint',
-    category: Category.material,
-    summary:
-        'A colour in the glass: what lies behind still shows through it. Its alpha says how '
-        'strong it is. A look can also be darker or lighter.',
-    demo: _tints,
-    code: '''
-GlassSurface(
-  tint: const Color(0xFF007AFF).withValues(alpha: 0.75),
-  child: const Text('Blue'),
-)
-
-// Only darker or lighter, from -1 to 1:
-GlassSurface(spec: AppleTheme.of(context).glass.copyWith(tint: 0.35), child: child)''',
-  ),
-  Entry(
+  Demo(slug: 'variants', height: 180, shotWidth: 276, demo: _variants),
+  Demo(slug: 'tint', height: 230, width: 300, shotWidth: 300, demo: _tints),
+  Demo(
     slug: 'corners',
+    height: 100,
     shotWidth: 256,
-    name: 'SuperellipseBorder',
-    category: Category.material,
-    summary: 'Continuous corners: the curve starts early and never kinks.',
     demo: (BuildContext context) => Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -565,22 +490,11 @@ GlassSurface(spec: AppleTheme.of(context).glass.copyWith(tint: 0.35), child: chi
         _corners(context, 5, 'Continuous'),
       ],
     ),
-    code: '''
-Container(
-  decoration: const ShapeDecoration(
-    color: Color(0x14FFFFFF),
-    shape: SuperellipseBorder(radius: 36),
   ),
-)''',
-  ),
-  Entry(
+  Demo(
     slug: 'springs',
+    height: 230,
     shotWidth: 292,
-    name: 'GlassSpring',
-    category: Category.material,
-    summary:
-        'Movement is made of damped springs, the same at every frame rate. Glass can be pulled '
-        'like jelly. Less damping swings past the end before it settles.',
     demo: _curves,
     states: <(String, WidgetBuilder)>[
       ('Glass that can be pulled', _jelly),
@@ -600,68 +514,18 @@ Container(
         ),
       ),
     ],
-    code: '''
-// Glass that can be pulled:
-GlassSurface(draggable: true, stretch: 1.6, child: const Text('Pull me'));
-
-// A spring for your own motion:
-controller.animateWith(
-  GlassSpring(start: controller.value, end: 1, dampingRatio: 0.8),
-);''',
   ),
-  Entry(
-    slug: 'layer-group',
-    shotWidth: 284,
-    name: 'GlassLayerGroup',
-    category: Category.material,
-    summary:
-        'Pieces that belong together share one light and one copy of the screen, and their '
-        'shadows never fall on each other.',
-    demo: _group,
-    code: '''
-GlassLayerGroup(
-  child: Row(
-    children: const [
-      GlassSurface(child: Text('One')),
-      SizedBox(width: 10),
-      GlassSurface(child: Text('Two')),
-    ],
-  ),
-)''',
-  ),
+  Demo(slug: 'layer-group', height: 200, shotWidth: 284, demo: _group),
   ...mergeEntries,
-  Entry(
+  Demo(
     slug: 'light',
+    height: 140,
     shotWidth: 300,
-    name: 'GlassLight',
-    category: Category.material,
-    summary: 'The light on the rim can come from anywhere, and can go round.',
     demo: _lamps,
     width: 300,
     states: <(String, WidgetBuilder)>[
       ('Going round', (BuildContext context) => const _Lit()),
     ],
-    code: '''
-final light = GlassLight(angleDegrees: 325, spin: 45); // keep it in a State
-
-GlassLayerGroup(
-  light: light,
-  child: const GlassSurface(child: Text('Moving light')),
-)''',
   ),
-  Entry(
-    slug: 'scene',
-    shotWidth: 300,
-    name: 'GlassScene',
-    category: Category.material,
-    summary:
-        'On the web and with Skia, glass bends what is given to it as the background of a '
-        'scene. With Impeller it reads the live screen.',
-    demo: _scene,
-    code: '''
-GlassScene(
-  background: Image.asset('assets/sea.webp', fit: BoxFit.cover),
-  child: const Center(child: GlassSurface(child: Text('Hello'))),
-)''',
-  ),
+  Demo(slug: 'scene', height: 170, shotWidth: 300, demo: _scene),
 ];

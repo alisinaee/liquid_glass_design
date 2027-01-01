@@ -28,12 +28,17 @@ flutter:
     - assets/fonts/
     - assets/gallery/
 
-  # Without these the web draws every weight from the regular Roboto, and bold text smears.
+  # The moving backgrounds of the catalog's stages.
+  shaders:
+    - shaders/ribbon.frag
+    - shaders/orbits.frag
+    - shaders/grid.frag
+    - shaders/mercury.frag
+    - shaders/arcs.frag
+
+  # Geist under the name of the web's usual family, so that no font comes from a CDN. It is
+  # one variable file with every weight.
   fonts:
     - family: Roboto
       fonts:
-        - asset: assets/gallery/Roboto-Regular.ttf
-        - asset: assets/gallery/Roboto-Medium.ttf
-          weight: 500
-        - asset: assets/gallery/Roboto-Bold.ttf
-          weight: 700
+        - asset: assets/fonts/Geist.ttf

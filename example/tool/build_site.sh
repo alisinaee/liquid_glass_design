@@ -12,9 +12,11 @@ flutter build web --wasm --release --no-web-resources-cdn --base-href "${base}po
   -t lib/portfolio.dart
 
 # Neither needs what only the other one shows.
-rm -rf build/site/assets/assets/media build/site/assets/assets/fonts build/site/assets/assets/content.json
+rm -rf build/site/assets/assets/media build/site/assets/assets/content.json
+# Of the portfolio's fonts the gallery uses Geist only.
+find build/site/assets/assets/fonts -type f ! -name Geist.ttf -delete
 
-# The gallery's Roboto has its real weights. The portfolio looks as it did without it.
+# The gallery gives Geist the name Roboto. The portfolio looks as it did without that.
 python3 - <<'PY'
 import json
 p = 'build/portfolio/assets/FontManifest.json'
