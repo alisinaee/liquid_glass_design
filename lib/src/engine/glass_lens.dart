@@ -27,6 +27,9 @@ class GlassPlacement {
     return GlassPlacement(s[0] * by, s[1] * by, s[4] * by, s[5] * by, s[12] * by, s[13] * by);
   }
 
+  /// The same, with the other plane's origin moved to [to] of it.
+  GlassPlacement from(Offset to) => GlassPlacement(a, b, c, d, x - to.dx, y - to.dy);
+
   /// Both planes are the same.
   static const GlassPlacement same = GlassPlacement(1, 0, 0, 1, 0, 0);
 

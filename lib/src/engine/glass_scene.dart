@@ -2,13 +2,14 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 /// A picture of what lies behind the glass, blurred a little already.
 @immutable
 class GlassShot {
   /// Creates a picture that is [scale] times as big as the scene in logical pixels.
-  const GlassShot(this.image, this.scale, this.blur);
+  const GlassShot(this.image, this.scale, this.blur, [this.area = Rect.largest]);
 
   /// The picture.
   final ui.Image image;
@@ -18,6 +19,13 @@ class GlassShot {
 
   /// The blur it has, in logical pixels.
   final double blur;
+
+  /// The part of the scene it shows, in logical pixels: as much as the glass that asked for
+  /// it looks at. Its top left corner is the first pixel of [image].
+  final Rect area;
+
+  /// Where a point of the picture's part of the scene begins.
+  Offset get origin => area == Rect.largest ? Offset.zero : area.topLeft;
 }
 
 /// Takes the pictures of a [GlassScene] that the glass in it asks for.
@@ -49,12 +57,70 @@ class GlassBackdrop {
   /// The picture that was asked for with [want].
   GlassShot? shotFor(double blur) => _shots[_step(blur)];
 
+  // How far around itself a piece of glass looks, with room to move before a new picture.
+  static double _reach(Size size) => math.min(24 + size.shortestSide, 180);
+
+  // Where [glass] is in the scene, or null if that cannot be told.
+  Rect? _place(Object glass) {
+    final RenderBox? target = scene;
+    if (glass is! RenderBox || target == null || !glass.attached || !glass.hasSize) return null;
+    return MatrixUtils.transformRect(glass.getTransformTo(target), Offset.zero & glass.size);
+  }
+
+  // The part of [whole] that the glass wanting [blur] looks at. Drawing and blurring only that
+  // is much cheaper, above all for thin bars over a large page.
+  Rect _partFor(double blur, Rect whole) {
+    Rect? part;
+    for (final MapEntry<Object, double> want in _wants.entries) {
+      if (want.value != blur) continue;
+      final Rect? at = _place(want.key);
+      if (at == null) return whole;
+      final Rect seen = at.inflate(_reach(at.size)).intersect(whole);
+      if (seen.width <= 0 || seen.height <= 0) continue;
+      part = part?.expandToInclude(seen) ?? seen;
+    }
+    if (part == null) return whole;
+    // Whole pixels, so that a glass that stands still samples the same ones.
+    return Rect.fromLTRB(
+      part.left.floorToDouble(),
+      part.top.floorToDouble(),
+      part.right.ceilToDouble(),
+      part.bottom.ceilToDouble(),
+    ).intersect(whole);
+  }
+
+  /// Takes the pictures anew in the next frame if [glass] has moved to where [shot] does not
+  /// show what it looks at. Only needed while nothing behind it changes.
+  void check(Object glass, GlassShot shot) {
+    if (_stale || shot.area == Rect.largest) return;
+    final Rect? at = _place(glass);
+    final RenderBox? target = scene;
+    if (at == null || target == null) return;
+    final Rect needs = at.inflate(_reach(at.size) / 2).intersect(Offset.zero & target.size);
+    if (needs.width <= 0 || needs.height <= 0 || _holds(shot.area, needs)) return;
+    _stale = true;
+    SchedulerBinding.instance
+      ..addPostFrameCallback((_) {
+        _stale = false;
+        _layer?.retake();
+      })
+      ..scheduleFrame();
+  }
+
+  static bool _holds(Rect outer, Rect inner) =>
+      inner.left >= outer.left - 1 &&
+      inner.top >= outer.top - 1 &&
+      inner.right <= outer.right + 1 &&
+      inner.bottom <= outer.bottom + 1;
+
+  bool _stale = false;
+
   void _take(_CaptureLayer layer) {
     final List<GlassShot> old = _shots.values.toList();
     _shots.clear();
     if (!layer.area.isEmpty) {
       for (final double blur in _wants.values.toSet()) {
-        _shots[blur] = layer.shoot(blur);
+        _shots[blur] = layer.shoot(blur, _partFor(blur, Offset.zero & layer.area));
       }
     }
     for (final GlassShot shot in old) {
@@ -80,7 +146,7 @@ class _CaptureLayer extends OffsetLayer {
   void retake() => markNeedsAddToScene();
 
   // A blurred picture has no fine detail, so it can be small.
-  GlassShot shoot(double blur) {
+  GlassShot shoot(double blur, Rect part) {
     final double scale = (2 / math.max(blur, 0.5)).clamp(0.35, math.max(pixelRatio, 0.35));
     final ui.SceneBuilder builder = ui.SceneBuilder();
     final List<ui.EngineLayer> used = <ui.EngineLayer>[
@@ -89,6 +155,7 @@ class _CaptureLayer extends OffsetLayer {
         builder.pushImageFilter(
           ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur, tileMode: ui.TileMode.clamp),
         ),
+      builder.pushOffset(-part.left, -part.top),
     ];
     addChildrenToScene(builder);
     for (int i = 0; i < used.length; i++) {
@@ -96,14 +163,14 @@ class _CaptureLayer extends OffsetLayer {
     }
     final ui.Scene scene = builder.build();
     final ui.Image image = scene.toImageSync(
-      math.max(1, (area.width * scale).ceil()),
-      math.max(1, (area.height * scale).ceil()),
+      math.max(1, (part.width * scale).ceil()),
+      math.max(1, (part.height * scale).ceil()),
     );
     scene.dispose();
     for (final ui.EngineLayer layer in used) {
       layer.dispose();
     }
-    return GlassShot(image, scale, blur);
+    return GlassShot(image, scale, blur, part);
   }
 
   @override

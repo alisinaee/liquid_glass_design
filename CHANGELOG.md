@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- On the web and with Skia, `GlassScene` takes pictures of only the parts its glass looks at, which makes
+  scrolling under a bar much cheaper.
+
 - `GlassPressable` and `GlassPlate` are public: a button and a pane that stay plain where they lie on other glass.
 - `GlassSegmentedControl` on other glass is drawn as a plain plate.
 - `showGlassSheet` takes a `barrierColor`.
