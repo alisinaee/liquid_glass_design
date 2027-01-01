@@ -644,17 +644,45 @@ class _LookState extends State<_Look> {
   }
 }
 
-class _Code extends StatelessWidget {
+/// The code of what is shown. While something is dragged it follows a few times a second,
+/// not in every frame: laying out the text is work that the glass should not wait for.
+class _Code extends StatefulWidget {
   const _Code({required this.model});
 
   final StudioModel model;
 
   @override
-  Widget build(BuildContext context) => Select<String>(
-    model: model,
-    select: () => model.state.code,
-    builder: (BuildContext context, String code) => CodeBlock(code),
-  );
+  State<_Code> createState() => _CodeState();
+}
+
+class _CodeState extends State<_Code> {
+  static const Duration _between = Duration(milliseconds: 250);
+
+  late String _code = widget.model.state.code;
+  Timer? _wait;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.model.addListener(_changed);
+  }
+
+  void _changed() => _wait ??= Timer(_between, () {
+    _wait = null;
+    final String code = widget.model.state.code;
+    if (mounted && code != _code) setState(() => _code = code);
+  });
+
+  @override
+  void dispose() {
+    widget.model.removeListener(_changed);
+    _wait?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      RepaintBoundary(child: CodeBlock(_code));
 }
 
 /// Copy, share, undo, redo and reset: always in reach.

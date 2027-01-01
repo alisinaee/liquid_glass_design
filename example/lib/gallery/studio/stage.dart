@@ -210,18 +210,28 @@ class _StudioStageState extends State<StudioStage>
           builder: (BuildContext context, (String, double, bool) scene) {
             final Wallpaper wallpaper = wallpaperOf(scene.$1);
             final AppleThemeData theme = stageTheme(wallpaper, page);
+            final MediaQueryData media = MediaQuery.of(context);
+            Widget sharp(Widget child) => MediaQuery(data: media, child: child);
             return AppleTheme(
               data: theme,
               child: DefaultTextStyle.merge(
                 style: type(13, color: theme.colors.label),
-                child: GlassScene(
-                  background: MovingWallpaper(
-                    wallpaper: wallpaper,
-                    speed: scene.$2,
-                    playing: scene.$3,
-                    priority: 8,
+                // The glass reads a picture of the background in every frame of its
+                // movement. One of the whole stage is taken at one pixel for each
+                // logical one: a quarter of the work on a sharp screen.
+                child: MediaQuery(
+                  data: media.copyWith(devicePixelRatio: 1),
+                  child: GlassScene(
+                    background: sharp(
+                      MovingWallpaper(
+                        wallpaper: wallpaper,
+                        speed: scene.$2,
+                        playing: scene.$3,
+                        priority: 8,
+                      ),
+                    ),
+                    child: sharp(child),
                   ),
-                  child: child,
                 ),
               ),
             );
