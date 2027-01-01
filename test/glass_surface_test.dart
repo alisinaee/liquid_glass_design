@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
+import 'package:liquid_glass_design/src/engine/glass_render.dart';
 
 Widget _wrapTestApp({
   required Widget child,
@@ -27,6 +28,11 @@ Widget _wrapTestApp({
       ),
     );
 
+GlassRendererTier drawnWith(WidgetTester tester) =>
+    tester.allRenderObjects.whereType<RenderGlass>().first.tier;
+
+final GlassLight light = GlassLight(angleDegrees: 90);
+
 void main() {
   setUp(GlassShaderRegistry.resetForTesting);
 
@@ -45,10 +51,10 @@ void main() {
       );
 
       expect(find.text('Tier 1'), findsOneWidget);
-      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(drawnWith(tester), GlassRendererTier.fastFallback);
       final DiagnosticsNode diagnostics =
           tester.state(find.byType(GlassSurface)).toDiagnosticsNode();
-      expect(diagnostics.toStringDeep(), contains('impellerShader'));
+      expect(diagnostics.toStringDeep(), contains('fastFallback'));
     });
 
     testWidgets('renders Tier 2 fastFallback with BackdropFilter',
@@ -65,7 +71,7 @@ void main() {
       );
 
       expect(find.text('Tier 2'), findsOneWidget);
-      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(drawnWith(tester), GlassRendererTier.fastFallback);
       final DiagnosticsNode diagnostics =
           tester.state(find.byType(GlassSurface)).toDiagnosticsNode();
       expect(diagnostics.toStringDeep(), contains('fastFallback'));
@@ -85,7 +91,7 @@ void main() {
       );
 
       expect(find.text('Tier 3'), findsOneWidget);
-      expect(find.byType(BackdropFilter), findsNothing);
+      expect(drawnWith(tester), GlassRendererTier.accessible);
       final DiagnosticsNode diagnostics =
           tester.state(find.byType(GlassSurface)).toDiagnosticsNode();
       expect(diagnostics.toStringDeep(), contains('accessible'));
@@ -108,7 +114,7 @@ void main() {
       );
 
       expect(find.text('High Contrast'), findsOneWidget);
-      expect(find.byType(BackdropFilter), findsNothing);
+      expect(drawnWith(tester), GlassRendererTier.accessible);
       final DiagnosticsNode diagnostics =
           tester.state(find.byType(GlassSurface)).toDiagnosticsNode();
       expect(diagnostics.toStringDeep(), contains('accessible'));
@@ -118,12 +124,12 @@ void main() {
         (WidgetTester tester) async {
       await tester.pumpWidget(
         _wrapTestApp(
-          child: const GlassLayerGroup(
-            tierPolicy: GlassTierPolicy(
+          child: GlassLayerGroup(
+            tierPolicy: const GlassTierPolicy(
               forcedTier: GlassRendererTier.accessible,
             ),
-            sharedLightDirection: Offset(0.6, -0.8),
-            child: GlassSurface(
+            light: light,
+            child: const GlassSurface(
               child: Text('Grouped'),
             ),
           ),
@@ -131,10 +137,10 @@ void main() {
       );
 
       expect(find.text('Grouped'), findsOneWidget);
-      expect(find.byType(BackdropFilter), findsNothing);
+      expect(drawnWith(tester), GlassRendererTier.accessible);
       final GlassLayerGroupData groupData =
           GlassLayerGroup.of(tester.element(find.byType(GlassSurface)));
-      expect(groupData.sharedLightDirection, const Offset(0.6, -0.8));
+      expect(groupData.light, same(light));
     });
   });
 

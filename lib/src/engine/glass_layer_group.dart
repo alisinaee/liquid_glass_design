@@ -1,98 +1,62 @@
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'glass_light.dart';
+import 'glass_render.dart';
 import 'glass_renderer_tier.dart';
 
-/// Shared coordination configuration inherited by descendant [GlassSurface]
-/// widgets within a [GlassLayerGroup].
+/// What the glass below a [GlassLayerGroup] has in common.
 @immutable
 class GlassLayerGroupData {
-  /// Creates a [GlassLayerGroupData] snapshot.
-  const GlassLayerGroupData({
-    required this.mergeRadius,
-    required this.enableDynamicResolution,
-    this.tierPolicy,
-    this.sharedLightDirection,
-  });
+  /// Creates the data of a group.
+  const GlassLayerGroupData({this.tierPolicy, this.light});
 
-  /// Tier resolution policy shared across sibling surfaces.
+  /// How the glass of the group picks its renderer.
   final GlassTierPolicy? tierPolicy;
 
-  /// Smooth-union merge radius passed to grouped surfaces.
-  final double mergeRadius;
-
-  /// Optional normalized directional light shared across sibling surfaces.
-  final Offset? sharedLightDirection;
-
-  /// Whether dynamic resolution scaling is enabled for this group.
-  final bool enableDynamicResolution;
+  /// The light that falls on all glass of the group.
+  final GlassLight? light;
 
   @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    return other is GlassLayerGroupData &&
-        other.tierPolicy == tierPolicy &&
-        other.mergeRadius == mergeRadius &&
-        other.sharedLightDirection == sharedLightDirection &&
-        other.enableDynamicResolution == enableDynamicResolution;
-  }
+  bool operator ==(Object other) =>
+      other is GlassLayerGroupData && other.tierPolicy == tierPolicy && other.light == light;
 
   @override
-  int get hashCode => Object.hash(
-        tierPolicy,
-        mergeRadius,
-        sharedLightDirection,
-        enableDynamicResolution,
-      );
+  int get hashCode => Object.hash(tierPolicy, light);
 }
 
-class _GlassLayerGroupScope extends InheritedWidget {
-  const _GlassLayerGroupScope({
-    required this.data,
-    required super.child,
-  });
+class _GroupScope extends InheritedWidget {
+  const _GroupScope({required this.data, required this.group, required super.child});
 
   final GlassLayerGroupData data;
+  final GlassGroup group;
 
   @override
-  bool updateShouldNotify(_GlassLayerGroupScope oldWidget) =>
-      oldWidget.data != data;
+  bool updateShouldNotify(_GroupScope old) => old.data != data || old.group != group;
 }
 
-/// Groups sibling [GlassSurface] widgets so they share a [GlassTierPolicy],
-/// [mergeRadius], [sharedLightDirection], and backdrop coordination scope.
+/// Holds pieces of glass that belong together, such as two panes and a dock.
+///
+/// They share one [light], and all their shadows are drawn before the first of them. So they
+/// darken what lies behind the group and never a neighbour.
 class GlassLayerGroup extends StatefulWidget {
-  /// Creates a [GlassLayerGroup].
-  const GlassLayerGroup({
-    super.key,
-    this.tierPolicy,
-    this.mergeRadius = 0.0,
-    this.sharedLightDirection,
-    this.enableDynamicResolution = false,
-    required this.child,
-  });
+  /// Creates a group of glass.
+  const GlassLayerGroup({super.key, this.tierPolicy, this.light, required this.child});
 
-  /// Shared rendering tier policy for descendant [GlassSurface] widgets.
+  /// How the glass of the group picks its renderer.
   final GlassTierPolicy? tierPolicy;
 
-  /// Smooth-union merge radius in logical pixels.
-  final double mergeRadius;
+  /// The light for the whole group. Without it every piece uses the angle of its own look.
+  final GlassLight? light;
 
-  /// Optional shared light direction vector for consistent specular rims.
-  final Offset? sharedLightDirection;
-
-  /// Enables adaptive resolution coordination hints for heavy scenes.
-  final bool enableDynamicResolution;
-
-  /// Subtree containing sibling [GlassSurface] widgets.
+  /// The widgets with the glass.
   final Widget child;
 
-  /// Returns the nearest ancestor [GlassLayerGroupData], or `null` if none.
+  /// What the glass around [context] has in common, or `null` outside of a group.
   static GlassLayerGroupData? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_GlassLayerGroupScope>()?.data;
+      context.dependOnInheritedWidgetOfExactType<_GroupScope>()?.data;
 
-  /// Returns the nearest ancestor [GlassLayerGroupData].
+  /// What the glass around [context] has in common.
   static GlassLayerGroupData of(BuildContext context) {
     final GlassLayerGroupData? data = maybeOf(context);
     assert(data != null, 'No GlassLayerGroup found in context.');
@@ -103,19 +67,63 @@ class GlassLayerGroup extends StatefulWidget {
   State<GlassLayerGroup> createState() => _GlassLayerGroupState();
 }
 
-class _GlassLayerGroupState extends State<GlassLayerGroup> {
-  @override
-  Widget build(BuildContext context) {
-    final GlassLayerGroupData data = GlassLayerGroupData(
-      tierPolicy: widget.tierPolicy,
-      mergeRadius: widget.mergeRadius,
-      sharedLightDirection: widget.sharedLightDirection,
-      enableDynamicResolution: widget.enableDynamicResolution,
-    );
+/// The render side of the group around [context].
+GlassGroup? glassGroupOf(BuildContext context) =>
+    context.dependOnInheritedWidgetOfExactType<_GroupScope>()?.group;
 
-    return _GlassLayerGroupScope(
-      data: data,
-      child: RepaintBoundary(child: widget.child),
-    );
+class _GlassLayerGroupState extends State<GlassLayerGroup> with SingleTickerProviderStateMixin {
+  final GlassGroup _group = GlassGroup();
+  late final Ticker _ticker;
+  Duration _last = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = createTicker((Duration now) {
+      widget.light?.step(((now - _last).inMicroseconds / 1e6).clamp(0.0, 0.05));
+      _last = now;
+    });
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _turn();
+  }
+
+  @override
+  void didUpdateWidget(GlassLayerGroup oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _turn();
+  }
+
+  // Light that goes round needs frames. They redraw the glass by themselves.
+  void _turn() {
+    final bool moves = (widget.light?.spin ?? 0) != 0 && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    if (moves == _ticker.isActive) return;
+    _last = Duration.zero;
+    moves ? _ticker.start() : _ticker.stop();
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _GroupScope(
+        data: GlassLayerGroupData(tierPolicy: widget.tierPolicy, light: widget.light),
+        group: _group,
+        child: _Group(_group, child: widget.child),
+      );
+}
+
+class _Group extends SingleChildRenderObjectWidget {
+  const _Group(this.group, {required super.child});
+
+  final GlassGroup group;
+
+  @override
+  RenderGlassGroup createRenderObject(BuildContext context) => RenderGlassGroup(group);
 }

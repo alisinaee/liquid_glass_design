@@ -1,0 +1,247 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+
+import '../geometry/superellipse.dart';
+import '../motion/glass_body.dart';
+import 'glass_optical_spec.dart';
+
+double _lerp(double a, double b, double t) => a + (b - a) * t;
+
+double _smooth(double t) {
+  final double x = t.clamp(0.0, 1.0);
+  return x * x * (3 - 2 * x);
+}
+
+/// How one plane lies in another: turned, scaled, skewed and moved.
+@immutable
+class GlassPlacement {
+  /// Creates a placement from the two columns of its matrix and where the origin goes.
+  const GlassPlacement(this.a, this.b, this.c, this.d, this.x, this.y);
+
+  /// The plane part of [m], made [by] times bigger.
+  factory GlassPlacement.of(Matrix4 m, [double by = 1]) {
+    final List<double> s = m.storage;
+    return GlassPlacement(s[0] * by, s[1] * by, s[4] * by, s[5] * by, s[12] * by, s[13] * by);
+  }
+
+  /// Both planes are the same.
+  static const GlassPlacement same = GlassPlacement(1, 0, 0, 1, 0, 0);
+
+  /// First column, second column, origin.
+  final double a, b, c, d, x, y;
+
+  /// Where [p] lies in the other plane.
+  Offset at(Offset p) => Offset(a * p.dx + c * p.dy + x, b * p.dx + d * p.dy + y);
+
+  /// How many times bigger things are in the other plane.
+  double get scale => math.sqrt((a * d - b * c).abs());
+
+  /// The way back.
+  GlassPlacement get inverse {
+    final double det = a * d - b * c;
+    final double k = det.abs() < 1e-9 ? 0 : 1 / det;
+    return GlassPlacement(d * k, -b * k, -c * k, a * k, (c * y - d * x) * k, (b * x - a * y) * k);
+  }
+}
+
+/// What one piece of glass does in one frame: its look, worked out for its size, for how far it
+/// has appeared and for how it moves right now.
+@immutable
+class GlassLens {
+  /// Works out the lens of a piece of glass that is [size] big at rest.
+  factory GlassLens({
+    required GlassOpticalSpec spec,
+    required Size size,
+    required GlassBody body,
+    required double radius,
+    required double cornerExponent,
+    double? thickness,
+    double presence = 1,
+    double hoverGlow = 0,
+    double hoverLens = 0,
+    double time = 0,
+  }) {
+    final double room = size.shortestSide;
+    final double s = math.pow((thickness ?? room) / 420, 0.6).toDouble().clamp(0.3, 1.2);
+    final double k = presence.clamp(0.0, 1.0);
+    final double come = _lerp(0.15, 1, k);
+    final double soft = _smooth(k * 2.4);
+    final double w = size.width * body.scaleX / 2;
+    final double h = size.height * body.scaleY / 2;
+    final double half = math.min(w, h);
+    final ({double size, double exponent}) corner =
+        SuperellipsePath.corner(radius * math.min(body.scaleX, body.scaleY), cornerExponent, half);
+    final double edge = math.max(0.001, math.min(spec.edgeWidth * s, room * 0.48));
+    final double blur = spec.blurSigma * soft;
+    final double preBlur = math.max(spec.rimBlurSigma * soft, blur * 0.36);
+    final double alpha = _smooth(k);
+    final Offset rest = size.center(Offset.zero);
+    final Offset center = rest + body.shift;
+    final double pressed = body.glow * 0.2;
+    final double hovered = body.hover * hoverGlow;
+    final Offset light = (hovered > pressed ? body.hoverAt : body.pressedAt) - center;
+    final Offset touch = body.hoverAt - center;
+    return GlassLens._(
+      center: center,
+      half: Size(w, h),
+      corner: corner,
+      alpha: alpha,
+      blur: math.max(blur, preBlur),
+      preBlur: preBlur,
+      clear: math.max(0.001, spec.clearWidth * s),
+      glow: (at: light, radius: size.longestSide * (hovered > pressed ? 0.5 : 0.55), strength: math.max(pressed, hovered)),
+      tint: spec.tint * k,
+      before: <double>[
+        w, h, corner.size, corner.exponent, //
+        1 / _lerp(1, math.max(spec.zoom, 0.01), k), spec.bulge * come, math.max(spec.dome, 0.25), spec.twistRadians * k,
+        edge, spec.edgeBend * s * come * body.flex, math.max(spec.edgeCurve, 0.5), spec.reflect * k,
+      ],
+      body: <double>[_lerp(1, spec.contrast, k), spec.tint * k, spec.grainOpacity, alpha],
+      spread: _lerp(9, 0.7, spec.lightSpread.clamp(0.0, 1.0)),
+      far: spec.lightFar,
+      after: <double>[
+        spec.rimStrength, spec.rimWidth, spec.gloss, spec.innerDark, //
+        light.dx, light.dy, size.longestSide * (hovered > pressed ? 0.5 : 0.55), math.max(pressed, hovered),
+        touch.dx, touch.dy, 170 * s, body.hover * k * hoverLens,
+        spec.waveHeight * s * come * body.flex, math.pi * 2 / math.max(spec.waveSize * s, 1), time * spec.waveSpeed,
+        math.min(half, math.max(corner.size, edge)),
+        spec.prism * _lerp(0.24, 0.6, spec.split.clamp(0.0, 1.0)), math.min(spec.prism * 2, 1) * k,
+      ],
+      shadow: <double>[
+        spec.shadowOffsetY * s, math.max(1, spec.shadowSize * s), //
+        spec.shadowOpacity * alpha, spec.shadowOpacity * 0.45 * alpha,
+      ],
+    );
+  }
+
+  const GlassLens._({
+    required this.center,
+    required this.half,
+    required this.corner,
+    required this.alpha,
+    required this.blur,
+    required this.preBlur,
+    required this.clear,
+    required this.glow,
+    required this.tint,
+    required List<double> before,
+    required List<double> body,
+    required double spread,
+    required double far,
+    required List<double> after,
+    required List<double> shadow,
+  })  : _before = before,
+        _body = body,
+        _spread = spread,
+        _far = far,
+        _after = after,
+        _shadow = shadow;
+
+  /// Its middle, from the top left corner at rest.
+  final Offset center;
+
+  /// Half its width and height right now.
+  final Size half;
+
+  /// How big its corners are and how smooth.
+  final ({double size, double exponent}) corner;
+
+  /// How visible it is.
+  final double alpha;
+
+  /// The blur in its middle.
+  final double blur;
+
+  /// The blur that the picture behind has to have already. The shader adds the rest with a few
+  /// samples. More than about three times as much would show them, so the rim is never clearer.
+  final double preBlur;
+
+  /// How wide the clearer rim is.
+  final double clear;
+
+  /// The light under the pointer.
+  final ({Offset at, double radius, double strength}) glow;
+
+  /// How dark or bright its body is, from -1 to 1.
+  final double tint;
+
+  final List<double> _before;
+  final List<double> _body;
+  final double _spread;
+  final double _far;
+  final List<double> _after;
+  final List<double> _shadow;
+
+  /// The box it takes up.
+  Rect get bounds => Rect.fromCenter(center: center, width: half.width * 2, height: half.height * 2);
+
+  /// Its outline.
+  Path get path => SuperellipsePath.fromCorner(bounds, corner);
+
+  /// How far its shadow reaches around it.
+  double get shadowReach => _shadow[2] <= 0 ? 0 : _shadow[0].abs() + _shadow[1] + 12;
+
+  /// Hands everything to `liquid_glass.frag`.
+  ///
+  /// [toFragments] leads from the glass to what the shader counts as fragments, [toPicture] to the
+  /// px of the picture behind, [pixel] is the size of one device pixel on the glass, and
+  /// [pictureBlur] the blur that the picture has.
+  void upload(
+    ui.FragmentShader shader, {
+    required GlassPlacement toFragments,
+    required GlassPlacement toPicture,
+    required Size picture,
+    required double pixel,
+    required double pictureBlur,
+    required Offset light,
+  }) {
+    final List<double> values = uniforms(
+      toFragments: toFragments,
+      toPicture: toPicture,
+      picture: picture,
+      pixel: pixel,
+      pictureBlur: pictureBlur,
+      light: light,
+    );
+    for (int i = 0; i < values.length; i++) {
+      shader.setFloat(i, values[i]);
+    }
+  }
+
+  /// The values of [upload], in the order of the shader.
+  List<double> uniforms({
+    required GlassPlacement toFragments,
+    required GlassPlacement toPicture,
+    required Size picture,
+    required double pixel,
+    required double pictureBlur,
+    required Offset light,
+  }) {
+    final GlassPlacement back = toFragments.inverse;
+    final Offset fragment = toFragments.at(center);
+    final Offset origin = toPicture.at(center);
+    return <double>[
+      picture.width, picture.height, fragment.dx, fragment.dy, back.a, back.b, back.c, back.d, //
+      origin.dx, origin.dy, toPicture.a, toPicture.b, toPicture.c, toPicture.d,
+      ..._before,
+      blur, preBlur, clear, pixel,
+      ..._body,
+      light.dx, light.dy, _spread, _far,
+      ..._after,
+      pictureBlur, 0,
+    ];
+  }
+
+  /// Hands the shadow to `glass_shadow.frag`.
+  void uploadShadow(ui.FragmentShader shader) {
+    final List<double> values = <double>[
+      center.dx, center.dy, half.width, half.height, corner.size, corner.exponent, ..._shadow, //
+    ];
+    for (int i = 0; i < values.length; i++) {
+      shader.setFloat(i, values[i]);
+    }
+  }
+}

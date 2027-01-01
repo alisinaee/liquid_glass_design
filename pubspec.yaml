@@ -15,8 +15,8 @@ topics:
   - cupertino
 
 environment:
-  sdk: '>=3.5.0 <4.0.0'
-  flutter: '>=3.24.0'
+  sdk: ^3.11.0
+  flutter: '>=3.41.0'
 
 dependencies:
   flutter:
@@ -30,6 +30,7 @@ dev_dependencies:
 flutter:
   shaders:
     - shaders/liquid_glass.frag
+    - shaders/glass_shadow.frag
 
 platforms:
   android:

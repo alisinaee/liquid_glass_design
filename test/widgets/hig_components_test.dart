@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
+import 'package:liquid_glass_design/src/engine/glass_render.dart';
 
 Widget _wrap({
   required Widget child,
@@ -30,6 +31,9 @@ Widget _wrap({
   );
   return themed;
 }
+
+GlassRendererTier drawnWith(WidgetTester tester) =>
+    tester.allRenderObjects.whereType<RenderGlass>().first.tier;
 
 void main() {
   group('GlassButton', () {
@@ -94,7 +98,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Disabled'), findsOneWidget);
-      expect(find.byType(BackdropFilter), findsNothing);
+      expect(drawnWith(tester), GlassRendererTier.accessible);
     });
   });
 

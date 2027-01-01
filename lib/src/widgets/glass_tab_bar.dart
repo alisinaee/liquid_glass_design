@@ -200,7 +200,6 @@ class GlassTabBar extends StatelessWidget {
 
     return GlassLayerGroup(
       tierPolicy: tierPolicy,
-      mergeRadius: 12.0,
       child: row,
     );
   }

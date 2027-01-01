@@ -8,7 +8,21 @@ import 'package:flutter/painting.dart';
 /// matches the continuous curvature used by modern Apple surfaces.
 abstract final class SuperellipsePath {
   /// Number of line segments sampled per rounded corner quadrant.
-  static const int defaultCornerSegments = 16;
+  static const int defaultCornerSegments = 24;
+
+  /// The corner that looks as round as a circle of [radius].
+  ///
+  /// A smoother corner has to start earlier to look as round, so it is bigger than [radius].
+  /// Where a side of half length [half] has no room for that, it gets rounder instead: a pill
+  /// ends in exact half circles.
+  static ({double size, double exponent}) corner(double radius, double exponent, double half) {
+    final double r = math.min(radius, half);
+    if (r < 0.5) return (size: math.min(0.5, half), exponent: 2);
+    final double n = exponent.clamp(2.0, 12.0);
+    final double size = 0.29289 * r / (1 - math.pow(2, -1 / n));
+    if (size <= half) return (size: size, exponent: n);
+    return (size: half, exponent: -math.ln2 / math.log(1 - 0.29289 * r / half));
+  }
 
   /// Builds a closed superellipse [Path] spanning [rect] with uniform [radius].
   static Path build(
@@ -21,12 +35,20 @@ abstract final class SuperellipsePath {
       return Path();
     }
     final double maxRadius = math.min(rect.width, rect.height) * 0.5;
-    final double r = radius.clamp(0.0, maxRadius);
-    if (r <= 0.0) {
+    if (radius <= 0.0) {
       return Path()..addRect(rect);
     }
+    return fromCorner(rect, corner(radius, cornerExponent, maxRadius), cornerSegments: cornerSegments);
+  }
 
-    final double n = cornerExponent.clamp(2.0, 12.0);
+  /// Builds the outline of [rect] with corners that [corner] has worked out.
+  static Path fromCorner(
+    Rect rect,
+    ({double size, double exponent}) corner, {
+    int cornerSegments = defaultCornerSegments,
+  }) {
+    final double r = corner.size;
+    final double n = corner.exponent;
     // Standard circular shortcut for fast exact arcs.
     if ((n - 2.0).abs() < 1e-3) {
       return Path()
@@ -107,14 +129,15 @@ abstract final class SuperellipsePath {
     required double radius,
     double cornerExponent = 5.0,
   }) {
-    final double clampedR =
-        radius.clamp(0.0, math.min(halfSize.width, halfSize.height));
+    final ({double size, double exponent}) c =
+        corner(radius, cornerExponent, math.min(halfSize.width, halfSize.height));
+    final double clampedR = radius <= 0 ? 0 : c.size;
     final double qx = point.dx.abs() - halfSize.width + clampedR;
     final double qy = point.dy.abs() - halfSize.height + clampedR;
     if (qx <= 0.0 || qy <= 0.0) {
       return math.max(qx, qy) - clampedR;
     }
-    final double n = cornerExponent.clamp(2.0, 12.0);
+    final double n = c.exponent;
     final double l = math
         .pow(
           math.pow(qx, n).toDouble() + math.pow(qy, n).toDouble(),

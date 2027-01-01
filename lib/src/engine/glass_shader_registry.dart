@@ -13,9 +13,10 @@ abstract final class GlassShaderRegistry {
   static const String shaderAssetPath =
       'packages/liquid_glass_design/shaders/liquid_glass.frag';
 
-  static const String _localFallbackAssetPath = 'shaders/liquid_glass.frag';
+  static const String _shadowAssetPath = 'packages/liquid_glass_design/shaders/glass_shadow.frag';
 
   static ui.FragmentProgram? _program;
+  static ui.FragmentProgram? _shadowProgram;
   static Future<ui.FragmentProgram?>? _pendingLoad;
   static bool _failed = false;
 
@@ -31,6 +32,8 @@ abstract final class GlassShaderRegistry {
 
   /// Loads and caches the Liquid Glass [ui.FragmentProgram].
   ///
+  /// Await it before `runApp` and the first frame already has real glass instead of a blur.
+  ///
   /// Returns `null` gracefully if shaders are unsupported or loading fails.
   static Future<ui.FragmentProgram?> load() {
     if (_program != null) {
@@ -44,24 +47,27 @@ abstract final class GlassShaderRegistry {
 
   static Future<ui.FragmentProgram?> _loadInternal() async {
     try {
-      final ui.FragmentProgram loaded =
-          await ui.FragmentProgram.fromAsset(shaderAssetPath);
-      _program = loaded;
-      return loaded;
+      _shadowProgram = await _fromAsset(_shadowAssetPath);
+      return _program = await _fromAsset(shaderAssetPath);
     } catch (_) {
-      try {
-        final ui.FragmentProgram loaded =
-            await ui.FragmentProgram.fromAsset(_localFallbackAssetPath);
-        _program = loaded;
-        return loaded;
-      } catch (_) {
-        _failed = true;
-        return null;
-      }
+      _failed = true;
+      return null;
     } finally {
       _pendingLoad = null;
     }
   }
+
+  // The package's own tests and example find their shaders without the package prefix.
+  static Future<ui.FragmentProgram> _fromAsset(String path) async {
+    try {
+      return await ui.FragmentProgram.fromAsset(path);
+    } catch (_) {
+      return ui.FragmentProgram.fromAsset(path.split('/').skip(2).join('/'));
+    }
+  }
+
+  /// A new shader for what the glass throws on things behind it, or `null` when unavailable.
+  static ui.FragmentShader? createShadowShader() => _shadowProgram?.fragmentShader();
 
   /// Creates a fresh [ui.FragmentShader] instance from the cached program, or
   /// returns `null` when unavailable.
@@ -74,6 +80,7 @@ abstract final class GlassShaderRegistry {
   @visibleForTesting
   static void resetForTesting() {
     _program = null;
+    _shadowProgram = null;
     _pendingLoad = null;
     _failed = false;
   }

@@ -55,7 +55,6 @@ void main() {
     final Duration ungrouped = await measureBuild(Wrap(children: surfaces));
     final Duration grouped = await measureBuild(
       GlassLayerGroup(
-        mergeRadius: 12,
         child: Wrap(children: surfaces),
       ),
     );
