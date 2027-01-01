@@ -129,7 +129,9 @@ class AboutSection extends StatelessWidget {
             icon: 'about', tone: Tone.sky, title: c.menu['about'] ?? 'About')),
         line(Measure(prose.fontSize! * .52 * 66,
             child: Paragraphs(c.about.summary,
-                style: prose, links: LinkedText(c.links.names)))),
+                style: prose,
+                links: LinkedText(c.links.names),
+                gap: look.wide ? .9 : .77))),
         if (facts.isNotEmpty) line(ruled(Facts(box, facts, columns: 2))),
         if (stores.isNotEmpty)
           line(ruled(Stores(box, stores, total, level: 3))),

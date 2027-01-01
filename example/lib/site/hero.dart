@@ -289,7 +289,7 @@ class _HeroIn extends StatelessWidget {
     Widget dd(Fact f, bool hovered) => Balanced(
           child: Text(whole(f.value),
               style: look
-                  .body(box.u, weight: look.wBold, height: 1.35)
+                  .body(box.u, weight: look.wBold, height: 1.35, spacing: narrow ? -.0025 : 0)
                   .copyWith(
                       decoration:
                           hovered ? TextDecoration.underline : null)),
@@ -322,7 +322,7 @@ class _HeroIn extends StatelessWidget {
             if (i > 0) const Rule(),
             Padding(
               padding: EdgeInsets.only(
-                top: i == 0 ? 0 : box.u * (side ? .42 : .52),
+                top: i == 0 ? 0 : box.u * (side ? .42 : .52) + (narrow ? 1 : 0),
                 bottom: i == rows.length - 1
                     ? 0
                     : box.u * (side ? .42 : .52),
