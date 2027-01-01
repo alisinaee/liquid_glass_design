@@ -34,9 +34,10 @@ class SiteScope extends InheritedWidget {
   static SiteScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SiteScope>()!;
 
+  /// The shell builds a new scope when the place, the entry, the filter or the
+  /// window changes: the sections are const, and this is how they learn it.
   @override
-  bool updateShouldNotify(SiteScope old) =>
-      old.look.window != look.window || old.content != content;
+  bool updateShouldNotify(SiteScope old) => true;
 }
 
 bool calmOf(BuildContext context) =>

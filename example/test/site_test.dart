@@ -130,6 +130,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('choosing a row or a filter changes what is shown', (
+    tester,
+  ) async {
+    final c = SiteController(initial: const SiteRoute(SiteScene.experience));
+    await show(tester, c, const Size(1440, 900));
+    final second = content.work[1].name;
+    // Only its row names it, until it is chosen.
+    expect(find.text(second), findsOneWidget);
+    await tester.tap(find.text(second));
+    await tester.pumpAndSettle();
+    expect(find.text(second), findsNWidgets(2));
+
+    expect(find.text(content.projects.first.name), findsWidgets);
+    await tester.tap(find.text('Experience'));
+    await tester.pumpAndSettle();
+    expect(find.text(content.projects.first.name), findsNothing);
+  });
+
   testWidgets('copy says Copied for a moment', (tester) async {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
