@@ -99,14 +99,15 @@ class Badge extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color.lerp(const Color(0xFFFFFFFF), plate, .84)!,
-              plate
-            ],
+            colors: [Color.lerp(const Color(0xFFFFFFFF), plate, .84)!, plate],
           ),
         ),
-        child: SiteIcon(skillIcon(name),
-            size: size * .56, color: kInk, shadow: false),
+        child: SiteIcon(
+          skillIcon(name),
+          size: size * .56,
+          color: kInk,
+          shadow: false,
+        ),
       ),
     );
   }
@@ -116,8 +117,15 @@ class Badge extends StatelessWidget {
 
 /// The small heading of a part: an icon, a name, and a figure on the right.
 class SubHead extends StatelessWidget {
-  const SubHead(this.box, this.icon, this.tone, this.title,
-      {super.key, this.figure, this.level = 4});
+  const SubHead(
+    this.box,
+    this.icon,
+    this.tone,
+    this.title, {
+    super.key,
+    this.figure,
+    this.level = 4,
+  });
   final BoxCtx box;
   final String icon, title;
   final Tone tone;
@@ -135,11 +143,13 @@ class SubHead extends StatelessWidget {
           SiteIcon(icon, size: f * .98, tone: tone, opacity: .86),
           SizedBox(width: f * .45),
           Expanded(
-              child: Text(title,
-                  style: look.body(f, height: 1.35, color: kInk2))),
+            child: Text(title, style: look.body(f, height: 1.35, color: kInk2)),
+          ),
           if (figure != null && figure!.isNotEmpty)
-            Text(figure!,
-                style: look.body(f, weight: look.wBold, height: 1.35)),
+            Text(
+              figure!,
+              style: look.body(f, weight: look.wBold, height: 1.35),
+            ),
         ],
       ),
     );
@@ -147,8 +157,13 @@ class SubHead extends StatelessWidget {
 }
 
 class Paragraphs extends StatelessWidget {
-  const Paragraphs(this.text,
-      {super.key, required this.style, this.links, this.gap = .9});
+  const Paragraphs(
+    this.text, {
+    super.key,
+    required this.style,
+    this.links,
+    this.gap = .9,
+  });
   final String text;
   final TextStyle style;
   final LinkedText? links;
@@ -156,8 +171,9 @@ class Paragraphs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final list =
-        text.split(RegExp(r'\n{2,}')).where((p) => p.trim().isNotEmpty);
+    final list = text
+        .split(RegExp(r'\n{2,}'))
+        .where((p) => p.trim().isNotEmpty);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -180,10 +196,12 @@ class Measure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Align(
-        alignment: AlignmentDirectional.topStart,
-        child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: width), child: child),
-      );
+    alignment: AlignmentDirectional.topStart,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: width),
+      child: child,
+    ),
+  );
 }
 
 /// A name, a value, and where it leads.
@@ -212,16 +230,20 @@ class Facts extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (factIcon(r.label).$1.isNotEmpty) ...[
-                      SiteIcon(factIcon(r.label).$1,
-                          size: f * .98,
-                          tone: factIcon(r.label).$2,
-                          opacity: .86),
+                      SiteIcon(
+                        factIcon(r.label).$1,
+                        size: f * .98,
+                        tone: factIcon(r.label).$2,
+                        opacity: .86,
+                      ),
                       SizedBox(width: f * .45),
                     ],
                     Flexible(
-                        child: Text(r.label,
-                            style: look.body(f,
-                                height: 1.35, color: kInk2))),
+                      child: Text(
+                        r.label,
+                        style: look.body(f, height: 1.35, color: kInk2),
+                      ),
+                    ),
                   ],
                 ),
                 SizedBox(height: box.u * .12),
@@ -231,9 +253,10 @@ class Facts extends StatelessWidget {
                     style: look
                         .body(box.u, weight: look.wBold, height: 1.4)
                         .copyWith(
-                            decoration: s.hovered
-                                ? TextDecoration.underline
-                                : null),
+                          decoration: s.hovered
+                              ? TextDecoration.underline
+                              : null,
+                        ),
                   ),
                 ),
               ],
@@ -246,8 +269,14 @@ class Facts extends StatelessWidget {
 
 /// Where an app can be found: mark, number and name of each store.
 class Stores extends StatelessWidget {
-  const Stores(this.box, this.items, this.total,
-      {super.key, this.title = 'App stores', this.level = 4});
+  const Stores(
+    this.box,
+    this.items,
+    this.total, {
+    super.key,
+    this.title = 'App stores',
+    this.level = 4,
+  });
   final BoxCtx box;
   final List<Market> items;
   final int total;
@@ -258,18 +287,25 @@ class Stores extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = box.look;
     final main = items
-        .where((m) =>
-            parseDownloads(m.downloads) > 0 ||
-            logoOf(m.store, m.url).isNotEmpty)
+        .where(
+          (m) =>
+              parseDownloads(m.downloads) > 0 ||
+              logoOf(m.store, m.url).isNotEmpty,
+        )
         .toList();
     final also = items.where((m) => !main.contains(m)).toList();
     final small = box.u * .8125 * look.n('noteSize', 100) / 100;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SubHead(box, 'download', Tone.green, title,
-            figure: total > 0 ? '${formatDownloads(total)} installs' : null,
-            level: level),
+        SubHead(
+          box,
+          'download',
+          Tone.green,
+          title,
+          figure: total > 0 ? '${formatDownloads(total)} installs' : null,
+          level: level,
+        ),
         if (main.isNotEmpty) ...[
           SizedBox(height: box.u * .6),
           Columns(
@@ -292,16 +328,13 @@ class Stores extends StatelessWidget {
         ],
         if (also.isNotEmpty) ...[
           SizedBox(height: box.u * .6),
-          LinkText(
-            [
-              (main.isEmpty ? 'On ' : 'Also on ', ''),
-              for (final (i, m) in also.indexed) ...[
-                if (i > 0) (i == also.length - 1 ? ' and ' : ', ', ''),
-                (m.store, m.url),
-              ],
+          LinkText([
+            (main.isEmpty ? 'On ' : 'Also on ', ''),
+            for (final (i, m) in also.indexed) ...[
+              if (i > 0) (i == also.length - 1 ? ' and ' : ', ', ''),
+              (m.store, m.url),
             ],
-            style: look.body(small * 1.08, color: kInk2),
-          ),
+          ], style: look.body(small * 1.08, color: kInk2)),
         ],
       ],
     );
@@ -310,12 +343,14 @@ class Stores extends StatelessWidget {
 
 /// A mark, a large figure and what it counts.
 class Tile extends StatelessWidget {
-  const Tile(this.box,
-      {super.key,
-      required this.url,
-      required this.logo,
-      required this.value,
-      required this.label});
+  const Tile(
+    this.box, {
+    super.key,
+    required this.url,
+    required this.logo,
+    required this.value,
+    required this.label,
+  });
   final BoxCtx box;
   final String url, logo, value, label;
 
@@ -338,21 +373,26 @@ class Tile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CountUp(value,
-                      style: look.body(box.u * 1.1875,
-                          weight: look.wHeavy,
-                          height: 1.15,
-                          spacing: -.02,
-                          tabular: true)),
+                  CountUp(
+                    value,
+                    style: look.body(
+                      box.u * 1.1875,
+                      weight: look.wHeavy,
+                      height: 1.15,
+                      spacing: -.02,
+                      tabular: true,
+                    ),
+                  ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Flexible(
-                        child: Text(label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: look.body(small,
-                                height: 1.35, color: kInk2)),
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: look.body(small, height: 1.35, color: kInk2),
+                        ),
                       ),
                       if (url.isNotEmpty) ...[
                         const SizedBox(width: 2),
@@ -384,35 +424,34 @@ class Points extends StatelessWidget {
     // The same split for each build, so each name is linked once.
     final items = [for (final t in points) links.split(t)];
     Widget point(List<(String, String)> parts) => Stack(
-          children: [
-            Positioned(
-              left: 2,
-              top: look.leading * box.u * .5 - .21 * box.u,
-              child: Container(
-                width: .42 * box.u,
-                height: .42 * box.u,
-                decoration: BoxDecoration(
-                  color: kInk,
-                  borderRadius: BorderRadius.circular(.135 * box.u),
-                ),
-              ),
+      children: [
+        Positioned(
+          left: 2,
+          top: look.leading * box.u * .5 - .21 * box.u,
+          child: Container(
+            width: .42 * box.u,
+            height: .42 * box.u,
+            decoration: BoxDecoration(
+              color: kInk,
+              borderRadius: BorderRadius.circular(.135 * box.u),
             ),
-            Padding(
-              padding: EdgeInsets.only(left: box.u * 1.375),
-              child: LinkText(parts, style: style),
-            ),
-          ],
-        );
-    Widget column(Iterable<List<(String, String)>> list, double gap) =>
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, p) in list.indexed) ...[
-              if (i > 0) SizedBox(height: gap),
-              point(p),
-            ],
-          ],
-        );
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.only(left: box.u * 1.375),
+          child: LinkText(parts, style: style),
+        ),
+      ],
+    );
+    Widget column(Iterable<List<(String, String)>> list, double gap) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, p) in list.indexed) ...[
+          if (i > 0) SizedBox(height: gap),
+          point(p),
+        ],
+      ],
+    );
     if (!wide) return column(items, box.u * .65);
     // Columns of nearly the same height, as the site balances them.
     final gap = clampD(4 * box.cq, 24, 56);
@@ -423,12 +462,10 @@ class Points extends StatelessWidget {
           text: TextSpan(text: whole(t), style: style),
           textDirection: TextDirection.ltr,
           textScaler: MediaQuery.textScalerOf(context),
-        )..layout(maxWidth: math.max(0, room)))
-            .height,
+        )..layout(maxWidth: math.max(0, room))).height,
     ];
-    double tall(int from, int to) => heights
-        .sublist(from, to)
-        .fold(0.0, (sum, h) => sum + h + box.u * .8);
+    double tall(int from, int to) =>
+        heights.sublist(from, to).fold(0.0, (sum, h) => sum + h + box.u * .8);
     var half = (items.length + 1) ~/ 2;
     for (var i = 1; i < items.length; i++) {
       if (math.max(tall(0, i), tall(i, items.length)) <
@@ -449,11 +486,13 @@ class Points extends StatelessWidget {
 
 /// The head of an entry.
 class DetailHead extends StatelessWidget {
-  const DetailHead(this.box,
-      {super.key,
-      required this.picture,
-      required this.title,
-      required this.note});
+  const DetailHead(
+    this.box, {
+    super.key,
+    required this.picture,
+    required this.title,
+    required this.note,
+  });
   final BoxCtx box;
   final Widget Function(double size) picture;
   final String title;
@@ -478,9 +517,9 @@ class DetailHead extends StatelessWidget {
                 child: Text(
                   title,
                   style: look.heading(
-                      clampD(3.7 * box.cq, 1.4375 * look.rem,
-                              1.875 * look.rem) *
-                          box.grow),
+                    clampD(3.7 * box.cq, 1.4375 * look.rem, 1.875 * look.rem) *
+                        box.grow,
+                  ),
                 ),
               ),
               if (note != null) ...[
@@ -500,8 +539,7 @@ class DetailHead extends StatelessWidget {
 
 /// A part of an entry that has a line above it where the box is wide.
 class Ruled extends StatelessWidget {
-  const Ruled(this.box,
-      {super.key, this.padding = 1.125, required this.child});
+  const Ruled(this.box, {super.key, this.padding = 1.125, required this.child});
   final BoxCtx box;
   final double padding;
   final Widget child;
@@ -542,11 +580,13 @@ class DetailColumn extends StatelessWidget {
 
 /// The end of an entry: what it is made with, and where to find it.
 class DetailFoot extends StatelessWidget {
-  const DetailFoot(this.box,
-      {super.key,
-      required this.stack,
-      required this.ways,
-      required this.group});
+  const DetailFoot(
+    this.box, {
+    super.key,
+    required this.stack,
+    required this.ways,
+    required this.group,
+  });
   final BoxCtx box;
   final List<String> stack;
   final List<Link> ways;
@@ -574,11 +614,14 @@ class DetailFoot extends StatelessWidget {
                   Tap(
                     url: group(s),
                     radius: 6,
-                    builder: (context, state) => Text(s,
-                        style: style.copyWith(
-                            decoration: state.hovered
-                                ? TextDecoration.underline
-                                : null)),
+                    builder: (context, state) => Text(
+                      s,
+                      style: style.copyWith(
+                        decoration: state.hovered
+                            ? TextDecoration.underline
+                            : null,
+                      ),
+                    ),
                   ),
               ],
             ),

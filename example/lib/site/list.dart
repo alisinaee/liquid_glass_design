@@ -27,12 +27,14 @@ class RowData {
 }
 
 class SiteList extends StatefulWidget {
-  const SiteList(this.box,
-      {super.key,
-      required this.rows,
-      required this.current,
-      required this.onSelect,
-      this.line});
+  const SiteList(
+    this.box, {
+    super.key,
+    required this.rows,
+    required this.current,
+    required this.onSelect,
+    this.line,
+  });
   final BoxCtx box;
   final List<RowData> rows;
 
@@ -88,20 +90,28 @@ class _SiteListState extends State<SiteList>
     if (moved && !calmOf(context)) {
       // The plate swings into its place, as `--spring` does.
       _slide.value = 0;
-      _slide.animateWith(SpringSimulation(
+      _slide.animateWith(
+        SpringSimulation(
           SpringDescription.withDampingRatio(
-              mass: 1, stiffness: 230, ratio: .52),
+            mass: 1,
+            stiffness: 230,
+            ratio: .52,
+          ),
           0,
           1,
-          0));
-      Scrollable.ensureVisible(_rows[widget.current]!.currentContext!,
-          duration: const Duration(milliseconds: 300),
-          alignmentPolicy:
-              ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
-      Scrollable.ensureVisible(_rows[widget.current]!.currentContext!,
-          duration: const Duration(milliseconds: 300),
-          alignmentPolicy:
-              ScrollPositionAlignmentPolicy.keepVisibleAtStart);
+          0,
+        ),
+      );
+      Scrollable.ensureVisible(
+        _rows[widget.current]!.currentContext!,
+        duration: const Duration(milliseconds: 300),
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+      Scrollable.ensureVisible(
+        _rows[widget.current]!.currentContext!,
+        duration: const Duration(milliseconds: 300),
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      );
     } else {
       _slide.value = 1;
     }
@@ -112,8 +122,8 @@ class _SiteListState extends State<SiteList>
     final step = e.logicalKey == LogicalKeyboardKey.arrowDown
         ? 1
         : e.logicalKey == LogicalKeyboardKey.arrowUp
-            ? -1
-            : 0;
+        ? -1
+        : 0;
     if (step == 0) return KeyEventResult.ignored;
     final next = i + step;
     if (next >= 0 && next < widget.rows.length) {
@@ -134,39 +144,41 @@ class _SiteListState extends State<SiteList>
     return _Bleed(
       by: margin,
       child: Stack(
-          key: _list,
-          children: [
-            if (wide && _thumb != null)
-              AnimatedBuilder(
-                animation: _slide,
-                builder: (context, _) {
-                  final r = _from == null
-                      ? _thumb!
-                      : Rect.lerp(_from, _thumb, _slide.value)!;
-                  return Positioned.fromRect(
-                    rect: r,
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: kWhite,
-                          borderRadius: BorderRadius.circular(22),
-                        ),
+        key: _list,
+        children: [
+          if (wide && _thumb != null)
+            AnimatedBuilder(
+              animation: _slide,
+              builder: (context, _) {
+                final r = _from == null
+                    ? _thumb!
+                    : Rect.lerp(_from, _thumb, _slide.value)!;
+                return Positioned.fromRect(
+                  rect: r,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: kWhite,
+                        borderRadius: BorderRadius.circular(22),
                       ),
                     ),
-                  );
-                },
-              ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, r) in widget.rows.indexed)
-                  _wrap(KeyedSubtree(
+                  ),
+                );
+              },
+            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, r) in widget.rows.indexed)
+                _wrap(
+                  KeyedSubtree(
                     key: _rows.putIfAbsent(r.key, GlobalKey.new),
                     child: _row(context, i, r),
-                  )),
-              ],
-            ),
-          ],
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -195,9 +207,15 @@ class _SiteListState extends State<SiteList>
           constraints: BoxConstraints(minHeight: box.u * (wide ? 3.625 : 4)),
           padding: wide
               ? EdgeInsets.fromLTRB(
-                  box.u * .75, box.u * .5, box.u * 1.125, box.u * .5)
+                  box.u * .75,
+                  box.u * .5,
+                  box.u * 1.125,
+                  box.u * .5,
+                )
               : EdgeInsets.symmetric(
-                  horizontal: box.u * .75, vertical: box.u * .625),
+                  horizontal: box.u * .75,
+                  vertical: box.u * .625,
+                ),
           foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
@@ -220,25 +238,29 @@ class _SiteListState extends State<SiteList>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Balanced(
-                        child: Text(whole(r.title),
-                            style: look.body(box.u,
-                                weight: look.wBold,
-                                height: 1.25,
-                                spacing: -.01,
-                                color: ink)),
+                        child: Text(
+                          whole(r.title),
+                          style: look.body(
+                            box.u,
+                            weight: look.wBold,
+                            height: 1.25,
+                            spacing: -.01,
+                            color: ink,
+                          ),
+                        ),
                       ),
                       if (r.sub.isNotEmpty)
-                        Text(r.sub,
-                            style:
-                                look.body(sub, height: 1.35, color: ink2)),
+                        Text(
+                          r.sub,
+                          style: look.body(sub, height: 1.35, color: ink2),
+                        ),
                     ],
                   ),
                 ),
                 if (meta != null) ...[
                   SizedBox(width: box.u * .875),
                   ConstrainedBox(
-                    constraints:
-                        BoxConstraints(maxWidth: box.width * .34),
+                    constraints: BoxConstraints(maxWidth: box.width * .34),
                     child: DefaultTextStyle.merge(
                       style: look.body(sub, height: 1.35, color: ink2),
                       child: meta,
@@ -279,10 +301,11 @@ class _RenderBleed extends RenderShiftedBox {
   @override
   void performLayout() {
     final width = constraints.maxWidth + by * 2;
-    child!.layout(BoxConstraints.tightFor(width: width),
-        parentUsesSize: true);
+    child!.layout(BoxConstraints.tightFor(width: width), parentUsesSize: true);
     (child!.parentData! as BoxParentData).offset = Offset(-by, 0);
-    size = constraints.constrain(Size(constraints.maxWidth, child!.size.height));
+    size = constraints.constrain(
+      Size(constraints.maxWidth, child!.size.height),
+    );
   }
 
   @override

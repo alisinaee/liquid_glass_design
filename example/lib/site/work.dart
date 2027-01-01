@@ -40,10 +40,9 @@ class WorkSection extends StatelessWidget {
     final hidden = wanted >= 0 && !shows(wanted);
     final visible = [
       for (var i = 0; i < c.work.length; i++)
-        if (hidden || shows(i)) i
+        if (hidden || shows(i)) i,
     ];
-    final at =
-        wanted >= 0 ? wanted : (visible.isEmpty ? 0 : visible.first);
+    final at = wanted >= 0 ? wanted : (visible.isEmpty ? 0 : visible.first);
     final key = c.workKeys[at];
     final on = hidden ? 'all' : (asked != null ? 'only' : filter);
 
@@ -51,21 +50,20 @@ class WorkSection extends StatelessWidget {
       final keep = visible.isEmpty ? null : key;
       bool stays(String k) {
         final i = c.workKeys.indexOf(k);
-        return next == 'all' ||
-            (next == 'project') == c.work[i].isProject;
+        return next == 'all' || (next == 'project') == c.work[i].isProject;
       }
 
       final first = c.workKeys.where(stays).firstOrNull;
-      controller.setFilter(next,
-          keep: controller.item == null
-              ? null
-              : (keep != null && stays(keep) ? keep : first));
+      controller.setFilter(
+        next,
+        keep: controller.item == null
+            ? null
+            : (keep != null && stays(keep) ? keep : first),
+      );
     }
 
-    final products =
-        c.experience.where((x) => x.summary.isNotEmpty).length;
-    final installs =
-        c.experience.fold(0, (sum, x) => sum + itemDownloads(x));
+    final products = c.experience.where((x) => x.summary.isNotEmpty).length;
+    final installs = c.experience.fold(0, (sum, x) => sum + itemDownloads(x));
     final note = [
       if (products > 0) '$products ${products == 1 ? 'product' : 'products'}',
       if (c.projects.isNotEmpty) '${c.projects.length} open source',
@@ -83,40 +81,52 @@ class WorkSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            line(PaneHead(box,
+            line(
+              PaneHead(
+                box,
                 icon: 'experience',
                 tone: Tone.amber,
                 title: title,
-                note: note)),
+                note: note,
+              ),
+            ),
             if (c.experience.isNotEmpty && c.projects.isNotEmpty)
-              line(Semantics(
-                label: 'Filter work',
-                explicitChildNodes: true,
-                child: Filters(box, [
-                  FilterPill(box,
+              line(
+                Semantics(
+                  label: 'Filter work',
+                  explicitChildNodes: true,
+                  child: Filters(box, [
+                    FilterPill(
+                      box,
                       icon: 'grid',
                       tone: Tone.sky,
                       label: 'All',
                       pressed: on == 'all',
-                      onTap: () => choose('all')),
-                  FilterPill(box,
+                      onTap: () => choose('all'),
+                    ),
+                    FilterPill(
+                      box,
                       icon: 'experience',
                       tone: Tone.amber,
                       label: 'Experience',
                       pressed: on == 'experience',
-                      onTap: () => choose('experience')),
-                  FilterPill(box,
+                      onTap: () => choose('experience'),
+                    ),
+                    FilterPill(
+                      box,
                       icon: 'code',
                       tone: Tone.green,
                       label: 'Projects',
                       pressed: on == 'project',
-                      onTap: () => choose('project')),
-                  if (on == 'only')
-                    FilterPill(box,
+                      onTap: () => choose('project'),
+                    ),
+                    if (on == 'only')
+                      FilterPill(
+                        box,
                         logo: asked!.kind == 'store'
                             ? (logoOf(asked.name).isEmpty
-                                ? 'store'
-                                : logoOf(asked.name))
+                                  ? 'store'
+                                  : logoOf(asked.name))
                             : null,
                         icon: asked.kind == 'store' ? null : 'code',
                         tone: Tone.green,
@@ -124,9 +134,11 @@ class WorkSection extends StatelessWidget {
                         semantics: '${asked.name}. Show all work again',
                         close: true,
                         pressed: true,
-                        onTap: () => choose('all')),
-                ]),
-              )),
+                        onTap: () => choose('all'),
+                      ),
+                  ]),
+                ),
+              ),
             SiteList(
               box,
               line: line,
@@ -141,11 +153,14 @@ class WorkSection extends StatelessWidget {
                         ? c.work[i].stack.take(2).join(', ')
                         : brief(c.work[i].company),
                     url: '/experience/${c.workKeys[i]}',
-                    picture: (size) => Picture(
-                        c.work[i].icon, c.work[i].name,
-                        size: size),
-                    meta: (current) => _meta(c.work[i], box, current,
-                        asked?.kind == 'store' && !hidden ? asked!.key : ''),
+                    picture: (size) =>
+                        Picture(c.work[i].icon, c.work[i].name, size: size),
+                    meta: (current) => _meta(
+                      c.work[i],
+                      box,
+                      current,
+                      asked?.kind == 'store' && !hidden ? asked!.key : '',
+                    ),
                   ),
               ],
             ),
@@ -154,9 +169,7 @@ class WorkSection extends StatelessWidget {
       },
       detail: (context, box) => Entrance(
         key: ValueKey(key),
-        delay: Entrance.of(context)?.controller.isCompleted ?? false
-            ? 0
-            : 0.54,
+        delay: Entrance.of(context)?.controller.isCompleted ?? false ? 0 : 0.54,
         child: c.work[at].isProject
             ? _project(scope, c.work[at], key, box)
             : _job(scope, c.work[at], key, box),
@@ -168,26 +181,28 @@ class WorkSection extends StatelessWidget {
   Widget? _meta(WorkItem x, BoxCtx box, bool current, String there) {
     final f = box.u * .875 * box.look.n('noteSize', 100) / 100;
     Widget row(List<Widget> children, [String? label]) => Semantics(
-          label: label,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final (i, w) in children.indexed) ...[
-                if (i > 0) const SizedBox(width: 4),
-                w,
-              ],
-            ],
-          ),
-        );
-    Widget text(String s) => Flexible(
-        child: Text(s, maxLines: 1, overflow: TextOverflow.ellipsis));
+      label: label,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (i, w) in children.indexed) ...[
+            if (i > 0) const SizedBox(width: 4),
+            w,
+          ],
+        ],
+      ),
+    );
+    Widget text(String s) =>
+        Flexible(child: Text(s, maxLines: 1, overflow: TextOverflow.ellipsis));
     Color tone(Tone t) => current ? t.dark : t.line;
     if (x.isProject) {
       return row([
         if (x.stars > 0) ...[
-          SiteIcon('star',
-              size: f * 1.08,
-              color: current ? const Color(0xFF9C5505) : kStar),
+          SiteIcon(
+            'star',
+            size: f * 1.08,
+            color: current ? const Color(0xFF9C5505) : kStar,
+          ),
           text('${x.stars}'),
         ] else ...[
           SiteIcon('code', size: f * 1.08, color: tone(Tone.green)),
@@ -209,43 +224,51 @@ class WorkSection extends StatelessWidget {
         if (m != null)
           there.isEmpty && total > 0
               ? row([
-                  SiteIcon('download',
-                      size: f * 1.08, color: tone(Tone.green)),
+                  SiteIcon('download', size: f * 1.08, color: tone(Tone.green)),
                   text(formatDownloads(total)),
                 ], 'Installs')
               : row([
                   SiteLogo(
-                      logoOf(m.store, m.url).isEmpty
-                          ? 'store'
-                          : logoOf(m.store, m.url),
-                      size: f * 1.08),
-                  text(there.isNotEmpty && m.downloads.isNotEmpty
-                      ? m.downloads
-                      : m.store),
+                    logoOf(m.store, m.url).isEmpty
+                        ? 'store'
+                        : logoOf(m.store, m.url),
+                    size: f * 1.08,
+                  ),
+                  text(
+                    there.isNotEmpty && m.downloads.isNotEmpty
+                        ? m.downloads
+                        : m.store,
+                  ),
                 ], there.isEmpty ? null : 'On ${m.store}'),
       ],
     );
   }
 
   Widget _head(BoxCtx box, WorkItem x, Widget? note) => DetailHead(
-        box,
-        picture: (s) => Picture(x.icon, x.name,
-            size: s, radius: .24, letter: box.u * 1.6),
-        title: x.name,
-        note: note,
-      );
+    box,
+    picture: (s) =>
+        Picture(x.icon, x.name, size: s, radius: .24, letter: box.u * 1.6),
+    title: x.name,
+    note: note,
+  );
 
   Widget _prose(BoxCtx box, WorkItem x, LinkedText links) {
     final look = box.look;
     final wide = box.width >= 660;
-    final style = look.body(box.u * (wide ? 1.25 : 1.0625),
-        weight: look.wMid,
-        height: wide ? look.leading - .06 : look.leading,
-        spacing: wide ? -.008 : 0);
-    return Ruled(box,
-        padding: 1.45,
-        child: Measure(style.fontSize! * .52 * (wide ? 80 : 66),
-            child: Paragraphs(x.summary, style: style, links: links)));
+    final style = look.body(
+      box.u * (wide ? 1.25 : 1.0625),
+      weight: look.wMid,
+      height: wide ? look.leading - .06 : look.leading,
+      spacing: wide ? -.008 : 0,
+    );
+    return Ruled(
+      box,
+      padding: 1.45,
+      child: Measure(
+        style.fontSize! * .52 * (wide ? 80 : 66),
+        child: Paragraphs(x.summary, style: style, links: links),
+      ),
+    );
   }
 
   Widget _job(SiteScope scope, WorkItem x, String key, BoxCtx box) {
@@ -260,33 +283,32 @@ class WorkSection extends StatelessWidget {
     ].where((f) => f.value.isNotEmpty).toList();
     final columns = facts.length >= 4
         ? (box.width >= 540 ? 4 : 2)
-        : math.min(facts.length,
-            Columns.fit(box.inner, box.u * 8.5, box.u * 1.5));
+        : math.min(
+            facts.length,
+            Columns.fit(box.inner, box.u * 8.5, box.u * 1.5),
+          );
     final used = <String>{
       for (final m in x.markets)
-        if (m.url.isNotEmpty) _norm(m.url)
+        if (m.url.isNotEmpty) _norm(m.url),
     };
     final notes = x.details;
     return DetailColumn(box, [
       _head(
-          box,
-          x,
-          Text([x.role, x.type]
-              .where((s) => s.isNotEmpty)
-              .map(whole)
-              .join(' · '))),
+        box,
+        x,
+        Text(
+          [x.role, x.type].where((s) => s.isNotEmpty).map(whole).join(' · '),
+        ),
+      ),
       if (facts.isNotEmpty)
         Ruled(box, child: Facts(box, facts, columns: math.max(1, columns))),
       if (x.markets.isNotEmpty)
         Ruled(
           box,
-          child: Stores(
-              box,
-              [
-                for (final m in x.markets)
-                  Market(m.store, c.links.market(m), m.downloads)
-              ],
-              itemDownloads(x)),
+          child: Stores(box, [
+            for (final m in x.markets)
+              Market(m.store, c.links.market(m), m.downloads),
+          ], itemDownloads(x)),
         ),
       if (x.summary.isNotEmpty) _prose(box, x, links),
       if (x.points.isNotEmpty) Points(box, x.points, links: links),
@@ -306,19 +328,26 @@ class WorkSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (d.title.isNotEmpty)
-                      Heading(4,
-                          child: Text(d.title,
-                              style: look.body(box.u,
-                                  weight: look.wBold,
-                                  height: 1.35,
-                                  spacing: -.01))),
+                      Heading(
+                        4,
+                        child: Text(
+                          d.title,
+                          style: look.body(
+                            box.u,
+                            weight: look.wBold,
+                            height: 1.35,
+                            spacing: -.01,
+                          ),
+                        ),
+                      ),
                     const SizedBox(height: 2),
                     LinkText(
                       links.split(d.text),
                       style: look.body(
-                          box.u * .9375 * look.n('noteSize', 100) / 100,
-                          height: look.leading - .04,
-                          color: kInk2),
+                        box.u * .9375 * look.n('noteSize', 100) / 100,
+                        height: look.leading - .04,
+                        color: kInk2,
+                      ),
                     ),
                   ],
                 ),
@@ -326,13 +355,15 @@ class WorkSection extends StatelessWidget {
           ),
         ),
       if (x.stack.isNotEmpty || x.links.isNotEmpty)
-        DetailFoot(box,
-            stack: x.stack,
-            ways: [
-              for (final l in x.links)
-                if (l.url.isNotEmpty && !used.contains(_norm(l.url))) l
-            ],
-            group: c.links.group),
+        DetailFoot(
+          box,
+          stack: x.stack,
+          ways: [
+            for (final l in x.links)
+              if (l.url.isNotEmpty && !used.contains(_norm(l.url))) l,
+          ],
+          group: c.links.group,
+        ),
     ]);
   }
 
@@ -343,15 +374,17 @@ class WorkSection extends StatelessWidget {
     final c = scope.content;
     final links = LinkedText(c.links.names, '/experience/$key');
     final stargazers =
-        RegExp(r'^https://github\.com/[^/]+/[^/]+/?$', caseSensitive: false)
-                .hasMatch(x.url)
-            ? '${x.url.replaceAll(RegExp(r'/$'), '')}/stargazers'
-            : '';
+        RegExp(
+          r'^https://github\.com/[^/]+/[^/]+/?$',
+          caseSensitive: false,
+        ).hasMatch(x.url)
+        ? '${x.url.replaceAll(RegExp(r'/$'), '')}/stargazers'
+        : '';
     final label = x.url.contains('github.com')
         ? 'View on GitHub'
         : x.url.contains('pub.dev')
-            ? 'View on pub.dev'
-            : 'Open project';
+        ? 'View on pub.dev'
+        : 'Open project';
     return DetailColumn(box, [
       _head(
         box,
@@ -360,7 +393,8 @@ class WorkSection extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-                'Open source${x.start.isEmpty ? '' : ' since ${month(x.start)}'}'),
+              'Open source${x.start.isEmpty ? '' : ' since ${month(x.start)}'}',
+            ),
             if (x.stars > 0) ...[
               SizedBox(width: box.u * .5),
               Tap(
@@ -371,8 +405,12 @@ class WorkSection extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SiteIcon('star',
-                          size: box.u * .95, color: kStar, stroke: 2),
+                      SiteIcon(
+                        'star',
+                        size: box.u * .95,
+                        color: kStar,
+                        stroke: 2,
+                      ),
                       const SizedBox(width: 3),
                       Text('${x.stars}'),
                     ],
@@ -385,13 +423,12 @@ class WorkSection extends StatelessWidget {
       ),
       if (x.summary.isNotEmpty) _prose(box, x, links),
       if (x.points.isNotEmpty) Points(box, x.points, links: links),
-      DetailFoot(box,
-          stack: x.stack,
-          ways: [
-            if (x.url.isNotEmpty) Link(label, x.url),
-            ...x.links,
-          ],
-          group: c.links.group),
+      DetailFoot(
+        box,
+        stack: x.stack,
+        ways: [if (x.url.isNotEmpty) Link(label, x.url), ...x.links],
+        group: c.links.group,
+      ),
     ]);
   }
 }

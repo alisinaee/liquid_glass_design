@@ -20,27 +20,34 @@ void main() {
       'MonaSans': 'MonaSans',
     }.entries) {
       final bytes = File('assets/fonts/${f.value}.ttf').readAsBytesSync();
-      await (FontLoader(f.key)
-            ..addFont(Future.value(ByteData.sublistView(bytes))))
-          .load();
+      await (FontLoader(
+        f.key,
+      )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
     }
   });
 
-  Future<void> show(WidgetTester tester, SiteController c, Size size,
-      {double text = 1}) async {
+  Future<void> show(
+    WidgetTester tester,
+    SiteController c,
+    Size size, {
+    double text = 1,
+  }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = text;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
-    await tester.pumpWidget(MaterialApp(
-      home: Material(
-        child: SiteShell(
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Material(
+          child: SiteShell(
             controller: c,
             content: content,
-            background: const ColoredBox(color: Colors.black)),
+            background: const ColoredBox(color: Colors.black),
+          ),
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
   }
 
@@ -59,8 +66,7 @@ void main() {
     Size(844, 390),
     Size(320, 640),
   ];
-  final scenes =
-      SiteScene.values.where((s) => s != SiteScene.menu).toList();
+  final scenes = SiteScene.values.where((s) => s != SiteScene.menu).toList();
 
   for (final size in sizes) {
     for (final scale in [1.0, 2.0]) {
@@ -123,7 +129,9 @@ void main() {
 
   testWidgets('copy says Copied for a moment', (tester) async {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform, (call) async => null);
+      SystemChannels.platform,
+      (call) async => null,
+    );
     final c = SiteController(initial: const SiteRoute(SiteScene.contact));
     await show(tester, c, const Size(1440, 900));
     await tester.tap(find.text('Copy email'));

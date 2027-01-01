@@ -89,8 +89,7 @@ class SiteLook {
   double get radius => n('radius', 38) * (low ? 0.7 : (small ? 0.82 : 1));
   double get barK => n('barSize', 100) / 100;
   double get dockH => (low ? 46 : 54) * barK;
-  double get dockGap =>
-      low ? math.max(8, safeTop) : math.max(18, safeTop + 6);
+  double get dockGap => low ? math.max(8, safeTop) : math.max(18, safeTop + 6);
   double get top => dockH + dockGap;
   double get dockFont =>
       (tiny ? 14 : (small ? 15 : clampD(size * 0.94, 15, 18))) * barK;
@@ -106,7 +105,9 @@ class SiteLook {
   double get heroWidth {
     if (low) {
       return math.max(
-          0, math.min(vw - 24, math.max(vw * n('heroWidth', 70) / 100, 860)));
+        0,
+        math.min(vw - 24, math.max(vw * n('heroWidth', 70) / 100, 860)),
+      );
     }
     final want = wide
         ? math.max(vw * n('heroWidth', 70) / 100, 34 * rem)
@@ -115,21 +116,21 @@ class SiteLook {
   }
 
   double get phoneSectionWidth => math.max(
-      0,
-      math.min(
-          vw - 20, math.max(vw * n('phoneWidth', 100) / 100, 280.0)));
+    0,
+    math.min(vw - 20, math.max(vw * n('phoneWidth', 100) / 100, 280.0)),
+  );
 
   double get phoneSectionHeight => math.max(
-      0,
-      (vh - top - 12 - math.max(10, safeBottom)) *
-          n('phoneHeight', 100) /
-          100);
+    0,
+    (vh - top - 12 - math.max(10, safeBottom)) * n('phoneHeight', 100) / 100,
+  );
 
   double get sectionWidth =>
       math.min(vw * n('boxWidth', 100) / 100, vw - edge * 2);
   double get sectionHeight => math.max(
-      0,
-      math.min(vh * n('boxHeight', 100) / 100, vh - top - edge * 2));
+    0,
+    math.min(vh * n('boxHeight', 100) / 100, vh - top - edge * 2),
+  );
 
   late final Face head = Face.of(raw['headFont'], Face.geist);
   late final Face title = Face.of(raw['titleFont'], Face.google);
@@ -162,33 +163,37 @@ class SiteLook {
       leadingDistribution: TextLeadingDistribution.even,
       letterSpacing: spacing * size,
       color: color,
-      fontFeatures:
-          tabular ? const [FontFeature.tabularFigures()] : const [],
+      fontFeatures: tabular ? const [FontFeature.tabularFigures()] : const [],
     );
   }
 
   /// Text of the boxes, in the font for reading.
-  TextStyle body(double size,
-          {double? weight,
-          double? height,
-          double spacing = 0,
-          Color color = kInk,
-          bool tabular = false}) =>
-      font(text, size, weight ?? textW,
-          height: height ?? leading,
-          spacing: spacing,
-          color: color,
-          tabular: tabular);
+  TextStyle body(
+    double size, {
+    double? weight,
+    double? height,
+    double spacing = 0,
+    Color color = kInk,
+    bool tabular = false,
+  }) => font(
+    text,
+    size,
+    weight ?? textW,
+    height: height ?? leading,
+    spacing: spacing,
+    color: color,
+    tabular: tabular,
+  );
 
   /// The one large heading: the name.
   TextStyle display(double size) => font(
-        head,
-        size * head.k * n('headSize', 100) / 100,
-        n('headWeight', 800),
-        height: 0.98,
-        spacing: n('headSpace', -3) / 100,
-        color: kInk,
-      );
+    head,
+    size * head.k * n('headSize', 100) / 100,
+    n('headWeight', 800),
+    height: 0.98,
+    spacing: n('headSpace', -3) / 100,
+    color: kInk,
+  );
 
   /// The calm titles in the boxes. [size] is before the factor of the font.
   TextStyle heading(double size, {double height = 1.1, Color color = kInk}) =>

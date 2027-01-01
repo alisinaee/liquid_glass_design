@@ -33,8 +33,12 @@ class SiteShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final look = SiteLook(content.look, media.size, media.padding.top,
-        media.padding.bottom);
+    final look = SiteLook(
+      content.look,
+      media.size,
+      media.padding.top,
+      media.padding.bottom,
+    );
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
@@ -102,7 +106,8 @@ class _Place extends StatelessWidget {
           // What leaves can no longer be pressed, read or focused.
           for (final p in previous)
             IgnorePointer(
-                child: ExcludeSemantics(child: ExcludeFocus(child: p))),
+              child: ExcludeSemantics(child: ExcludeFocus(child: p)),
+            ),
           if (current != null) current,
         ],
       ),

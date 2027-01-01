@@ -53,8 +53,10 @@ class PackagesSection extends StatelessWidget {
     final found = c.packageKeys.indexOf(controller.item ?? '');
     final at = math.max(0, found);
     final key = c.packageKeys[at];
-    final companions =
-        c.packages.fold(0, (sum, x) => sum + x.companions.length);
+    final companions = c.packages.fold(
+      0,
+      (sum, x) => sum + x.companions.length,
+    );
     final n = c.packages.length;
     final note = [
       '$n ${n == 1 ? 'package' : 'packages'}',
@@ -71,8 +73,15 @@ class PackagesSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            line(PaneHead(box,
-                icon: 'packages', tone: Tone.sky, title: title, note: note)),
+            line(
+              PaneHead(
+                box,
+                icon: 'packages',
+                tone: Tone.sky,
+                title: title,
+                note: note,
+              ),
+            ),
             SiteList(
               box,
               line: line,
@@ -97,9 +106,7 @@ class PackagesSection extends StatelessWidget {
       },
       detail: (context, box) => Entrance(
         key: ValueKey(key),
-        delay: Entrance.of(context)?.controller.isCompleted ?? false
-            ? 0
-            : 0.54,
+        delay: Entrance.of(context)?.controller.isCompleted ?? false ? 0 : 0.54,
         child: _detail(scope, c.packages[at], key, box),
       ),
     );
@@ -112,21 +119,26 @@ class PackagesSection extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (x.version.isNotEmpty)
-          Text('v${x.version}',
-              maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text('v${x.version}', maxLines: 1, overflow: TextOverflow.ellipsis),
         if (x.pubName.isNotEmpty && x.downloads > 0)
           Semantics(
             label: 'Downloads in the last 30 days',
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SiteIcon('download',
-                    size: f * 1.08,
-                    color: current ? Tone.green.dark : Tone.green.line),
+                SiteIcon(
+                  'download',
+                  size: f * 1.08,
+                  color: current ? Tone.green.dark : Tone.green.line,
+                ),
                 const SizedBox(width: 4),
                 Flexible(
-                    child: Text('${x.downloads}',
-                        maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  child: Text(
+                    '${x.downloads}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
           )
@@ -146,39 +158,49 @@ class PackagesSection extends StatelessWidget {
         : '';
     final tiles = <Widget>[
       if (pub.isNotEmpty && x.downloads > 0)
-        Tile(box,
-            url: '$_pub/packages/$pub/score',
-            logo: 'pub',
-            value: '${x.downloads}',
-            label: 'last 30 days'),
+        Tile(
+          box,
+          url: '$_pub/packages/$pub/score',
+          logo: 'pub',
+          value: '${x.downloads}',
+          label: 'last 30 days',
+        ),
       if (x.score.isNotEmpty)
-        Tile(box,
-            url: pub.isEmpty ? '' : '$_pub/packages/$pub/score',
-            logo: 'pub',
-            value: x.score,
-            label: 'pub points'),
+        Tile(
+          box,
+          url: pub.isEmpty ? '' : '$_pub/packages/$pub/score',
+          logo: 'pub',
+          value: x.score,
+          label: 'pub points',
+        ),
       if (x.version.isNotEmpty && pub.isNotEmpty)
-        Tile(box,
-            url: '$_pub/packages/$pub/versions',
-            logo: 'pub',
-            value: 'v${x.version}',
-            label: 'latest version'),
+        Tile(
+          box,
+          url: '$_pub/packages/$pub/versions',
+          logo: 'pub',
+          value: 'v${x.version}',
+          label: 'latest version',
+        ),
       if (x.stars > 0 && repo.isNotEmpty)
-        Tile(box,
-            url: repo,
-            logo: 'github',
-            value: '${x.stars}',
-            label: x.stars == 1 ? 'GitHub star' : 'GitHub stars'),
+        Tile(
+          box,
+          url: repo,
+          logo: 'github',
+          value: '${x.stars}',
+          label: x.stars == 1 ? 'GitHub star' : 'GitHub stars',
+        ),
     ];
     final facts = [
       Fact('Package', pub, pubUrl(x)),
       Fact('Platforms', x.platforms.join(', ')),
       Fact('Published', x.start.isEmpty ? '' : month(x.start)),
     ].where((f) => f.value.isNotEmpty).toList();
-    final prose = look.body(box.u * (box.width >= 660 ? 1.25 : 1.0625),
-        weight: look.wMid,
-        height: box.width >= 660 ? look.leading - .06 : look.leading,
-        spacing: box.width >= 660 ? -.008 : 0);
+    final prose = look.body(
+      box.u * (box.width >= 660 ? 1.25 : 1.0625),
+      weight: look.wMid,
+      height: box.width >= 660 ? look.leading - .06 : look.leading,
+      spacing: box.width >= 660 ? -.008 : 0,
+    );
     final subBits = [
       'pub.dev',
       if (x.version.isNotEmpty) 'v${x.version}',
@@ -188,8 +210,8 @@ class PackagesSection extends StatelessWidget {
     return DetailColumn(box, [
       DetailHead(
         box,
-        picture: (s) => Picture(x.icon, x.name,
-            size: s, radius: .24, letter: box.u * 1.6),
+        picture: (s) =>
+            Picture(x.icon, x.name, size: s, radius: .24, letter: box.u * 1.6),
         title: x.name,
         note: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
@@ -225,8 +247,7 @@ class PackagesSection extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Expanded(
-                      child: SubHead(box, 'pkg', Tone.orange, 'pub.dev')),
+                  Expanded(child: SubHead(box, 'pkg', Tone.orange, 'pub.dev')),
                   if (pub.isNotEmpty && x.downloads > 0) _live(box),
                 ],
               ),
@@ -244,23 +265,37 @@ class PackagesSection extends StatelessWidget {
         ),
       if (x.install.isNotEmpty) _install(box, x.install),
       if (facts.isNotEmpty)
-        Ruled(box,
-            child: Facts(box, facts,
-                columns: math.max(
-                    1,
-                    math.min(
-                        facts.length,
-                        Columns.fit(
-                            box.inner, box.u * 8.5, box.u * 1.5))))),
+        Ruled(
+          box,
+          child: Facts(
+            box,
+            facts,
+            columns: math.max(
+              1,
+              math.min(
+                facts.length,
+                Columns.fit(box.inner, box.u * 8.5, box.u * 1.5),
+              ),
+            ),
+          ),
+        ),
       if (x.summary.isNotEmpty)
-        Ruled(box,
-            padding: 1.375,
-            child: Measure(prose.fontSize! * .52 * 80,
-                child: Paragraphs(x.summary, style: prose, links: links))),
+        Ruled(
+          box,
+          padding: 1.375,
+          child: Measure(
+            prose.fontSize! * .52 * 80,
+            child: Paragraphs(x.summary, style: prose, links: links),
+          ),
+        ),
       if (x.points.isNotEmpty) Points(box, x.points, links: links),
       if (x.companions.isNotEmpty) _companions(box, x),
-      DetailFoot(box,
-          stack: x.stack, ways: packageLinks(x), group: c.links.group),
+      DetailFoot(
+        box,
+        stack: x.stack,
+        ways: packageLinks(x),
+        group: c.links.group,
+      ),
     ]);
   }
 
@@ -273,7 +308,9 @@ class PackagesSection extends StatelessWidget {
           width: f * .5,
           height: f * .5,
           decoration: const BoxDecoration(
-              color: Color(0xFF34D399), shape: BoxShape.circle),
+            color: Color(0xFF34D399),
+            shape: BoxShape.circle,
+          ),
         ),
         SizedBox(width: f * .4),
         Text('Live', style: box.look.body(f, weight: box.look.wBold)),
@@ -299,8 +336,10 @@ class PackagesSection extends StatelessWidget {
         spacing: 14,
         runSpacing: 8,
         children: [
-          Mono(command,
-              style: box.look.body(box.u * .9375, weight: 500, height: 1.4)),
+          Mono(
+            command,
+            style: box.look.body(box.u * .9375, weight: 500, height: 1.4),
+          ),
           CopyButton(
             value: command,
             label: 'Copy',
@@ -320,8 +359,13 @@ class PackagesSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SubHead(box, 'pkg', Tone.orange, 'Companion packages on pub.dev',
-              figure: '${x.companions.length}'),
+          SubHead(
+            box,
+            'pkg',
+            Tone.orange,
+            'Companion packages on pub.dev',
+            figure: '${x.companions.length}',
+          ),
           SizedBox(height: box.u * .6),
           Columns(
             count: Columns.fit(box.inner, box.u * 14.5, 14),
@@ -345,25 +389,30 @@ class PackagesSection extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text('${p.name} ↗',
-                                  style: TextStyle(
-                                    fontFamily: 'monospace',
-                                    fontFamilyFallback: kMono,
-                                    fontSize: box.u * .9375,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.25,
-                                  )),
+                              Text(
+                                '${p.name} ↗',
+                                style: TextStyle(
+                                  fontFamily: 'monospace',
+                                  fontFamilyFallback: kMono,
+                                  fontSize: box.u * .9375,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.25,
+                                ),
+                              ),
                               if (p.text.isNotEmpty)
-                                Text(p.text,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: look.body(
-                                        box.u *
-                                            .8125 *
-                                            look.n('noteSize', 100) /
-                                            100,
-                                        height: 1.35,
-                                        color: kInk2)),
+                                Text(
+                                  p.text,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: look.body(
+                                    box.u *
+                                        .8125 *
+                                        look.n('noteSize', 100) /
+                                        100,
+                                    height: 1.35,
+                                    color: kInk2,
+                                  ),
+                                ),
                             ],
                           ),
                         ),
@@ -401,11 +450,14 @@ class Mono extends StatelessWidget {
               children: [
                 for (final c in w.characters)
                   SizedBox(
-                      width: cell,
-                      child: Text(c,
-                          style: style,
-                          softWrap: false,
-                          textAlign: TextAlign.center)),
+                    width: cell,
+                    child: Text(
+                      c,
+                      style: style,
+                      softWrap: false,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
               ],
             ),
         ],

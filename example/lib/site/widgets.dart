@@ -1,3 +1,4 @@
+// ignore_for_file: library_private_types_in_public_api
 // The small parts that every box is made of: what can be pressed, text that
 // comes in, numbers that count, and the few layouts the stylesheet has.
 import 'dart:async';
@@ -116,12 +117,18 @@ class _TapState extends State<Tap> {
     if (!active) {
       return widget.builder(context, const TapState(false, false, false));
     }
-    Widget child =
-        widget.builder(context, TapState(_hovered, _focused, _pressed));
+    Widget child = widget.builder(
+      context,
+      TapState(_hovered, _focused, _pressed),
+    );
     child = CustomPaint(
       foregroundPainter: _focused
-          ? _Ring(widget.radius, widget.ringOffset, widget.ringWidth,
-              DefaultTextStyle.of(context).style.color ?? kInk)
+          ? _Ring(
+              widget.radius,
+              widget.ringOffset,
+              widget.ringWidth,
+              DefaultTextStyle.of(context).style.color ?? kInk,
+            )
           : null,
       child: child,
     );
@@ -135,10 +142,12 @@ class _TapState extends State<Tap> {
       },
       onFocusChange: widget.onFocus,
       actions: {
-        ActivateIntent:
-            CallbackAction<ActivateIntent>(onInvoke: (_) => _press()),
-        ButtonActivateIntent:
-            CallbackAction<ButtonActivateIntent>(onInvoke: (_) => _press()),
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) => _press(),
+        ),
+        ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+          onInvoke: (_) => _press(),
+        ),
       },
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -186,7 +195,9 @@ class _Ring extends CustomPainter {
     final rect = (Offset.zero & size).inflate(grow);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-          rect, Radius.circular(math.max(0, radius + grow))),
+        rect,
+        Radius.circular(math.max(0, radius + grow)),
+      ),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = width
@@ -219,18 +230,19 @@ class Lit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tap(
-        url: url,
-        radius: radius,
-        builder: (context, s) => CustomPaint(
-          painter: s.hovered || s.pressed
-              ? _Wash(
-                  bleed,
-                  radius,
-                  Color.fromRGBO(255, 255, 255, s.pressed ? 0.16 : 0.11))
-              : null,
-          child: builder?.call(context, s.hovered) ?? child!,
-        ),
-      );
+    url: url,
+    radius: radius,
+    builder: (context, s) => CustomPaint(
+      painter: s.hovered || s.pressed
+          ? _Wash(
+              bleed,
+              radius,
+              Color.fromRGBO(255, 255, 255, s.pressed ? 0.16 : 0.11),
+            )
+          : null,
+      child: builder?.call(context, s.hovered) ?? child!,
+    ),
+  );
 }
 
 class _Wash extends CustomPainter {
@@ -241,10 +253,12 @@ class _Wash extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawRRect(
-        RRect.fromRectAndRadius(
-            bleed.inflateRect(Offset.zero & size), Radius.circular(radius)),
-        Paint()..color = color,
-      );
+    RRect.fromRectAndRadius(
+      bleed.inflateRect(Offset.zero & size),
+      Radius.circular(radius),
+    ),
+    Paint()..color = color,
+  );
 
   @override
   bool shouldRepaint(_Wash old) => old.color != color;
@@ -252,8 +266,13 @@ class _Wash extends CustomPainter {
 
 /// Goes along to another part, or up and away to another site.
 class Arrow extends StatelessWidget {
-  const Arrow(this.url,
-      {super.key, required this.size, this.hovered = false, this.opacity = .6});
+  const Arrow(
+    this.url, {
+    super.key,
+    required this.size,
+    this.hovered = false,
+    this.opacity = .6,
+  });
   final String url;
   final double size, opacity;
   final bool hovered;
@@ -267,10 +286,13 @@ class Arrow extends StatelessWidget {
       offset: !hovered
           ? Offset.zero
           : out
-              ? const Offset(.12, -.12)
-              : const Offset(.19, 0),
-      child: SiteIcon(out ? 'out' : 'go',
-          size: size, opacity: hovered ? 1 : opacity),
+          ? const Offset(.12, -.12)
+          : const Offset(.19, 0),
+      child: SiteIcon(
+        out ? 'out' : 'go',
+        size: size,
+        opacity: hovered ? 1 : opacity,
+      ),
     );
   }
 }
@@ -279,8 +301,12 @@ class Arrow extends StatelessWidget {
 
 /// One box coming in. Its lines follow each other, then its numbers count.
 class Entrance extends StatefulWidget {
-  const Entrance(
-      {super.key, this.delay = 0, this.count = true, required this.child});
+  const Entrance({
+    super.key,
+    this.delay = 0,
+    this.count = true,
+    required this.child,
+  });
 
   /// Seconds before the first line starts.
   final double delay;
@@ -298,7 +324,8 @@ class EntranceState extends State<Entrance>
     with SingleTickerProviderStateMixin {
   static const _line = 0.56, _count = 1.3;
 
-  late final double seconds = widget.delay +
+  late final double seconds =
+      widget.delay +
       math.max(36 * 0.04 + _line, widget.count ? 0.1 + _count : 0);
   late final AnimationController controller = AnimationController(
     vsync: this,
@@ -367,8 +394,7 @@ class Line extends StatelessWidget {
         final v = entrance.line(i, step);
         return Opacity(
           opacity: v,
-          child: Transform.scale(
-              scale: grow ? 0.8 + 0.2 * v : 1, child: child),
+          child: Transform.scale(scale: grow ? 0.8 + 0.2 * v : 1, child: child),
         );
       },
     );
@@ -391,8 +417,7 @@ class CountUp extends StatelessWidget {
     final m = RegExp(r'^(\D*)(\d[\d.,]*)(.*)$').firstMatch(text);
     if (m == null || t >= 1) return text;
     final number = m[2]!;
-    final digits =
-        number.contains('.') ? number.split('.')[1].length : 0;
+    final digits = number.contains('.') ? number.split('.')[1].length : 0;
     final to = double.tryParse(number.replaceAll(',', ''));
     if (to == null) return text;
     var v = (to * t).toStringAsFixed(digits);
@@ -411,8 +436,13 @@ class CountUp extends StatelessWidget {
     }
     return AnimatedBuilder(
       animation: entrance.controller,
-      builder: (context, _) => Text(at(text, entrance.counted),
-          semanticsLabel: text, style: style, maxLines: 1, softWrap: false),
+      builder: (context, _) => Text(
+        at(text, entrance.counted),
+        semanticsLabel: text,
+        style: style,
+        maxLines: 1,
+        softWrap: false,
+      ),
     );
   }
 }
@@ -429,8 +459,8 @@ class MeasureSize extends SingleChildRenderObjectWidget {
       _RenderMeasure(onSize);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderMeasure object) =>
-      object.onSize = onSize;
+  void updateRenderObject(BuildContext context, _RenderMeasure renderObject) =>
+      renderObject.onSize = onSize;
 }
 
 class _RenderMeasure extends RenderProxyBox {
@@ -468,7 +498,10 @@ class _RenderBalanced extends RenderProxyBox {
     child.layout(loose, parentUsesSize: true);
     final full = child.size;
     if (loose.hasBoundedWidth && full.height > 0) {
-      var low = math.min(full.width, child.getMinIntrinsicWidth(double.infinity)),
+      var low = math.min(
+            full.width,
+            child.getMinIntrinsicWidth(double.infinity),
+          ),
           high = full.width;
       for (var i = 0; i < 8; i++) {
         final mid = (low + high) / 2;
@@ -476,8 +509,10 @@ class _RenderBalanced extends RenderProxyBox {
         // A word that is broken apart makes it higher too.
         child.size.height > full.height + 0.5 ? low = mid : high = mid;
       }
-      child.layout(loose.copyWith(maxWidth: math.min(full.width, high + 0.5)),
-          parentUsesSize: true);
+      child.layout(
+        loose.copyWith(maxWidth: math.min(full.width, high + 0.5)),
+        parentUsesSize: true,
+      );
     }
     size = constraints.constrain(child.size);
   }
@@ -486,29 +521,31 @@ class _RenderBalanced extends RenderProxyBox {
 /// Words in a row with a small square between them. A square that would start
 /// a line is not drawn.
 class Chain extends MultiChildRenderObjectWidget {
-  const Chain(
-      {super.key,
-      required this.fontSize,
-      required this.color,
-      this.step = 1.5,
-      this.dot = 0.34,
-      this.rowGap = 0,
-      required super.children});
+  const Chain({
+    super.key,
+    required this.fontSize,
+    required this.color,
+    this.step = 1.5,
+    this.dot = 0.34,
+    this.rowGap = 0,
+    required super.children,
+  });
 
   final double fontSize, step, dot, rowGap;
   final Color color;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderChain(
-      fontSize * step, fontSize * dot, rowGap, color);
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderChain(fontSize * step, fontSize * dot, rowGap, color);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderChain o) => o
-    ..step = fontSize * step
-    ..dot = fontSize * dot
-    ..rowGap = rowGap
-    ..color = color
-    ..markNeedsLayout();
+  void updateRenderObject(BuildContext context, _RenderChain renderObject) =>
+      renderObject
+        ..step = fontSize * step
+        ..dot = fontSize * dot
+        ..rowGap = rowGap
+        ..color = color
+        ..markNeedsLayout();
 }
 
 class _ChainData extends ContainerBoxParentData<RenderBox> {
@@ -560,9 +597,10 @@ class _RenderChain extends RenderBox
         context.canvas.drawRRect(
           RRect.fromRectAndRadius(
             Rect.fromCenter(
-                center: at + Offset(-step / 2, c.size.height / 2),
-                width: dot,
-                height: dot),
+              center: at + Offset(-step / 2, c.size.height / 2),
+              width: dot,
+              height: dot,
+            ),
             Radius.circular(dot * 0.32),
           ),
           Paint()..color = color,
@@ -579,12 +617,13 @@ class _RenderChain extends RenderBox
 
 /// A grid of equally wide cells, as many rows as needed.
 class Columns extends StatelessWidget {
-  const Columns(
-      {super.key,
-      required this.count,
-      this.gapX = 0,
-      this.gapY = 0,
-      required this.children});
+  const Columns({
+    super.key,
+    required this.count,
+    this.gapX = 0,
+    this.gapY = 0,
+    required this.children,
+  });
   final int count;
   final double gapX, gapY;
   final List<Widget> children;
@@ -595,70 +634,73 @@ class Columns extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < children.length; i += count) ...[
-            if (i > 0) SizedBox(height: gapY),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var k = 0; k < count; k++) ...[
-                  if (k > 0) SizedBox(width: gapX),
-                  Expanded(
-                      child: i + k < children.length
-                          ? children[i + k]
-                          : const SizedBox()),
-                ],
-              ],
-            ),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (var i = 0; i < children.length; i += count) ...[
+        if (i > 0) SizedBox(height: gapY),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var k = 0; k < count; k++) ...[
+              if (k > 0) SizedBox(width: gapX),
+              Expanded(
+                child: i + k < children.length
+                    ? children[i + k]
+                    : const SizedBox(),
+              ),
+            ],
           ],
-        ],
-      );
+        ),
+      ],
+    ],
+  );
 }
 
 /// A line between two parts of a box.
 class Rule extends StatelessWidget {
   const Rule({super.key});
   @override
-  Widget build(BuildContext context) =>
-      Container(height: 1, color: kLine);
+  Widget build(BuildContext context) => Container(height: 1, color: kLine);
 }
 
 /// The text of a box fades out at both of its ends.
 class Faded extends StatelessWidget {
-  const Faded(
-      {super.key, this.top = 26, this.bottom = 34, required this.child});
+  const Faded({
+    super.key,
+    this.top = 26,
+    this.bottom = 34,
+    required this.child,
+  });
   final double top, bottom;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (r) => ui.Gradient.linear(
-          r.topCenter,
-          r.bottomCenter,
-          const [
-            Color(0x00000000),
-            Color(0xFF000000),
-            Color(0xFF000000),
-            Color(0x00000000),
-          ],
-          [
-            0,
-            clampD(top / math.max(r.height, 1), 0, .5),
-            clampD(1 - bottom / math.max(r.height, 1), .5, 1),
-            1,
-          ],
-        ),
-        child: child,
-      );
+    blendMode: BlendMode.dstIn,
+    shaderCallback: (r) => ui.Gradient.linear(
+      r.topCenter,
+      r.bottomCenter,
+      const [
+        Color(0x00000000),
+        Color(0xFF000000),
+        Color(0xFF000000),
+        Color(0x00000000),
+      ],
+      [
+        0,
+        clampD(top / math.max(r.height, 1), 0, .5),
+        clampD(1 - bottom / math.max(r.height, 1), .5, 1),
+        1,
+      ],
+    ),
+    child: child,
+  );
 }
 
 // --------------------------------------------------------------------- texts
 
 /// Hyphenated words stay on one line, and no line starts with a dash.
-String whole(String text) =>
-    text.replaceAll(RegExp(r' (?=[-–] )'), '\u00a0');
+String whole(String text) => text.replaceAll(RegExp(r' (?=[-–] )'), '\u00a0');
 
 /// A text whose names lead to their pages, each page once.
 class LinkedText {
@@ -711,7 +753,8 @@ class _LinkTextState extends State<LinkText> {
       final length = whole(text).length;
       if (url.isNotEmpty) {
         final found = paragraph.getBoxesForSelection(
-            TextSelection(baseOffset: at, extentOffset: at + length));
+          TextSelection(baseOffset: at, extentOffset: at + length),
+        );
         if (found.isNotEmpty) boxes.add((url, found.first.toRect()));
       }
       at += length;
@@ -743,16 +786,18 @@ class _LinkTextState extends State<LinkText> {
       }
       final tap = TapGestureRecognizer()..onTap = () => controller.follow(url);
       _taps.add(tap);
-      spans.add(TextSpan(
-        text: whole(text),
-        recognizer: tap,
-        mouseCursor: SystemMouseCursors.click,
-        style: widget.style.copyWith(
-          decoration: TextDecoration.underline,
-          decorationColor: Color(0x73FFFFFF),
-          decorationThickness: 1,
+      spans.add(
+        TextSpan(
+          text: whole(text),
+          recognizer: tap,
+          mouseCursor: SystemMouseCursors.click,
+          style: widget.style.copyWith(
+            decoration: TextDecoration.underline,
+            decorationColor: Color(0x73FFFFFF),
+            decorationThickness: 1,
+          ),
         ),
-      ));
+      );
     }
     return Stack(
       children: [
@@ -785,19 +830,18 @@ class _LinkFocusState extends State<_LinkFocus> {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: FocusableActionDetector(
-          onShowFocusHighlight: (v) => setState(() => _focused = v),
-          actions: {
-            ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (_) => SiteScope.of(context)
-                    .controller
-                    .follow(widget.url)),
-          },
-          child: CustomPaint(
-              foregroundPainter:
-                  _focused ? _Ring(2, 2, 2.5, kInk) : null),
+    child: FocusableActionDetector(
+      onShowFocusHighlight: (v) => setState(() => _focused = v),
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) => SiteScope.of(context).controller.follow(widget.url),
         ),
-      );
+      },
+      child: CustomPaint(
+        foregroundPainter: _focused ? _Ring(2, 2, 2.5, kInk) : null,
+      ),
+    ),
+  );
 }
 
 // ---------------------------------------------------------------- the buttons
@@ -827,9 +871,8 @@ class Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = SiteScope.of(context).look;
-    final f = fontSize ??
-        DefaultTextStyle.of(context).style.fontSize ??
-        look.rem;
+    final f =
+        fontSize ?? DefaultTextStyle.of(context).style.fontSize ?? look.rem;
     return Tap(
       url: url,
       onTap: onTap,
@@ -837,11 +880,16 @@ class Pill extends StatelessWidget {
       radius: 999,
       builder: (context, s) {
         final color = s.hovered ? kBlack : kInk;
-        final style = look.body(f,
-            weight: look.wBold, height: 1.25, color: color);
+        final style = look.body(
+          f,
+          weight: look.wBold,
+          height: 1.25,
+          color: color,
+        );
         return Container(
           constraints: BoxConstraints(
-              minHeight: minHeight ?? math.max(44, f * 2.7)),
+            minHeight: minHeight ?? math.max(44, f * 2.7),
+          ),
           padding: EdgeInsets.symmetric(horizontal: padding ?? f * 1.05),
           foregroundDecoration: BoxDecoration(
             color: s.hovered ? kWhite : null,
@@ -849,19 +897,19 @@ class Pill extends StatelessWidget {
             border: Border.all(color: const Color(0xD9FFFFFF), width: 1.5),
           ),
           child: DefaultTextStyle.merge(
-            style:
-                style.copyWith(shadows: s.hovered ? const [] : null),
+            style: style.copyWith(shadows: s.hovered ? const [] : null),
             child: Row(
               mainAxisSize: center ? MainAxisSize.max : MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (lead != null) ...[
-                  lead!(f * 1.1),
-                  SizedBox(width: f * .4),
-                ],
+                if (lead != null) ...[lead!(f * 1.1), SizedBox(width: f * .4)],
                 Flexible(
-                    child: Text(label,
-                        maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
                 if (out) ...[
                   SizedBox(width: f * .4),
                   SiteIcon('out', size: f * 1.1),
@@ -877,13 +925,14 @@ class Pill extends StatelessWidget {
 
 /// Copies a text and says so for a moment.
 class CopyButton extends StatefulWidget {
-  const CopyButton(
-      {super.key,
-      required this.value,
-      required this.label,
-      this.fontSize,
-      this.minHeight,
-      this.padding});
+  const CopyButton({
+    super.key,
+    required this.value,
+    required this.label,
+    this.fontSize,
+    this.minHeight,
+    this.padding,
+  });
   final String value, label;
   final double? fontSize, minHeight, padding;
 
@@ -905,8 +954,10 @@ class _CopyButtonState extends State<CopyButton> {
     if (!mounted) return;
     setState(() => _said = said);
     _timer?.cancel();
-    _timer = Timer(const Duration(milliseconds: 1800),
-        () => setState(() => _said = null));
+    _timer = Timer(
+      const Duration(milliseconds: 1800),
+      () => setState(() => _said = null),
+    );
   }
 
   @override
@@ -917,22 +968,28 @@ class _CopyButtonState extends State<CopyButton> {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        liveRegion: _said != null,
-        child: Pill(
-          label: _said ?? widget.label,
-          onTap: _copy,
-          fontSize: widget.fontSize,
-          minHeight: widget.minHeight,
-          padding: widget.padding,
-          lead: (s) => SiteIcon('copy', size: s * .9, opacity: .86),
-        ),
-      );
+    liveRegion: _said != null,
+    child: Pill(
+      label: _said ?? widget.label,
+      onTap: _copy,
+      fontSize: widget.fontSize,
+      minHeight: widget.minHeight,
+      padding: widget.padding,
+      lead: (s) => SiteIcon('copy', size: s * .9, opacity: .86),
+    ),
+  );
 }
 
 /// A picture of the content, or the first letter of its name.
 class Picture extends StatelessWidget {
-  const Picture(this.src, this.name,
-      {super.key, required this.size, this.radius = .27, this.letter});
+  const Picture(
+    this.src,
+    this.name, {
+    super.key,
+    required this.size,
+    this.radius = .27,
+    this.letter,
+  });
   final String src, name;
   final double size, radius;
   final double? letter;
@@ -952,8 +1009,12 @@ class Picture extends StatelessWidget {
       child: Text(
         name.trim().isEmpty ? '' : name.trim().substring(0, 1),
         textScaler: TextScaler.noScaling,
-        style: look.body(letter ?? size * .4,
-            weight: look.wHeavy, height: 1.2, color: kWhite),
+        style: look.body(
+          letter ?? size * .4,
+          weight: look.wHeavy,
+          height: 1.2,
+          color: kWhite,
+        ),
       ),
     );
     return ExcludeSemantics(
@@ -963,10 +1024,12 @@ class Picture extends StatelessWidget {
           dimension: size,
           child: src.isEmpty
               ? fallback
-              : Image.asset(src,
+              : Image.asset(
+                  src,
                   fit: BoxFit.cover,
                   filterQuality: FilterQuality.medium,
-                  errorBuilder: (_, e, s) => fallback),
+                  errorBuilder: (_, e, s) => fallback,
+                ),
         ),
       ),
     );
@@ -980,6 +1043,6 @@ class Heading extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-      header: true, headingLevel: level, child: child);
+  Widget build(BuildContext context) =>
+      Semantics(header: true, headingLevel: level, child: child);
 }

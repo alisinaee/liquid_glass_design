@@ -10,8 +10,14 @@ import 'widgets.dart';
 
 /// The title of a box, with the icon of its section.
 class PaneHead extends StatelessWidget {
-  const PaneHead(this.box, {super.key, required this.icon, required this.tone,
-      required this.title, this.note = ''});
+  const PaneHead(
+    this.box, {
+    super.key,
+    required this.icon,
+    required this.tone,
+    required this.title,
+    this.note = '',
+  });
   final BoxCtx box;
   final String icon, title, note;
   final Tone tone;
@@ -47,9 +53,13 @@ class PaneHead extends StatelessWidget {
           if (note.isNotEmpty) ...[
             const SizedBox(height: 6),
             Balanced(
-              child: Text(note,
-                  style: look.body(box.u * look.n('noteSize', 100) / 100,
-                      color: kInk2)),
+              child: Text(
+                note,
+                style: look.body(
+                  box.u * look.n('noteSize', 100) / 100,
+                  color: kInk2,
+                ),
+              ),
             ),
           ],
         ],
@@ -86,52 +96,69 @@ class AboutSection extends StatelessWidget {
         final count = parseDownloads(m.downloads);
         total += count;
         final cur = byStore.putIfAbsent(
-            m.store.toLowerCase(), () => StoreTotal(m.store));
+          m.store.toLowerCase(),
+          () => StoreTotal(m.store),
+        );
         cur.total += count;
         cur.apps++;
       }
     }
-    final stores = (byStore.values.toList()
-          ..sort((a, b) =>
-              a.total != b.total ? b.total - a.total : b.apps - a.apps))
-        .map((s) => Market(
-              s.store,
-              storeLink(s.store),
-              s.total > 0
-                  ? formatDownloads(s.total)
-                  : '${s.apps} ${s.apps == 1 ? 'app' : 'apps'}',
+    final stores =
+        (byStore.values.toList()..sort(
+              (a, b) =>
+                  a.total != b.total ? b.total - a.total : b.apps - a.apps,
             ))
-        .where((m) => logoOf(m.store).isNotEmpty)
-        .toList();
+            .map(
+              (s) => Market(
+                s.store,
+                storeLink(s.store),
+                s.total > 0
+                    ? formatDownloads(s.total)
+                    : '${s.apps} ${s.apps == 1 ? 'app' : 'apps'}',
+              ),
+            )
+            .where((m) => logoOf(m.store).isNotEmpty)
+            .toList();
 
     Widget ruled(Widget child) => Padding(
-          padding: EdgeInsets.only(top: box.u * 1.5),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Rule(),
-              SizedBox(height: box.u * 1.125),
-              child,
-            ],
-          ),
-        );
+      padding: EdgeInsets.only(top: box.u * 1.5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Rule(),
+          SizedBox(height: box.u * 1.125),
+          child,
+        ],
+      ),
+    );
 
     final facts = [
       for (final f in c.about.facts)
         Fact(f.label, f.value, factLink(f.label, f.value)),
     ];
-    final prose =
-        look.body(box.u * 1.0625, weight: look.wMid, spacing: -.0012);
+    final prose = look.body(box.u * 1.0625, weight: look.wMid, spacing: -.0012);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        line(PaneHead(box,
-            icon: 'about', tone: Tone.sky, title: c.menu['about'] ?? 'About')),
-        line(Measure(prose.fontSize! * .52 * 66,
-            child: Paragraphs(c.about.summary,
-                style: prose,
-                links: LinkedText(c.links.names),
-                gap: look.wide ? .9 : .77))),
+        line(
+          PaneHead(
+            box,
+            icon: 'about',
+            tone: Tone.sky,
+            title: c.menu['about'] ?? 'About',
+          ),
+        ),
+        line(
+          Measure(
+            prose.fontSize! * .52 * 66,
+            child: Paragraphs(
+              c.about.summary,
+              style: prose,
+              links: LinkedText(c.links.names),
+              gap: look.wide ? .9 : .77,
+            ),
+          ),
+        ),
         if (facts.isNotEmpty) line(ruled(Facts(box, facts, columns: 2))),
         if (stores.isNotEmpty)
           line(ruled(Stores(box, stores, total, level: 3))),
@@ -163,17 +190,25 @@ class AboutSection extends StatelessWidget {
                 ),
             ]),
           )
-        : Heading(3,
-            child: Text(c.about.servicesTitle,
-                style: look.heading(
-                    clampD(3.8 * box.cq, 1.3125 * look.rem,
-                            1.625 * look.rem) *
-                        box.grow,
-                    height: 1.15)));
+        : Heading(
+            3,
+            child: Text(
+              c.about.servicesTitle,
+              style: look.heading(
+                clampD(3.8 * box.cq, 1.3125 * look.rem, 1.625 * look.rem) *
+                    box.grow,
+                height: 1.15,
+              ),
+            ),
+          );
 
     final items = parts[part].items;
-    final h4 = look.body(box.u * 1.1875,
-        weight: look.wBold, height: 1.3, spacing: -.015);
+    final h4 = look.body(
+      box.u * 1.1875,
+      weight: look.wBold,
+      height: 1.3,
+      spacing: -.015,
+    );
     Widget service(int i, TitledText s) {
       var url = part > 0
           ? c.links.about('${s.title}, ${s.text}')
@@ -189,8 +224,7 @@ class AboutSection extends StatelessWidget {
         ),
         padding: EdgeInsets.only(
           top: box.u * .375,
-          bottom:
-              i == items.length - 1 && look.wide ? 0 : box.u * .375,
+          bottom: i == items.length - 1 && look.wide ? 0 : box.u * .375,
         ),
         child: Lit(
           url: url,
@@ -205,8 +239,12 @@ class AboutSection extends StatelessWidget {
                   4,
                   child: Row(
                     children: [
-                      SiteIcon(icon,
-                          size: h4.fontSize! * .98, tone: tone, opacity: .86),
+                      SiteIcon(
+                        icon,
+                        size: h4.fontSize! * .98,
+                        tone: tone,
+                        opacity: .86,
+                      ),
                       SizedBox(width: h4.fontSize! * .45),
                       Expanded(child: Text(whole(s.title), style: h4)),
                       Arrow(url, size: h4.fontSize!, hovered: hovered),
@@ -214,8 +252,7 @@ class AboutSection extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: box.u * .25),
-                Text(whole(s.text),
-                    style: look.body(box.u, weight: look.wMid)),
+                Text(whole(s.text), style: look.body(box.u, weight: look.wMid)),
               ],
             ),
           ),
@@ -253,23 +290,25 @@ class Filters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: Wrap(spacing: 6, runSpacing: 6, children: children),
-      );
+    padding: const EdgeInsets.only(bottom: 14),
+    child: Wrap(spacing: 6, runSpacing: 6, children: children),
+  );
 }
 
 /// The white pill of the filter that is on.
 class FilterPill extends StatelessWidget {
-  const FilterPill(this.box,
-      {super.key,
-      required this.label,
-      required this.pressed,
-      required this.onTap,
-      this.icon,
-      this.logo,
-      this.tone,
-      this.close = false,
-      this.semantics});
+  const FilterPill(
+    this.box, {
+    super.key,
+    required this.label,
+    required this.pressed,
+    required this.onTap,
+    this.icon,
+    this.logo,
+    this.tone,
+    this.close = false,
+    this.semantics,
+  });
   final BoxCtx box;
   final String label;
   final String? icon, logo, semantics;
@@ -295,8 +334,8 @@ class FilterPill extends StatelessWidget {
           color: pressed
               ? kWhite
               : s.hovered
-                  ? const Color(0x24FFFFFF)
-                  : null,
+              ? const Color(0x24FFFFFF)
+              : null,
         ),
         foregroundDecoration: BoxDecoration(
           borderRadius: BorderRadius.circular(999),
@@ -304,8 +343,9 @@ class FilterPill extends StatelessWidget {
         ),
         child: DefaultTextStyle.merge(
           style: TextStyle(
-              color: pressed ? kBlack : kInk,
-              shadows: pressed ? kDarkInk : kHalo),
+            color: pressed ? kBlack : kInk,
+            shadows: pressed ? kDarkInk : kHalo,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -316,24 +356,30 @@ class FilterPill extends StatelessWidget {
               ],
               if (box.width > 330 && icon != null) ...[
                 Builder(
-                  builder: (context) => SiteIcon(icon!,
-                      size: f * 1.08,
-                      color: tone == null
-                          ? null
-                          : pressed
-                              ? tone!.dark
-                              : tone!.line),
+                  builder: (context) => SiteIcon(
+                    icon!,
+                    size: f * 1.08,
+                    color: tone == null
+                        ? null
+                        : pressed
+                        ? tone!.dark
+                        : tone!.line,
+                  ),
                 ),
                 const SizedBox(width: 6),
               ],
               Flexible(
-                child: Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: look.body(f,
-                        weight: look.wBold,
-                        height: 1.25,
-                        color: pressed ? kBlack : kInk)),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: look.body(
+                    f,
+                    weight: look.wBold,
+                    height: 1.25,
+                    color: pressed ? kBlack : kInk,
+                  ),
+                ),
               ),
               if (close) ...[
                 const SizedBox(width: 6),

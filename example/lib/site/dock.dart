@@ -34,8 +34,9 @@ class _DockState extends State<Dock> {
   void _measure(int? at) {
     if (!mounted) return;
     final bar = _bar.currentContext?.findRenderObject();
-    final item =
-        at == null ? null : _keys[at].currentContext?.findRenderObject();
+    final item = at == null
+        ? null
+        : _keys[at].currentContext?.findRenderObject();
     if (bar is! RenderBox || item is! RenderBox || !item.hasSize) return;
     final next = item.localToGlobal(Offset.zero, ancestor: bar) & item.size;
     if (next != _spot) setState(() => _spot = next);
@@ -53,25 +54,30 @@ class _DockState extends State<Dock> {
         : look.dockFont;
     final dockFont = look.small ? look.dockFont : f;
     final inset = 5 * look.barK;
-    final radius = (look.radius < look.dockH / 2 ? look.radius : look.dockH / 2);
+    final radius = (look.radius < look.dockH / 2
+        ? look.radius
+        : look.dockH / 2);
     final ink = paper?.full ?? kInk;
     final icons = look.s('barWords', 'words') == 'icons';
     final current = c.scene == SiteScene.home
         ? 0
         : c.scene == SiteScene.menu
-            ? 1
-            : null;
+        ? 1
+        : null;
     final at = _over ?? current;
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure(at));
 
-    Widget item(int i, String label,
-        {required Widget lead,
-        VoidCallback? onTap,
-        String? url,
-        bool hideWord = false,
-        String? words,
-        bool? toggled,
-        bool? expanded}) {
+    Widget item(
+      int i,
+      String label, {
+      required Widget lead,
+      VoidCallback? onTap,
+      String? url,
+      bool hideWord = false,
+      String? words,
+      bool? toggled,
+      bool? expanded,
+    }) {
       final hide = icons || hideWord;
       return Tap(
         key: _keys[i],
@@ -89,8 +95,8 @@ class _DockState extends State<Dock> {
           height: look.dockH - inset * 2,
           alignment: Alignment.center,
           padding: EdgeInsets.symmetric(
-              horizontal: dockFont *
-                  (look.tiny ? .56 : (look.small ? .8 : .95))),
+            horizontal: dockFont * (look.tiny ? .56 : (look.small ? .8 : .95)),
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -110,8 +116,13 @@ class _DockState extends State<Dock> {
 
     final open = simple ? _menu : c.scene == SiteScene.menu;
     final items = [
-      item(0, 'Home',
-          lead: icon('home'), onTap: c.goHome, hideWord: look.small),
+      item(
+        0,
+        'Home',
+        lead: icon('home'),
+        onTap: c.goHome,
+        hideWord: look.small,
+      ),
       item(
         1,
         open ? 'Close' : 'Menu',
@@ -127,18 +138,26 @@ class _DockState extends State<Dock> {
       item(
         2,
         'Simple',
-        lead: _Switch(on: simple, font: dockFont, ink: ink,
-            flip: paper?.back ?? kBlack,
-            angle: look.n('angle', -28)),
+        lead: _Switch(
+          on: simple,
+          font: dockFont,
+          ink: ink,
+          flip: paper?.back ?? kBlack,
+          angle: look.n('angle', -28),
+        ),
         toggled: simple,
         onTap: c.toggleSimple,
       ),
-      item(3, 'PDF',
-          lead: icon('save'), url: scope.content.profile.resume),
+      item(3, 'PDF', lead: icon('save'), url: scope.content.profile.resume),
     ];
 
-    final style = look.body(dockFont,
-        weight: look.wBold, height: 1.2, spacing: -.01, color: ink);
+    final style = look.body(
+      dockFont,
+      weight: look.wBold,
+      height: 1.2,
+      spacing: -.01,
+      color: ink,
+    );
     Widget bar = DefaultTextStyle(
       style: style.copyWith(shadows: paper == null ? kHalo : const []),
       child: MeasureSize(
@@ -154,8 +173,7 @@ class _DockState extends State<Dock> {
             children: [
               if (_spot != null)
                 AnimatedPositioned(
-                  duration:
-                      Duration(milliseconds: calmOf(context) ? 0 : 500),
+                  duration: Duration(milliseconds: calmOf(context) ? 0 : 500),
                   curve: Curves.easeOutBack,
                   left: _spot!.left,
                   top: _spot!.top,
@@ -200,9 +218,10 @@ class _DockState extends State<Dock> {
           borderRadius: BorderRadius.circular(radius),
           boxShadow: const [
             BoxShadow(
-                color: Color(0x1A000000),
-                offset: Offset(0, 10),
-                blurRadius: 30),
+              color: Color(0x1A000000),
+              offset: Offset(0, 10),
+              blurRadius: 30,
+            ),
           ],
         ),
         child: ClipRRect(
@@ -269,33 +288,35 @@ class _DockState extends State<Dock> {
     );
   }
 
-  Widget _list(SiteScope scope,
-      ({Color back, Color full, Color line}) paper, TextStyle style) {
+  Widget _list(
+    SiteScope scope,
+    ({Color back, Color full, Color line}) paper,
+    TextStyle style,
+  ) {
     final c = scope.controller;
     final dark = paper.back.computeLuminance() < .5;
     Widget row(String icon, String text, VoidCallback onTap) => Tap(
-          button: true,
-          radius: 16,
-          onTap: () {
-            setState(() => _menu = false);
-            onTap();
-          },
-          builder: (context, s) => Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: s.hovered ? paper.full.withValues(alpha: .07) : null,
-            ),
-            child: Row(
-              children: [
-                SiteIcon(icon, size: style.fontSize! * 1.2, shadow: false),
-                SizedBox(width: style.fontSize! * .7),
-                Flexible(child: Text(text)),
-              ],
-            ),
-          ),
-        );
+      button: true,
+      radius: 16,
+      onTap: () {
+        setState(() => _menu = false);
+        onTap();
+      },
+      builder: (context, s) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          color: s.hovered ? paper.full.withValues(alpha: .07) : null,
+        ),
+        child: Row(
+          children: [
+            SiteIcon(icon, size: style.fontSize! * 1.2, shadow: false),
+            SizedBox(width: style.fontSize! * .7),
+            Flexible(child: Text(text)),
+          ],
+        ),
+      ),
+    );
     return Container(
       width: 220,
       padding: const EdgeInsets.all(6),
@@ -305,9 +326,10 @@ class _DockState extends State<Dock> {
         border: Border.all(color: paper.line),
         boxShadow: const [
           BoxShadow(
-              color: Color(0x33000000),
-              offset: Offset(0, 18),
-              blurRadius: 50),
+            color: Color(0x33000000),
+            offset: Offset(0, 18),
+            blurRadius: 50,
+          ),
         ],
       ),
       child: DefaultTextStyle(
@@ -317,14 +339,21 @@ class _DockState extends State<Dock> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final s in SiteScene.sections)
-              row(s.name, scope.content.menu[s.name] ?? s.name,
-                  () => c.setSimplePart(s.name)),
+              row(
+                s.name,
+                scope.content.menu[s.name] ?? s.name,
+                () => c.setSimplePart(s.name),
+              ),
             Container(
-                height: 1,
-                margin: const EdgeInsets.symmetric(vertical: 3),
-                color: paper.line),
-            row(dark ? 'sun' : 'moon', dark ? 'Light page' : 'Dark page',
-                () => widget.onPaper?.call()),
+              height: 1,
+              margin: const EdgeInsets.symmetric(vertical: 3),
+              color: paper.line,
+            ),
+            row(
+              dark ? 'sun' : 'moon',
+              dark ? 'Light page' : 'Dark page',
+              () => widget.onPaper?.call(),
+            ),
           ],
         ),
       ),
@@ -334,12 +363,13 @@ class _DockState extends State<Dock> {
 
 /// The switch of the simple mode: a drop that fills it when it is on.
 class _Switch extends StatelessWidget {
-  const _Switch(
-      {required this.on,
-      required this.font,
-      required this.ink,
-      required this.flip,
-      required this.angle});
+  const _Switch({
+    required this.on,
+    required this.font,
+    required this.ink,
+    required this.flip,
+    required this.angle,
+  });
   final bool on;
   final double font, angle;
   final Color ink, flip;
@@ -371,8 +401,9 @@ class _Switch extends StatelessWidget {
                 right: on ? 0 : w - gap - knob,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                      color: ink,
-                      borderRadius: BorderRadius.circular(h / 2)),
+                    color: ink,
+                    borderRadius: BorderRadius.circular(h / 2),
+                  ),
                 ),
               ),
               AnimatedPositioned(
@@ -388,11 +419,13 @@ class _Switch extends StatelessWidget {
                     color: on ? flip : null,
                     borderRadius: BorderRadius.circular(h / 2),
                   ),
-                  child: SiteIcon('simple',
-                      size: font * 1.02,
-                      color: on ? ink : flip,
-                      stroke: 2.4,
-                      shadow: false),
+                  child: SiteIcon(
+                    'simple',
+                    size: font * 1.02,
+                    color: on ? ink : flip,
+                    stroke: 2.4,
+                    shadow: false,
+                  ),
                 ),
               ),
             ],
@@ -417,9 +450,9 @@ class _Rows extends CustomPainter {
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, font * .08);
     for (var y = -2; y <= 2; y++) {
       canvas.drawRect(
-          Rect.fromLTWH(
-              -size.width, y * font * .72, size.width * 2, font * .18),
-          paint);
+        Rect.fromLTWH(-size.width, y * font * .72, size.width * 2, font * .18),
+        paint,
+      );
     }
   }
 

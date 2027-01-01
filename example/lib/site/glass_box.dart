@@ -10,6 +10,7 @@ class GlassLook extends InheritedWidget {
     this.lane = 148,
     this.float = 0,
     this.stretch = 1,
+    this.box = 480,
     required super.child,
   });
 
@@ -23,13 +24,17 @@ class GlassLook extends InheritedWidget {
   final double stretch;
 
   /// Shorter side of the hero box, which the look is tuned on. All boxes are as thick as it.
-  static double box = 480;
+  final double box;
 
   static GlassLook? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<GlassLook>();
 
   @override
-  bool updateShouldNotify(GlassLook old) => old.lane != lane || old.float != float || old.stretch != stretch;
+  bool updateShouldNotify(GlassLook old) =>
+      old.lane != lane ||
+      old.float != float ||
+      old.stretch != stretch ||
+      old.box != box;
 }
 
 /// How much of a place is still there while it leaves, 1 to 0.
@@ -96,7 +101,8 @@ class _GlassBoxState extends State<GlassBox> {
   @override
   Widget build(BuildContext context) {
     final move =
-        widget.hover && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+        widget.hover &&
+        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     final look = GlassLook.of(context);
     final soft = ((look?.lane ?? 148) / 148).clamp(0.5, 1.6);
     final left = Leaving.of(context);
@@ -106,7 +112,7 @@ class _GlassBoxState extends State<GlassBox> {
         blurSigma: usual.blurSigma * soft,
         rimBlurSigma: usual.rimBlurSigma * soft,
       ),
-      thickness: widget.bar ? null : GlassLook.box,
+      thickness: widget.bar ? null : look?.box,
       presence: widget.presence * left,
       float: widget.bar ? 0 : look?.float ?? 0,
       floatPhase: widget.side,
@@ -121,7 +127,10 @@ class _GlassBoxState extends State<GlassBox> {
       hoverGlow: widget.glow,
       hoverLens: widget.lens,
       focusNode: _node,
-      child: Opacity(opacity: left, child: KeyedSubtree(key: _child, child: widget.child)),
+      child: Opacity(
+        opacity: left,
+        child: KeyedSubtree(key: _child, child: widget.child),
+      ),
     );
   }
 }

@@ -32,16 +32,29 @@ class _SimplePageState extends State<SimplePage> {
   late double _f;
   late SiteScope _scope;
 
-  TextStyle _text(double size,
-          {double weight = 420, Color? color, double height = 1.62}) =>
-      SiteLook.font(
-          Face.of(_scope.look.raw['simpleFont'], Face.mona), size, weight,
-          height: height, color: color ?? _ink);
+  TextStyle _text(
+    double size, {
+    double weight = 420,
+    Color? color,
+    double height = 1.62,
+  }) => SiteLook.font(
+    Face.of(_scope.look.raw['simpleFont'], Face.mona),
+    size,
+    weight,
+    height: height,
+    color: color ?? _ink,
+  );
 
   TextStyle _head(double size, {double height = 1.25, double spacing = -.02}) {
     final face = Face.of(_scope.look.raw['simpleHead'], Face.geist);
-    return SiteLook.font(face, size * face.k, 760,
-        height: height, spacing: spacing, color: _full);
+    return SiteLook.font(
+      face,
+      size * face.k,
+      760,
+      height: height,
+      spacing: spacing,
+      color: _full,
+    );
   }
 
   Widget _link(String url, Widget child) =>
@@ -53,11 +66,11 @@ class _SimplePageState extends State<SimplePage> {
     final look = scope.look;
     final c = scope.content;
     final setting = look.s('simplePaper', 'auto');
-    final dark = _dark ??
+    final dark =
+        _dark ??
         (setting == 'dark' ||
             (setting == 'auto' &&
-                MediaQuery.platformBrightnessOf(context) ==
-                    Brightness.dark));
+                MediaQuery.platformBrightnessOf(context) == Brightness.dark));
     _back = dark ? const Color(0xFF0B0B0C) : const Color(0xFFFFFFFF);
     _full = dark ? const Color(0xFFFFFFFF) : const Color(0xFF0A0A0B);
     _fill = dark ? const Color(0xFF1B1B1E) : const Color(0xFFF1F1F3);
@@ -65,7 +78,8 @@ class _SimplePageState extends State<SimplePage> {
     final strength = look.n('simpleInk', 92) / 100;
     _ink = Color.lerp(_back, _full, strength)!;
     _ink2 = Color.lerp(_back, _full, strength * .7)!;
-    _f = clampD(15.04 + .002 * look.vw, 16, 19) *
+    _f =
+        clampD(15.04 + .002 * look.vw, 16, 19) *
         look.n('simpleSize', 100) /
         100;
 
@@ -75,18 +89,25 @@ class _SimplePageState extends State<SimplePage> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final at = _parts[part]?.currentContext;
         if (at == null || !at.mounted) return;
-        Scrollable.ensureVisible(at,
-            duration: Duration(milliseconds: calmOf(at) ? 0 : 400),
-            curve: Curves.easeInOutCubic);
+        Scrollable.ensureVisible(
+          at,
+          duration: Duration(milliseconds: calmOf(at) ? 0 : 400),
+          curve: Curves.easeInOutCubic,
+        );
       });
     }
 
     final width = look.vw <= 560
         ? look.vw - 40
         : (look.vw - 48)
-            .clamp(0, [look.vw * look.n('simpleWidth', 64) / 100, 720.0]
-                .reduce((a, b) => a > b ? a : b))
-            .toDouble();
+              .clamp(
+                0,
+                [
+                  look.vw * look.n('simpleWidth', 64) / 100,
+                  720.0,
+                ].reduce((a, b) => a > b ? a : b),
+              )
+              .toDouble();
     final small = look.vw <= 560;
 
     return Stack(
@@ -97,8 +118,9 @@ class _SimplePageState extends State<SimplePage> {
           child: DefaultTextStyle(
             style: _text(_f),
             child: ScrollConfiguration(
-              behavior: ScrollConfiguration.of(context)
-                  .copyWith(scrollbars: false),
+              behavior: ScrollConfiguration.of(
+                context,
+              ).copyWith(scrollbars: false),
               child: SingleChildScrollView(
                 controller: _scroll,
                 child: Center(
@@ -106,7 +128,9 @@ class _SimplePageState extends State<SimplePage> {
                     width: width,
                     child: Padding(
                       padding: EdgeInsets.only(
-                          top: small ? 104 : 128, bottom: 96),
+                        top: small ? 104 : 128,
+                        bottom: 96,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [_top(c, width), ..._body(c, width)],
@@ -133,21 +157,30 @@ class _SimplePageState extends State<SimplePage> {
     final beside = look.vw > 1100;
     final photo = p.photo.isEmpty
         ? const SizedBox()
-        : Picture(p.photo, p.name,
-            size: small ? 92 : 136, radius: small ? 24 / 92 : 32 / 136);
+        : Picture(
+            p.photo,
+            p.name,
+            size: small ? 92 : 136,
+            radius: small ? 24 / 92 : 32 / 136,
+          );
     final who = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Heading(
           1,
-          child: Text(p.name,
-              style: _head(clampD(24 + .024 * look.vw, 36, 60) * 1.052,
-                  height: 1.05)),
+          child: Text(
+            p.name,
+            style: _head(
+              clampD(24 + .024 * look.vw, 36, 60) * 1.052,
+              height: 1.05,
+            ),
+          ),
         ),
         const SizedBox(height: 10),
-        Text('${whole(p.role)}\n${whole(p.role2)}',
-            style: _text(_f * 1.125,
-                weight: 610, color: _full, height: 1.35)),
+        Text(
+          '${whole(p.role)}\n${whole(p.role2)}',
+          style: _text(_f * 1.125, weight: 610, color: _full, height: 1.35),
+        ),
         if (p.status.isNotEmpty) ...[
           const SizedBox(height: 6),
           _link('/contact', Text(p.status, style: _text(_f, color: _ink2))),
@@ -156,9 +189,9 @@ class _SimplePageState extends State<SimplePage> {
     );
     String plain(String url) => url
         .replaceAll(
-            RegExp(r'^(https?://(www\.)?|mailto:|tel:)',
-                caseSensitive: false),
-            '')
+          RegExp(r'^(https?://(www\.)?|mailto:|tel:)', caseSensitive: false),
+          '',
+        )
         .replaceAll(RegExp(r'/$'), '');
     final reach = [
       for (final w in waysOf(c))
@@ -170,15 +203,17 @@ class _SimplePageState extends State<SimplePage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 SiteLogo(
-                    logoOf(w.label, w.url).isEmpty
-                        ? 'store'
-                        : logoOf(w.label, w.url),
-                    size: _f * .9375 * 1.2),
+                  logoOf(w.label, w.url).isEmpty
+                      ? 'store'
+                      : logoOf(w.label, w.url),
+                  size: _f * .9375 * 1.2,
+                ),
                 SizedBox(width: _f * .61),
                 Flexible(
                   child: Text(
-                      w.url.startsWith('tel:') ? p.phone : plain(w.url),
-                      style: _text(_f * .9375)),
+                    w.url.startsWith('tel:') ? p.phone : plain(w.url),
+                    style: _text(_f * .9375),
+                  ),
                 ),
               ],
             ),
@@ -190,7 +225,9 @@ class _SimplePageState extends State<SimplePage> {
       children: [
         for (final (i, r) in reach.indexed)
           Padding(
-              padding: EdgeInsets.only(top: i == 0 ? 0 : 2), child: r),
+            padding: EdgeInsets.only(top: i == 0 ? 0 : 2),
+            child: r,
+          ),
       ],
     );
     return Padding(
@@ -209,8 +246,9 @@ class _SimplePageState extends State<SimplePage> {
               if (beside) ...[
                 const SizedBox(width: 32),
                 ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: width * .4),
-                    child: IntrinsicWidth(child: reachColumn)),
+                  constraints: BoxConstraints(maxWidth: width * .4),
+                  child: IntrinsicWidth(child: reachColumn),
+                ),
               ],
             ],
           ),
@@ -245,10 +283,15 @@ class _SimplePageState extends State<SimplePage> {
       );
       return Container(
         key: _parts.putIfAbsent(id, GlobalKey.new),
-        decoration:
-            BoxDecoration(border: Border(top: BorderSide(color: _line))),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: _line)),
+        ),
         padding: EdgeInsets.fromLTRB(
-            0, columns ? 44 : 36, 0, columns ? 52 : 40),
+          0,
+          columns ? 44 : 36,
+          0,
+          columns ? 52 : 40,
+        ),
         child: columns
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,32 +309,33 @@ class _SimplePageState extends State<SimplePage> {
     }
 
     Widget prose(String text, LinkedText l) => Measure(
-          _f * 44,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, p) in text
+      _f * 44,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, p)
+              in text
                   .split(RegExp(r'\n{2,}'))
                   .where((p) => p.trim().isNotEmpty)
                   .indexed) ...[
-                if (i > 0) SizedBox(height: _f * .9),
-                LinkText(l.split(p.trim()), style: _text(_f)),
-              ],
-            ],
-          ),
-        );
+            if (i > 0) SizedBox(height: _f * .9),
+            LinkText(l.split(p.trim()), style: _text(_f)),
+          ],
+        ],
+      ),
+    );
     Widget lead(String text) => Padding(
-          padding: EdgeInsets.only(bottom: _f * 1.2),
-          child: Balanced(
-              child: Text(whole(text),
-                  style: _head(_f * 1.5, height: 1.3))),
-        );
+      padding: EdgeInsets.only(bottom: _f * 1.2),
+      child: Balanced(
+        child: Text(whole(text), style: _head(_f * 1.5, height: 1.3)),
+      ),
+    );
     Widget grid(double em, double gapY, List<Widget> items) => Columns(
-          count: Columns.fit(body, _f * em, 36),
-          gapX: 36,
-          gapY: gapY,
-          children: items,
-        );
+      count: Columns.fit(body, _f * em, 36),
+      gapX: 36,
+      gapY: gapY,
+      children: items,
+    );
     Widget h3(String s) =>
         Heading(3, child: Text(s, style: _head(_f * 1.125, height: 1.35)));
 
@@ -310,20 +354,20 @@ class _SimplePageState extends State<SimplePage> {
       ..sort((a, b) => b.total - a.total);
 
     Widget number(int value, String name, Widget pic) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(formatDownloads(value), style: _head(_f * 1.5, height: 1.2)),
+        Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(formatDownloads(value), style: _head(_f * 1.5, height: 1.2)),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                pic,
-                SizedBox(width: _f * .35),
-                Text(name, style: _text(_f * .875, color: _ink2)),
-              ],
-            ),
+            pic,
+            SizedBox(width: _f * .35),
+            Text(name, style: _text(_f * .875, color: _ink2)),
           ],
-        );
+        ),
+      ],
+    );
 
     final p = c.profile;
     final said = p.intro.isNotEmpty && c.about.summary.startsWith(p.intro);
@@ -335,19 +379,21 @@ class _SimplePageState extends State<SimplePage> {
       final icon = job?.icon ?? pkg!.icon;
       final name = job?.name ?? pkg!.name;
       final l = LinkedText(
-          links.names, job != null ? '/experience/$key' : '/packages/$key');
+        links.names,
+        job != null ? '/experience/$key' : '/packages/$key',
+      );
       final when = job == null
           ? [
               if (pkg!.version.isNotEmpty) 'v${pkg.version}',
               if (pkg.start.isNotEmpty) 'Published ${month(pkg.start)}',
             ].join(' · ')
           : job.isProject
-              ? (job.stars > 0
-                  ? '★ ${job.stars} ${job.stars == 1 ? 'star' : 'stars'} on GitHub'
-                  : job.start.isEmpty
-                      ? ''
-                      : 'Since ${month(job.start)}')
-              : span(job);
+          ? (job.stars > 0
+                ? '★ ${job.stars} ${job.stars == 1 ? 'star' : 'stars'} on GitHub'
+                : job.start.isEmpty
+                ? ''
+                : 'Since ${month(job.start)}')
+          : span(job);
       final role = job?.role ?? '';
       final by = job == null
           ? pkg!.platforms.join(', ')
@@ -360,7 +406,11 @@ class _SimplePageState extends State<SimplePage> {
       final finds = <(String, String, String)>[
         if (job != null)
           for (final m in job.markets)
-            (logoOf(m.store, m.url), '${m.downloads.isEmpty ? 'Live' : m.downloads} ${m.store}', m.url),
+            (
+              logoOf(m.store, m.url),
+              '${m.downloads.isEmpty ? 'Live' : m.downloads} ${m.store}',
+              m.url,
+            ),
         if (job != null && job.isProject && job.url.isNotEmpty)
           (logoOf('', job.url), 'View on GitHub', job.url),
         if (job != null)
@@ -422,8 +472,10 @@ class _SimplePageState extends State<SimplePage> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                SiteLogo(f.$1.isEmpty ? 'store' : f.$1,
-                                    size: _f * 1.2),
+                                SiteLogo(
+                                  f.$1.isEmpty ? 'store' : f.$1,
+                                  size: _f * 1.2,
+                                ),
                                 SizedBox(width: _f * .4),
                                 Flexible(child: Text(f.$2)),
                               ],
@@ -440,15 +492,21 @@ class _SimplePageState extends State<SimplePage> {
                       alignment: Alignment.centerLeft,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
-                            color: _fill,
-                            borderRadius: BorderRadius.circular(8)),
-                        child: Text(pkg.install,
-                            style: TextStyle(
-                                fontFamily: 'monospace',
-                                fontFamilyFallback: kMono,
-                                fontSize: _f * .9)),
+                          color: _fill,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          pkg.install,
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontFamilyFallback: kMono,
+                            fontSize: _f * .9,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -466,17 +524,22 @@ class _SimplePageState extends State<SimplePage> {
                         children: [
                           Padding(
                             padding: EdgeInsets.only(
-                                left: _f * .2,
-                                top: _f * .68,
-                                right: _f * .71),
+                              left: _f * .2,
+                              top: _f * .68,
+                              right: _f * .71,
+                            ),
                             child: Container(
                               width: _f * .34,
                               height: _f * .34,
                               decoration: BoxDecoration(
-                                  color: _full, shape: BoxShape.circle),
+                                color: _full,
+                                shape: BoxShape.circle,
+                              ),
                             ),
                           ),
-                          Expanded(child: LinkText(l.split(t), style: _text(_f))),
+                          Expanded(
+                            child: LinkText(l.split(t), style: _text(_f)),
+                          ),
                         ],
                       ),
                     ),
@@ -484,12 +547,15 @@ class _SimplePageState extends State<SimplePage> {
                 if (stack.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   Text.rich(
-                    TextSpan(children: [
-                      TextSpan(
+                    TextSpan(
+                      children: [
+                        TextSpan(
                           text: 'Made with ',
-                          style: _text(_f, weight: 610, color: _full)),
-                      TextSpan(text: stack.join(', ')),
-                    ]),
+                          style: _text(_f, weight: 610, color: _full),
+                        ),
+                        TextSpan(text: stack.join(', ')),
+                      ],
+                    ),
                     style: _text(_f, color: _ink2),
                   ),
                 ],
@@ -501,18 +567,18 @@ class _SimplePageState extends State<SimplePage> {
     }
 
     Widget entries(List<Widget> list) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, e) in list.indexed) ...[
-              if (i > 0) ...[
-                SizedBox(height: columns ? 40 : 32),
-                Container(height: 1, color: _line),
-                SizedBox(height: columns ? 40 : 32),
-              ],
-              e,
-            ],
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, e) in list.indexed) ...[
+          if (i > 0) ...[
+            SizedBox(height: columns ? 40 : 32),
+            Container(height: 1, color: _line),
+            SizedBox(height: columns ? 40 : 32),
           ],
-        );
+          e,
+        ],
+      ],
+    );
 
     final jobs = c.experience.where((x) => x.summary.isNotEmpty).length;
     return [
@@ -530,15 +596,20 @@ class _SimplePageState extends State<SimplePage> {
                 spacing: 23,
                 runSpacing: 20,
                 children: [
-                  number(total, 'installs',
-                      SiteIcon('download', size: _f, shadow: false)),
+                  number(
+                    total,
+                    'installs',
+                    SiteIcon('download', size: _f, shadow: false),
+                  ),
                   for (final s in stores)
                     number(
-                        s.total,
-                        s.store,
-                        SiteLogo(
-                            logoOf(s.store).isEmpty ? 'store' : logoOf(s.store),
-                            size: _f)),
+                      s.total,
+                      s.store,
+                      SiteLogo(
+                        logoOf(s.store).isEmpty ? 'store' : logoOf(s.store),
+                        size: _f,
+                      ),
+                    ),
                 ],
               ),
             ],
@@ -551,8 +622,7 @@ class _SimplePageState extends State<SimplePage> {
                     Text(f.label, style: _text(_f * .9375, color: _ink2)),
                     _link(
                       factLink(f.label, f.value),
-                      Text(whole(f.value),
-                          style: _text(_f, weight: 610)),
+                      Text(whole(f.value), style: _text(_f, weight: 610)),
                     ),
                   ],
                 ),
@@ -587,11 +657,11 @@ class _SimplePageState extends State<SimplePage> {
                 decoration: i == 0
                     ? null
                     : BoxDecoration(
-                        border: Border(top: BorderSide(color: _line))),
+                        border: Border(top: BorderSide(color: _line)),
+                      ),
                 padding: EdgeInsets.fromLTRB(0, i == 0 ? 0 : 14, 0, 14),
                 child: Flex(
-                  direction:
-                      look.vw <= 560 ? Axis.vertical : Axis.horizontal,
+                  direction: look.vw <= 560 ? Axis.vertical : Axis.horizontal,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
@@ -599,11 +669,12 @@ class _SimplePageState extends State<SimplePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(g.name,
-                              style: _text(_f, weight: 610, color: _full)),
+                          Text(
+                            g.name,
+                            style: _text(_f, weight: 610, color: _full),
+                          ),
                           if (g.note.isNotEmpty)
-                            Text(g.note,
-                                style: _text(_f * .875, color: _ink2)),
+                            Text(g.note, style: _text(_f * .875, color: _ink2)),
                         ],
                       ),
                     ),
@@ -662,20 +733,24 @@ class _SimplePageState extends State<SimplePage> {
                 child: Row(
                   children: [
                     SiteLogo(
-                        logoOf(w.label, w.url).isEmpty
-                            ? 'store'
-                            : logoOf(w.label, w.url),
-                        size: _f * 1.2),
+                      logoOf(w.label, w.url).isEmpty
+                          ? 'store'
+                          : logoOf(w.label, w.url),
+                      size: _f * 1.2,
+                    ),
                     SizedBox(width: _f * .8),
                     SizedBox(width: _f * 6, child: Text(w.label)),
                     Expanded(
                       child: _link(
-                          w.url,
-                          Text(soft(w.note.isEmpty ? w.url : w.note),
-                              style: _text(_f).copyWith(
-                                  decoration: TextDecoration.underline,
-                                  decorationColor:
-                                      _ink.withValues(alpha: .35)))),
+                        w.url,
+                        Text(
+                          soft(w.note.isEmpty ? w.url : w.note),
+                          style: _text(_f).copyWith(
+                            decoration: TextDecoration.underline,
+                            decorationColor: _ink.withValues(alpha: .35),
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),

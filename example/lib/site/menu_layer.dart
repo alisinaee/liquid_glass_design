@@ -12,7 +12,7 @@ typedef MenuTitle = ({
   String label,
   Offset center,
   Size size,
-  double angle
+  double angle,
 });
 
 class MenuLayer extends StatefulWidget {
@@ -37,7 +37,9 @@ class MenuLayer extends StatefulWidget {
 
 class _MenuLayerState extends State<MenuLayer> {
   final _nodes = List.generate(
-      SiteScene.sections.length, (_) => FocusNode(debugLabel: 'menu'));
+    SiteScene.sections.length,
+    (_) => FocusNode(debugLabel: 'menu'),
+  );
   List<MenuTitle> _titles = const [];
   bool _waiting = false;
 
@@ -68,12 +70,12 @@ class _MenuLayerState extends State<MenuLayer> {
   KeyEventResult _key(int i, KeyEvent e) {
     if (e is KeyUpEvent) return KeyEventResult.ignored;
     final k = e.logicalKey;
-    final step = k == LogicalKeyboardKey.arrowDown ||
-            k == LogicalKeyboardKey.arrowRight
+    final step =
+        k == LogicalKeyboardKey.arrowDown || k == LogicalKeyboardKey.arrowRight
         ? 1
         : k == LogicalKeyboardKey.arrowUp || k == LogicalKeyboardKey.arrowLeft
-            ? -1
-            : 0;
+        ? -1
+        : 0;
     if (step == 0) return KeyEventResult.ignored;
     _nodes[(i + step) % _nodes.length].requestFocus();
     return KeyEventResult.handled;
@@ -81,33 +83,33 @@ class _MenuLayerState extends State<MenuLayer> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: widget.controller,
-        builder: (context, _) {
-          if (widget.controller.scene != SiteScene.menu) {
-            _titles = const [];
-            return const SizedBox.shrink();
-          }
-          _follow();
-          return Semantics(
-            container: true,
-            label: 'Sections',
-            explicitChildNodes: true,
-            child: Stack(
-              children: [
-                // Anywhere else closes the menu.
-                Positioned.fill(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    excludeFromSemantics: true,
-                    onTap: widget.controller.closeMenu,
-                  ),
-                ),
-                for (final t in _titles) _link(t),
-              ],
+    listenable: widget.controller,
+    builder: (context, _) {
+      if (widget.controller.scene != SiteScene.menu) {
+        _titles = const [];
+        return const SizedBox.shrink();
+      }
+      _follow();
+      return Semantics(
+        container: true,
+        label: 'Sections',
+        explicitChildNodes: true,
+        child: Stack(
+          children: [
+            // Anywhere else closes the menu.
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: widget.controller.closeMenu,
+              ),
             ),
-          );
-        },
+            for (final t in _titles) _link(t),
+          ],
+        ),
       );
+    },
+  );
 
   Widget _link(MenuTitle t) {
     final i = t.index.clamp(0, SiteScene.sections.length - 1);
@@ -143,12 +145,13 @@ class _MenuLayerState extends State<MenuLayer> {
 }
 
 class _MenuLink extends StatefulWidget {
-  const _MenuLink(
-      {required this.node,
-      required this.label,
-      required this.url,
-      required this.onTap,
-      required this.onPoint});
+  const _MenuLink({
+    required this.node,
+    required this.label,
+    required this.url,
+    required this.onTap,
+    required this.onPoint,
+  });
   final FocusNode node;
   final String label, url;
   final VoidCallback onTap;
@@ -163,33 +166,33 @@ class _MenuLinkState extends State<_MenuLink> {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        link: true,
-        linkUrl: Uri.parse(widget.url),
-        label: widget.label,
-        onTap: widget.onTap,
-        child: FocusableActionDetector(
-          focusNode: widget.node,
-          mouseCursor: SystemMouseCursors.click,
-          onShowFocusHighlight: (v) => setState(() => _ring = v),
-          onShowHoverHighlight: widget.onPoint,
-          onFocusChange: widget.onPoint,
-          actions: {
-            ActivateIntent: CallbackAction<ActivateIntent>(
-                onInvoke: (_) => widget.onTap()),
-          },
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTapDown: (_) => widget.onPoint(true),
-            onTap: widget.onTap,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border:
-                    _ring ? Border.all(color: kInk, width: 4) : null,
-              ),
-              child: const SizedBox.expand(),
-            ),
-          ),
+    link: true,
+    linkUrl: Uri.parse(widget.url),
+    label: widget.label,
+    onTap: widget.onTap,
+    child: FocusableActionDetector(
+      focusNode: widget.node,
+      mouseCursor: SystemMouseCursors.click,
+      onShowFocusHighlight: (v) => setState(() => _ring = v),
+      onShowHoverHighlight: widget.onPoint,
+      onFocusChange: widget.onPoint,
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) => widget.onTap(),
         ),
-      );
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTapDown: (_) => widget.onPoint(true),
+        onTap: widget.onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: _ring ? Border.all(color: kInk, width: 4) : null,
+          ),
+          child: const SizedBox.expand(),
+        ),
+      ),
+    ),
+  );
 }

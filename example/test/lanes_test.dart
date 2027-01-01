@@ -18,8 +18,9 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     for (final f in ['BigShoulders', 'MonaSansWide', 'MonaSans']) {
       final bytes = File('assets/fonts/$f.ttf').readAsBytesSync();
-      await (FontLoader(f)
-        ..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+      await (FontLoader(
+        f,
+      )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
     }
   });
 

@@ -13,9 +13,7 @@ List<T> _l<T>(Object? v, T Function(Object?) f) =>
 List<String> _strings(Object? v) => _l(v, _s);
 
 class TitledText {
-  TitledText(Object? v)
-      : title = _s(_m(v)['title']),
-        text = _s(_m(v)['text']);
+  TitledText(Object? v) : title = _s(_m(v)['title']), text = _s(_m(v)['text']);
   final String title;
   final String text;
 }
@@ -47,16 +45,16 @@ class Market {
 
 class Profile {
   Profile(Map<String, dynamic> v)
-      : photo = _s(v['photo']),
-        name = _s(v['name']),
-        role = _s(v['role']),
-        role2 = _s(v['role2']),
-        phone = _s(v['phone']),
-        place = _s(v['place']),
-        intro = _s(v['intro']),
-        skills = _strings(v['skills']),
-        status = _s(v['status']),
-        resume = _s(v['resume']);
+    : photo = _s(v['photo']),
+      name = _s(v['name']),
+      role = _s(v['role']),
+      role2 = _s(v['role2']),
+      phone = _s(v['phone']),
+      place = _s(v['place']),
+      intro = _s(v['intro']),
+      skills = _strings(v['skills']),
+      status = _s(v['status']),
+      resume = _s(v['resume']);
   final String photo, name, role, role2, phone, place, intro, status, resume;
   final List<String> skills;
 }
@@ -69,15 +67,18 @@ class AboutPart {
 
 class About {
   About(Map<String, dynamic> v)
-      : summary = _s(v['summary']),
-        facts = _l(v['facts'],
-            (f) => Fact(_s(_m(f)['label']), _s(_m(f)['value']))),
-        servicesTitle = _s(v['servicesTitle']),
-        services = _l(v['services'], TitledText.new),
-        more = _l(
-            v['more'],
-            (p) => AboutPart(
-                _s(_m(p)['title']), _l(_m(p)['items'], TitledText.new)));
+    : summary = _s(v['summary']),
+      facts = _l(
+        v['facts'],
+        (f) => Fact(_s(_m(f)['label']), _s(_m(f)['value'])),
+      ),
+      servicesTitle = _s(v['servicesTitle']),
+      services = _l(v['services'], TitledText.new),
+      more = _l(
+        v['more'],
+        (p) =>
+            AboutPart(_s(_m(p)['title']), _l(_m(p)['items'], TitledText.new)),
+      );
   final String summary, servicesTitle;
   final List<Fact> facts;
   final List<TitledText> services;
@@ -85,16 +86,16 @@ class About {
 
   /// What the second box of About shows.
   List<AboutPart> get parts => [
-        AboutPart(servicesTitle, services),
-        ...more,
-      ].where((p) => p.title.isNotEmpty && p.items.isNotEmpty).toList();
+    AboutPart(servicesTitle, services),
+    ...more,
+  ].where((p) => p.title.isNotEmpty && p.items.isNotEmpty).toList();
 }
 
 class SkillGroup {
   SkillGroup(Object? v)
-      : name = _s(_m(v)['name']),
-        note = _s(_m(v)['note']),
-        items = _strings(_m(v)['items']);
+    : name = _s(_m(v)['name']),
+      note = _s(_m(v)['note']),
+      items = _strings(_m(v)['items']);
   final String name, note;
   final List<String> items;
 }
@@ -102,25 +103,25 @@ class SkillGroup {
 /// A job or an open-source project: one entry of Work.
 class WorkItem {
   WorkItem(Object? v, {required this.isProject})
-      : icon = _s(_m(v)['icon']),
-        name = _s(_m(v)['name']),
-        company = _s(_m(v)['company']),
-        role = _s(_m(v)['role']),
-        type = _s(_m(v)['type']),
-        place = _s(_m(v)['place']),
-        platforms = _strings(_m(v)['platforms']),
-        start = _s(_m(v)['start']),
-        end = _s(_m(v)['end']),
-        summary = _s(_m(v)['summary']),
-        url = _s(_m(v)['url']),
-        pub = _s(_m(v)['pub']),
-        stars = _n(_m(v)['stars']).toInt(),
-        downloads = _n(_m(v)['downloads']).toInt(),
-        points = _strings(_m(v)['points']),
-        stack = _strings(_m(v)['stack']),
-        details = _l(_m(v)['details'], TitledText.new),
-        markets = _l(_m(v)['markets'], Market.of),
-        links = _l(_m(v)['links'], Link.of);
+    : icon = _s(_m(v)['icon']),
+      name = _s(_m(v)['name']),
+      company = _s(_m(v)['company']),
+      role = _s(_m(v)['role']),
+      type = _s(_m(v)['type']),
+      place = _s(_m(v)['place']),
+      platforms = _strings(_m(v)['platforms']),
+      start = _s(_m(v)['start']),
+      end = _s(_m(v)['end']),
+      summary = _s(_m(v)['summary']),
+      url = _s(_m(v)['url']),
+      pub = _s(_m(v)['pub']),
+      stars = _n(_m(v)['stars']).toInt(),
+      downloads = _n(_m(v)['downloads']).toInt(),
+      points = _strings(_m(v)['points']),
+      stack = _strings(_m(v)['stack']),
+      details = _l(_m(v)['details'], TitledText.new),
+      markets = _l(_m(v)['markets'], Market.of),
+      links = _l(_m(v)['links'], Link.of);
   final bool isProject;
   final String icon, name, company, role, type, place, start, end;
   final String summary, url, pub;
@@ -133,26 +134,26 @@ class WorkItem {
 
 class Package {
   Package(Object? v)
-      : icon = _s(_m(v)['icon']),
-        name = _s(_m(v)['name']),
-        pub = _s(_m(v)['pub']),
-        version = _s(_m(v)['version']),
-        score = _s(_m(v)['score']),
-        downloads = _n(_m(v)['downloads']).toInt(),
-        stars = _n(_m(v)['stars']).toInt(),
-        repo = _s(_m(v)['repo']),
-        start = _s(_m(v)['start']),
-        install = _s(_m(v)['install']),
-        what = _s(_m(v)['what']),
-        summary = _s(_m(v)['summary']),
-        platforms = _strings(_m(v)['platforms']),
-        points = _strings(_m(v)['points']),
-        stack = _strings(_m(v)['stack']),
-        links = _l(_m(v)['links'], Link.of),
-        companions = _l(
-            _m(v)['companions'],
-            (c) =>
-                (name: _s(_m(c)['name']), text: _s(_m(c)['text'])));
+    : icon = _s(_m(v)['icon']),
+      name = _s(_m(v)['name']),
+      pub = _s(_m(v)['pub']),
+      version = _s(_m(v)['version']),
+      score = _s(_m(v)['score']),
+      downloads = _n(_m(v)['downloads']).toInt(),
+      stars = _n(_m(v)['stars']).toInt(),
+      repo = _s(_m(v)['repo']),
+      start = _s(_m(v)['start']),
+      install = _s(_m(v)['install']),
+      what = _s(_m(v)['what']),
+      summary = _s(_m(v)['summary']),
+      platforms = _strings(_m(v)['platforms']),
+      points = _strings(_m(v)['points']),
+      stack = _strings(_m(v)['stack']),
+      links = _l(_m(v)['links'], Link.of),
+      companions = _l(
+        _m(v)['companions'],
+        (c) => (name: _s(_m(c)['name']), text: _s(_m(c)['text'])),
+      );
   final String icon, name, pub, version, score, repo, start, install, what;
   final String summary;
   final int downloads, stars;
@@ -160,35 +161,32 @@ class Package {
   final List<Link> links;
   final List<({String name, String text})> companions;
 
-  String get pubName =>
-      RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(pub) ? pub : '';
+  String get pubName => RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(pub) ? pub : '';
 }
 
 class Contact {
   Contact(Map<String, dynamic> v)
-      : headline = _s(v['headline']),
-        text = _s(v['text']),
-        email = _s(v['email']),
-        links = _l(v['links'], Link.of);
+    : headline = _s(v['headline']),
+      text = _s(v['text']),
+      email = _s(v['email']),
+      links = _l(v['links'], Link.of);
   final String headline, text, email;
   final List<Link> links;
 }
 
 class SiteContent {
   SiteContent(Map<String, dynamic> v)
-      : profile = Profile(_m(v['profile'])),
-        about = About(_m(v['about'])),
-        skills = _l(v['skills'], SkillGroup.new),
-        experience =
-            _l(v['experience'], (x) => WorkItem(x, isProject: false)),
-        projects = _l(v['projects'], (x) => WorkItem(x, isProject: true)),
-        packages = _l(v['packages'], Package.new),
-        contact = Contact(_m(v['contact'])),
-        menu = _m(v['menu']).map((k, x) => MapEntry(k, _s(x))),
-        look = _m(v['look']);
+    : profile = Profile(_m(v['profile'])),
+      about = About(_m(v['about'])),
+      skills = _l(v['skills'], SkillGroup.new),
+      experience = _l(v['experience'], (x) => WorkItem(x, isProject: false)),
+      projects = _l(v['projects'], (x) => WorkItem(x, isProject: true)),
+      packages = _l(v['packages'], Package.new),
+      contact = Contact(_m(v['contact'])),
+      menu = _m(v['menu']).map((k, x) => MapEntry(k, _s(x))),
+      look = _m(v['look']);
 
-  factory SiteContent.parse(String json) =>
-      SiteContent(_m(jsonDecode(json)));
+  factory SiteContent.parse(String json) => SiteContent(_m(jsonDecode(json)));
 
   static Future<SiteContent> load() async =>
       SiteContent.parse(await rootBundle.loadString('assets/content.json'));
@@ -254,8 +252,8 @@ String brief(String s) =>
 String span(WorkItem x) => x.start.isEmpty
     ? ''
     : x.start == x.end
-        ? month(x.start)
-        : '${month(x.start)} to ${x.end.isEmpty ? 'now' : month(x.end)}';
+    ? month(x.start)
+    : '${month(x.start)} to ${x.end.isEmpty ? 'now' : month(x.end)}';
 
 String years(WorkItem x) {
   String year(String v) => v.length < 4 ? v : v.substring(0, 4);
@@ -264,16 +262,20 @@ String years(WorkItem x) {
   return a.isEmpty
       ? ''
       : a == b
-          ? a
-          : '$a to $b';
+      ? a
+      : '$a to $b';
 }
 
 int parseDownloads(String v) {
   final m = RegExp(r'^(\d+(?:\.\d+)?)\s*([kmb]?)\s*\+?$', caseSensitive: false)
-      .firstMatch(v
-          .replaceAll(
-              RegExp(r',|installs?|downloads?', caseSensitive: false), '')
-          .trim());
+      .firstMatch(
+        v
+            .replaceAll(
+              RegExp(r',|installs?|downloads?', caseSensitive: false),
+              '',
+            )
+            .trim(),
+      );
   if (m == null) return 0;
   const scale = {'k': 1e3, 'm': 1e6, 'b': 1e9};
   return (double.parse(m[1]!) * (scale[m[2]!.toLowerCase()] ?? 1)).round();
@@ -311,22 +313,22 @@ const _same = {
 
 String _plain(String text) => text
     .toLowerCase()
-    .replaceAll(
-        RegExp(r'[^\p{L}\p{N}.+#]+|\.(?!\p{L})', unicode: true), ' ')
+    .replaceAll(RegExp(r'[^\p{L}\p{N}.+#]+|\.(?!\p{L})', unicode: true), ' ')
     .replaceAll(RegExp(r'(?<=[a-z]{3})s\b'), '')
     .trim();
 
 typedef _Name = ({String name, bool whole});
 
 List<_Name> _namesIn(String text) => text
-        .toLowerCase()
-        .replaceAll(RegExp(r'\s+with\s.*$'), '')
-        .split(RegExp(r'\s*[,/()]\s*|\s+and\s+'))
-        .where((p) => p.isNotEmpty)
-        .map((part) {
+    .toLowerCase()
+    .replaceAll(RegExp(r'\s+with\s.*$'), '')
+    .split(RegExp(r'\s*[,/()]\s*|\s+and\s+'))
+    .where((p) => p.isNotEmpty)
+    .map((part) {
       final name = _plain(part);
       return (name: _same[name] ?? name, whole: part.contains('_'));
-    }).toList();
+    })
+    .toList();
 
 bool _holds(String long, String short) => ' $long '.contains(' $short ');
 
@@ -363,8 +365,10 @@ String mapLink(String label, String value) {
   if (!RegExp(r'locat|place|city', caseSensitive: false).hasMatch(label)) {
     return '';
   }
-  final away = RegExp(r'remot|anywhere|worldwide|hybrid|on.?site',
-      caseSensitive: false);
+  final away = RegExp(
+    r'remot|anywhere|worldwide|hybrid|on.?site',
+    caseSensitive: false,
+  );
   final place = value
       .split(',')
       .map((p) => p.trim())
@@ -406,29 +410,28 @@ class Links {
   final Map<String, Set<String>> _uses = {};
   final Map<String, (List<_Skill>, int)> _like = {};
 
-  (List<_Skill>, int) _skillsLike(String word) =>
-      _like.putIfAbsent(word, () {
-        var best = 0;
-        final hows = [for (final s in _skills) _alike(s.text, word)];
-        for (final h in hows) {
-          if (h > best) best = h;
-        }
-        return (
-          [
-            for (var i = 0; i < _skills.length; i++)
-              if (best > 0 && hows[i] == best) _skills[i]
-          ],
-          best
-        );
-      });
+  (List<_Skill>, int) _skillsLike(String word) => _like.putIfAbsent(word, () {
+    var best = 0;
+    final hows = [for (final s in _skills) _alike(s.text, word)];
+    for (final h in hows) {
+      if (h > best) best = h;
+    }
+    return (
+      [
+        for (var i = 0; i < _skills.length; i++)
+          if (best > 0 && hows[i] == best) _skills[i],
+      ],
+      best,
+    );
+  });
 
   List<String> usedIn(String text) => [
-        for (final key in c.workKeys)
-          if (_uses[key]?.contains(text) ?? false) key
-      ];
+    for (final key in c.workKeys)
+      if (_uses[key]?.contains(text) ?? false) key,
+  ];
 
-  static bool _sameName(String a, String b) => _namesIn(a)
-      .any((x) => _namesIn(b).any((y) => x.name == y.name));
+  static bool _sameName(String a, String b) =>
+      _namesIn(a).any((x) => _namesIn(b).any((y) => x.name == y.name));
 
   /// The address of the entry with this name.
   String entry(String name) {
@@ -449,19 +452,20 @@ class Links {
     if (first != null && how == 2) {
       at = first.at;
     } else {
-      at = [named(2), first?.at ?? -1, named(1)]
-          .firstWhere((n) => n >= 0, orElse: () => -1);
+      at = [
+        named(2),
+        first?.at ?? -1,
+        named(1),
+      ].firstWhere((n) => n >= 0, orElse: () => -1);
     }
     return at < 0 ? '' : '/skills/${c.skillKeys[at]}';
   }
 
   /// The group of skills that a text is mostly about.
   String topic(String text) {
-    final said =
-        _plain(text).split(' ').map((w) => _same[w] ?? w).join(' ');
-    int count(String t) => _namesIn(t)
-        .where((n) => !n.whole && _holds(said, n.name))
-        .length;
+    final said = _plain(text).split(' ').map((w) => _same[w] ?? w).join(' ');
+    int count(String t) =>
+        _namesIn(t).where((n) => !n.whole && _holds(said, n.name)).length;
     var most = 0, at = -1;
     for (var i = 0; i < c.skills.length; i++) {
       final g = c.skills[i];
@@ -477,21 +481,22 @@ class Links {
 
   /// Where a point about the owner leads.
   String about(String text) {
-    final named = <({int at, int size, String url})>[
-      for (var i = 0; i < c.packages.length; i++)
-        (
-          at: placeOf(text, c.packages[i].name),
-          size: c.packages[i].name.length,
-          url: '/packages/${c.packageKeys[i]}'
-        ),
-      for (var i = 0; i < c.work.length; i++)
-        (
-          at: placeOf(text, c.work[i].name),
-          size: c.work[i].name.length,
-          url: '/experience/${c.workKeys[i]}'
-        ),
-    ].where((x) => x.at >= 0).toList()
-      ..sort((a, b) => a.at != b.at ? a.at - b.at : b.size - a.size);
+    final named =
+        <({int at, int size, String url})>[
+            for (var i = 0; i < c.packages.length; i++)
+              (
+                at: placeOf(text, c.packages[i].name),
+                size: c.packages[i].name.length,
+                url: '/packages/${c.packageKeys[i]}',
+              ),
+            for (var i = 0; i < c.work.length; i++)
+              (
+                at: placeOf(text, c.work[i].name),
+                size: c.work[i].name.length,
+                url: '/experience/${c.workKeys[i]}',
+              ),
+          ].where((x) => x.at >= 0).toList()
+          ..sort((a, b) => a.at != b.at ? a.at - b.at : b.size - a.size);
     if (named.isNotEmpty) return named.first.url;
     return RegExp(r'freelanc|contract', caseSensitive: false).hasMatch(text)
         ? '/contact'
@@ -501,7 +506,8 @@ class Links {
   String market(Market m) {
     if (m.url.isNotEmpty) return m.url;
     final there = c.work.where(
-        (x) => x.markets.any((o) => slug(o.store) == slug(m.store)));
+      (x) => x.markets.any((o) => slug(o.store) == slug(m.store)),
+    );
     return there.length < 2 ? m.url : storeLink(m.store);
   }
 
@@ -533,19 +539,20 @@ class Links {
     final count = usedIn(text).length;
     return (
       url: count > 0 ? '/experience?with=${slug(text)}' : '',
-      count: count
+      count: count,
     );
   }
 
   /// Names that a text can mention, the longest first.
-  late final List<({String name, String url})> names = [
-    for (var i = 0; i < c.packages.length; i++)
-      (name: c.packages[i].name, url: '/packages/${c.packageKeys[i]}'),
-    for (var i = 0; i < c.work.length; i++)
-      (name: c.work[i].name, url: '/experience/${c.workKeys[i]}'),
-    for (final l in c.contact.links) (name: l.label, url: l.url),
-  ].where((n) => n.name.length > 2).toList()
-    ..sort((a, b) => b.name.length - a.name.length);
+  late final List<({String name, String url})> names =
+      [
+          for (var i = 0; i < c.packages.length; i++)
+            (name: c.packages[i].name, url: '/packages/${c.packageKeys[i]}'),
+          for (var i = 0; i < c.work.length; i++)
+            (name: c.work[i].name, url: '/experience/${c.workKeys[i]}'),
+          for (final l in c.contact.links) (name: l.label, url: l.url),
+        ].where((n) => n.name.length > 2).toList()
+        ..sort((a, b) => b.name.length - a.name.length);
 
   /// The part of Work that "store=google-play" or "with=bloc" asks for.
   Only? only(String ask) {
@@ -556,7 +563,7 @@ class Links {
       final at = [
         for (var i = 0; i < c.work.length; i++)
           if (c.work[i].markets.any((m) => slug(m.store) == store))
-            c.workKeys[i]
+            c.workKeys[i],
       ];
       if (at.isEmpty) return null;
       final name = c.work

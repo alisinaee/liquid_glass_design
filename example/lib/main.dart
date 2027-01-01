@@ -5,6 +5,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 import 'lanes/lanes_view.dart';
 import 'site/content.dart';
 import 'site/glass_box.dart';
+import 'site/look.dart';
 import 'site/menu_layer.dart' as menu;
 import 'site/site_controller.dart';
 import 'site/site_shell.dart';
@@ -25,7 +27,12 @@ Future<void> main() async {
     rootBundle.loadString('assets/content.json'),
     GlassShaderRegistry.load(), // so the first frame already has real glass
   ).wait;
-  runApp(PortfolioApp(content: content, json: jsonDecode(json) as Map<String, dynamic>));
+  runApp(
+    PortfolioApp(
+      content: content,
+      json: jsonDecode(json) as Map<String, dynamic>,
+    ),
+  );
 }
 
 class PortfolioApp extends StatefulWidget {
@@ -49,7 +56,9 @@ class _PortfolioAppState extends State<PortfolioApp> {
   double _lane = 0;
 
   double _look(String key, double usual) =>
-      ((widget.json['look'] as Map<String, dynamic>)[key] as num?)?.toDouble() ?? usual;
+      ((widget.json['look'] as Map<String, dynamic>)[key] as num?)
+          ?.toDouble() ??
+      usual;
 
   @override
   void initState() {
@@ -66,7 +75,10 @@ class _PortfolioAppState extends State<PortfolioApp> {
 
   // The light turns by up to about 50 degrees towards the pointer.
   void _lean(PointerEvent e) => _light.lean =
-      (e.position.dx / MediaQuery.sizeOf(context).width - 0.5) * _look('follow', 60) / 100 * 1.4;
+      (e.position.dx / MediaQuery.sizeOf(context).width - 0.5) *
+      _look('follow', 60) /
+      100 *
+      1.4;
 
   void _turn() => _lanes.show(SceneId.values.byName(_site.scene.name));
 
@@ -81,19 +93,29 @@ class _PortfolioAppState extends State<PortfolioApp> {
 
   Widget _page(BuildContext context) {
     _measure(MediaQuery.disableAnimationsOf(context));
+    final MediaQueryData media = MediaQuery.of(context);
+    final SiteLook look = SiteLook(
+      widget.content.look,
+      media.size,
+      media.padding.top,
+      media.padding.bottom,
+    );
     return Material(
       type: MaterialType.transparency,
       child: Listener(
         onPointerHover: _lean,
         onPointerMove: _lean,
         onPointerSignal: (PointerSignalEvent e) {
-          if (e is PointerScrollEvent) _lanes.boost(e.scrollDelta.dx + e.scrollDelta.dy);
+          if (e is PointerScrollEvent) {
+            _lanes.boost(e.scrollDelta.dx + e.scrollDelta.dy);
+          }
         },
         child: GlassScene(
           background: GestureDetector(
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
-            onTapUp: (TapUpDetails d) => _site.follow(_lanes.linkAt(d.localPosition) ?? ''),
+            onTapUp: (TapUpDetails d) =>
+                _site.follow(_lanes.linkAt(d.localPosition) ?? ''),
             child: LanesView(controller: _lanes),
           ),
           child: GlassLayerGroup(
@@ -102,6 +124,7 @@ class _PortfolioAppState extends State<PortfolioApp> {
               lane: _lane == 0 ? 148 : _lane,
               float: _look('float', 5),
               stretch: _look('flex', 300) / 100,
+              box: math.min(look.heroWidth, look.vh - look.top - 20),
               child: SiteShell(
                 controller: _site,
                 content: widget.content,
@@ -111,7 +134,13 @@ class _PortfolioAppState extends State<PortfolioApp> {
                   onPoint: _lanes.point,
                   titles: () => <menu.MenuTitle>[
                     for (final MenuTitle t in _lanes.menuTitles)
-                      (index: t.index, label: t.label, center: t.center, size: t.size, angle: t.angle),
+                      (
+                        index: t.index,
+                        label: t.label,
+                        center: t.center,
+                        size: t.size,
+                        angle: t.angle,
+                      ),
                   ],
                 ),
               ),

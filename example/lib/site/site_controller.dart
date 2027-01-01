@@ -20,8 +20,7 @@ enum SiteScene {
 
   static const sections = [about, skills, experience, packages, contact];
   bool get isSection => sections.contains(this);
-  bool get isList =>
-      this == skills || this == experience || this == packages;
+  bool get isList => this == skills || this == experience || this == packages;
 }
 
 @immutable
@@ -80,8 +79,8 @@ enum HistoryStep { push, replace }
 
 class SiteController extends ChangeNotifier {
   SiteController({SiteRoute? initial, Future<bool> Function(Uri)? launch})
-      : _route = initial ?? const SiteRoute(SiteScene.home),
-        launch = launch ?? _launch;
+    : _route = initial ?? const SiteRoute(SiteScene.home),
+      launch = launch ?? _launch;
 
   static Future<bool> _launch(Uri uri) =>
       launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -154,8 +153,7 @@ class SiteController extends ChangeNotifier {
   /// The switch of the simple mode. It opens at the same part.
   void toggleSimple() {
     if (scene != SiteScene.simple) {
-      return open(SiteScene.simple,
-          item: scene.isSection ? scene.name : null);
+      return open(SiteScene.simple, item: scene.isSection ? scene.name : null);
     }
     final from = previous?.scene ?? SiteScene.home;
     final part = item;
@@ -167,9 +165,11 @@ class SiteController extends ChangeNotifier {
   /// One step back, as the browser would do it.
   void back() {
     if (_history.isNotEmpty && browserBack()) return;
-    _replaceBack(_history.isEmpty
-        ? SiteRoute(scene.isSection ? scene : SiteScene.home)
-        : _history.removeLast());
+    _replaceBack(
+      _history.isEmpty
+          ? SiteRoute(scene.isSection ? scene : SiteScene.home)
+          : _history.removeLast(),
+    );
   }
 
   void _replaceBack(SiteRoute next) {
@@ -281,10 +281,10 @@ class SiteRouterDelegate extends RouterDelegate<Uri>
 
   @override
   Widget build(BuildContext context) => Navigator(
-        key: navigatorKey,
-        pages: [_SitePage(builder)],
-        onDidRemovePage: (_) {},
-      );
+    key: navigatorKey,
+    pages: [_SitePage(builder)],
+    onDidRemovePage: (_) {},
+  );
 
   @override
   void dispose() {
@@ -299,12 +299,12 @@ class _SitePage extends Page<void> {
 
   @override
   Route<void> createRoute(BuildContext context) => PageRouteBuilder<void>(
-        settings: this,
-        pageBuilder: (context, a, b) => Builder(
-            builder: (context) =>
-                (ModalRoute.of(context)!.settings as _SitePage)
-                    .builder(context)),
-      );
+    settings: this,
+    pageBuilder: (context, a, b) => Builder(
+      builder: (context) =>
+          (ModalRoute.of(context)!.settings as _SitePage).builder(context),
+    ),
+  );
 }
 
 /// Pushes or replaces, as the controller says.
@@ -328,8 +328,7 @@ class _SiteAddresses extends PlatformRouteInformationProvider {
 
 /// For `MaterialApp.router(routerConfig: ...)`.
 RouterConfig<Uri> siteRouter(SiteController controller, WidgetBuilder home) {
-  final start =
-      WidgetsBinding.instance.platformDispatcher.defaultRouteName;
+  final start = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
   return RouterConfig<Uri>(
     routeInformationProvider: _SiteAddresses(
       controller,

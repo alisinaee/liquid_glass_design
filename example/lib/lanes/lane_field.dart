@@ -102,11 +102,10 @@ class Side {
       strength = to.strength,
       bright = to.bright;
 
-  static Float64List _list(Rgb c) =>
-      Float64List(3)
-        ..[0] = c.r
-        ..[1] = c.g
-        ..[2] = c.b;
+  static Float64List _list(Rgb c) => Float64List(3)
+    ..[0] = c.r
+    ..[1] = c.g
+    ..[2] = c.b;
 
   final List<LaneItem> items;
   final bool once;
@@ -474,14 +473,13 @@ class LaneField {
     if (scene.menu) _fitMenu(scene);
     // The 5-lane menu block stays pinned at its visual midpoint while a row
     // expands.
-    final mid =
-        scene.menu
-            ? _menuY * math.cos(base) -
-                _menuSize * (menuLanes.length / 2) +
-                _sizeOf(-4) +
-                _sizeOf(-2) +
-                _sizeOf(0) / 2
-            : 0.0;
+    final mid = scene.menu
+        ? _menuY * math.cos(base) -
+              _menuSize * (menuLanes.length / 2) +
+              _sizeOf(-4) +
+              _sizeOf(-2) +
+              _sizeOf(0) / 2
+        : 0.0;
     // The lanes and their middle move alike, so the edge of the block stands
     // still.
     final pace = 2.6 * style.growPace;
@@ -529,14 +527,13 @@ class LaneField {
     _aim(what == Change.cut);
     final pace = style.pace * haste;
     final step = style.step / haste;
-    final how =
-        what == Change.cut
-            ? Turn.cut
-            : calm
-            ? Turn.fade
-            : what == Change.menu && moves.turn != Turn.fade
-            ? Turn.roll
-            : moves.turn;
+    final how = what == Change.cut
+        ? Turn.cut
+        : calm
+        ? Turn.fade
+        : what == Change.menu && moves.turn != Turn.fade
+        ? Turn.roll
+        : moves.turn;
     final flips = how == Turn.flip || how == Turn.spin;
     var first = 0, last = 0, count = 0;
     for (final l in lanes) {
@@ -590,10 +587,9 @@ class LaneField {
       if (next.once && !calm) next.shift = lane.pace.sign * 1.4;
       lane.b = next;
       lane.mode = how;
-      lane.wait =
-          calm
-              ? 0
-              : later(lane.index) * step * (what == Change.menu ? 0.53 : 1);
+      lane.wait = calm
+          ? 0
+          : later(lane.index) * step * (what == Change.menu ? 0.53 : 1);
       if (calm) {
         lane.turn.to(1, 1.6, 1);
       } else if (how == Turn.flip) {
@@ -679,10 +675,9 @@ class LaneField {
     }
     if (hit == null) return null;
     // A lane is as good as turned a while before its spring is still.
-    final side =
-        hit.b == null
-            ? hit.a
-            : ((1 - hit.turn.value).abs() < 0.02 ? hit.b : null);
+    final side = hit.b == null
+        ? hit.a
+        : ((1 - hit.turn.value).abs() < 0.02 ? hit.b : null);
     final strip = side?.strip;
     if (side == null || strip == null || side.once) return null;
     final u =
@@ -701,10 +696,9 @@ class LaneField {
   Lane lane(int index) => lanes[index + _outer];
 
   /// How fast it runs, and which way.
-  double _way(Lane lane) =>
-      moves.flow == RowFlow.mixed
-          ? lane.pace
-          : lane.pace.abs() * (moves.flow == RowFlow.left ? -1 : 1);
+  double _way(Lane lane) => moves.flow == RowFlow.mixed
+      ? lane.pace
+      : lane.pace.abs() * (moves.flow == RowFlow.left ? -1 : 1);
 
   bool get busy {
     for (final l in lanes) {
@@ -727,12 +721,11 @@ class LaneField {
   /// small changes reuse it.
   StripWish _wish(Side side, Lane lane) {
     final i = lane.index;
-    final css =
-        side.once
-            ? _menuSize * _title(i).grow
-            : i.isEven
-            ? big
-            : big * style.small;
+    final css = side.once
+        ? _menuSize * _title(i).grow
+        : i.isEven
+        ? big
+        : big * style.small;
     final px = math.max(
       16,
       (math.min(css * scale, side.once ? 1024 : 288) / 16).ceil() * 16,
@@ -828,18 +821,17 @@ class LaneField {
       lane.showB = next != null && lane.wait <= 0;
       if (lane.showB) _face(next!, lane);
       final t = lane.turn.value;
-      lane.angle =
-          !lane.showB
-              ? 0
-              : lane.mode == Turn.flip
-              ? t * math.pi
-              : lane.mode == Turn.spin
-              ? t * math.pi * _spin
-              : 0;
+      lane.angle = !lane.showB
+          ? 0
+          : lane.mode == Turn.flip
+          ? t * math.pi
+          : lane.mode == Turn.spin
+          ? t * math.pi * _spin
+          : 0;
       lane.roll =
           lane.showB && (lane.mode == Turn.roll || lane.mode == Turn.fade)
-              ? clampD(t, 0, 1)
-              : 0;
+          ? clampD(t, 0, 1)
+          : 0;
       lane.shade = 1 - 0.4 * math.sin(lane.angle).abs();
     }
     strips.tick(_used);
@@ -892,13 +884,12 @@ class LaneField {
     for (final lane in lanes) {
       final h = math.max(lane.height.value, 0.0);
       // Two slow waves that never meet in the same way.
-      final swell =
-          breathe > 0 && free != 0
-              ? breathe *
-                  free *
-                  (0.2 * math.sin(_time * 0.62 + lane.index * 0.8) +
-                      0.12 * math.sin(_time * 0.37 - lane.index * 1.9))
-              : 0.0;
+      final swell = breathe > 0 && free != 0
+          ? breathe *
+                free *
+                (0.2 * math.sin(_time * 0.62 + lane.index * 0.8) +
+                    0.12 * math.sin(_time * 0.37 - lane.index * 1.9))
+          : 0.0;
       lane.h = h * (1 + swell);
     }
     if (menu) value += _steady();

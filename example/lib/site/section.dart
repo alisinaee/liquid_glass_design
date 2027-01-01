@@ -36,8 +36,12 @@ typedef BoxBuilder = Widget Function(BuildContext context, BoxCtx box);
 
 /// `fitText` of the site: the value closest to [best] with which all fits, as
 /// far as [last]. False when even that is not enough.
-Future<bool> closest(Future<bool> Function(double) set,
-    Future<bool> Function() over, double best, double last) async {
+Future<bool> closest(
+  Future<bool> Function(double) set,
+  Future<bool> Function() over,
+  double best,
+  double last,
+) async {
   if (!await set(best) || !await over()) return true;
   if (!await set(last) || await over()) return false;
   var good = last, bad = best;
@@ -54,6 +58,7 @@ Future<bool> closest(Future<bool> Function(double) set,
 class BoxArrival extends StatefulWidget {
   const BoxArrival({super.key, required this.delay, required this.builder});
   final double delay;
+
   /// [presence] is how far the glass has appeared.
   final Widget Function(double presence) builder;
 
@@ -97,20 +102,21 @@ class _BoxArrivalState extends State<BoxArrival>
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _c,
-        builder: (context, _) {
-          final done = _c.value == 1;
-          final t = _c.value * _seconds - widget.delay;
-          final on = done ? 1.0 : BoxArrival._spring(t, 1.55, 1);
-          final s = done ? 0.0 : 1 - BoxArrival._spring(t, 1.15, 0.53);
-          return Opacity(
-            opacity: clampD(on, 0, 1),
-            child: Transform.scale(
-                scale: 1 + 0.5 * s,
-                child: widget.builder(clampD(on, 0, 1))),
-          );
-        },
+    animation: _c,
+    builder: (context, _) {
+      final done = _c.value == 1;
+      final t = _c.value * _seconds - widget.delay;
+      final on = done ? 1.0 : BoxArrival._spring(t, 1.55, 1);
+      final s = done ? 0.0 : 1 - BoxArrival._spring(t, 1.15, 0.53);
+      return Opacity(
+        opacity: clampD(on, 0, 1),
+        child: Transform.scale(
+          scale: 1 + 0.5 * s,
+          child: widget.builder(clampD(on, 0, 1)),
+        ),
       );
+    },
+  );
 }
 
 /// The two boxes of a section on a wide screen, or its one box on a phone.
@@ -153,7 +159,7 @@ class _SectionState extends State<Section> {
   double _room = 1;
   final _heights = <double?>[null, null];
   final _mainScroll = ScrollController();
-  var _detailScroll = ScrollController();
+  final _detailScroll = ScrollController();
   Object? _fitted;
   int _run = 0;
 
@@ -204,24 +210,37 @@ class _SectionState extends State<Section> {
     if (widget.list) {
       // A text that is too long for its box is scrolled, and keeps its size.
       for (var i = 0; i < 2; i++) {
-        final ok = await closest((k) => apply(() => _fits[i] = k),
-            () async => over(i), most, 0.88);
+        final ok = await closest(
+          (k) => apply(() => _fits[i] = k),
+          () async => over(i),
+          most,
+          0.88,
+        );
         if (!ok) await apply(() => _fits[i] = 1);
       }
       return;
     }
     // Longer lines only where the screen is too low for them.
-    if (await closest(
-        (k) => apply(() => _room = k), any, most, most * 1.5)) {
+    if (await closest((k) => apply(() => _room = k), any, most, most * 1.5)) {
       return;
     }
     final ok = await closest(
-        (k) => apply(() => _fits[0] = _fits[1] = k), any, most, 0.88);
+      (k) => apply(() => _fits[0] = _fits[1] = k),
+      any,
+      most,
+      0.88,
+    );
     if (!ok) await apply(() => _fits[0] = _fits[1] = 0.88);
   }
 
-  Widget _scroller(int i, BoxBuilder build, BoxCtx box,
-      {ScrollController? controller, EdgeInsets? padding, double top = 26}) {
+  Widget _scroller(
+    int i,
+    BoxBuilder build,
+    BoxCtx box, {
+    ScrollController? controller,
+    EdgeInsets? padding,
+    double top = 26,
+  }) {
     return Faded(
       top: top,
       child: SingleChildScrollView(
@@ -237,11 +256,13 @@ class _SectionState extends State<Section> {
     );
   }
 
-  Widget _glass(SiteLook look, int order, Widget child) => BoxArrival(
+  Widget _glass(SiteLook look, int order, Widget child, {double side = 1}) =>
+      BoxArrival(
         delay: 0.16 + order * look.n('boxDelay', 140) / 1000,
         builder: (presence) => Entrance(
           delay: 0.4 + order * look.n('boxDelay', 140) / 1000,
           child: GlassBox(
+            side: side,
             presence: presence,
             radius: look.radius,
             shift: look.n('hoverShift', 8),
@@ -264,8 +285,12 @@ class _SectionState extends State<Section> {
 
   Widget _wide(BuildContext context, SiteLook look) {
     final maxH = look.sectionHeight;
-    final key = (look.window, textFactor(context), widget.mainKey,
-        widget.detailKey);
+    final key = (
+      look.window,
+      textFactor(context),
+      widget.mainKey,
+      widget.detailKey,
+    );
     if (_fitted != key) {
       _fitted = key;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -273,7 +298,9 @@ class _SectionState extends State<Section> {
       });
     }
     final width = math.min(
-        look.sectionWidth, widget.need * look.rem * _room + look.gap);
+      look.sectionWidth,
+      widget.need * look.rem * _room + look.gap,
+    );
     final both = math.max(0.0, width - look.gap);
     final left = widget.list
         ? math.max(math.min(280.0, both), both * look.n('splitList', 34) / 100)
@@ -287,8 +314,13 @@ class _SectionState extends State<Section> {
         child: _glass(
           look,
           i,
-          _scroller(i, i == 0 ? widget.main : widget.detail, box,
-              controller: i == 0 ? _mainScroll : _detailScroll),
+          _scroller(
+            i,
+            i == 0 ? widget.main : widget.detail,
+            box,
+            controller: i == 0 ? _mainScroll : _detailScroll,
+          ),
+          side: i == 0 ? -1 : 1,
         ),
       );
     }
@@ -300,7 +332,11 @@ class _SectionState extends State<Section> {
           width: width,
           height: maxH,
           child: Row(
-            children: [pane(0), SizedBox(width: look.gap), pane(1)],
+            children: [
+              pane(0),
+              SizedBox(width: look.gap),
+              pane(1),
+            ],
           ),
         ),
       ),
@@ -344,26 +380,26 @@ class _SectionState extends State<Section> {
       height = math.min(current ?? maxH, maxH);
       final calm = calmOf(context);
       Widget slide(bool on, double away, Widget child) => Positioned.fill(
-            child: ExcludeFocus(
-              excluding: !on,
-              child: ExcludeSemantics(
-                excluding: !on,
-                child: IgnorePointer(
-                  ignoring: !on,
-                  child: AnimatedSlide(
-                    duration: Duration(milliseconds: calm ? 0 : 500),
-                    curve: const Cubic(0.22, 0.9, 0.24, 1),
-                    offset: on ? Offset.zero : Offset(away, 0),
-                    child: AnimatedOpacity(
-                      duration: Duration(milliseconds: calm ? 0 : 320),
-                      opacity: on ? 1 : 0,
-                      child: child,
-                    ),
-                  ),
+        child: ExcludeFocus(
+          excluding: !on,
+          child: ExcludeSemantics(
+            excluding: !on,
+            child: IgnorePointer(
+              ignoring: !on,
+              child: AnimatedSlide(
+                duration: Duration(milliseconds: calm ? 0 : 500),
+                curve: const Cubic(0.22, 0.9, 0.24, 1),
+                offset: on ? Offset.zero : Offset(away, 0),
+                child: AnimatedOpacity(
+                  duration: Duration(milliseconds: calm ? 0 : 320),
+                  opacity: on ? 1 : 0,
+                  child: child,
                 ),
               ),
             ),
-          );
+          ),
+        ),
+      );
       content = ClipRect(
         child: Stack(
           children: [
@@ -379,14 +415,22 @@ class _SectionState extends State<Section> {
                 children: [
                   Positioned.fill(
                     top: 58,
-                    child: _scroller(1, widget.detail, box,
-                        controller: _detailScroll,
-                        top: 14,
-                        padding: EdgeInsets.fromLTRB(pad, 14, pad, pad)),
+                    child: _scroller(
+                      1,
+                      widget.detail,
+                      box,
+                      controller: _detailScroll,
+                      top: 14,
+                      padding: EdgeInsets.fromLTRB(pad, 14, pad, pad),
+                    ),
                   ),
                   if (widget.back != null)
                     Positioned(
-                        top: 14, left: 14, right: 14, child: widget.back!),
+                      top: 14,
+                      left: 14,
+                      right: 14,
+                      child: widget.back!,
+                    ),
                 ],
               ),
             ),

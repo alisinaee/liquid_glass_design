@@ -146,11 +146,10 @@ String _iconAsset(Object? v) {
 
 bool _even(int i) => i.isEven;
 
-List<String> _unique(Iterable<Object?> list) =>
-    {
-      for (final v in list)
-        if (_str(v).trim().isNotEmpty) _str(v).trim(),
-    }.toList();
+List<String> _unique(Iterable<Object?> list) => {
+  for (final v in list)
+    if (_str(v).trim().isNotEmpty) _str(v).trim(),
+}.toList();
 
 List<LaneItem> _uniqueItems(List<_Json> list) {
   final seen = <String>{};
@@ -198,10 +197,12 @@ List<LaneItem> _items(List<String> texts) => [
     {
       SceneId.about: about,
       SceneId.skills: skills,
-      SceneId.experience:
-          work.isNotEmpty ? work : (exp.isNotEmpty ? exp : proj),
-      SceneId.packages:
-          pkg.isNotEmpty ? pkg : _items(['pub.dev', 'Flutter', 'Dart']),
+      SceneId.experience: work.isNotEmpty
+          ? work
+          : (exp.isNotEmpty ? exp : proj),
+      SceneId.packages: pkg.isNotEmpty
+          ? pkg
+          : _items(['pub.dev', 'Flutter', 'Dart']),
       SceneId.contact: contact,
     },
   );
@@ -275,23 +276,20 @@ const _same = {
   'ts': 'typescript',
 };
 
-String _plain(String text) =>
-    text
-        .toLowerCase()
-        .replaceAll(
-          RegExp(r'[^\p{L}\p{N}.+#]+|\.(?!\p{L})', unicode: true),
-          ' ',
-        )
-        .replaceAll(RegExp(r'(?<=[a-z]{3})s\b'), '')
-        .trim();
+String _plain(String text) => text
+    .toLowerCase()
+    .replaceAll(RegExp(r'[^\p{L}\p{N}.+#]+|\.(?!\p{L})', unicode: true), ' ')
+    .replaceAll(RegExp(r'(?<=[a-z]{3})s\b'), '')
+    .trim();
 
 typedef _Name = ({String name, bool whole});
 
 List<_Name> _namesIn(String text) => [
-  for (final part in text
-      .toLowerCase()
-      .replaceFirst(RegExp(r'\s+with\s.*$'), '')
-      .split(RegExp(r'\s*[,/()]\s*|\s+and\s+')))
+  for (final part
+      in text
+          .toLowerCase()
+          .replaceFirst(RegExp(r'\s+with\s.*$'), '')
+          .split(RegExp(r'\s*[,/()]\s*|\s+and\s+')))
     if (part.isNotEmpty)
       (name: _same[_plain(part)] ?? _plain(part), whole: part.contains('_')),
 ];
@@ -367,11 +365,10 @@ Map<String, String> _linksFor(_Json c) {
   String group(String word) {
     int named(int how) =>
         groups.indexWhere((g) => _alike(_str(g['name']), word) >= how);
-    final like =
-        [
-          for (final s in skills)
-            (at: s.at, size: s.size, how: _alike(s.text, word)),
-        ].where((s) => s.how > 0).toList();
+    final like = [
+      for (final s in skills)
+        (at: s.at, size: s.size, how: _alike(s.text, word)),
+    ].where((s) => s.how > 0).toList();
     final best = like.fold(0, (m, s) => math.max(m, s.how));
     final top = like.where((s) => s.how == best).toList();
     // The smallest group says most about it; the first one of that size.

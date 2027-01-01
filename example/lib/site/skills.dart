@@ -34,8 +34,9 @@ class BackButtonPill extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
-                color: s.pressed ? kLine : const Color(0x00000000),
-                width: 1.5),
+              color: s.pressed ? kLine : const Color(0x00000000),
+              width: 1.5,
+            ),
           ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -43,8 +44,7 @@ class BackButtonPill extends StatelessWidget {
               children: [
                 SiteIcon('back', size: look.rem * 1.375),
                 const SizedBox(width: 2),
-                Text(label,
-                    style: look.body(look.rem, weight: look.wBold)),
+                Text(label, style: look.body(look.rem, weight: look.wBold)),
               ],
             ),
           ),
@@ -87,8 +87,9 @@ class SkillsSection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            line(PaneHead(box,
-                icon: 'skills', tone: Tone.violet, title: title)),
+            line(
+              PaneHead(box, icon: 'skills', tone: Tone.violet, title: title),
+            ),
             SiteList(
               box,
               line: line,
@@ -138,7 +139,8 @@ class SkillsSection extends StatelessWidget {
       final shown = whole(text).replaceAll(RegExp('_(?=.)'), '_\u200b');
       return Container(
         decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: kLine))),
+          border: Border(bottom: BorderSide(color: kLine)),
+        ),
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Lit(
           url: url,
@@ -146,19 +148,25 @@ class SkillsSection extends StatelessWidget {
           child: null,
           builder: (context, hovered) => ConstrainedBox(
             constraints: BoxConstraints(
-                minHeight: math.max(
-                    box.width >= 660 ? size * 4 - 7 : 40, size * 2.5)),
+              minHeight: math.max(
+                box.width >= 660 ? size * 4 - 7 : 40,
+                size * 2.5,
+              ),
+            ),
             child: Row(
               children: [
                 Expanded(child: Text(shown, style: style)),
                 if (used > 0) ...[
                   SizedBox(width: size * .45),
-                  Text('$used',
-                      semanticsLabel:
-                          ', used in $used ${used == 1 ? 'product' : 'products'}',
-                      style: look.body(
-                          size * .8 * look.n('noteSize', 100) / 100,
-                          color: kInk2)),
+                  Text(
+                    '$used',
+                    semanticsLabel:
+                        ', used in $used ${used == 1 ? 'product' : 'products'}',
+                    style: look.body(
+                      size * .8 * look.n('noteSize', 100) / 100,
+                      color: kInk2,
+                    ),
+                  ),
                 ],
                 if (url.isNotEmpty) ...[
                   SizedBox(width: size * .45),
@@ -183,7 +191,10 @@ class SkillsSection extends StatelessWidget {
           SizedBox(height: f * (large ? .9 : .5)),
           Columns(
             count: Columns.fit(
-                box.inner, f * (large ? 16 : 10.5), large ? f * 1.75 : 14),
+              box.inner,
+              f * (large ? 16 : 10.5),
+              large ? f * 1.75 : 14,
+            ),
             gapX: large ? f * 1.75 : 14,
             gapY: large ? 8 : 4,
             children: [
@@ -193,11 +204,15 @@ class SkillsSection extends StatelessWidget {
                   bleed: EdgeInsets.symmetric(horizontal: box.u * .5),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                        minHeight: f * (large ? 3.75 : 3.25)),
+                      minHeight: f * (large ? 3.75 : 3.25),
+                    ),
                     child: Row(
                       children: [
-                        Picture(u.x.icon, u.x.name,
-                            size: f * (large ? 2.75 : 2.25)),
+                        Picture(
+                          u.x.icon,
+                          u.x.name,
+                          size: f * (large ? 2.75 : 2.25),
+                        ),
                         SizedBox(width: f * .7),
                         Expanded(
                           child: Column(
@@ -205,9 +220,14 @@ class SkillsSection extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Balanced(
-                                child: Text(u.x.name,
-                                    style: look.body(f,
-                                        weight: look.wBold, height: 1.2)),
+                                child: Text(
+                                  u.x.name,
+                                  style: look.body(
+                                    f,
+                                    weight: look.wBold,
+                                    height: 1.2,
+                                  ),
+                                ),
                               ),
                               Text(
                                 '${u.words.take(2).map((w) => w.replaceAll(RegExp(r'\s+with\s.*$'), '')).join(', ')}'
@@ -215,12 +235,10 @@ class SkillsSection extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: look.body(
-                                    box.u *
-                                        .8125 *
-                                        look.n('noteSize', 100) /
-                                        100,
-                                    height: 1.35,
-                                    color: kInk2),
+                                  box.u * .8125 * look.n('noteSize', 100) / 100,
+                                  height: 1.35,
+                                  color: kInk2,
+                                ),
                               ),
                             ],
                           ),
@@ -238,20 +256,23 @@ class SkillsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        line(DetailHead(box,
+        line(
+          DetailHead(
+            box,
             picture: (s) => Badge(group.name, size: s, radius: .24),
             title: group.name,
-            note: group.note.isEmpty ? null : Text(group.note))),
+            note: group.note.isEmpty ? null : Text(group.note),
+          ),
+        ),
         SizedBox(height: box.u * 1.375),
-        line(Columns(
-          count: count,
-          gapX: size * (narrow ? 1.25 : 1.75),
-          children: [for (final t in group.items) word(t)],
-        )),
-        if (usedIn != null) ...[
-          SizedBox(height: box.u * 1.375),
-          line(usedIn),
-        ],
+        line(
+          Columns(
+            count: count,
+            gapX: size * (narrow ? 1.25 : 1.75),
+            children: [for (final t in group.items) word(t)],
+          ),
+        ),
+        if (usedIn != null) ...[SizedBox(height: box.u * 1.375), line(usedIn)],
       ],
     );
   }

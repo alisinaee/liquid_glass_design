@@ -87,8 +87,9 @@ class _HeroBoxState extends State<HeroBox> {
                 glow: look.n('hoverGlow', 30) / 100,
                 lens: look.n('hoverLens', 30) / 100,
                 child: ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(context)
-                      .copyWith(scrollbars: false),
+                  behavior: ScrollConfiguration.of(
+                    context,
+                  ).copyWith(scrollbars: false),
                   child: SingleChildScrollView(
                     controller: _scroll,
                     child: MeasureSize(
@@ -102,7 +103,9 @@ class _HeroBoxState extends State<HeroBox> {
                       child: Padding(
                         padding: EdgeInsets.all(look.heroPad),
                         child: _HeroIn(
-                            BoxCtx(look, width, look.heroPad, _fit), _less),
+                          BoxCtx(look, width, look.heroPad, _fit),
+                          _less,
+                        ),
                       ),
                     ),
                   ),
@@ -141,76 +144,93 @@ class _HeroIn extends StatelessWidget {
             excludeFocus: true,
             radius: look.radius * .72,
             label: '${p.name}, ${p.role}',
-            builder: (context, _) => Picture(p.photo, p.name,
-                size: side
-                    ? 88
-                    : wide
-                        ? clampD(17 * cq, 116, 220) * box.grow
-                        : clampD(22 * cq, 84, 176) * box.grow,
-                radius: look.radius *
-                    .72 /
-                    (side
-                        ? 88
-                        : wide
-                            ? clampD(17 * cq, 116, 220) * box.grow
-                            : clampD(22 * cq, 84, 176) * box.grow)),
+            builder: (context, _) => Picture(
+              p.photo,
+              p.name,
+              size: side
+                  ? 88
+                  : wide
+                  ? clampD(17 * cq, 116, 220) * box.grow
+                  : clampD(22 * cq, 84, 176) * box.grow,
+              radius:
+                  look.radius *
+                  .72 /
+                  (side
+                      ? 88
+                      : wide
+                      ? clampD(17 * cq, 116, 220) * box.grow
+                      : clampD(22 * cq, 84, 176) * box.grow),
+            ),
           );
 
-    final h1 = look.display(look.low
-        ? clampD(7 * cq, 2 * rem, 3 * rem)
-        : wide
-            ? clampD(9.4 * cq, 3 * rem, 7 * rem) * box.grow
-            : clampD(10.2 * cq, 2 * rem, 5 * rem) * box.grow);
+    final h1 = look.display(
+      look.low
+          ? clampD(7 * cq, 2 * rem, 3 * rem)
+          : wide
+          ? clampD(9.4 * cq, 3 * rem, 7 * rem) * box.grow
+          : clampD(10.2 * cq, 2 * rem, 5 * rem) * box.grow,
+    );
     final roleSize = side
         ? 1.125 * rem
         : wide
-            ? clampD(2.35 * cq, 1.125 * rem, 1.75 * rem) * box.grow
-            : clampD(2.9 * cq, 1.0625 * rem, 1.5 * rem) * box.grow;
-    final role = look.body(roleSize,
-        weight: look.wBold, height: 1.28, spacing: -.015);
+        ? clampD(2.35 * cq, 1.125 * rem, 1.75 * rem) * box.grow
+        : clampD(2.9 * cq, 1.0625 * rem, 1.5 * rem) * box.grow;
+    final role = look.body(
+      roleSize,
+      weight: look.wBold,
+      height: 1.28,
+      spacing: -.015,
+    );
 
-    Widget plain(String text, String url, TextStyle style,
-            {bool balance = true}) =>
-        Tap(
-          url: url,
-          radius: 6,
-          builder: (context, s) {
-            final t = Text(whole(text),
-                style: style.copyWith(
-                    decoration:
-                        s.hovered ? TextDecoration.underline : null));
-            return balance ? Balanced(child: t) : t;
-          },
+    Widget plain(
+      String text,
+      String url,
+      TextStyle style, {
+      bool balance = true,
+    }) => Tap(
+      url: url,
+      radius: 6,
+      builder: (context, s) {
+        final t = Text(
+          whole(text),
+          style: style.copyWith(
+            decoration: s.hovered ? TextDecoration.underline : null,
+          ),
         );
+        return balance ? Balanced(child: t) : t;
+      },
+    );
 
     final who = Row(
       children: [
         if (photo != null) ...[
           photo,
           SizedBox(
-              width: wide
-                  ? clampD(3.4 * cq, 24, 48)
-                  : clampD(4 * cq, 16, 34)),
+            width: wide ? clampD(3.4 * cq, 24, 48) : clampD(4 * cq, 16, 34),
+          ),
         ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Heading(
-                  1,
-                  child: Transform.translate(
-                      offset: const Offset(1, -2),
-                      child: plain(p.name, '/about', h1))),
+                1,
+                child: Transform.translate(
+                  offset: const Offset(1, -2),
+                  child: plain(p.name, '/about', h1),
+                ),
+              ),
               SizedBox(height: roleSize * .55),
               plain(p.role, '/experience', role, balance: false),
               if (p.role2.isNotEmpty)
                 plain(
-                    p.role2,
-                    links.group(p.role2).isEmpty
-                        ? '/experience'
-                        : links.group(p.role2),
-                    role,
-                    balance: false),
+                  p.role2,
+                  links.group(p.role2).isEmpty
+                      ? '/experience'
+                      : links.group(p.role2),
+                  role,
+                  balance: false,
+                ),
             ],
           ),
         ),
@@ -220,8 +240,8 @@ class _HeroIn extends StatelessWidget {
     final introSize = side
         ? 1.1875 * rem * box.fit
         : wide
-            ? clampD(2.35 * cq, 1.25 * rem, 1.75 * rem) * box.fit
-            : clampD(2.6 * cq, 1.0625 * rem, 1.375 * rem) * box.fit;
+        ? clampD(2.35 * cq, 1.25 * rem, 1.75 * rem) * box.fit
+        : clampD(2.6 * cq, 1.0625 * rem, 1.375 * rem) * box.fit;
     final intro = p.intro.isEmpty || less >= 4
         ? null
         : Tap(
@@ -229,9 +249,15 @@ class _HeroIn extends StatelessWidget {
             excludeFocus: true,
             radius: 6,
             builder: (context, s) => Balanced(
-              child: Text(whole(p.intro),
-                  style: look.body(introSize,
-                      weight: look.wBold, height: 1.35, spacing: -.015)),
+              child: Text(
+                whole(p.intro),
+                style: look.body(
+                  introSize,
+                  weight: look.wBold,
+                  height: 1.35,
+                  spacing: -.015,
+                ),
+              ),
             ),
           );
 
@@ -242,21 +268,23 @@ class _HeroIn extends StatelessWidget {
     var rows = <Fact>[
       if (job != null)
         Fact(
-            'Now',
-            [job.name, brief(job.company)]
-                .where((s) => s.isNotEmpty)
-                .join(' at '),
-            links.entry(job.name)),
+          'Now',
+          [
+            job.name,
+            brief(job.company),
+          ].where((s) => s.isNotEmpty).join(' at '),
+          links.entry(job.name),
+        ),
       if (content.packages.isNotEmpty)
-        Fact('Packages', '${content.packages.length} on pub.dev',
-            '/packages'),
+        Fact('Packages', '${content.packages.length} on pub.dev', '/packages'),
       for (final f in content.about.facts.take(5))
         Fact(
-            f.label,
-            f.value,
-            factLink(f.label, f.value).isEmpty
-                ? '/about'
-                : factLink(f.label, f.value)),
+          f.label,
+          f.value,
+          factLink(f.label, f.value).isEmpty
+              ? '/about'
+              : factLink(f.label, f.value),
+        ),
     ];
     // Each step of `data-less` leaves out a little more.
     if (less >= 5) {
@@ -271,48 +299,59 @@ class _HeroIn extends StatelessWidget {
     final dtSize = box.u * .9375 * look.n('noteSize', 100) / 100;
     final narrow = box.width <= 520;
     Widget dt(Fact f) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (factIcon(f.label).$1.isNotEmpty) ...[
-              SiteIcon(factIcon(f.label).$1,
-                  size: dtSize * .98,
-                  tone: factIcon(f.label).$2,
-                  opacity: .86),
-              const SizedBox(width: 6),
-            ],
-            Flexible(
-              child: Text(f.label,
-                  style: look.body(dtSize, height: 1.3, color: kInk2)),
-            ),
-          ],
-        );
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (factIcon(f.label).$1.isNotEmpty) ...[
+          SiteIcon(
+            factIcon(f.label).$1,
+            size: dtSize * .98,
+            tone: factIcon(f.label).$2,
+            opacity: .86,
+          ),
+          const SizedBox(width: 6),
+        ],
+        Flexible(
+          child: Text(
+            f.label,
+            style: look.body(dtSize, height: 1.3, color: kInk2),
+          ),
+        ),
+      ],
+    );
     Widget dd(Fact f, bool hovered) => Balanced(
-          child: Text(whole(f.value),
-              style: look
-                  .body(box.u, weight: look.wBold, height: 1.35, spacing: narrow ? -.0025 : 0)
-                  .copyWith(
-                      decoration:
-                          hovered ? TextDecoration.underline : null)),
-        );
+      child: Text(
+        whole(f.value),
+        style: look
+            .body(
+              box.u,
+              weight: look.wBold,
+              height: 1.35,
+              spacing: narrow ? -.0025 : 0,
+            )
+            .copyWith(decoration: hovered ? TextDecoration.underline : null),
+      ),
+    );
     Widget fact(Fact f, {double? label}) => Tap(
-          url: f.url,
-          radius: 6,
-          builder: (context, s) => label == null
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [dt(f), dd(f, s.hovered)],
-                )
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    SizedBox(width: label, child: dt(f)),
-                    Expanded(child: dd(f, s.hovered)),
-                  ],
-                ),
-        );
+      url: f.url,
+      radius: 6,
+      builder: (context, s) => label == null
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [dt(f), dd(f, s.hovered)],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                SizedBox(width: label, child: dt(f)),
+                Expanded(child: dd(f, s.hovered)),
+              ],
+            ),
+    );
     final labelW = math.min(
-        box.u * textFactor(context) * (wide ? 7.6 : 7), box.inner * .42);
+      box.u * textFactor(context) * (wide ? 7.6 : 7),
+      box.inner * .42,
+    );
     Widget brief0;
     if (wide) {
       brief0 = Column(
@@ -323,9 +362,7 @@ class _HeroIn extends StatelessWidget {
             Padding(
               padding: EdgeInsets.only(
                 top: i == 0 ? 0 : box.u * (side ? .42 : .52) + (narrow ? 1 : 0),
-                bottom: i == rows.length - 1
-                    ? 0
-                    : box.u * (side ? .42 : .52),
+                bottom: i == rows.length - 1 ? 0 : box.u * (side ? .42 : .52),
               ),
               child: fact(f, label: labelW),
             ),
@@ -369,7 +406,9 @@ class _HeroIn extends StatelessWidget {
         final count = parseDownloads(m.downloads);
         total += count;
         final cur = byStore.putIfAbsent(
-            m.store.toLowerCase(), () => StoreTotal(m.store));
+          m.store.toLowerCase(),
+          () => StoreTotal(m.store),
+        );
         cur.total += count;
         cur.apps++;
       }
@@ -384,7 +423,7 @@ class _HeroIn extends StatelessWidget {
           s.total,
           s.store,
           logoOf(s.store).isEmpty ? 'store' : logoOf(s.store),
-          storeLink(s.store)
+          storeLink(s.store),
         ),
     ];
     final strong = box.u * (wide ? 1.75 : 1.375);
@@ -392,39 +431,48 @@ class _HeroIn extends StatelessWidget {
         ? box.u * .75
         : box.u * (wide ? .875 : .8125) * look.n('noteSize', 100) / 100;
     Widget number((int, String, String, String) n) => Lit(
-          url: n.$4,
-          bleed: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: Column(
+      url: n.$4,
+      bleed: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CountUp(
+            formatDownloads(n.$1),
+            style: look.body(
+              strong,
+              weight: look.wHeavy,
+              height: 1.15,
+              spacing: -.025,
+              tabular: true,
+            ),
+          ),
+          const SizedBox(height: 1),
+          Row(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CountUp(formatDownloads(n.$1),
-                  style: look.body(strong,
-                      weight: look.wHeavy,
-                      height: 1.15,
-                      spacing: -.025,
-                      tabular: true)),
-              const SizedBox(height: 1),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  n.$3.isEmpty
-                      ? SiteIcon('download',
-                          size: box.u * .95, tone: Tone.green, opacity: .86)
-                      : SiteLogo(n.$3, size: box.u * .95),
-                  SizedBox(width: tiny ? 4 : 5),
-                  Flexible(
-                    child: Text(n.$2,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: look.body(caption,
-                            height: 1.3, color: kInk2)),
-                  ),
-                ],
+              n.$3.isEmpty
+                  ? SiteIcon(
+                      'download',
+                      size: box.u * .95,
+                      tone: Tone.green,
+                      opacity: .86,
+                    )
+                  : SiteLogo(n.$3, size: box.u * .95),
+              SizedBox(width: tiny ? 4 : 5),
+              Flexible(
+                child: Text(
+                  n.$2,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: look.body(caption, height: 1.3, color: kInk2),
+                ),
               ),
             ],
           ),
-        );
+        ],
+      ),
+    );
     Widget? installs;
     if (total > 0 && less < 6) {
       // `justify-content: space-between`, and three columns where narrow.
@@ -454,17 +502,13 @@ class _HeroIn extends StatelessWidget {
                             child: ExcludeSemantics(
                               child: Stack(
                                 children: [
-                                  for (var k = c;
-                                      k < numbers.length;
-                                      k += per)
-                                    ExcludeFocus(
-                                        child: number(numbers[k])),
+                                  for (var k = c; k < numbers.length; k += per)
+                                    ExcludeFocus(child: number(numbers[k])),
                                 ],
                               ),
                             ),
                           ),
-                          if (i + c < numbers.length)
-                            number(numbers[i + c]),
+                          if (i + c < numbers.length) number(numbers[i + c]),
                         ],
                       ),
                     ),
@@ -488,10 +532,11 @@ class _HeroIn extends StatelessWidget {
               children: [
                 for (final s in p.skills)
                   plain(
-                      s,
-                      links.group(s).isEmpty ? '/skills' : links.group(s),
-                      look.body(box.u, weight: look.wBold),
-                      balance: false),
+                    s,
+                    links.group(s).isEmpty ? '/skills' : links.group(s),
+                    look.body(box.u, weight: look.wBold),
+                    balance: false,
+                  ),
               ],
             ),
           );
@@ -503,24 +548,30 @@ class _HeroIn extends StatelessWidget {
       ...content.contact.links.take(2),
     ];
     Widget pill(Link w) => Pill(
-          label: w.label,
-          url: w.url,
-          fontSize: narrow ? box.u * .9375 : box.u,
-          minHeight: math.max(44, box.u * (narrow ? .9375 : 1) * 2.7),
-          padding: narrow ? (box.width <= 345 ? 5 : 8) : null,
-          center: narrow,
-          lead: narrow || logoOf(w.label, w.url).isEmpty
-              ? null
-              : (s) => SiteLogo(logoOf(w.label, w.url), size: s),
-        );
+      label: w.label,
+      url: w.url,
+      fontSize: narrow ? box.u * .9375 : box.u,
+      minHeight: math.max(44, box.u * (narrow ? .9375 : 1) * 2.7),
+      padding: narrow ? (box.width <= 345 ? 5 : 8) : null,
+      center: narrow,
+      lead: narrow || logoOf(w.label, w.url).isEmpty
+          ? null
+          : (s) => SiteLogo(logoOf(w.label, w.url), size: s),
+    );
     final status = p.status.isEmpty || less >= 2
         ? null
-        : plain(p.status, '/contact',
-            look.body(box.u, weight: look.wBold, height: 1.35));
+        : plain(
+            p.status,
+            '/contact',
+            look.body(box.u, weight: look.wBold, height: 1.35),
+          );
     Widget pills;
     if (!narrow) {
       pills = Wrap(
-          spacing: 8, runSpacing: 8, children: [for (final w in ways) pill(w)]);
+        spacing: 8,
+        runSpacing: 8,
+        children: [for (final w in ways) pill(w)],
+      );
     } else {
       // `flex: 1 1 auto`: they share each row; very narrow, two and one.
       final per = box.width <= 325 || textFactor(context) > 1.3
@@ -559,8 +610,7 @@ class _HeroIn extends StatelessWidget {
         spacing: 24,
         runSpacing: 12,
         children: [
-          if (status != null)
-            SizedBox(width: box.inner, child: status),
+          if (status != null) SizedBox(width: box.inner, child: status),
           SizedBox(width: narrow ? box.inner : null, child: pills),
         ],
       );
@@ -614,10 +664,7 @@ class _HeroIn extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         line(who),
-        if (intro != null) ...[
-          SizedBox(height: introSize * 1.1),
-          line(intro),
-        ],
+        if (intro != null) ...[SizedBox(height: introSize * 1.1), line(intro)],
         if (rows.isNotEmpty) ...[
           SizedBox(height: narrow ? 16 : 13),
           rule,
@@ -630,10 +677,7 @@ class _HeroIn extends StatelessWidget {
           const SizedBox(height: 15),
           line(installs),
         ],
-        if (skills != null) ...[
-          SizedBox(height: low ? 12 : 14),
-          line(skills),
-        ],
+        if (skills != null) ...[SizedBox(height: low ? 12 : 14), line(skills)],
         SizedBox(height: low ? 12 : 14),
         rule,
         const SizedBox(height: 14),

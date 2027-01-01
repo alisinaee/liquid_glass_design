@@ -125,18 +125,16 @@ class LanesController extends ChangeNotifier {
 
   Rgb get _paper {
     final chosen = _look['simplePaper'] ?? 'auto';
-    final dark =
-        chosen == 'auto'
-            ? ui.PlatformDispatcher.instance.platformBrightness ==
-                ui.Brightness.dark
-            : chosen == 'dark';
+    final dark = chosen == 'auto'
+        ? ui.PlatformDispatcher.instance.platformBrightness ==
+              ui.Brightness.dark
+        : chosen == 'dark';
     return dark ? const Rgb(11 / 255, 11 / 255, 12 / 255) : const Rgb.grey(1);
   }
 
-  LaneScene _rowsOf(SceneId id) =>
-      id == SceneId.simple
-          ? blankScene(_scenes.of(_below), _paper)
-          : _scenes.of(id);
+  LaneScene _rowsOf(SceneId id) => id == SceneId.simple
+      ? blankScene(_scenes.of(_below), _paper)
+      : _scenes.of(id);
 
   static int _laneOf(SceneId id) {
     final i = sections.indexOf(id);
@@ -148,12 +146,11 @@ class LanesController extends ChangeNotifier {
   void show(SceneId next, {bool cut = false, int from = 0}) {
     final prev = _scene;
     if (next == prev && !cut) return;
-    final what =
-        cut
-            ? Change.cut
-            : next == SceneId.menu || (prev == SceneId.menu && next == _under)
-            ? Change.menu
-            : Change.place;
+    final what = cut
+        ? Change.cut
+        : next == SceneId.menu || (prev == SceneId.menu && next == _under)
+        ? Change.menu
+        : Change.place;
     if (next == SceneId.menu && prev != SceneId.menu) _under = prev;
     _scene = next;
     if (next != SceneId.simple) {
@@ -375,10 +372,9 @@ class LanesController extends ChangeNotifier {
   /// the text comes to the mouse.
   void _holdRow() {
     final at = _onRows;
-    final hit =
-        at != null && _scene != SceneId.simple
-            ? _field.textAt(at.dx, at.dy)
-            : null;
+    final hit = at != null && _scene != SceneId.simple
+        ? _field.textAt(at.dx, at.dy)
+        : null;
     final leads = hit != null && _scenes.links.containsKey(hit.text);
     _field.held = leads ? hit.lane : null;
     _hand.value = leads || (at != null && _field.laneAt(at.dx, at.dy) != null);
@@ -506,11 +502,10 @@ class _LanesViewState extends State<LanesView>
           onPointerMove: _onLanes,
           child: ValueListenableBuilder<bool>(
             valueListenable: _lanes._hand,
-            builder:
-                (context, hand, child) => MouseRegion(
-                  cursor: hand ? SystemMouseCursors.click : MouseCursor.defer,
-                  child: child,
-                ),
+            builder: (context, hand, child) => MouseRegion(
+              cursor: hand ? SystemMouseCursors.click : MouseCursor.defer,
+              child: child,
+            ),
             child: RepaintBoundary(
               child: CustomPaint(
                 size: Size.infinite,
@@ -537,11 +532,10 @@ class _LanesPainter extends CustomPainter {
   static final Paint _text = Paint()..filterQuality = FilterQuality.low;
   static final Paint _icon = Paint()..filterQuality = FilterQuality.medium;
   static final Paint _layer = Paint();
-  static final Float64List _tilt =
-      Float64List(16)
-        ..[0] = 1
-        ..[10] = 1
-        ..[15] = 1;
+  static final Float64List _tilt = Float64List(16)
+    ..[0] = 1
+    ..[10] = 1
+    ..[15] = 1;
   static const Rect _iconSource = Rect.fromLTWH(
     0,
     0,
