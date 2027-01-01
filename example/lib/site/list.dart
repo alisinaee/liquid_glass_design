@@ -227,7 +227,7 @@ class _SiteListState extends State<SiteList>
             ),
           ),
           child: DefaultTextStyle.merge(
-            style: TextStyle(color: ink, shadows: on ? kDarkInk : kHalo),
+            style: TextStyle(color: ink, shadows: on ? const [] : kHalo),
             child: Row(
               children: [
                 r.picture(box.u * 2.5),

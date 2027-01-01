@@ -134,7 +134,12 @@ class AboutSection extends StatelessWidget {
 
     final facts = [
       for (final f in c.about.facts)
-        Fact(f.label, f.value, factLink(f.label, f.value)),
+        // A name stays on one line.
+        Fact(
+          f.label,
+          f.value.replaceAll('Bu-Ali Sina', 'Bu-Ali\u00A0Sina'),
+          factLink(f.label, f.value),
+        ),
     ];
     final prose = look.body(box.u * 1.0625, weight: look.wMid);
     return Column(
@@ -158,8 +163,7 @@ class AboutSection extends StatelessWidget {
             ),
           ),
         ),
-        if (facts.isNotEmpty)
-          line(ruled(Facts(box, facts, columns: 2, balance: !look.wide))),
+        if (facts.isNotEmpty) line(ruled(Facts(box, facts, columns: 2))),
         if (stores.isNotEmpty)
           line(ruled(Stores(box, stores, total, level: 3))),
       ],
@@ -344,7 +348,7 @@ class FilterPill extends StatelessWidget {
         child: DefaultTextStyle.merge(
           style: TextStyle(
             color: pressed ? kBlack : kInk,
-            shadows: pressed ? kDarkInk : kHalo,
+            shadows: pressed ? const [] : kHalo,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

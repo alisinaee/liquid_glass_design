@@ -357,16 +357,7 @@ class Measure extends StatelessWidget {
 
 /// A name, a value, and where it leads.
 class Facts extends StatelessWidget {
-  const Facts(
-    this.box,
-    this.rows, {
-    super.key,
-    required this.columns,
-    this.balance = true,
-  });
-
-  /// Whether the lines of a value get about the same length.
-  final bool balance;
+  const Facts(this.box, this.rows, {super.key, required this.columns});
   final BoxCtx box;
   final List<Fact> rows;
   final int columns;
@@ -408,7 +399,6 @@ class Facts extends StatelessWidget {
                 ),
                 SizedBox(height: box.u * .12),
                 Balanced(
-                  on: balance,
                   child: Text(
                     whole(r.value),
                     style: look
@@ -600,7 +590,11 @@ class Points extends StatelessWidget {
         ),
         Padding(
           padding: EdgeInsets.only(left: box.u * 1.375),
-          child: LinkText(parts, style: style),
+          child: Pretty(
+            parts,
+            style: style,
+            builder: (line) => LinkText(line, style: style),
+          ),
         ),
       ],
     );

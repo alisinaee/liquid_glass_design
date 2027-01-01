@@ -480,28 +480,13 @@ class _RenderMeasure extends RenderProxyBox {
 
 /// `text-wrap: balance`: as narrow as it can be without one more line.
 class Balanced extends SingleChildRenderObjectWidget {
-  const Balanced({super.key, this.on = true, super.child});
-  final bool on;
+  const Balanced({super.key, super.child});
 
   @override
-  _RenderBalanced createRenderObject(BuildContext context) =>
-      _RenderBalanced(on);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderBalanced renderObject) =>
-      renderObject.on = on;
+  RenderObject createRenderObject(BuildContext context) => _RenderBalanced();
 }
 
 class _RenderBalanced extends RenderProxyBox {
-  _RenderBalanced(this._on);
-
-  bool _on;
-  set on(bool value) {
-    if (value == _on) return;
-    _on = value;
-    markNeedsLayout();
-  }
-
   @override
   void performLayout() {
     final child = this.child;
@@ -512,7 +497,7 @@ class _RenderBalanced extends RenderProxyBox {
     final loose = constraints.loosen();
     child.layout(loose, parentUsesSize: true);
     final full = child.size;
-    if (_on && loose.hasBoundedWidth && full.height > 0) {
+    if (loose.hasBoundedWidth && full.height > 0) {
       var low = math.min(
             full.width,
             child.getMinIntrinsicWidth(double.infinity),

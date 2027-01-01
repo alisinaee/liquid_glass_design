@@ -341,13 +341,18 @@ class WorkSection extends StatelessWidget {
                         ),
                       ),
                     const SizedBox(height: 2),
-                    LinkText(
-                      links.split(d.text),
-                      style: look.body(
-                        box.u * .9375 * look.n('noteSize', 100) / 100,
-                        height: look.leading - .04,
-                        color: kInk2,
-                      ),
+                    Builder(
+                      builder: (context) {
+                        final note = look.body(
+                          box.u * .9375 * look.n('noteSize', 100) / 100,
+                          color: kInk2,
+                        );
+                        return Pretty(
+                          links.split(d.text),
+                          style: note,
+                          builder: (line) => LinkText(line, style: note),
+                        );
+                      },
                     ),
                   ],
                 ),
