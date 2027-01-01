@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 import 'package:liquid_glass_design/src/engine/glass_lens.dart';
 import 'package:liquid_glass_design/src/engine/glass_render.dart';
+import 'package:liquid_glass_design/src/engine/glass_shadow_cache.dart';
 import 'package:liquid_glass_design/src/motion/glass_body.dart';
 
 // Run it with `flutter test --enable-impeller` too: then the live screen is read, and not the scene.
@@ -26,6 +27,7 @@ const GlassOpticalSpec clear = GlassOpticalSpec(
   grainOpacity: 0,
 );
 const GlassRendererTier best = GlassRendererTier.impellerShader;
+const Color _white = Color(0xFFFFFFFF);
 final GlobalKey screen = GlobalKey();
 
 class Stripes extends CustomPainter {
@@ -253,6 +255,192 @@ void main() {
     );
   });
 
+  testWidgets('glass of a group over one colour keeps it up to the edge', (
+    WidgetTester tester,
+  ) async {
+    final GlassOpticalSpec soft = clear.copyWith(
+      blurSigma: 14,
+      rimBlurSigma: 6,
+      edgeBend: 60,
+      reflect: 0.2,
+    );
+    await shoot(
+      tester,
+      GlassLayerGroup(
+        child: Stack(
+          children: <Widget>[
+            Positioned(left: 20, top: 60, width: 170, height: 120, child: glass(spec: soft)),
+            Positioned(left: 210, top: 60, width: 170, height: 120, child: glass(spec: soft)),
+          ],
+        ),
+      ),
+      behind: const Plain(),
+    );
+    // The second picture is the one with a shared copy: it goes by the order of the first.
+    final Uint8List got = await picture(tester);
+    for (int x = 44; x < 376; x++) {
+      expect(at(got, x.toDouble(), 120)[1], closeTo(180, 2), reason: 'at $x');
+    }
+  });
+
+  testWidgets('glass of a group that lies on other glass shows it', (WidgetTester tester) async {
+    final GlassOpticalSpec dark = clear.copyWith(tint: -0.8);
+    await shoot(
+      tester,
+      GlassLayerGroup(
+        child: Stack(
+          children: <Widget>[
+            Positioned(left: 20, top: 60, width: 150, height: 120, child: glass(spec: dark)),
+            Positioned(left: 200, top: 60, width: 150, height: 120, child: glass()),
+            Positioned(left: 100, top: 90, width: 60, height: 60, child: glass()),
+          ],
+        ),
+      ),
+      behind: const Plain(),
+    );
+    // The scene path only reads the background, so there is nothing to see there.
+    final int seen = at(await picture(tester), 130, 120)[1];
+    if (ui.ImageFilter.isShaderFilterSupported) expect(seen, lessThan(60));
+  });
+
+  // A look with nothing but a strong shadow.
+  final GlassOpticalSpec shaded = clear.copyWith(
+    shadowOpacity: 0.8,
+    shadowSize: 160,
+    shadowOffsetY: 100,
+  );
+
+  testWidgets('hidden glass of a group throws no shadow', (WidgetTester tester) async {
+    final Uint8List bare = await shoot(tester, const SizedBox.expand(), behind: const Plain());
+    final Widget hidden = SizedBox(width: 150, height: 100, child: glass(spec: shaded));
+    for (final Widget child in <Widget>[
+      Offstage(child: hidden),
+      Opacity(opacity: 0, child: hidden),
+      Visibility.maintain(visible: false, child: hidden),
+    ]) {
+      await shoot(
+        tester,
+        GlassLayerGroup(child: Center(child: child)),
+        behind: const Plain(),
+      );
+      expect(difference(bare, await picture(tester)), 0, reason: '$child');
+    }
+  });
+
+  testWidgets('a clip inside a group cuts the shadow', (WidgetTester tester) async {
+    await shoot(
+      tester,
+      GlassLayerGroup(
+        child: Center(
+          child: ClipRect(
+            child: SizedBox(
+              width: 200,
+              height: 120,
+              child: Center(
+                child: SizedBox(width: 160, height: 100, child: glass(spec: shaded)),
+              ),
+            ),
+          ),
+        ),
+      ),
+      behind: const Plain(),
+    );
+    final Uint8List got = await picture(tester);
+    expect(at(got, 200, 206)[1], lessThan(170), reason: 'inside the clip there is a shadow');
+    expect(at(got, 200, 214)[1], 180, reason: 'and none outside of it');
+    expect(at(got, 96, 150)[1], 180);
+  });
+
+  final Map<String, Widget Function(Widget)> apart = <String, Widget Function(Widget)>{
+    'faded': (Widget child) => Opacity(opacity: 0.6, child: child),
+    'fading': (Widget child) =>
+        FadeTransition(opacity: const AlwaysStoppedAnimation<double>(0.6), child: child),
+    'colour filtered': (Widget child) => ColorFiltered(
+      colorFilter: const ColorFilter.mode(Color(0x01000000), BlendMode.srcATop),
+      child: child,
+    ),
+    'blurred': (Widget child) =>
+        ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: 0.1, sigmaY: 0.1), child: child),
+    'masked': (Widget child) => ShaderMask(
+      shaderCallback: (Rect r) =>
+          ui.Gradient.linear(r.topLeft, r.bottomRight, <Color>[_white, _white]),
+      blendMode: BlendMode.dstIn,
+      child: child,
+    ),
+  };
+  apart.forEach((String name, Widget Function(Widget) wrap) {
+    testWidgets('glass of a group that is $name draws no shifted shape', (
+      WidgetTester tester,
+    ) async {
+      await shoot(
+        tester,
+        Center(
+          child: SizedBox(
+            width: 300,
+            height: 200,
+            child: wrap(
+              GlassLayerGroup(
+                child: Stack(
+                  children: <Widget>[
+                    Positioned(
+                      left: 20,
+                      top: 20,
+                      width: 260,
+                      height: 100,
+                      child: glass(spec: shaded),
+                    ),
+                    Positioned(
+                      left: 20,
+                      top: 140,
+                      width: 100,
+                      height: 40,
+                      child: glass(spec: shaded),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        behind: const Plain(),
+      );
+      // Clear glass over one colour shows that colour: a shifted lens shows its shadow instead.
+      final Uint8List got = await picture(tester);
+      for (int x = 90; x < 310; x += 10) {
+        for (int y = 90; y < 150; y += 10) {
+          expect(at(got, x.toDouble(), y.toDouble())[1], closeTo(180, 12), reason: 'at $x $y');
+        }
+      }
+    });
+  });
+
+  testWidgets('the stretched picture of a shadow looks like the shader', (
+    WidgetTester tester,
+  ) async {
+    GlassShadowCache.clear();
+    final Uint8List first = await shoot(
+      tester,
+      GlassLayerGroup(
+        child: Stack(
+          children: <Widget>[
+            Positioned(left: 20, top: 20, width: 240, height: 120, child: glass(spec: shaded)),
+            Positioned(left: 290, top: 40, width: 60, height: 60, child: glass(spec: shaded)),
+          ],
+        ),
+      ),
+      behind: const Plain(),
+    );
+    // The first frame ran the shader. The pictures come a little later.
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    final Uint8List then = await picture(tester);
+    expect(GlassShadowCache.length, ui.ImageFilter.isShaderFilterSupported ? greaterThan(0) : 0);
+    int worst = 0;
+    for (int i = 0; i < first.length; i++) {
+      worst = math.max(worst, (first[i] - then[i]).abs());
+    }
+    expect(worst, lessThan(8));
+  });
+
   test('a lens knows where a turned, scaled and moved glass is on the screen', () {
     final GlassPlacement p = GlassPlacement.of(
       Matrix4.translationValues(100, 40, 0)
@@ -278,7 +466,7 @@ void main() {
           pictureBlur: 0,
           light: Offset.zero,
         );
-    expect(u.length, 58, reason: 'as many as liquid_glass.frag has');
+    expect(u.length, 58, reason: 'as many as liquid_glass_design_surface.frag has');
     expect(Offset(u[2], u[3]), p.at(const Offset(100, 50)));
   });
 

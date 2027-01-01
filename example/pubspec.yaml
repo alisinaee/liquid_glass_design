@@ -1,5 +1,5 @@
 name: liquid_glass_design_example
-description: Ali Sinaee's portfolio, rebuilt in Flutter with liquid_glass_design.
+description: The component gallery of liquid_glass_design, and a portfolio built with it.
 publish_to: none
 version: 0.1.0
 
@@ -24,22 +24,16 @@ flutter:
   assets:
     - assets/content.json
     - assets/media/
+    # Fonts are assets, not `fonts:`, so that only the app that uses them loads them.
+    - assets/fonts/
+    - assets/gallery/
+
+  # Without these the web draws every weight from the regular Roboto, and bold text smears.
   fonts:
-    - family: Geist
+    - family: Roboto
       fonts:
-        - asset: assets/fonts/Geist.ttf
-    - family: GoogleSans
-      fonts:
-        - asset: assets/fonts/GoogleSans.ttf
-    - family: SNPro
-      fonts:
-        - asset: assets/fonts/SNPro.ttf
-    - family: BigShoulders
-      fonts:
-        - asset: assets/fonts/BigShoulders.ttf
-    - family: MonaSansWide
-      fonts:
-        - asset: assets/fonts/MonaSansWide.ttf
-    - family: MonaSans
-      fonts:
-        - asset: assets/fonts/MonaSans.ttf
+        - asset: assets/gallery/Roboto-Regular.ttf
+        - asset: assets/gallery/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/gallery/Roboto-Bold.ttf
+          weight: 700

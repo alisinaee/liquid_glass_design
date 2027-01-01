@@ -29,9 +29,10 @@ jobs:
           flutter-version: 3.44.4
           cache: true
       - working-directory: example
-        run: flutter build web --wasm --release --base-href /liquid_glass_design/
+        # The gallery, with the portfolio below it in portfolio/.
+        run: tool/build_site.sh /liquid_glass_design/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: example/build/web
+          path: example/build/site
       - uses: actions/deploy-pages@v4
         id: deployment

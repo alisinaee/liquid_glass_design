@@ -16,6 +16,9 @@ coverage/
 /.github/
 /AGENTS.md
 /CONTRIBUTING.md
+# One picture of each component for the README, which loads them from the repository.
+/screenshots/kit/*
+!/screenshots/kit/hero.webp
 # The demo holds large media and personal contact data.
 /example/*
 !/example/example.md

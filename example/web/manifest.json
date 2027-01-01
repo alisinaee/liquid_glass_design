@@ -1,13 +1,12 @@
 {
-    "name": "Ali Sinaee in Flutter",
-    "short_name": "Ali Sinaee",
-    "description": "Ali Sinaee's portfolio, rebuilt in Flutter with liquid_glass_design.",
+    "name": "Liquid Glass Design",
+    "short_name": "Liquid Glass",
+    "description": "A complete Liquid Glass kit for Flutter.",
     "start_url": ".",
     "scope": ".",
     "display": "standalone",
-    "background_color": "#09090a",
-    "theme_color": "#09090a",
-    "orientation": "portrait-primary",
+    "background_color": "#0a0c1a",
+    "theme_color": "#0a0c1a",
     "prefer_related_applications": false,
     "icons": [
         {
