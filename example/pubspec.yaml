@@ -1,17 +1,18 @@
 name: liquid_glass_design_example
-description: Interactive Flutter portfolio clone of alisinaee.github.io powered by liquid_glass_design.
+description: Ali Sinaee's portfolio, rebuilt in Flutter with liquid_glass_design.
 publish_to: none
 version: 0.1.0
 
 environment:
-  sdk: '>=3.5.0 <4.0.0'
-  flutter: '>=3.24.0'
+  sdk: ^3.7.0
+  flutter: '>=3.29.0'
 
 dependencies:
   flutter:
     sdk: flutter
   liquid_glass_design:
     path: ../
+  url_launcher: ^6.3.0
 
 dev_dependencies:
   flutter_test:
@@ -20,3 +21,25 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/content.json
+    - assets/media/
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist.ttf
+    - family: GoogleSans
+      fonts:
+        - asset: assets/fonts/GoogleSans.ttf
+    - family: SNPro
+      fonts:
+        - asset: assets/fonts/SNPro.ttf
+    - family: BigShoulders
+      fonts:
+        - asset: assets/fonts/BigShoulders.ttf
+    - family: MonaSansWide
+      fonts:
+        - asset: assets/fonts/MonaSansWide.ttf
+    - family: MonaSans
+      fonts:
+        - asset: assets/fonts/MonaSans.ttf
