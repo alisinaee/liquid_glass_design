@@ -105,12 +105,11 @@ class _PortfolioAppState extends State<PortfolioApp> {
     super.dispose();
   }
 
-  // The light turns towards the pointer.
-  void _lean(PointerEvent e) => _light.lean =
-      (e.position.dx / MediaQuery.sizeOf(context).width - 0.5) *
-      _look('follow', 60) /
-      100 *
-      1.4;
+  // The light and the rows lean towards the mouse.
+  void _lean(PointerEvent e) {
+    if (e.kind != PointerDeviceKind.mouse) return;
+    _turned(e.position.dx / MediaQuery.sizeOf(context).width - 0.5);
+  }
 
   void _turn() => _lanes.show(SceneId.values.byName(_site.scene.name));
 

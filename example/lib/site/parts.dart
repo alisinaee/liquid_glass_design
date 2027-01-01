@@ -547,13 +547,17 @@ class Stores extends StatelessWidget implements Lined {
           _numbered(
             from,
             1 + main.length,
-            LinkText([
-              (main.isEmpty ? 'On ' : 'Also on ', ''),
-              for (final (i, m) in also.indexed) ...[
-                if (i > 0) (i == also.length - 1 ? ' and ' : ', ', ''),
-                (m.store, m.url),
+            LinkText(
+              [
+                (main.isEmpty ? 'On ' : 'Also on ', ''),
+                for (final (i, m) in also.indexed) ...[
+                  if (i > 0) (i == also.length - 1 ? ' and ' : ', ', ''),
+                  (m.store, m.url),
+                ],
               ],
-            ], style: look.body(small * 1.08, color: kInk2)),
+              style: look.body(small * 1.08, color: kInk2),
+              line: kInk2,
+            ),
           ),
         ],
       ],

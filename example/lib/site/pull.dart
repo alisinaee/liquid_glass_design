@@ -432,20 +432,37 @@ class _PullState extends State<Pull> with SingleTickerProviderStateMixin {
       onPointerCancel: (e) => e.pointer == _id ? _end() : null,
       child: MouseRegion(
         cursor: held ? SystemMouseCursors.grabbing : SystemMouseCursors.grab,
-        child: Transform.translate(
-          offset: Offset(grip.x.value, grip.y.value),
-          child: Transform.scale(
-            scaleX: s * grip.sx.value,
-            scaleY: s * grip.sy.value,
-            child: CustomPaint(
-              // Under a mouse the glass already glows from hovering, which
-              // is stronger: the site takes the larger of the two.
-              foregroundPainter: _bar || !_touch || grip.glow.value < .005
-                  ? null
-                  : _Glow(grip.pointer, grip.glow.value * .2, widget.radius),
-              child: widget.child,
+        // A link in the box has its own pointer: a held box is grabbed all over.
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            Transform.translate(
+              offset: Offset(grip.x.value, grip.y.value),
+              child: Transform.scale(
+                scaleX: s * grip.sx.value,
+                scaleY: s * grip.sy.value,
+                child: CustomPaint(
+                  // Under a mouse the glass already glows from hovering, which
+                  // is stronger: the site takes the larger of the two.
+                  foregroundPainter: _bar || !_touch || grip.glow.value < .005
+                      ? null
+                      : _Glow(
+                          grip.pointer,
+                          grip.glow.value * .2,
+                          widget.radius,
+                        ),
+                  child: widget.child,
+                ),
+              ),
             ),
-          ),
+            if (held)
+              const Positioned.fill(
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.grabbing,
+                  opaque: false,
+                ),
+              ),
+          ],
         ),
       ),
     );

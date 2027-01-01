@@ -36,6 +36,15 @@ at += len('_flutter.loader.load({')
 open(p, 'w').write(s[:at] + '\n  config: { forceSingleThreadedSkwasm: true },' + s[at:])
 PY
 
+# While it loads it says who it is about, as the site does, and does not only spin.
+python3 - <<'PY'
+p = 'build/portfolio/index.html'
+s = open(p).read()
+s = s.replace('<div class="spinner"></div>', '<p style="font:600 20px/1.5 system-ui,sans-serif;text-align:center;margin:24px">Ali Sinaee<br>'
+    '<span style="font-weight:400;font-size:16px">Senior Flutter Developer and AI-Agent Engineer<br>Loading…</span></p>')
+open(p, 'w').write(s)
+PY
+
 # The portfolio has a title, a description and colours of its own.
 page=build/portfolio/index.html
 sed -e '/gallery only: start/,/gallery only: end/d' \
