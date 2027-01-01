@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
@@ -251,19 +252,33 @@ class _SectionState extends State<Section> {
     int i,
     BoxBuilder build,
     BoxCtx box, {
-    ScrollController? controller,
+    required ScrollController controller,
     EdgeInsets? padding,
     double top = 26,
   }) {
+    // `scrollbar-width: thin` of the site, which shows as its system has it:
+    // always on Windows and Linux, elsewhere only while it moves.
+    final os = defaultTargetPlatform;
+    final phone = os == TargetPlatform.android || os == TargetPlatform.iOS;
     return Faded(
       top: top,
-      child: SingleChildScrollView(
+      child: RawScrollbar(
         controller: controller,
-        child: MeasureSize(
-          onSize: (s) => _measured(i, s.height),
-          child: Padding(
-            padding: padding ?? EdgeInsets.all(box.pad),
-            child: Builder(builder: (context) => build(context, box)),
+        thumbVisibility:
+            os == TargetPlatform.windows || os == TargetPlatform.linux,
+        thickness: phone ? 3 : 6,
+        radius: const Radius.circular(3),
+        crossAxisMargin: 2,
+        mainAxisMargin: 2,
+        thumbColor: kLine,
+        child: SingleChildScrollView(
+          controller: controller,
+          child: MeasureSize(
+            onSize: (s) => _measured(i, s.height),
+            child: Padding(
+              padding: padding ?? EdgeInsets.all(box.pad),
+              child: Builder(builder: (context) => build(context, box)),
+            ),
           ),
         ),
       ),

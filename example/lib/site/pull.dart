@@ -330,6 +330,8 @@ class _PullState extends State<Pull> with SingleTickerProviderStateMixin {
 
   void _down(PointerDownEvent e) {
     if (_id != null || e.buttons != kPrimaryButton) return;
+    // The scrollbar is not a part of the glass.
+    if (e.kind == PointerDeviceKind.mouse && _onScrollbar(e.position)) return;
     _measure();
     for (final o in _all) {
       if (o != this) o._measure();
@@ -364,6 +366,29 @@ class _PullState extends State<Pull> with SingleTickerProviderStateMixin {
     grip.press(e.position - grip.rest.topLeft);
     grip.pull(e.position - _zero);
     _wake();
+  }
+
+  /// Whether a point lies in the 14 px at the right edge of a text that
+  /// scrolls.
+  bool _onScrollbar(Offset at) {
+    var on = false;
+    void visit(Element e) {
+      if (e is StatefulElement && e.state is ScrollableState) {
+        final p = (e.state as ScrollableState).position;
+        final box = e.findRenderObject();
+        if (p.axis == Axis.vertical &&
+            p.maxScrollExtent > 0.5 &&
+            box is RenderBox &&
+            box.hasSize) {
+          final rect = box.localToGlobal(Offset.zero) & box.size;
+          if (rect.contains(at) && at.dx > rect.right - 14) on = true;
+        }
+      }
+      if (!on) e.visitChildren(visit);
+    }
+
+    context.visitChildElements(visit);
+    return on;
   }
 
   /// Whether the text under the finger can still go that way.
