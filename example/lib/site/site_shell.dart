@@ -68,12 +68,10 @@ class SiteShell extends StatelessWidget {
                       fit: StackFit.expand,
                       children: [
                         background,
-                        if (simple)
-                          const SimplePage()
-                        else ...[
-                          _Place(scene),
-                          const Dock(),
-                        ],
+                        if (!simple) ...[_Place(scene), const Dock()],
+                        // The rows turn to paper first (0.36 s), then the
+                        // page fades in.
+                        _Sheet(simple),
                       ],
                     ),
                   ),
@@ -147,5 +145,31 @@ class _Place extends StatelessWidget {
     return 1 -
         math.exp(-ratio * w * t) *
             (math.cos(wd * t) + ratio * w / wd * math.sin(wd * t));
+  }
+}
+
+class _Sheet extends StatelessWidget {
+  const _Sheet(this.on);
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) {
+    final calm = calmOf(context);
+    return AnimatedSwitcher(
+      duration: Duration(milliseconds: calm ? 140 : 600),
+      reverseDuration: Duration(milliseconds: calm ? 140 : 200),
+      switchInCurve: calm
+          ? Curves.easeOut
+          : const Interval(.6, 1, curve: Curves.easeOut),
+      layoutBuilder: (current, previous) => Stack(
+        fit: StackFit.expand,
+        children: [
+          for (final p in previous)
+            IgnorePointer(child: ExcludeFocus(child: p)),
+          if (current != null) current,
+        ],
+      ),
+      child: on ? const SimplePage() : const SizedBox.shrink(),
+    );
   }
 }
