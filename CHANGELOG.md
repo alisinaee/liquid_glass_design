@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Example portfolio: boxes leave, the Simple page and new entries arrive as on the site; finger slide over the menu, thin scrollbar, device tilt, and one drawing thread.
+
 - Example portfolio: hover, pull, menu, lists, filters, the Simple page and links behave as on the real site; choosing an entry, a filter or a tab now shows it.
 
 ## 0.1.0
