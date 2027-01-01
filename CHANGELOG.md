@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The catalog’s playground is a studio for every value of the glass, with code and shareable links.
 - `GlassPressable` and `GlassPlate` are public: a button and a pane that stay plain where they lie on other glass.
 - `GlassSegmentedControl` on other glass is drawn as a plain plate.
 - `showGlassSheet` takes a `barrierColor`.
