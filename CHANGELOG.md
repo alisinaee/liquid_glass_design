@@ -4,9 +4,10 @@
 
 - Portfolio demo: the back button keeps its label while it slides away, a plain link has a globe,
   and the loading page says who it is about.
+- Example catalog: the playground draws its code once a drag rests, not during it.
+- The README is rebuilt from the example catalog, with new pictures.
 - On the web and with Skia, `GlassScene` takes pictures of only the parts its glass looks at, which makes
   scrolling under a bar much cheaper.
-
 - Example catalog: every component has a live stage with controls, and its code is compiled by a test.
 - Example catalog: Music player, Control centre, Maps and Photos apps under Examples.
 - The catalog’s playground is a studio for every value of the glass, with code and shareable links.
@@ -15,7 +16,6 @@
 - `showGlassSheet` takes a `barrierColor`.
 - `GlassTabBar.minimizeProgress` lets the bar follow a scroll position.
 - Example portfolio: boxes leave, the Simple page and new entries arrive as on the site; finger slide over the menu, thin scrollbar, device tilt, and one drawing thread.
-
 - Example portfolio: hover, pull, menu, lists, filters, the Simple page and links behave as on the real site; choosing an entry, a filter or a tab now shows it.
 
 ## 0.1.0

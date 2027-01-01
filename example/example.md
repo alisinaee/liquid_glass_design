@@ -1,8 +1,8 @@
 # Examples
 
-The [gallery](https://alisinaee.github.io/liquid_glass_design/) shows every component live, with code to copy. The [catalog](https://github.com/alisinaee/liquid_glass_design#catalog) lists them all. A [portfolio site](https://alisinaee.github.io/liquid_glass_design/portfolio/) built with the package is one more example.
+The [live catalog](https://alisinaee.github.io/liquid_glass_design/) shows every component, with code to copy. The [playground](https://alisinaee.github.io/liquid_glass_design/#/playground) sets every value of the glass, and the [example apps](https://alisinaee.github.io/liquid_glass_design/#/examples) are small complete apps. A [portfolio site](https://alisinaee.github.io/liquid_glass_design/portfolio/) built with the package is one more example.
 
-The code of both is in [`example/`](https://github.com/alisinaee/liquid_glass_design/tree/main/example) in the repository: `flutter run` opens the gallery, `flutter run -t lib/portfolio.dart` the portfolio.
+Their code is in [`example/`](https://github.com/alisinaee/liquid_glass_design/tree/main/example) in the repository: `flutter run` opens the catalog, `flutter run -t lib/portfolio.dart` the portfolio.
 
 ## Glass you can pull, with moving light
 

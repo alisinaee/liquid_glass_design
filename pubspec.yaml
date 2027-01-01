@@ -15,7 +15,7 @@ topics:
   - cupertino
 
 screenshots:
-  - description: Buttons, bars, menus and other pieces of the kit.
+  - description: Glass over large letters and a moving ribbon.
     path: screenshots/kit/hero.webp
   - description: Glass on the first page of a live example, a portfolio site.
     path: screenshots/home.webp
