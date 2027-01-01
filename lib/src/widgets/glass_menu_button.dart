@@ -71,7 +71,7 @@ class GlassMenuButton extends StatelessWidget {
       builder: (BuildContext menuContext) {
         final EdgeInsets safe = MediaQuery.paddingOf(menuContext) + const EdgeInsets.all(8.0);
         return CustomSingleChildLayout(
-          delegate: _MenuLayout(anchor, safe, below, Directionality.of(menuContext)),
+          delegate: GlassAnchorLayout(anchor, safe, below, Directionality.of(menuContext)),
           child: Semantics(
             scopesRoute: true,
             explicitChildNodes: true,
@@ -132,43 +132,4 @@ class GlassMenuButton extends StatelessWidget {
       ),
     );
   }
-}
-
-class _MenuLayout extends SingleChildLayoutDelegate {
-  const _MenuLayout(this.anchor, this.safe, this.below, this.direction);
-
-  final Rect anchor;
-  final EdgeInsets safe;
-  final bool below;
-  final TextDirection direction;
-
-  static const double _gap = 6.0;
-
-  @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    final double room = below
-        ? constraints.maxHeight - safe.bottom - anchor.bottom - _gap
-        : anchor.top - safe.top - _gap;
-    return BoxConstraints(
-      maxWidth: math.max(0, constraints.maxWidth - safe.horizontal),
-      maxHeight: math.max(44, room),
-    );
-  }
-
-  @override
-  Offset getPositionForChild(Size size, Size childSize) {
-    final double start = direction == TextDirection.ltr
-        ? anchor.left
-        : anchor.right - childSize.width;
-    final double x = start.clamp(
-      safe.left,
-      math.max(safe.left, size.width - safe.right - childSize.width),
-    );
-    final double y = below ? anchor.bottom + _gap : anchor.top - _gap - childSize.height;
-    return Offset(x, y);
-  }
-
-  @override
-  bool shouldRelayout(_MenuLayout old) =>
-      old.anchor != anchor || old.safe != safe || old.below != below || old.direction != direction;
 }

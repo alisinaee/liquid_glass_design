@@ -7,6 +7,8 @@ import 'package:flutter/rendering.dart';
 import '../motion/glass_body.dart';
 import 'glass_lens.dart';
 import 'glass_light.dart';
+import 'glass_merge.dart';
+import 'glass_merge_model.dart';
 import 'glass_optical_spec.dart';
 import 'glass_renderer_tier.dart';
 import 'glass_scene.dart';
@@ -32,7 +34,20 @@ class GlassPaint {
     required this.border,
     required this.borderWidth,
     required this.focus,
+    this.tint,
+    this.glassId,
+    this.glassUnion,
+    this.glassTransition = GlassTransition.matchedGeometry,
   });
+
+  /// The colour of the glass.
+  final Color? tint;
+
+  /// Who it is inside a `GlassMerge`, and with whom it is one shape there.
+  final Object? glassId, glassUnion;
+
+  /// How it comes and goes there.
+  final GlassTransition glassTransition;
 
   /// What the glass is like.
   final GlassOpticalSpec spec;
@@ -166,7 +181,51 @@ class GlassGroup {
 /// Draws a piece of glass and its child, both where the springs of its body are.
 class RenderGlass extends RenderProxyBox {
   /// Creates the glass.
-  RenderGlass(this._paint, this._body, this._backdrop, this._group);
+  RenderGlass(this._paint, this._body, this._backdrop, this._group, [this._merge]);
+
+  GlassMergeHost? _merge;
+  final LayerHandle<_FollowLayer> _follow = LayerHandle<_FollowLayer>();
+
+  /// See [GlassPaint.tint].
+  Color? get tint => _paint.tint;
+
+  /// See [GlassPaint.glassId].
+  Object? get glassId => _paint.glassId;
+
+  /// See [GlassPaint.glassUnion].
+  Object? get glassUnion => _paint.glassUnion;
+
+  /// See [GlassPaint.glassTransition].
+  GlassTransition get glassTransition => _paint.glassTransition;
+
+  /// The shape that it brings into a `GlassMerge`.
+  double get mergeRadius => _paint.radius;
+
+  /// See [mergeRadius].
+  double get mergeExponent => _paint.cornerExponent;
+
+  /// See [mergeRadius].
+  double get mergePresence => _paint.presence;
+
+  /// Where it is in [merge], and the light of the pointer on it. `null` if it is not painted.
+  ({Rect rect, double scale, Offset at, double radius, double strength})? mergeShape(
+    RenderBox merge,
+  ) {
+    if (!hasSize || size.isEmpty || _paint.presence <= 0.004) return null;
+    if (!(_follow.layer?.attached ?? false)) return null;
+    for (RenderObject child = this; child != merge; child = child.parent!) {
+      if (child.parent == null || !child.parent!.paintsChild(child)) return null;
+    }
+    final Matrix4 place = getTransformTo(merge);
+    final GlassLens lens = _lens;
+    return (
+      rect: MatrixUtils.transformRect(place, lens.bounds),
+      scale: GlassPlacement.of(place).scale,
+      at: MatrixUtils.transformPoint(place, lens.center + lens.glow.at),
+      radius: lens.glow.radius,
+      strength: lens.glow.strength,
+    );
+  }
 
   GlassPaint _paint;
   GlassBody _body;
@@ -184,8 +243,22 @@ class RenderGlass extends RenderProxyBox {
   GlassRendererTier get tier => _paint.tier;
 
   /// Takes over new settings.
-  void update(GlassPaint paint, GlassBody body, GlassBackdrop? backdrop, GlassGroup? group) {
-    if (attached) _leave();
+  void update(
+    GlassPaint paint,
+    GlassBody body,
+    GlassBackdrop? backdrop,
+    GlassGroup? group, [
+    GlassMergeHost? merge,
+  ]) {
+    // A piece that only changes keeps its turn among the merged ones.
+    if (attached && merge == _merge) {
+      _body.removeListener(markNeedsPaint);
+      _group?._members.remove(this);
+      _backdrop?.forget(this);
+    } else if (attached) {
+      _leave();
+    }
+    _merge = merge;
     _paint = paint;
     _body = body;
     _backdrop = backdrop;
@@ -197,6 +270,7 @@ class RenderGlass extends RenderProxyBox {
   void _join() {
     _body.addListener(markNeedsPaint);
     _group?._members.add(this);
+    _merge?.add(this);
   }
 
   void _leave() {
@@ -214,12 +288,14 @@ class RenderGlass extends RenderProxyBox {
   @override
   void detach() {
     _leave();
+    _merge?.remove(this);
     super.detach();
   }
 
   @override
   void dispose() {
     _glass.layer = null;
+    _follow.layer = null;
     _content.layer = null;
     _shadowPicture.dispose();
     _shader?.dispose();
@@ -361,13 +437,26 @@ class RenderGlass extends RenderProxyBox {
     hoverGlow: _paint.hoverGlow,
     hoverLens: _paint.hoverLens,
     time: _body.time,
+    tintColor: _paint.tint,
   );
 
   @override
   void paint(PaintingContext context, Offset offset) {
     if (size.isEmpty) return;
+    final GlassMergeHost? merge = _merge;
+    if (merge != null && merge.takes(this)) {
+      // The GlassMerge draws the glass. Only the content is its own, and goes with its shape.
+      _glass.layer = null;
+      context.pushLayer(_follow.layer ??= _FollowLayer(this), _paintContent, offset);
+      return;
+    }
+    _follow.layer = null;
     if (_paint.tier == GlassRendererTier.sceneShader) _backdrop?.want(this, _lens.preBlur);
     context.addLayer(_glass.layer ??= _GlassLayer(this));
+    _paintContent(context, offset);
+  }
+
+  void _paintContent(PaintingContext context, Offset offset) {
     _content.layer = context.pushTransform(
       true,
       offset,
@@ -552,6 +641,19 @@ class RenderGlass extends RenderProxyBox {
           ),
       );
     }
+    final List<double> colour = lens.colour;
+    if (colour[3] > 0) {
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = Color.from(
+            alpha: 0.82 * colour[3],
+            red: colour[0],
+            green: colour[1],
+            blue: colour[2],
+          ),
+      );
+    }
     if (lens.glow.strength > 0.001) {
       canvas.drawPath(
         path,
@@ -591,8 +693,15 @@ class RenderGlass extends RenderProxyBox {
   void _drawSolid(Canvas canvas, GlassLens lens) {
     final Path path = lens.path;
     Color shown(Color c) => c.withValues(alpha: c.a * lens.alpha);
+    final Color? tint = _paint.tint;
     canvas
-      ..drawPath(path, Paint()..color = shown(_paint.solid))
+      ..drawPath(
+        path,
+        Paint()
+          ..color = shown(
+            tint == null ? _paint.solid : glassSolidTint(Color.alphaBlend(tint, _paint.solid)),
+          ),
+      )
       ..save()
       ..clipPath(path)
       ..drawPath(
@@ -603,6 +712,59 @@ class RenderGlass extends RenderProxyBox {
           ..color = shown(_paint.border),
       )
       ..restore();
+  }
+}
+
+// Moves, scales and fades the content of merged glass as its shape does.
+class _FollowLayer extends ContainerLayer {
+  _FollowLayer(this.glass);
+
+  final RenderGlass glass;
+  final List<ui.EngineLayer> _kept = <ui.EngineLayer>[];
+
+  void _free() {
+    for (final ui.EngineLayer layer in _kept) {
+      layer.dispose();
+    }
+    _kept.clear();
+  }
+
+  @override
+  bool get alwaysNeedsAddToScene => true;
+
+  @override
+  void addToScene(ui.SceneBuilder builder) {
+    _free();
+    final GlassMergeHost? merge = glass._merge;
+    final ({Offset shift, double scale, double opacity})? f = merge?.follow(glass);
+    if (f == null || (f.shift == Offset.zero && f.scale == 1 && f.opacity == 1)) {
+      addChildrenToScene(builder);
+      return;
+    }
+    RenderObject? host = glass.parent;
+    while (host != null && host is! RenderGlassMerge) {
+      host = host.parent;
+    }
+    final GlassPlacement back = host == null
+        ? GlassPlacement.same
+        : GlassPlacement.of(glass.getTransformTo(host)).inverse;
+    final Offset shift = back.at(f.shift) - back.at(Offset.zero);
+    final Offset c = glass.size.center(Offset.zero);
+    final Matrix4 move = Matrix4.translationValues(c.dx + shift.dx, c.dy + shift.dy, 0)
+      ..multiply(Matrix4.diagonal3Values(f.scale, f.scale, 1))
+      ..multiply(Matrix4.translationValues(-c.dx, -c.dy, 0));
+    _kept.add(builder.pushTransform(move.storage));
+    _kept.add(builder.pushOpacity((f.opacity * 255).round()));
+    addChildrenToScene(builder);
+    builder
+      ..pop()
+      ..pop();
+  }
+
+  @override
+  void dispose() {
+    _free();
+    super.dispose();
   }
 }
 
@@ -757,4 +919,24 @@ class _Kept {
     _picture?.dispose();
     _picture = null;
   }
+}
+
+/// The colour of text and icons on glass with this [tint].
+Color glassInk(Color tint) =>
+    tint.computeLuminance() < 0.32 ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+
+/// A [tint] as a solid surface: darkened or lightened until its ink reads well on it.
+Color glassSolidTint(Color tint) {
+  final Color ink = glassInk(tint);
+  final Color away = ink == const Color(0xFFFFFFFF)
+      ? const Color(0xFF000000)
+      : const Color(0xFFFFFFFF);
+  Color solid = tint.withValues(alpha: 1);
+  for (int i = 0; i < 12; i++) {
+    final double a = solid.computeLuminance() + 0.05;
+    final double b = ink.computeLuminance() + 0.05;
+    if ((a > b ? a / b : b / a) >= 4.5) break;
+    solid = Color.lerp(solid, away, 0.1)!;
+  }
+  return solid;
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import '../entry.dart';
+import 'merge.dart';
 
 Widget _label(BuildContext context, String text, {double size = 15}) => Text(
   text,
@@ -47,39 +48,60 @@ Widget _variants(BuildContext context) => Wrap(
   ],
 );
 
-Widget _tints(BuildContext context) {
-  final AppleThemeData theme = AppleTheme.of(context);
-  return Row(
+const List<(String, Color)> _colours = <(String, Color)>[
+  ('Blue', Color(0xFF007AFF)),
+  ('Green', Color(0xFF1E9E48)),
+  ('Orange', Color(0xFFFF9500)),
+  ('Pink', Color(0xFFE0245E)),
+];
+
+Widget _tints(BuildContext context) => Keep<double>(0.75, (
+  BuildContext context,
+  double strength,
+  ValueChanged<double> change,
+) {
+  return Column(
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      for (final double tint in <double>[-0.6, -0.3, 0, 0.3, 0.6])
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3),
-          child: GlassSurface(
-            spec: theme.glass.copyWith(tint: tint),
-            borderRadius: 24,
-            child: SizedBox(
-              width: 58,
-              height: 112,
-              child: Center(
-                child: Text(
-                  tint > 0 ? '+$tint' : '${tint == 0 ? 0 : tint}',
-                  style: theme.typography.subheadline.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: tint > 0.1
-                        ? Colors.black
-                        : tint < -0.1
-                        ? Colors.white
-                        : theme.colors.label,
+      GlassLayerGroup(
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: <Widget>[
+            for (final (String name, Color colour) in _colours)
+              GlassSurface(
+                tint: colour.withValues(alpha: strength),
+                borderRadius: 28,
+                child: SizedBox(
+                  width: 140,
+                  height: 62,
+                  child: Center(
+                    child: Text(
+                      name,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
+          ],
         ),
+      ),
+      const SizedBox(height: 14),
+      SizedBox(
+        width: 292,
+        child: GlassSlider(
+          value: strength,
+          min: 0.4,
+          semanticsLabel: 'Tint strength',
+          onChanged: change,
+        ),
+      ),
     ],
   );
-}
+});
 
 Widget _corners(BuildContext context, double exponent, String text) =>
     Container(
@@ -512,17 +534,22 @@ GlassSurface(
   ),
   Entry(
     slug: 'tint',
-    width: 320,
-    shotWidth: 320,
+    width: 300,
+    shotWidth: 300,
     name: 'Tint',
     category: Category.material,
-    summary: 'A look can be tinted darker or lighter, from -1 to 1.',
+    summary:
+        'A colour in the glass: what lies behind still shows through it. Its alpha says how '
+        'strong it is. A look can also be darker or lighter.',
     demo: _tints,
     code: '''
 GlassSurface(
-  spec: AppleTheme.of(context).glass.copyWith(tint: 0.35),
-  child: const SizedBox(width: 88, height: 88),
-)''',
+  tint: const Color(0xFF007AFF).withValues(alpha: 0.75),
+  child: const Text('Blue'),
+)
+
+// Only darker or lighter, from -1 to 1:
+GlassSurface(spec: AppleTheme.of(context).glass.copyWith(tint: 0.35), child: child)''',
   ),
   Entry(
     slug: 'corners',
@@ -602,6 +629,7 @@ GlassLayerGroup(
   ),
 )''',
   ),
+  ...mergeEntries,
   Entry(
     slug: 'light',
     shotWidth: 300,

@@ -9,6 +9,8 @@ library;
 
 export 'src/engine/glass_layer_group.dart' hide glassGroupOf;
 export 'src/engine/glass_light.dart';
+export 'src/engine/glass_merge.dart' show GlassMerge;
+export 'src/engine/glass_merge_model.dart' show GlassTransition;
 export 'src/engine/glass_optical_spec.dart';
 export 'src/engine/glass_renderer_tier.dart';
 export 'src/engine/glass_scene.dart' show GlassScene;

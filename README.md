@@ -46,9 +46,10 @@ It is inspired by Apple's Liquid Glass. It does not claim to match it, and it is
 
 | | | |
 | --- | --- | --- |
-| ![GlassSurface in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/surface.webp)<br>[**GlassSurface**](#glasssurface)<br>The material itself | ![Variants in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/variants.webp)<br>[**Variants**](#variants)<br>Four looks | ![Tint in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/tint.webp)<br>[**Tint**](#tint)<br>Darker or lighter |
+| ![GlassSurface in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/surface.webp)<br>[**GlassSurface**](#glasssurface)<br>The material itself | ![Variants in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/variants.webp)<br>[**Variants**](#variants)<br>Four looks | ![Tint in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/tint.webp)<br>[**Tint**](#tint)<br>Colour, darker or lighter |
 | ![Corners in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/corners.webp)<br>[**Corners**](#corners)<br>Continuous curves | ![Springs in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/springs.webp)<br>[**Springs**](#springs)<br>Jelly and motion | ![GlassLayerGroup in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/layer-group.webp)<br>[**GlassLayerGroup**](#glasslayergroup)<br>Shared light and backdrop |
-| ![GlassLight in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/light.webp)<br>[**GlassLight**](#glasslight)<br>Light that can move | ![GlassScene in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/scene.webp)<br>[**GlassScene**](#glassscene)<br>Refraction on the web |  |
+| ![GlassMerge in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/merge.webp)<br>[**GlassMerge**](#glassmerge)<br>Glass flows together | ![Morphing in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/morph.webp)<br>[**Morphing**](#morphing)<br>Grows and melts | ![GlassLight in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/light.webp)<br>[**GlassLight**](#glasslight)<br>Light that can move |
+| ![GlassScene in the gallery](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/scene.webp)<br>[**GlassScene**](#glassscene)<br>Refraction on the web |  |  |
 
 ### Catalog: Bars
 
@@ -138,12 +139,12 @@ Put something colourful behind the glass. On a plain background it has little to
 | `Glass.regular` | `AppleTheme.of(context).glass` or `GlassOpticalSpec.iosRegular` | The theme's glass is the default |
 | `Glass.clear` | `GlassOpticalSpec.iosClear` | App decides about dimming behind it |
 | `Glass.identity` | `presence: 0` | Draws no glass |
-| `tint` | `spec.copyWith(tint:)` | Darker or lighter only. Colour on the surface: not yet. Buttons have `accentColor` |
+| `tint` | `GlassSurface.tint`, `GlassMerge.tint` | Any colour; its alpha is the strength. Darker or lighter: `spec.copyWith(tint:)` |
 | `interactive` | `draggable`, `hoverScale`, `hoverGlow`, `onPressed` | App decides which |
-| `GlassEffectContainer` | `GlassLayerGroup` | Shares light and backdrop. Merging: not yet, planned |
-| `glassEffectID` | not yet | Morphing is planned |
-| `glassEffectUnion` | not yet | `GlassButtonGroup` puts actions on one capsule |
-| `glassEffectTransition` | `presence` | Appearing only. Morphing: not yet, planned |
+| `GlassEffectContainer` | `GlassMerge` | `spacing` as in SwiftUI. `GlassLayerGroup` only shares light and backdrop |
+| `glassEffectID` | `GlassSurface.glassId` | No namespace: ids are per `GlassMerge` |
+| `glassEffectUnion` | `GlassSurface.glassUnion` | One shape around all with the same value |
+| `glassEffectTransition` | `GlassSurface.glassTransition` | `GlassTransition.matchedGeometry`, `.materialize`, `.identity`. Outside a `GlassMerge`, use `presence` |
 | `.glass` | `GlassButton` | |
 | `.glassProminent` | `GlassButtonVariant.prominent` | |
 | `ToolbarSpacer` | `GlassToolbarSpacer` | `.flexible()` or `.fixed()` |
@@ -158,7 +159,7 @@ Put something colourful behind the glass. On a plain background it has little to
 | `alert` | `showGlassAlert` | |
 | `confirmationDialog` | `showGlassActionSheet` | |
 | `sheet` | `showGlassSheet` | No detents or drag to close |
-| `popover` | `GlassPopover` | Panel only. App decides its place |
+| `popover` | `showGlassPopover` | Beside the widget of its `context`. `GlassPopover` is the panel |
 | `Stepper` | `GlassStepper` | |
 | `ProgressView` | `GlassProgress` | |
 | Page control | `GlassPageControl` | |
@@ -576,19 +577,25 @@ Options: `width`, `borderRadius`.
 
 #### GlassPopover
 
-A small pane of detail. Your app places it next to what it explains.
+A small pane of detail. `showGlassPopover` opens it beside a widget.
 
 <details>
 <summary>Code and options</summary>
 
 ```dart
-const GlassPopover(
-  maxWidth: 260,
-  child: Text('48 of 64 GB are used.'),
+Builder(
+  // The popover opens beside the widget of this context.
+  builder: (context) => GlassButton(
+    onPressed: () => showGlassPopover<void>(
+      context: context,
+      builder: (context) => const Text('48 of 64 GB are used.'),
+    ),
+    child: const Text('Storage'),
+  ),
 )
 ```
 
-Options: `padding`, `borderRadius`.
+Options: `maxWidth`, `padding`, `barrierDismissible`, `tierPolicy`, `spec`. `GlassPopover` is the panel by itself, for your app to place.
 
 </details>
 
@@ -816,17 +823,21 @@ The presets are `iosRegular`, `iosClear`, `frosted`, `droplet` and `resWebDefaul
 
 #### Tint
 
-A look can be tinted darker or lighter, from -1 to 1.
+A colour in the glass: what lies behind still shows through it. Its alpha says how strong it is. A look can also be darker or lighter.
 
 <details>
 <summary>Code and options</summary>
 
 ```dart
 GlassSurface(
-  spec: AppleTheme.of(context).glass.copyWith(tint: 0.35),
-  child: const Text('Lighter'),
+  tint: const Color(0xFF007AFF).withValues(alpha: 0.75),
+  child: const Text('Blue'),
 )
 ```
+
+With an alpha of 0.4 or more, text and icons in `child` that name no colour turn white or black, whichever reads better. It works in every renderer; as a solid surface (high contrast, low power) the colour is darkened or lightened until that text reads at 4.5:1. Check text over your own pictures: with a weak tint the picture decides.
+
+Only darker or lighter, from -1 to 1: `spec: AppleTheme.of(context).glass.copyWith(tint: 0.35)`.
 
 </details>
 
@@ -891,6 +902,74 @@ const GlassLayerGroup(
 ```
 
 Options: `light`, `tierPolicy`, `shareBackdrop`. Set `shareBackdrop: false` if something else is painted between two pieces of the group, such as a card that only the later one floats over: the shared copy would not have it.
+
+</details>
+
+#### GlassMerge
+
+Glass that comes closer than `spacing` flows into one shape, with one rim, one lens and one shadow. It is the counterpart of SwiftUI's `GlassEffectContainer`.
+
+<details>
+<summary>Code and options</summary>
+
+```dart
+GlassMerge(
+  spacing: 24,
+  child: const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      GlassSurface(child: Text('One')),
+      SizedBox(width: 12),
+      GlassSurface(draggable: true, child: Text('Two')),
+    ],
+  ),
+)
+```
+
+Surfaces with the same `glassUnion` are one shape even when they are far apart: the box around them, with the corners of the first.
+
+```dart
+GlassSurface(glassUnion: 'zoom', child: minus)
+GlassSurface(glassUnion: 'zoom', child: plus)
+```
+
+Options: `spacing`, `spec`, `tint`, `thickness`, `tierPolicy`.
+
+- The merged glass has the look of `GlassMerge.spec`. Of each surface only its shape, tint, `presence` and content count.
+- Up to 12 shapes merge, further ones are drawn on their own.
+- Turned surfaces merge by the box around them. Waves and `hoverLens` are left out.
+- Put a scroll view around it, not inside it.
+- Without a glass shader (high contrast, low power, or the web without a `GlassScene`) every surface is drawn on its own.
+- Its copy of the screen is its own: it is not shared with a `GlassLayerGroup`.
+
+</details>
+
+#### Morphing
+
+Inside a `GlassMerge`, a surface that appears grows out of a neighbour within the spacing, one that goes melts back into it, and one that jumps elsewhere flows there. Without a neighbour it materializes. It is driven by springs, can turn round half way, and is instant with animations turned off.
+
+<details>
+<summary>Code and options</summary>
+
+```dart
+GlassMerge(
+  spacing: 24,
+  child: Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (open)
+        const GlassSurface(glassId: 'photo', child: Icon(Icons.photo)),
+      GlassSurface(
+        glassId: 'toggle',
+        onPressed: () => setState(() => open = !open),
+        child: const Icon(Icons.add),
+      ),
+    ],
+  ),
+)
+```
+
+`glassId` says who a surface is when the tree around it changes. `glassTransition` is `matchedGeometry` (the default), `materialize` or `identity`. A move of less than 32 logical pixels in one frame, such as a drag or a scroll, is followed at once. The content of a surface that was removed goes at once; its glass melts.
 
 </details>
 

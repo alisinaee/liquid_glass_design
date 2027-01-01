@@ -90,7 +90,12 @@ abstract final class GlassShadowCache {
     if (image == null) {
       if (_coming.add(key)) {
         final List<double> own = <double>[
-          reach + width / 2, reach + height / 2, width / 2, height / 2, corner, values[5], //
+          reach + width / 2,
+          reach + height / 2,
+          width / 2,
+          height / 2,
+          corner,
+          values[5], //
           drop, soft, strength, contact,
         ];
         _make(key, own, s, w, h);

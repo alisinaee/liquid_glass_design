@@ -21,10 +21,15 @@ void main() {
   ]) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.platformBrightnessTestValue = brightness;
     addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
-    await tester.pumpWidget(GalleryApp(key: UniqueKey(), initialRoute: route));
+    await tester.pumpWidget(
+      GalleryApp(
+        key: UniqueKey(),
+        initialRoute: route.contains('?')
+            ? route
+            : '$route?theme=${brightness.name}',
+      ),
+    );
     // Some demos never rest, so there is no settling.
     await tester.pump(const Duration(milliseconds: 400));
   }

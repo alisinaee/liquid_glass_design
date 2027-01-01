@@ -178,6 +178,63 @@ class GlassPopover extends StatelessWidget {
   }
 }
 
+/// Shows a [GlassPopover] beside the widget of [context], below it where there is more room and
+/// above it otherwise. A tap outside, escape or the back button closes it. Returns what it is
+/// popped with.
+///
+/// [context] is that of the anchor, such as a button: take it from a `Builder` around it.
+Future<T?> showGlassPopover<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  double maxWidth = 320.0,
+  EdgeInsetsGeometry padding = const EdgeInsets.all(16.0),
+  bool barrierDismissible = true,
+  GlassTierPolicy? tierPolicy,
+  GlassOpticalSpec? spec,
+}) {
+  final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
+  final RenderBox box = context.findRenderObject()! as RenderBox;
+  final RenderBox overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
+  final Rect anchor = MatrixUtils.transformRect(
+    box.getTransformTo(overlay),
+    Offset.zero & box.size,
+  );
+  final bool below = anchor.center.dy < overlay.size.height / 2;
+  return showGlassRoute<T>(
+    context: context,
+    barrierLabel: 'Dismiss',
+    barrierDismissible: barrierDismissible,
+    barrierColor: const Color(0x00000000),
+    scaleAlignment: Alignment(
+      (anchor.center.dx / overlay.size.width) * 2 - 1,
+      (anchor.center.dy / overlay.size.height) * 2 - 1,
+    ),
+    builder: (BuildContext popover) => CustomSingleChildLayout(
+      delegate: GlassAnchorLayout(
+        anchor,
+        MediaQuery.paddingOf(popover) + const EdgeInsets.all(8.0),
+        below,
+        Directionality.of(popover),
+        centered: true,
+      ),
+      child: Semantics(
+        scopesRoute: true,
+        explicitChildNodes: true,
+        child: FocusScope(
+          autofocus: true,
+          child: GlassPopover(
+            maxWidth: maxWidth,
+            padding: padding,
+            tierPolicy: tierPolicy,
+            spec: spec,
+            child: SingleChildScrollView(child: Builder(builder: builder)),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 /// Presents an adaptive Liquid Glass sheet: bottom sheet on compact viewports
 /// (`width < 720`) and centered floating glass dialog on desktop/web. It slides
 /// in while its glass appears; with animations turned off it is just there.
