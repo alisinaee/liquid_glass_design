@@ -223,7 +223,13 @@ class PackagesSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SubHead(box, 'pkg', Tone.orange, 'pub.dev'),
+              Row(
+                children: [
+                  Expanded(
+                      child: SubHead(box, 'pkg', Tone.orange, 'pub.dev')),
+                  if (pub.isNotEmpty && x.downloads > 0) _live(box),
+                ],
+              ),
               SizedBox(height: box.u * .6),
               Columns(
                 count: box.width >= 460
@@ -258,9 +264,26 @@ class PackagesSection extends StatelessWidget {
     ]);
   }
 
+  Widget _live(BoxCtx box) {
+    final f = box.u * .8125;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: f * .5,
+          height: f * .5,
+          decoration: const BoxDecoration(
+              color: Color(0xFF34D399), shape: BoxShape.circle),
+        ),
+        SizedBox(width: f * .4),
+        Text('Live', style: box.look.body(f, weight: box.look.wBold)),
+      ],
+    );
+  }
+
   Widget _install(BoxCtx box, String command) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
+      padding: const EdgeInsets.fromLTRB(16, 9, 10, 9),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
         color: const Color(0x14FFFFFF),
@@ -275,14 +298,8 @@ class PackagesSection extends StatelessWidget {
         spacing: 14,
         runSpacing: 8,
         children: [
-          Text(command,
-              style: TextStyle(
-                fontFamily: 'monospace',
-                fontFamilyFallback: kMono,
-                fontSize: box.u * .9375,
-                fontWeight: FontWeight.w500,
-                height: 1.4,
-              )),
+          Mono(command,
+              style: box.look.body(box.u * .9375, weight: 500, height: 1.4)),
           CopyButton(
             value: command,
             label: 'Copy',
@@ -355,6 +372,41 @@ class PackagesSection extends StatelessWidget {
                 ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// No fixed-width font comes with the app, so each letter gets a cell of the
+/// same width, that of Menlo.
+class Mono extends StatelessWidget {
+  const Mono(this.text, {super.key, required this.style});
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final cell = MediaQuery.textScalerOf(context).scale(style.fontSize!) * .602;
+    final words = RegExp(r'\S+\s*').allMatches(text).map((m) => m[0]!);
+    return Semantics(
+      label: text,
+      excludeSemantics: true,
+      child: Wrap(
+        children: [
+          for (final w in words)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final c in w.characters)
+                  SizedBox(
+                      width: cell,
+                      child: Text(c,
+                          style: style,
+                          softWrap: false,
+                          textAlign: TextAlign.center)),
+              ],
+            ),
         ],
       ),
     );

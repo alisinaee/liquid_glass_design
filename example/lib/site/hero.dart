@@ -196,7 +196,11 @@ class _HeroIn extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Heading(1, child: plain(p.name, '/about', h1)),
+              Heading(
+                  1,
+                  child: Transform.translate(
+                      offset: const Offset(1, -2),
+                      child: plain(p.name, '/about', h1))),
               SizedBox(height: roleSize * .55),
               plain(p.role, '/experience', role, balance: false),
               if (p.role2.isNotEmpty)
@@ -400,7 +404,7 @@ class _HeroIn extends StatelessWidget {
                       height: 1.15,
                       spacing: -.025,
                       tabular: true)),
-              const SizedBox(height: 3),
+              const SizedBox(height: 1),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -615,7 +619,7 @@ class _HeroIn extends StatelessWidget {
           line(intro),
         ],
         if (rows.isNotEmpty) ...[
-          SizedBox(height: narrow ? 16 : 14),
+          SizedBox(height: narrow ? 16 : 13),
           rule,
           SizedBox(height: narrow ? 14 : 12),
           line(brief0),
@@ -623,7 +627,7 @@ class _HeroIn extends StatelessWidget {
         if (installs != null) ...[
           const SizedBox(height: 12),
           rule,
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           line(installs),
         ],
         if (skills != null) ...[
@@ -634,6 +638,8 @@ class _HeroIn extends StatelessWidget {
         rule,
         const SizedBox(height: 14),
         line(reach),
+        // Rounded line heights of the page add up to this.
+        const SizedBox(height: 4),
       ],
     );
   }

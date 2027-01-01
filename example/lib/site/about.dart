@@ -43,6 +43,7 @@ class PaneHead extends StatelessWidget {
               ],
             ),
           ),
+          SizedBox(height: f * .09),
           if (note.isNotEmpty) ...[
             const SizedBox(height: 6),
             Balanced(
@@ -293,12 +294,15 @@ class FilterPill extends StatelessWidget {
               : s.hovered
                   ? const Color(0x24FFFFFF)
                   : null,
+        ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
           border: pressed ? null : Border.all(color: kLine),
         ),
         child: DefaultTextStyle.merge(
           style: TextStyle(
               color: pressed ? kBlack : kInk,
-              shadows: pressed ? const [] : kHalo),
+              shadows: pressed ? kDarkInk : kHalo),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
