@@ -22,6 +22,7 @@ Future<void> main() async {
   final lanes = LanesController(content: content);
   final query = Uri.base.queryParameters;
   final scene = SceneId.values.asNameMap()[query['scene']] ?? SceneId.home;
+  lanes.calm = query['calm'] != null;
   lanes.show(scene);
   if (query['hud'] != null) _measure(lanes);
 

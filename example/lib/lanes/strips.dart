@@ -157,6 +157,48 @@ class Strip {
   }
 }
 
+/// A phrase as a canvas in Chrome sets it: word by word, so no letters kern
+/// with the spaces between them.
+class _Phrase {
+  _Phrase(String text, StripType t, double em)
+    : parts = [
+        for (final m in _words.allMatches(text))
+          TextPainter(
+            text: TextSpan(
+              text: m[0],
+              style: TextStyle(
+                fontFamily: t.family,
+                fontFamilyFallback: const [_fallback],
+                fontSize: em,
+                fontVariations: [ui.FontVariation('wght', t.weight)],
+                color: const Color(0xFFFFFFFF),
+              ),
+            ),
+            textDirection: TextDirection.ltr,
+            maxLines: 1,
+          )..layout(),
+      ];
+
+  static final RegExp _words = RegExp(r' |[^ ]+');
+  final List<TextPainter> parts;
+
+  double get width => parts.fold(0, (w, p) => w + p.width);
+
+  void paint(Canvas canvas, double x, double baseline) {
+    for (final p in parts) {
+      final up = p.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+      p.paint(canvas, Offset(x, baseline - up));
+      x += p.width;
+    }
+  }
+
+  void dispose() {
+    for (final p in parts) {
+      p.dispose();
+    }
+  }
+}
+
 class StripCache {
   StripCache({this.budget = 160 << 20, this.maxWidth = 8192});
 
@@ -178,29 +220,13 @@ class StripCache {
   int get bytes => _bytes;
   int get length => _map.length;
 
-  static TextPainter _painter(String text, StripType t, double em) =>
-      TextPainter(
-        text: TextSpan(
-          text: text,
-          style: TextStyle(
-            fontFamily: t.family,
-            fontFamilyFallback: const [_fallback],
-            fontSize: em,
-            fontVariations: [ui.FontVariation('wght', t.weight)],
-            color: const Color(0xFFFFFFFF),
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-      )..layout();
-
   /// Size of one em, relative to the lane height. Every font gets capitals of
   /// the same height.
   double _em(StripType t) => _caps * t.size / (_capHeights[t.family] ?? 0.72);
 
   /// Width of a phrase relative to the lane height.
   double measure(String text, StripType type) {
-    final p = _painter(text, type, 100);
+    final p = _Phrase(text, type, 100);
     final w = p.width / 100 * _em(type);
     p.dispose();
     return w;
@@ -322,7 +348,7 @@ class StripCache {
     final StripWish(:items, :px, :angle, :once, :type) = w;
     var em = px * _em(type);
     var cap = px * _caps * type.size;
-    var painters = [for (final t in items) _painter(t.text, type, em)];
+    var painters = [for (final t in items) _Phrase(t.text, type, em)];
     var widths = [for (final p in painters) p.width];
     final icons = [
       for (var i = 0; i < items.length; i++)
@@ -347,7 +373,7 @@ class StripCache {
       for (final p in painters) {
         p.dispose();
       }
-      painters = [for (final t in items) _painter(t.text, type, em)];
+      painters = [for (final t in items) _Phrase(t.text, type, em)];
       widths = [for (final v in widths) v * fit];
     }
     final h = (px * fit).round();
@@ -376,10 +402,8 @@ class StripCache {
       spans.add(x / total);
       spans.add((x + cap * lead[i] + widths[i]) / total);
       x += cap * lead[i];
-      final p = painters[i];
-      final base = p.computeDistanceToActualBaseline(TextBaseline.alphabetic);
-      p.paint(canvas, Offset(x, middle + cap / 2 - base));
-      p.dispose();
+      painters[i].paint(canvas, x, middle + cap / 2);
+      painters[i].dispose();
       x += widths[i];
       if (!once) {
         // Separator: an app-icon shape that stands upright on screen.
