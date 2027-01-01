@@ -322,7 +322,7 @@ class _HeroIn extends StatelessWidget {
             if (i > 0) const Rule(),
             Padding(
               padding: EdgeInsets.only(
-                top: i == 0 ? 0 : box.u * (side ? .42 : .52) + (narrow ? 3 : 0),
+                top: i == 0 ? 0 : box.u * (side ? .42 : .52) + (narrow ? 4 : 0),
                 bottom: i == rows.length - 1
                     ? 0
                     : box.u * (side ? .42 : .52),
