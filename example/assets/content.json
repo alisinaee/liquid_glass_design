@@ -1585,6 +1585,14 @@
     {
      "label": "Documentation",
      "url": "https://alisinaee.github.io/logspy/docs/"
+    },
+    {
+     "label": "Article on dev.to",
+     "url": "https://dev.to/alisinaee/it-crashed-on-my-phone-debugging-a-flutter-app-you-cant-plug-in-2c9"
+    },
+    {
+     "label": "LinkedIn post",
+     "url": "https://www.linkedin.com/posts/alisinaee_flutter-dart-opensource-activity-7544655782588362752-N85c"
     }
    ]
   },
@@ -1679,6 +1687,14 @@
     {
      "label": "Documentation",
      "url": "https://github.com/alisinaee/pubpilot/blob/main/docs/README.md"
+    },
+    {
+     "label": "Article on dev.to",
+     "url": "https://dev.to/alisinaee/i-publish-15-dart-packages-with-one-tag-here-is-what-went-wrong-1jdj"
+    },
+    {
+     "label": "LinkedIn post",
+     "url": "https://www.linkedin.com/posts/alisinaee_flutter-dart-opensource-activity-7544656689925529600-j1h2"
     }
    ]
   },
@@ -1725,6 +1741,14 @@
     {
      "label": "How it works",
      "url": "https://github.com/alisinaee/back_button_handler/blob/main/doc/how-it-works.md"
+    },
+    {
+     "label": "Article on dev.to",
+     "url": "https://dev.to/alisinaee/back-is-four-different-things-in-flutter-52o4"
+    },
+    {
+     "label": "LinkedIn post",
+     "url": "https://www.linkedin.com/posts/alisinaee_flutter-dart-opensource-activity-7544656217629945856-6EHa"
     }
    ]
   }
