@@ -7,6 +7,28 @@ import 'apple_motion.dart';
 import 'apple_spacing.dart';
 import 'apple_typography.dart';
 
+// The regular glass of the themes: clear enough to see the background bend at
+// its rim, with a bright edge and a little dispersion. The sizes are those of a
+// piece 420 px across; the engine makes them smaller for smaller glass.
+const GlassOpticalSpec _regular = GlassOpticalSpec(
+  blurSigma: 2.2,
+  rimBlurSigma: 0.4,
+  clearWidth: 40.0,
+  edgeWidth: 62.0,
+  edgeBend: 130.0,
+  bulge: 0.1,
+  reflect: 0.16,
+  split: 0.25,
+  rimStrength: 1.35,
+  rimWidth: 1.4,
+  gloss: 0.34,
+  lightFar: 0.85,
+  innerDark: 0.16,
+  shadowOpacity: 0.28,
+  shadowSize: 50.0,
+  shadowOffsetY: 18.0,
+);
+
 /// Complete Apple HIG design token bundle consumed by [AppleTheme].
 @immutable
 class AppleThemeData {
@@ -28,7 +50,14 @@ class AppleThemeData {
     String? fontFamily,
   }) => AppleThemeData(
     brightness: Brightness.light,
-    colors: AppleColorScheme.light,
+    colors: AppleColorScheme.light.copyWith(
+      secondaryLabel: const Color(0xFF34343B),
+      sky: AppleAccentPair(line: const Color(0xFF00549E), plate: AppleColorScheme.light.sky.plate),
+      coral: AppleAccentPair(
+        line: const Color(0xFF9E1B14),
+        plate: AppleColorScheme.light.coral.plate,
+      ),
+    ),
     typography: AppleTypography.standard(
       fontFamily: fontFamily,
       color: AppleColorScheme.light.label,
@@ -36,7 +65,8 @@ class AppleThemeData {
     spacing: AppleSpacing.standard,
     radii: AppleRadii.standard,
     motion: AppleMotion.standard,
-    glass: GlassOpticalSpec.iosRegular,
+    // A light veil keeps dark text readable.
+    glass: _regular.copyWith(tint: 0.3),
     tierPolicy: tierPolicy,
   );
 
@@ -46,7 +76,15 @@ class AppleThemeData {
     String? fontFamily,
   }) => AppleThemeData(
     brightness: Brightness.dark,
-    colors: AppleColorScheme.dark,
+    // Brighter than on a black page: it is read on clear glass.
+    colors: AppleColorScheme.dark.copyWith(
+      secondaryLabel: const Color(0xFFDCDCE2),
+      sky: AppleAccentPair(line: const Color(0xFF9BDCFF), plate: AppleColorScheme.dark.sky.plate),
+      coral: AppleAccentPair(
+        line: const Color(0xFFFFB8B2),
+        plate: AppleColorScheme.dark.coral.plate,
+      ),
+    ),
     typography: AppleTypography.standard(
       fontFamily: fontFamily,
       color: AppleColorScheme.dark.label,
@@ -54,7 +92,8 @@ class AppleThemeData {
     spacing: AppleSpacing.standard,
     radii: AppleRadii.standard,
     motion: AppleMotion.standard,
-    glass: GlassOpticalSpec.iosRegular.copyWith(tint: -0.35),
+    // A dim veil keeps light text readable.
+    glass: _regular.copyWith(tint: -0.28),
     tierPolicy: tierPolicy,
   );
 

@@ -94,7 +94,8 @@ class _GlassButtonState extends State<GlassButton> {
     final AppleThemeData theme = AppleTheme.of(context);
     final AppleColorScheme colors = theme.colors;
     final bool enabled = widget.onPressed != null;
-    final Color accent = widget.accentColor ?? colors.sky.plate;
+    // Deep enough for white text on the filled button (4.5:1).
+    final Color accent = widget.accentColor ?? const Color(0xFF0066D6);
 
     final bool isIcon = widget.variant == GlassButtonVariant.icon;
     final double radius = widget.borderRadius ?? (isIcon ? theme.radii.pill : theme.radii.tap);
@@ -115,14 +116,19 @@ class _GlassButtonState extends State<GlassButton> {
     };
 
     final Color overlayFill = switch (widget.variant) {
-      GlassButtonVariant.prominent => accent.withValues(alpha: 0.88),
+      GlassButtonVariant.prominent => accent.withValues(alpha: 0.94),
       GlassButtonVariant.tinted => accent.withValues(alpha: 0.18),
       GlassButtonVariant.regular || GlassButtonVariant.icon => const Color(0x00000000),
     };
 
     final Color foreground = switch (widget.variant) {
       GlassButtonVariant.prominent => const Color(0xFFFFFFFF),
-      GlassButtonVariant.tinted => colors.brightness == Brightness.dark ? accent : colors.sky.line,
+      GlassButtonVariant.tinted =>
+        widget.accentColor == null || colors.brightness == Brightness.light
+            ? (colors.brightness == Brightness.dark
+                  ? const Color(0xFF9BDCFF)
+                  : const Color(0xFF004A99))
+            : accent,
       GlassButtonVariant.regular || GlassButtonVariant.icon => colors.label,
     };
 
@@ -134,7 +140,21 @@ class _GlassButtonState extends State<GlassButton> {
           color: overlayFill,
           child: Padding(
             padding: resolvedPadding,
-            child: Center(widthFactor: 1.0, heightFactor: 1.0, child: widget.child),
+            // With its padding, an icon button is then at least 44 px: a finger's width.
+            child: ConstrainedBox(
+              constraints: isIcon && widget.padding == null
+                  ? const BoxConstraints(minWidth: 24.0, minHeight: 24.0)
+                  : const BoxConstraints(),
+              child: Center(
+                widthFactor: 1.0,
+                heightFactor: 1.0,
+                // A label of its own replaces what the content would say.
+                child: ExcludeSemantics(
+                  excluding: widget.semanticsLabel != null,
+                  child: widget.child,
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -158,10 +178,12 @@ class _GlassButtonState extends State<GlassButton> {
         button: true,
         enabled: false,
         label: widget.semanticsLabel,
+        excludeSemantics: widget.semanticsLabel != null,
         child: AbsorbPointer(child: Opacity(opacity: 0.45, child: surface)),
       );
     }
 
-    return surface;
+    // One button to a screen reader, not one for each layer of it.
+    return MergeSemantics(child: surface);
   }
 }

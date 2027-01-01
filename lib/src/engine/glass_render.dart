@@ -11,6 +11,7 @@ import 'glass_optical_spec.dart';
 import 'glass_renderer_tier.dart';
 import 'glass_scene.dart';
 import 'glass_shader_registry.dart';
+import 'glass_shadow_cache.dart';
 
 /// Everything a piece of glass is drawn with.
 @immutable
@@ -64,9 +65,102 @@ class GlassPaint {
   final Color? focus;
 }
 
+// Glass that shares one copy of the screen.
+class _Batch {
+  _Batch(this.glass, this.seen, this.id);
+
+  /// Where each of them is on the screen.
+  final Map<RenderGlass, ({Rect rect, Rect window})> seen;
+
+  final List<RenderGlass> glass;
+
+  /// The id of the copy that their shader filters read.
+  final int id;
+
+  bool blurred = false;
+
+  /// The id for a blur of [sigma]: the engine blurs once for all filters that are the same.
+  int blurId(double sigma) => id - 1 - (sigma * 20).round();
+}
+
 /// The pieces of glass below one `GlassLayerGroup`. Their shadows are drawn before all of them.
 class GlassGroup {
   final Set<RenderGlass> _members = <RenderGlass>{};
+
+  /// Whether its glass reads one shared copy of the screen.
+  bool shareBackdrop = true;
+
+  // Flutter's own `BackdropKey`s count up from 0, so ids below 0 are free. Every group has a
+  // range of them.
+  static int _groups = 0;
+  final int _ids = -(++_groups) * 1000000000;
+
+  // The glass in the order it was composed in, in this frame and in the one before.
+  Set<RenderGlass> _order = <RenderGlass>{};
+  Set<RenderGlass> _before = <RenderGlass>{};
+  Map<RenderGlass, _Batch>? _batches;
+  Layer? _shadows;
+
+  void _newFrame() {
+    if (_order.isNotEmpty) {
+      _before = _order;
+      _order = <RenderGlass>{};
+    }
+    _batches = null;
+  }
+
+  /// The glass that reads a shared copy together with [glass], or `null` if it takes its own.
+  _Batch? _batchOf(RenderGlass glass) {
+    if (_order.contains(glass)) _newFrame();
+    _order.add(glass);
+    return (_batches ??= _plan())[glass];
+  }
+
+  // A copy can be shared by glass that is drawn one after the other without lying on each other.
+  // Glass that lies on glass of the run starts the next one, and so shows it. Glass that is faded
+  // from outside takes a copy of its own. The order is the one of the last frame: glass that is
+  // new takes its own copy once.
+  Map<RenderGlass, _Batch> _plan() {
+    final Map<RenderGlass, _Batch> plan = <RenderGlass, _Batch>{};
+    if (!shareBackdrop) return plan;
+    final List<Rect> under = <Rect>[];
+    List<RenderGlass> run = <RenderGlass>[];
+    final Map<RenderGlass, ({Rect rect, Rect window})> seen =
+        <RenderGlass, ({Rect rect, Rect window})>{};
+    int runs = 0;
+    void close() {
+      // For one piece alone there is nothing to share.
+      if (run.length > 1) {
+        final _Batch batch = _Batch(run, seen, _ids - (++runs) * 100000);
+        for (final RenderGlass glass in run) {
+          plan[glass] = batch;
+        }
+      }
+      run = <RenderGlass>[];
+      under.clear();
+    }
+
+    for (final RenderGlass glass in _before) {
+      if (!_members.contains(glass)) continue;
+      final ({Rect rect, Rect window})? on = glass._onScreen();
+      if (on == null) continue;
+      if (under.any(on.rect.deflate(0.5).overlaps)) close();
+      under.add(on.rect);
+      if (!glass._apart()) {
+        run.add(glass);
+        seen[glass] = on;
+      }
+    }
+    close();
+    return plan;
+  }
+
+  /// Has all its glass draw again.
+  void repaint() {
+    for (final RenderGlass glass in _members) {
+      glass.markNeedsPaint();
+    }
+  }
 }
 
 /// Draws a piece of glass and its child, both where the springs of its body are.
@@ -80,6 +174,9 @@ class RenderGlass extends RenderProxyBox {
   GlassGroup? _group;
   ui.FragmentShader? _shader;
   ui.FragmentShader? _shadow;
+  ui.ImageFilter? _filter;
+  List<double>? _filterValues;
+  final _Kept _shadowPicture = _Kept();
   final LayerHandle<_GlassLayer> _glass = LayerHandle<_GlassLayer>();
   final LayerHandle<TransformLayer> _content = LayerHandle<TransformLayer>();
 
@@ -124,6 +221,7 @@ class RenderGlass extends RenderProxyBox {
   void dispose() {
     _glass.layer = null;
     _content.layer = null;
+    _shadowPicture.dispose();
     _shader?.dispose();
     _shadow?.dispose();
     super.dispose();
@@ -178,6 +276,80 @@ class RenderGlass extends RenderProxyBox {
             super.hitTestChildren(result, position: position),
       );
 
+  // Whether it is drawn into a picture of its own below [top], and not straight onto the screen:
+  // faded, filtered or masked from outside, by opacity, a fading transition and the like.
+  bool _apart({Layer? top}) {
+    for (Layer? l = _glass.layer?.parent; l != null && l != top; l = l.parent) {
+      if (l is OpacityLayer && (l.alpha ?? 255) < 255 ||
+          l is ColorFilterLayer ||
+          l is ImageFilterLayer ||
+          l is ShaderMaskLayer ||
+          l is BackdropFilterLayer) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Where it shows on the screen, and how much of the screen the clips above leave to it. `null`
+  // if it is not painted at all: offstage, hidden or scrolled out of a list.
+  ({Rect rect, Rect window})? _onScreen() {
+    if (!hasSize || size.isEmpty || _paint.presence <= 0.004) return null;
+    if (!(_glass.layer?.attached ?? false)) return null;
+    Rect window = Rect.largest;
+    for (RenderObject child = this; child.parent != null; child = child.parent!) {
+      final RenderObject parent = child.parent!;
+      if (!parent.paintsChild(child)) return null;
+      final Rect? clip = parent.describeApproximatePaintClip(child);
+      if (clip != null) {
+        window = window.intersect(MatrixUtils.transformRect(parent.getTransformTo(null), clip));
+      }
+    }
+    // The bounds of its lens, without working out the rest of it.
+    final Rect bounds = Rect.fromCenter(
+      center: size.center(_body.shift),
+      width: size.width * _body.scaleX,
+      height: size.height * _body.scaleY,
+    );
+    return (rect: MatrixUtils.transformRect(getTransformTo(null), bounds), window: window);
+  }
+
+  // The blur of all glass that shares, drawn by the first of them. Only then is the copy for
+  // their shaders taken, so it has the blur under every one of them.
+  void _drawBlur(ui.SceneBuilder builder, _GlassLayer layer, _Batch batch) {
+    batch.blurred = true;
+    final Rect window = batch.seen[this]!.window.inflate(0.5);
+    final Matrix4 back = Matrix4.tryInvert(getTransformTo(null)) ?? Matrix4.identity();
+    batch.glass.removeWhere((RenderGlass glass) {
+      if (glass == this) return false;
+      final ({Rect rect, Rect window}) other = batch.seen[glass]!;
+      final Rect seen = other.rect.intersect(other.window);
+      return !seen.isEmpty && window.expandToInclude(seen) != window;
+    });
+    for (final RenderGlass glass in batch.glass) {
+      final GlassLens lens = glass._lens;
+      final double sigma = _step(lens.preBlur);
+      if (sigma <= 0) continue;
+      layer.keep(
+        builder.pushTransform((back.clone()..multiply(glass.getTransformTo(null))).storage),
+      );
+      layer.keep(builder.pushClipPath(lens.path));
+      layer.keep(
+        builder.pushBackdropFilter(
+          ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          backdropId: batch.blurId(sigma),
+        ),
+      );
+      builder
+        ..pop()
+        ..pop()
+        ..pop();
+    }
+  }
+
+  // Blurs are only the same if their strength is.
+  static double _step(double sigma) => sigma <= 0.01 ? 0 : (sigma * 20).roundToDouble() / 20;
+
   GlassLens get _lens => GlassLens(
     spec: _paint.spec,
     size: size,
@@ -220,10 +392,26 @@ class RenderGlass extends RenderProxyBox {
   void _compose(ui.SceneBuilder builder, _GlassLayer layer) {
     if (!attached || !hasSize || size.isEmpty || _paint.presence <= 0.004) return;
     final GlassLens lens = _lens;
-    if (_group == null) _picture(builder, (Canvas canvas) => _drawShadow(canvas, lens));
+    layer.free();
+    // A piece of a group that is faded or filtered has its shadow go with it, so it draws that
+    // itself.
+    final bool ownShadow = _group == null || _apart(top: _group!._shadows?.parent);
+    if (ownShadow && lens.shadowReach > 0 && _paint.tier != GlassRendererTier.accessible) {
+      final double scale = _screenScale;
+      // Nothing is drawn before the shader is there.
+      final List<double> values = <double>[
+        ...lens.shadowValues,
+        scale,
+        GlassShadowCache.generation.toDouble(),
+        GlassShaderRegistry.isLoaded ? 1 : 0,
+      ];
+      _shadowPicture.add(builder, values, (Canvas canvas) => _drawShadow(canvas, lens, scale));
+    }
     switch (_paint.tier) {
       case GlassRendererTier.impellerShader:
-        if (!_live(builder, layer, lens)) _blurred(builder, layer, lens);
+        // The shader would read that picture alone, which starts at another place than the
+        // screen, and draw all of it shifted. So a plain blur stands in.
+        if (_apart() || !_live(builder, layer, lens)) _blurred(builder, layer, lens);
       case GlassRendererTier.sceneShader:
         if (!_fromScene(builder, lens)) _blurred(builder, layer, lens);
       case GlassRendererTier.fastFallback:
@@ -232,6 +420,8 @@ class RenderGlass extends RenderProxyBox {
         _picture(builder, (Canvas canvas) => _drawSolid(canvas, lens));
     }
   }
+
+  double get _screenScale => GlassPlacement.of(getTransformTo(null), _paint.pixelRatio).scale;
 
   static void _picture(ui.SceneBuilder builder, void Function(Canvas) draw) {
     final ui.PictureRecorder recorder = ui.PictureRecorder();
@@ -245,29 +435,44 @@ class RenderGlass extends RenderProxyBox {
     if (!ui.ImageFilter.isShaderFilterSupported) return false;
     final ui.FragmentShader? shader = _shader ??= GlassShaderRegistry.createShader();
     if (shader == null) return false;
+    _Batch? batch = _group?._batchOf(this);
+    if (batch != null && !batch.blurred) _drawBlur(builder, layer, batch);
+    // The one that draws the blur may have found that this one is cut differently.
+    if (batch != null && !batch.glass.contains(this)) batch = null;
+    final bool shared = batch != null;
     // A backdrop filter counts fragments in device pixels of the whole screen.
     final GlassPlacement screen = GlassPlacement.of(getTransformTo(null), _paint.pixelRatio);
-    lens.upload(
-      shader,
+    final List<double> values = lens.uniforms(
       toFragments: screen,
       toPicture: screen,
       picture: const Size(1, 1), // the engine fills this in
       pixel: 1 / math.max(screen.scale, 0.01),
       pictureBlur: lens.preBlur,
       light: _paint.light.direction,
+      blurredUnderGlassOnly: shared && lens.preBlur > 0.01,
     );
-    ui.ImageFilter filter = ui.ImageFilter.shader(shader);
-    if (lens.preBlur > 0.01) {
-      filter = ui.ImageFilter.compose(
-        outer: filter,
-        inner: ui.ImageFilter.blur(sigmaX: lens.preBlur, sigmaY: lens.preBlur),
-      );
+    // The blur in front of the shader goes by two of the values.
+    final double inner = shared ? 0 : lens.preBlur;
+    values.add(inner);
+    if (!listEquals(values, _filterValues)) {
+      for (int i = 0; i < values.length - 1; i++) {
+        shader.setFloat(i, values[i]);
+      }
+      ui.ImageFilter filter = ui.ImageFilter.shader(shader);
+      if (inner > 0.01) {
+        filter = ui.ImageFilter.compose(
+          outer: filter,
+          inner: ui.ImageFilter.blur(sigmaX: inner, sigmaY: inner),
+        );
+      }
+      _filter = filter;
+      _filterValues = values;
     }
     layer.keep(
       // The picture ends where the clip does, and the rim looks further than the glass is.
       builder.pushClipRect(lens.bounds.inflate(lens.reach)),
-      builder.pushBackdropFilter(filter),
     );
+    layer.keep(builder.pushBackdropFilter(_filter!, backdropId: batch?.id));
     builder
       ..pop()
       ..pop();
@@ -299,9 +504,13 @@ class RenderGlass extends RenderProxyBox {
 
   void _blurred(ui.SceneBuilder builder, _GlassLayer layer, GlassLens lens) {
     final double sigma = math.max(lens.blur, 0.01);
+    final _Batch? batch = _group?._batchOf(this);
+    layer.keep(builder.pushClipPath(lens.path));
     layer.keep(
-      builder.pushClipPath(lens.path),
-      builder.pushBackdropFilter(ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma)),
+      builder.pushBackdropFilter(
+        ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+        backdropId: batch?.blurId(_step(sigma)),
+      ),
     );
     builder
       ..pop()
@@ -309,8 +518,20 @@ class RenderGlass extends RenderProxyBox {
     _picture(builder, (Canvas canvas) => _drawBody(canvas, lens));
   }
 
-  void _drawShadow(Canvas canvas, GlassLens lens) {
+  // The shadow as a stretched picture. Only with Impeller, where running the shader in every
+  // frame is what costs.
+  GlassShadowParts? _shadowParts(GlassLens lens, double scale) =>
+      ui.ImageFilter.isShaderFilterSupported && GlassShaderRegistry.isLoaded
+      ? GlassShadowCache.of(lens, scale)
+      : null;
+
+  void _drawShadow(Canvas canvas, GlassLens lens, double scale) {
     if (lens.shadowReach <= 0 || _paint.tier == GlassRendererTier.accessible) return;
+    final GlassShadowParts? parts = _shadowParts(lens, scale);
+    if (parts != null) {
+      (GlassShadowBatch()..add(parts, GlassShadowBatch.same)).draw(canvas);
+      return;
+    }
     final ui.FragmentShader? shader = _shadow ??= GlassShaderRegistry.createShadowShader();
     if (shader == null) return;
     lens.uploadShadow(shader);
@@ -391,14 +612,9 @@ class _GlassLayer extends Layer {
   final RenderGlass glass;
   final List<ui.EngineLayer> _kept = <ui.EngineLayer>[];
 
-  void keep(ui.EngineLayer clip, ui.EngineLayer filter) {
-    _free();
-    _kept
-      ..add(clip)
-      ..add(filter);
-  }
+  void keep(ui.EngineLayer layer) => _kept.add(layer);
 
-  void _free() {
+  void free() {
     for (final ui.EngineLayer layer in _kept) {
       layer.dispose();
     }
@@ -413,7 +629,7 @@ class _GlassLayer extends Layer {
 
   @override
   void dispose() {
-    _free();
+    free();
     super.dispose();
   }
 }
@@ -434,6 +650,7 @@ class RenderGlassGroup extends RenderProxyBox {
   @override
   void paint(PaintingContext context, Offset offset) {
     context.addLayer((_shadows.layer ??= _ShadowLayer(this))..offset = offset);
+    group._shadows = _shadows.layer;
     super.paint(context, offset);
   }
 
@@ -449,22 +666,95 @@ class _ShadowLayer extends Layer {
 
   final RenderGlassGroup render;
   Offset offset = Offset.zero;
+  final _Kept _kept = _Kept();
+
+  @override
+  void dispose() {
+    _kept.dispose();
+    super.dispose();
+  }
 
   @override
   bool get alwaysNeedsAddToScene => true;
 
   @override
   void addToScene(ui.SceneBuilder builder) {
-    RenderGlass._picture(builder, (Canvas canvas) {
+    // It is composed before all glass of the group, so a new frame starts here.
+    render.group._newFrame();
+    final List<_Thrown> thrown = <_Thrown>[];
+    final List<double> values = <double>[
+      offset.dx,
+      offset.dy,
+      GlassShaderRegistry.isLoaded ? 1 : 0, // nothing is drawn before the shader is there
+      GlassShadowCache.generation.toDouble(),
+    ];
+    final Layer? top = parent;
+    for (final RenderGlass glass in render.group._members) {
+      // Glass that is not painted throws nothing, and glass that is drawn apart draws its own.
+      final ({Rect rect, Rect window})? on = glass._onScreen();
+      if (on == null || glass._apart(top: top)) continue;
+      final GlassLens lens = glass._lens;
+      if (lens.shadowReach <= 0 || glass._paint.tier == GlassRendererTier.accessible) continue;
+      final Matrix4 place = glass.getTransformTo(render);
+      // A list or other clip between the group and the glass cuts its shadow as well.
+      Rect? clip;
+      final Rect reach = on.rect.inflate(lens.shadowReach * 2);
+      if (on.window.intersect(reach) != reach) {
+        final Matrix4? back = Matrix4.tryInvert(render.getTransformTo(null));
+        if (back != null) clip = MatrixUtils.transformRect(back, on.window.intersect(reach));
+      }
+      final double scale = glass._screenScale;
+      thrown.add((glass: glass, lens: lens, place: place, clip: clip, scale: scale));
+      values
+        ..addAll(place.storage)
+        ..addAll(lens.shadowValues)
+        ..add(scale)
+        ..addAll(<double>[clip?.left ?? 0, clip?.top ?? 0, clip?.right ?? 0, clip?.bottom ?? 0]);
+    }
+    if (thrown.isEmpty) return;
+    _kept.add(builder, values, (Canvas canvas) {
       canvas.translate(offset.dx, offset.dy);
-      for (final RenderGlass glass in render.group._members) {
-        if (!glass.hasSize || glass.size.isEmpty || glass._paint.presence <= 0.004) continue;
-        canvas
-          ..save()
-          ..transform(glass.getTransformTo(render).storage);
-        glass._drawShadow(canvas, glass._lens);
+      final GlassShadowBatch batch = GlassShadowBatch();
+      for (final _Thrown t in thrown) {
+        // Those that no clip cuts go out together.
+        final GlassShadowParts? parts = t.clip == null
+            ? t.glass._shadowParts(t.lens, t.scale)
+            : null;
+        if (parts != null) {
+          batch.add(parts, t.place.storage);
+          continue;
+        }
+        canvas.save();
+        if (t.clip != null) canvas.clipRect(t.clip!);
+        canvas.transform(t.place.storage);
+        t.glass._drawShadow(canvas, t.lens, t.scale);
         canvas.restore();
       }
+      batch.draw(canvas);
     });
+  }
+}
+
+typedef _Thrown = ({RenderGlass glass, GlassLens lens, Matrix4 place, Rect? clip, double scale});
+
+// A picture that is recorded again only when the values that it is drawn from have changed.
+class _Kept {
+  ui.Picture? _picture;
+  List<double>? _values;
+
+  void add(ui.SceneBuilder builder, List<double> values, void Function(Canvas) draw) {
+    if (_picture == null || !listEquals(values, _values)) {
+      _picture?.dispose();
+      final ui.PictureRecorder recorder = ui.PictureRecorder();
+      draw(Canvas(recorder));
+      _picture = recorder.endRecording();
+      _values = values;
+    }
+    builder.addPicture(Offset.zero, _picture!);
+  }
+
+  void dispose() {
+    _picture?.dispose();
+    _picture = null;
   }
 }

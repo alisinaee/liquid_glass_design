@@ -204,11 +204,12 @@ class GlassLens {
   /// How far its shadow reaches around it.
   double get shadowReach => _shadow[2] <= 0 ? 0 : _shadow[0].abs() + _shadow[1] + 12;
 
-  /// Hands everything to `liquid_glass.frag`.
+  /// Hands everything to `liquid_glass_design_surface.frag`.
   ///
   /// [toFragments] leads from the glass to what the shader counts as fragments, [toPicture] to the
-  /// px of the picture behind, [pixel] is the size of one device pixel on the glass, and
-  /// [pictureBlur] the blur that the picture has.
+  /// px of the picture behind, [pixel] is the size of one device pixel on the glass,
+  /// [pictureBlur] the blur that the picture has. With [blurredUnderGlassOnly] the picture has that
+  /// blur only where the glass is, so the shader takes care with what lies outside.
   void upload(
     ui.FragmentShader shader, {
     required GlassPlacement toFragments,
@@ -217,6 +218,7 @@ class GlassLens {
     required double pixel,
     required double pictureBlur,
     required Offset light,
+    bool blurredUnderGlassOnly = false,
   }) {
     final List<double> values = uniforms(
       toFragments: toFragments,
@@ -225,6 +227,7 @@ class GlassLens {
       pixel: pixel,
       pictureBlur: pictureBlur,
       light: light,
+      blurredUnderGlassOnly: blurredUnderGlassOnly,
     );
     for (int i = 0; i < values.length; i++) {
       shader.setFloat(i, values[i]);
@@ -239,6 +242,7 @@ class GlassLens {
     required double pixel,
     required double pictureBlur,
     required Offset light,
+    bool blurredUnderGlassOnly = false,
   }) {
     final GlassPlacement back = toFragments.inverse;
     final Offset fragment = toFragments.at(center);
@@ -251,15 +255,18 @@ class GlassLens {
       ..._body,
       light.dx, light.dy, _spread, _far,
       ..._after,
-      pictureBlur, 0,
+      pictureBlur, blurredUnderGlassOnly ? 1 : 0,
     ];
   }
 
-  /// Hands the shadow to `glass_shadow.frag`.
+  /// The values of [uploadShadow], in the order of its shader.
+  List<double> get shadowValues => <double>[
+    center.dx, center.dy, half.width, half.height, corner.size, corner.exponent, ..._shadow, //
+  ];
+
+  /// Hands the shadow to `liquid_glass_design_shadow.frag`.
   void uploadShadow(ui.FragmentShader shader) {
-    final List<double> values = <double>[
-      center.dx, center.dy, half.width, half.height, corner.size, corner.exponent, ..._shadow, //
-    ];
+    final List<double> values = shadowValues;
     for (int i = 0; i < values.length; i++) {
       shader.setFloat(i, values[i]);
     }

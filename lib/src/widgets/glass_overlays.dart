@@ -4,6 +4,8 @@ import '../engine/glass_optical_spec.dart';
 import '../engine/glass_renderer_tier.dart';
 import '../engine/glass_surface.dart';
 import '../tokens/apple_theme.dart';
+import 'glass_pressable.dart';
+import 'glass_route.dart';
 
 /// Descriptor for an action row inside [GlassContextMenu].
 @immutable
@@ -59,11 +61,15 @@ class GlassContextMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
-    return GlassSurface(
-      spec: spec ?? theme.glass,
-      tierPolicy: tierPolicy,
-      borderRadius: borderRadius ?? theme.radii.row,
-      padding: const EdgeInsets.symmetric(vertical: 6.0),
+    return GlassEntering(
+      builder: (double presence, Widget child) => GlassSurface(
+        spec: spec ?? theme.glass,
+        tierPolicy: tierPolicy,
+        borderRadius: borderRadius ?? theme.radii.row,
+        padding: const EdgeInsets.symmetric(vertical: 6.0),
+        presence: presence,
+        child: child,
+      ),
       child: SizedBox(
         width: width,
         child: Column(
@@ -88,59 +94,33 @@ class GlassContextMenu extends StatelessWidget {
   }
 }
 
-class _ContextMenuRow extends StatefulWidget {
+class _ContextMenuRow extends StatelessWidget {
   const _ContextMenuRow({required this.item});
 
   final GlassMenuItem item;
 
   @override
-  State<_ContextMenuRow> createState() => _ContextMenuRowState();
-}
-
-class _ContextMenuRowState extends State<_ContextMenuRow> {
-  bool _hovered = false;
-
-  @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
-    final Color ink = widget.item.destructive ? theme.colors.coral.line : theme.colors.label;
-    final Color hoverFill = _hovered
-        ? (theme.brightness == Brightness.dark ? const Color(0x1FFFFFFF) : const Color(0x12000000))
-        : const Color(0x00000000);
+    final Color ink = item.destructive ? theme.colors.coral.line : theme.colors.label;
 
-    return Semantics(
-      button: true,
-      label: widget.item.label,
-      onTap: widget.item.onSelected,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.item.onSelected,
-          child: ColoredBox(
-            color: hoverFill,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      widget.item.label,
-                      style: theme.typography.subheadline.copyWith(color: ink),
-                    ),
-                  ),
-                  if (widget.item.icon != null)
-                    IconTheme.merge(
-                      data: IconThemeData(color: ink, size: 17.0),
-                      child: widget.item.icon!,
-                    ),
-                ],
-              ),
-            ),
+    return GlassPressable(
+      onPressed: item.onSelected,
+      semanticsLabel: item.label,
+      radius: theme.radii.tap,
+      enableHaptics: false,
+      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(item.label, style: theme.typography.subheadline.copyWith(color: ink)),
           ),
-        ),
+          if (item.icon != null)
+            IconTheme.merge(
+              data: IconThemeData(color: ink, size: 17.0),
+              child: item.icon!,
+            ),
+        ],
       ),
     );
   }
@@ -183,11 +163,15 @@ class GlassPopover extends StatelessWidget {
     final AppleThemeData theme = AppleTheme.of(context);
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
-      child: GlassSurface(
-        spec: spec ?? theme.glass,
-        tierPolicy: tierPolicy,
-        borderRadius: borderRadius ?? theme.radii.row,
-        padding: padding,
+      child: GlassEntering(
+        builder: (double presence, Widget child) => GlassSurface(
+          spec: spec ?? theme.glass,
+          tierPolicy: tierPolicy,
+          borderRadius: borderRadius ?? theme.radii.row,
+          padding: padding,
+          presence: presence,
+          child: child,
+        ),
         child: child,
       ),
     );
@@ -195,7 +179,8 @@ class GlassPopover extends StatelessWidget {
 }
 
 /// Presents an adaptive Liquid Glass sheet: bottom sheet on compact viewports
-/// (`width < 720`) and centered floating glass dialog on desktop/web.
+/// (`width < 720`) and centered floating glass dialog on desktop/web. It slides
+/// in while its glass appears; with animations turned off it is just there.
 Future<T?> showGlassSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -211,72 +196,97 @@ Future<T?> showGlassSheet<T>({
     barrierDismissible: barrierDismissible,
     barrierLabel: 'Dismiss',
     barrierColor: const Color(0x73000000),
-    transitionDuration: const Duration(milliseconds: 240),
+    transitionDuration: glassEntranceDuration(context, const Duration(milliseconds: 240)),
     pageBuilder: (BuildContext dialogContext, _, _) {
       final Widget body = AppleTheme(
         data: theme,
-        child: Builder(builder: builder),
+        child: GlassTextDefaults(child: Builder(builder: builder)),
       );
 
+      final Widget sheet = GlassSheet(showGrabber: isCompact, tierPolicy: tierPolicy, child: body);
       if (isCompact) {
         return Align(
           alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12.0, 48.0, 12.0, 12.0),
-            child: GlassSurface(
-              spec: theme.glass,
-              tierPolicy: tierPolicy,
-              borderRadius: theme.radii.card,
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: theme.colors.separator.withValues(alpha: 0.8),
-                      borderRadius: BorderRadius.circular(999.0),
-                    ),
-                    child: const SizedBox(width: 40.0, height: 4.0),
-                  ),
-                  const SizedBox(height: 14.0),
-                  Flexible(child: body),
-                ],
-              ),
-            ),
-          ),
+          child: Padding(padding: const EdgeInsets.fromLTRB(12.0, 48.0, 12.0, 12.0), child: sheet),
         );
       }
-
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: desktopMaxWidth),
-            child: GlassSurface(
-              spec: theme.glass,
-              tierPolicy: tierPolicy,
-              borderRadius: theme.radii.card,
-              padding: const EdgeInsets.all(24.0),
-              child: body,
-            ),
+            child: sheet,
           ),
         ),
       );
     },
     transitionBuilder: (BuildContext context, Animation<double> animation, _, Widget child) {
       final CurvedAnimation curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
-      return FadeTransition(
-        opacity: curved,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: isCompact ? const Offset(0, 0.14) : const Offset(0, 0.04),
-            end: Offset.zero,
-          ).animate(curved),
-          child: child,
-        ),
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: isCompact ? const Offset(0, 0.14) : const Offset(0, 0.04),
+          end: Offset.zero,
+        ).animate(curved),
+        child: GlassEntrance(animation: curved, child: child),
       );
     },
   );
+}
+
+/// The glass panel of a sheet. [showGlassSheet] brings it up over the screen;
+/// use it by itself to place it in a layout of your own.
+class GlassSheet extends StatelessWidget {
+  /// Creates a [GlassSheet].
+  const GlassSheet({
+    super.key,
+    required this.child,
+    this.showGrabber = true,
+    this.tierPolicy,
+    this.spec,
+  });
+
+  /// Sheet contents.
+  final Widget child;
+
+  /// Whether the short bar of a bottom sheet is drawn at the top.
+  final bool showGrabber;
+
+  /// Optional rendering tier policy override.
+  final GlassTierPolicy? tierPolicy;
+
+  /// Optional optical glass specification override.
+  final GlassOpticalSpec? spec;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppleThemeData theme = AppleTheme.of(context);
+    return GlassEntering(
+      builder: (double presence, Widget child) => GlassSurface(
+        spec: spec ?? theme.glass,
+        tierPolicy: tierPolicy,
+        borderRadius: theme.radii.card,
+        padding: EdgeInsets.all(showGrabber ? 20.0 : 24.0),
+        presence: presence,
+        child: child,
+      ),
+      child: showGrabber
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: theme.colors.label.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(999.0),
+                  ),
+                  child: const SizedBox(width: 40.0, height: 4.0),
+                ),
+                const SizedBox(height: 14.0),
+                Flexible(child: child),
+              ],
+            )
+          : child,
+    );
+  }
 }
 
 /// Collapsible Liquid Glass sidebar surface for desktop and web layouts.

@@ -26,7 +26,7 @@ uniform vec4 uRim;       // strength, width, gloss, dark inner edge
 uniform vec4 uGlow;      // x, y, radius, strength
 uniform vec4 uTouch;     // x, y, radius, depth
 uniform vec4 uWave;      // height, frequency, time, corner size deep inside
-uniform vec4 uPrism;     // how far colours part, how clear the thin edge is, blur of the picture, free
+uniform vec4 uPrism;     // how far colours part, how clear the thin edge is, blur of the picture, blurred under the glass only
 uniform sampler2D uPicture;
 
 out vec4 fragColor;
@@ -63,6 +63,33 @@ vec3 behind(vec2 p) {
   uv.y = 1.0 - uv.y;
 #endif
   return texture(uPicture, uv).rgb;
+}
+
+// The point of the glass that is nearest to p, a little inside the outline. With a shared copy
+// the picture is blurred under the glass only.
+vec2 within(vec2 p) {
+  vec2 h = max(uBox.xy - 1.0, vec2(0.0));
+  vec2 c = clamp(p, -h, h);
+  float r = uBox.z;
+  vec2 q = abs(c) - uBox.xy + r;
+  if (q.x > 0.0 && q.y > 0.0) {
+    float l = pow(pow(q.x, uBox.w) + pow(q.y, uBox.w), 1.0 / uBox.w);
+    float most = max(r - 1.0, 0.0);
+    if (l > most) {
+      c = sign(c) * (uBox.xy - r + q * (most / l));
+    }
+  }
+  return c;
+}
+
+// The same as behind(p), also outside of the glass, where the picture may still be sharp.
+vec3 around(vec2 p) {
+  if (uPrism.w < 0.5) {
+    return behind(p);
+  }
+  float d = 1.6 * uPrism.z;
+  return 0.25 * (behind(p + vec2(d, 0.35 * d)) + behind(p - vec2(d, 0.35 * d)) +
+                 behind(p + vec2(-0.35 * d, d)) + behind(p - vec2(-0.35 * d, d)));
 }
 
 // How far the edge has bent the light at this depth, 0 on the flat face and 1 on the outline.
@@ -135,13 +162,19 @@ void main() {
     float ring = reach * sqrt((mod(j * 5.0 + 2.0, 8.0) + 0.5) / 8.0);
     vec2 o = ring * vec2(cos(j * 1.9416), sin(j * 1.9416));
     vec2 q = at + way * (s * 2.0 - 1.0);
-    sum += (behind(q + o) + behind(q - o)) * w;
+    vec2 one = q + o;
+    vec2 two = q - o;
+    if (uPrism.w > 0.5) {
+      one = within(one);
+      two = within(two);
+    }
+    sum += (behind(one) + behind(two)) * w;
     all += w * 2.0;
   }
   vec3 col = sum / all;
 
   if (uEdge.w > 0.0) {
-    col = mix(col, behind(p + n * (inside * 2.2 + 3.0)), uEdge.w * t * t * t);
+    col = mix(col, around(p + n * (inside * 2.2 + 3.0)), uEdge.w * t * t * t);
   }
 
   // Glass takes light away by its thickness, and towards the edge it gets thinner.

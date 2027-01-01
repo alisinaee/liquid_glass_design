@@ -1,7 +1,8 @@
 name: liquid_glass_design
 description: >-
-  Liquid Glass for Flutter: real refraction, colour dispersion, rim light and
-  shadows, with a glass button, tab bar, navigation bar and sheets.
+  A full Liquid Glass kit for Flutter: real refraction on Impeller and web,
+  bars, controls, menus, sheets, alerts and fields, with no dependency besides
+  Flutter.
 version: 0.1.0
 repository: https://github.com/alisinaee/liquid_glass_design
 issue_tracker: https://github.com/alisinaee/liquid_glass_design/issues
@@ -14,10 +15,10 @@ topics:
   - cupertino
 
 screenshots:
-  - description: Glass on the first page of the demo, a portfolio site.
+  - description: Buttons, bars, menus and other pieces of the kit.
+    path: screenshots/kit/hero.webp
+  - description: Glass on the first page of a live example, a portfolio site.
     path: screenshots/home.webp
-  - description: Glass on the experience page of the demo.
-    path: screenshots/experience.webp
 
 environment:
   sdk: ^3.11.0
@@ -34,8 +35,8 @@ dev_dependencies:
 
 flutter:
   shaders:
-    - shaders/liquid_glass.frag
-    - shaders/glass_shadow.frag
+    - shaders/liquid_glass_design_surface.frag
+    - shaders/liquid_glass_design_shadow.frag
 
 platforms:
   android:

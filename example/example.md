@@ -1,8 +1,8 @@
 # Examples
 
-> **More Flutter & Dart packages:** [alisinaee.github.io/packages](https://alisinaee.github.io/packages/) · [README](https://github.com/alisinaee/liquid_glass_design#readme) · [Live demo](https://alisinaee.github.io/liquid_glass_design/)
+The [gallery](https://alisinaee.github.io/liquid_glass_design/) shows every component live, with code to copy. The [catalog](https://github.com/alisinaee/liquid_glass_design#catalog) lists them all. A [portfolio site](https://alisinaee.github.io/liquid_glass_design/portfolio/) built with the package is one more example.
 
-The [demo](https://alisinaee.github.io/liquid_glass_design/) is a portfolio site built with this package. Its code is in [`example/`](https://github.com/alisinaee/liquid_glass_design/tree/main/example) in the repository.
+The code of both is in [`example/`](https://github.com/alisinaee/liquid_glass_design/tree/main/example) in the repository: `flutter run` opens the gallery, `flutter run -t lib/portfolio.dart` the portfolio.
 
 ## Glass you can pull, with moving light
 
@@ -95,7 +95,7 @@ class _HomePageState extends State<HomePage> {
         child: GlassButton(
           onPressed: () => showGlassSheet<void>(
             context: context,
-            builder: (context) => const GlassPopover(child: Text('A glass sheet')),
+            builder: (context) => const Text('A glass sheet'),
           ),
           child: Text('Open a sheet from tab ${_tab + 1}'),
         ),

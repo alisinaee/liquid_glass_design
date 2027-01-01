@@ -39,9 +39,25 @@ class _GroupScope extends InheritedWidget {
 ///
 /// They share one [light], and all their shadows are drawn before the first of them. So they
 /// darken what lies behind the group and never a neighbour.
+///
+/// Their glass also shares copies of the screen, which is much faster than a copy for each
+/// piece. Pieces that are painted one after the other without lying on each other share one,
+/// taken when the first of them is drawn. A piece that lies on one of them starts the next copy,
+/// so it still shows it. But something else that is painted between two pieces that share, such
+/// as a card that only the later one floats over, is not in their copy. Turn [shareBackdrop] off
+/// for such a group.
 class GlassLayerGroup extends StatefulWidget {
   /// Creates a group of glass.
-  const GlassLayerGroup({super.key, this.tierPolicy, this.light, required this.child});
+  const GlassLayerGroup({
+    super.key,
+    this.tierPolicy,
+    this.light,
+    this.shareBackdrop = true,
+    required this.child,
+  });
+
+  /// Whether the glass of the group reads one shared copy of the screen behind it.
+  final bool shareBackdrop;
 
   /// How the glass of the group picks its renderer.
   final GlassTierPolicy? tierPolicy;
@@ -79,6 +95,7 @@ class _GlassLayerGroupState extends State<GlassLayerGroup> with SingleTickerProv
   @override
   void initState() {
     super.initState();
+    _group.shareBackdrop = widget.shareBackdrop;
     _ticker = createTicker((Duration now) {
       widget.light?.step(((now - _last).inMicroseconds / 1e6).clamp(0.0, 0.05));
       _last = now;
@@ -94,6 +111,11 @@ class _GlassLayerGroupState extends State<GlassLayerGroup> with SingleTickerProv
   @override
   void didUpdateWidget(GlassLayerGroup oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.shareBackdrop != widget.shareBackdrop) {
+      _group
+        ..shareBackdrop = widget.shareBackdrop
+        ..repaint();
+    }
     _turn();
   }
 

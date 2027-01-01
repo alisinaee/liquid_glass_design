@@ -1,3 +1,5 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -48,6 +50,8 @@ class GlassTabBar extends StatelessWidget {
     this.spec,
     this.maxWidth = 520.0,
     this.enableHaptics = true,
+    this.minimized = false,
+    this.accessory,
   });
 
   /// Ordered list of tabs.
@@ -80,6 +84,19 @@ class GlassTabBar extends StatelessWidget {
   /// Whether to trigger subtle selection haptics on tap.
   final bool enableHaptics;
 
+  /// Whether only the current tab stays, as when content scrolls. Tapping it
+  /// calls [onTap] with [currentIndex], where the app can expand the bar again.
+  final bool minimized;
+
+  /// Optional content on its own glass above the bar, such as a mini player.
+  /// While [minimized] it sits inline, between the tab and the search button.
+  /// It is 48 px high and must not bring glass of its own.
+  final Widget? accessory;
+
+  static const double _barHeight = 60.0;
+  static const double _accessoryHeight = 48.0;
+  static const double _slot = 50.0;
+
   void _handleTap(int index) {
     if (enableHaptics && index != currentIndex) {
       HapticFeedback.selectionClick();
@@ -89,6 +106,17 @@ class GlassTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    // Runs a ticker only while it moves between the two states.
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: minimized ? 1.0 : 0.0),
+      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+      builder: (BuildContext context, double t, _) => _buildBar(context, t),
+    );
+  }
+
+  Widget _buildBar(BuildContext context, double t) {
     final AppleThemeData theme = AppleTheme.of(context);
     final bool reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     final int safeIndex = items.isEmpty ? 0 : currentIndex.clamp(0, items.length - 1);
@@ -101,61 +129,78 @@ class GlassTabBar extends StatelessWidget {
         ? const Color(0x38FFFFFF)
         : const Color(0x22000000);
 
-    final Widget pillBar = ConstrainedBox(
+    final Widget pill = ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
-      child: GlassSurface(
-        spec: spec ?? theme.glass,
-        tierPolicy: tierPolicy,
-        borderRadius: theme.radii.pill,
-        padding: const EdgeInsets.all(5.0),
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            final int count = items.isEmpty ? 1 : items.length;
-            final double width = constraints.maxWidth.isFinite
-                ? constraints.maxWidth
-                : count * 76.0;
-            final double itemWidth = width / count;
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1.0,
+        child: GlassSurface(
+          spec: spec ?? theme.glass,
+          tierPolicy: tierPolicy,
+          borderRadius: theme.radii.pill,
+          padding: const EdgeInsets.all(5.0),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final int count = items.isEmpty ? 1 : items.length;
+              final double width = constraints.maxWidth.isFinite
+                  ? constraints.maxWidth
+                  : count * 76.0;
+              final double itemWidth = width / count;
+              final double currentWidth = lerpDouble(itemWidth, _slot, t)!;
+              final double otherWidth = itemWidth * (1.0 - t);
 
-            return SizedBox(
-              width: width,
-              height: 50.0,
-              child: Stack(
-                alignment: Alignment.centerLeft,
-                children: <Widget>[
-                  if (items.isNotEmpty)
-                    AnimatedPositioned(
-                      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
-                      left: itemWidth * safeIndex,
-                      top: 0,
-                      bottom: 0,
-                      width: itemWidth,
-                      child: DecoratedBox(
-                        decoration: ShapeDecoration(
-                          color: activePillColor,
-                          shape: SuperellipseBorder(
-                            radius: theme.radii.pill,
-                            side: BorderSide(color: activePillBorder, width: 0.75),
+              return SizedBox(
+                width: lerpDouble(width, _slot, t),
+                height: 50.0,
+                child: Stack(
+                  alignment: Alignment.centerLeft,
+                  children: <Widget>[
+                    if (items.isNotEmpty)
+                      AnimatedPositionedDirectional(
+                        duration: reduceMotion || t > 0
+                            ? Duration.zero
+                            : const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                        start: otherWidth * safeIndex,
+                        top: 0,
+                        bottom: 0,
+                        width: currentWidth,
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            color: activePillColor,
+                            shape: SuperellipseBorder(
+                              radius: theme.radii.pill,
+                              side: BorderSide(color: activePillBorder, width: 0.75),
+                            ),
                           ),
                         ),
                       ),
+                    // Labels grow only as far as the 50 px slot has room for.
+                    MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.3,
+                      child: Row(
+                        children: <Widget>[
+                          for (int i = 0; i < items.length; i++)
+                            _collapsible(
+                              width: i == safeIndex ? currentWidth : otherWidth,
+                              fullWidth: i == safeIndex ? currentWidth : itemWidth,
+                              hidden: minimized && i != safeIndex,
+                              opacity: i == safeIndex ? 1.0 : 1.0 - t,
+                              child: _TabSlot(
+                                item: items[i],
+                                selected: i == safeIndex,
+                                labelFactor: 1.0 - t,
+                                onTap: () => _handleTap(i),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  Row(
-                    children: <Widget>[
-                      for (int i = 0; i < items.length; i++)
-                        Expanded(
-                          child: _TabSlot(
-                            item: items[i],
-                            selected: i == safeIndex,
-                            onTap: () => _handleTap(i),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -165,7 +210,7 @@ class GlassTabBar extends StatelessWidget {
         ? Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Flexible(child: pillBar),
+              Flexible(child: pill),
               const SizedBox(width: 10.0),
               GlassSurface(
                 spec: spec ?? theme.glass,
@@ -189,17 +234,83 @@ class GlassTabBar extends StatelessWidget {
               ),
             ],
           )
-        : pillBar;
+        : pill;
 
-    return GlassLayerGroup(tierPolicy: tierPolicy, child: row);
+    return GlassLayerGroup(
+      tierPolicy: tierPolicy,
+      child: accessory == null ? row : _withAccessory(theme, row, t, hasSearch),
+    );
   }
+
+  Widget _withAccessory(AppleThemeData theme, Widget row, double t, bool hasSearch) {
+    final double trailing = hasSearch ? _barHeight + 10.0 : 0.0;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth + trailing),
+      child: SizedBox(
+        height: lerpDouble(_barHeight + 8.0 + _accessoryHeight, _barHeight, t),
+        child: Stack(
+          children: <Widget>[
+            Positioned(left: 0, right: 0, bottom: 0, child: row),
+            PositionedDirectional(
+              start: (_barHeight + 10.0) * t,
+              end: trailing * t,
+              bottom: lerpDouble(_barHeight + 8.0, (_barHeight - _accessoryHeight) / 2, t),
+              height: _accessoryHeight,
+              child: GlassSurface(
+                spec: spec ?? theme.glass,
+                tierPolicy: tierPolicy,
+                borderRadius: theme.radii.pill,
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.35,
+                  child: Center(child: accessory),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _collapsible({
+    required double width,
+    required double fullWidth,
+    required bool hidden,
+    required double opacity,
+    required Widget child,
+  }) => SizedBox(
+    width: width,
+    height: 50.0,
+    child: ClipRect(
+      child: OverflowBox(
+        minWidth: fullWidth,
+        maxWidth: fullWidth,
+        child: ExcludeFocus(
+          excluding: hidden,
+          child: ExcludeSemantics(
+            excluding: hidden,
+            child: IgnorePointer(
+              ignoring: hidden,
+              child: Opacity(opacity: opacity.clamp(0.0, 1.0), child: child),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _TabSlot extends StatelessWidget {
-  const _TabSlot({required this.item, required this.selected, required this.onTap});
+  const _TabSlot({
+    required this.item,
+    required this.selected,
+    required this.labelFactor,
+    required this.onTap,
+  });
 
   final GlassTabItem item;
   final bool selected;
+  final double labelFactor;
   final VoidCallback onTap;
 
   @override
@@ -238,14 +349,19 @@ class _TabSlot extends StatelessWidget {
                   data: IconThemeData(color: ink, size: 18.0),
                   child: selected ? (item.activeIcon ?? item.icon) : item.icon,
                 ),
-                const SizedBox(height: 2.0),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.typography.caption2.copyWith(
-                    color: ink,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                SizedBox(height: 2.0 * labelFactor),
+                ClipRect(
+                  child: Align(
+                    heightFactor: labelFactor,
+                    child: Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.caption2.copyWith(
+                        color: ink,
+                        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                      ),
+                    ),
                   ),
                 ),
               ],

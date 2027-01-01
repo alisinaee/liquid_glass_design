@@ -4,12 +4,13 @@ import 'package:flutter/widgets.dart';
 import '../engine/glass_renderer_tier.dart';
 import '../geometry/superellipse.dart';
 import '../tokens/apple_theme.dart';
+import 'glass_knob.dart';
 
 /// Apple HIG Liquid Glass toggle switch.
 ///
 /// When [onChanged] is `null`, the switch renders in a disabled state and does
 /// not attach gesture recognizers so ancestor tap handlers still receive taps.
-class GlassSwitch extends StatelessWidget {
+class GlassSwitch extends StatefulWidget {
   /// Creates a [GlassSwitch].
   const GlassSwitch({
     super.key,
@@ -43,6 +44,20 @@ class GlassSwitch extends StatelessWidget {
   /// Whether to trigger light haptic feedback when toggled.
   final bool enableHaptics;
 
+  @override
+  State<GlassSwitch> createState() => _GlassSwitchState();
+}
+
+class _GlassSwitchState extends State<GlassSwitch> {
+  bool _touched = false;
+
+  bool get value => widget.value;
+  ValueChanged<bool>? get onChanged => widget.onChanged;
+
+  void _touch(bool touched) {
+    if (mounted && _touched != touched) setState(() => _touched = touched);
+  }
+
   static const double _width = 52.0;
   static const double _height = 31.0;
   static const double _thumbSize = 27.0;
@@ -53,7 +68,7 @@ class GlassSwitch extends StatelessWidget {
     if (callback == null) {
       return;
     }
-    if (enableHaptics) {
+    if (widget.enableHaptics) {
       HapticFeedback.lightImpact();
     }
     callback(!value);
@@ -66,7 +81,7 @@ class GlassSwitch extends StatelessWidget {
     final MediaQueryData? mq = MediaQuery.maybeOf(context);
     final bool reduceMotion = mq?.disableAnimations ?? false;
     final bool accessible =
-        (tierPolicy ?? theme.tierPolicy).resolve(
+        (widget.tierPolicy ?? theme.tierPolicy).resolve(
           impellerAvailable: false,
           shaderLoaded: false,
           highContrast: mq?.highContrast ?? false,
@@ -75,7 +90,7 @@ class GlassSwitch extends StatelessWidget {
         ) ==
         GlassRendererTier.accessible;
 
-    final Color active = activeColor ?? theme.colors.green.plate;
+    final Color active = widget.activeColor ?? theme.colors.green.plate;
     final Color inactiveTrack = theme.brightness == Brightness.dark
         ? (accessible ? const Color(0xFF3A3A3C) : const Color(0x47FFFFFF))
         : (accessible ? const Color(0xFFD1D1D6) : const Color(0x28000000));
@@ -103,22 +118,20 @@ class GlassSwitch extends StatelessWidget {
         alignment: value ? Alignment.centerRight : Alignment.centerLeft,
         child: Padding(
           padding: const EdgeInsets.all(_inset),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFFFFF),
-              borderRadius: BorderRadius.circular(_thumbSize / 2),
-              boxShadow: const <BoxShadow>[
-                BoxShadow(color: Color(0x38000000), blurRadius: 6.0, offset: Offset(0, 2)),
-              ],
-            ),
-            child: const SizedBox(width: _thumbSize, height: _thumbSize),
+          child: GlassKnob(
+            size: _thumbSize,
+            touched: _touched,
+            before: trackColor,
+            after: trackColor,
+            band: 0.74,
+            reduceMotion: reduceMotion,
           ),
         ),
       ),
     );
 
     final Widget semanticVisual = Semantics(
-      label: semanticsLabel,
+      label: widget.semanticsLabel,
       toggled: value,
       enabled: enabled,
       onTap: enabled ? _toggle : null,
@@ -132,7 +145,7 @@ class GlassSwitch extends StatelessWidget {
     }
 
     return FocusableActionDetector(
-      focusNode: focusNode,
+      focusNode: widget.focusNode,
       mouseCursor: SystemMouseCursors.click,
       shortcuts: const <ShortcutActivator, Intent>{
         SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
@@ -149,6 +162,9 @@ class GlassSwitch extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _toggle,
+        onTapDown: (_) => _touch(true),
+        onTapUp: (_) => _touch(false),
+        onTapCancel: () => _touch(false),
         child: semanticVisual,
       ),
     );
