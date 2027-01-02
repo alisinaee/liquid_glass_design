@@ -16,6 +16,13 @@ uniform vec4 uLampA;   // x, y, strength, 0 of the key, fill and rim lamp
 uniform vec4 uLampB;
 uniform vec4 uLampC;
 uniform vec2 uLean;    // -1..1, for the parallax
+uniform vec4 uKey;     // colour of the key light, and how bright the set is
+uniform vec4 uShape0;  // middle and half size of every piece, for its shadows
+uniform vec4 uShape1;
+uniform vec4 uShape2;
+uniform vec4 uShape3;
+uniform vec4 uShape4;
+uniform vec4 uShape5;
 
 out vec4 fragColor;
 
@@ -48,7 +55,7 @@ vec3 shine(vec2 p) {
     vec2 q = p - vec2(uSoft.x * mix(1.0, 1.7, wide), -40.0);
     float d = box(q, vec2(15.0, 235.0), 15.0);
     float face = (1.0 - smoothstep(-9.0, 7.0, d)) * (1.0 - 0.55 * smoothstep(0.1, 1.0, abs(q.y) / 235.0));
-    c += uSoft.y * vec3(1.0, 0.965, 0.915) * (face * 0.86 + exp(-max(d, 0.0) / 34.0) * 0.14);
+    c += uSoft.y * uKey.rgb * (face * 0.86 + exp(-max(d, 0.0) / 34.0) * 0.14);
   }
   // Strip lights high up, for the floor to show.
   if (uTone.w > 0.0) {
@@ -69,6 +76,27 @@ vec3 shine(vec2 p) {
     c += tube(seg(p, vec2(-150.0 * sx, 172.0), vec2(72.0 * sx, 172.0)), vec3(1.0, 0.66, 0.16), uNeon.z);
   }
   return c;
+}
+
+// How much of the light of [lamp] a piece keeps from this place of the wall.
+float cover(vec2 p, vec4 shape) {
+  float r = min(shape.z, shape.w) * 0.7;
+  return shape.z < 40.0 ? 0.0 : 1.0 - smoothstep(-22.0, 30.0, box(p - shape.xy, shape.zw, r));
+}
+float shadowOf(vec2 p, vec4 lamp) {
+  vec2 q = p + normalize(lamp.xy + vec2(0.001)) * 46.0;
+  return lamp.z * max(max(max(cover(q, uShape0), cover(q, uShape1)), max(cover(q, uShape2), cover(q, uShape3))),
+      max(cover(q, uShape4), cover(q, uShape5)));
+}
+
+// On the white wall a lamp tints what is near it, and every piece throws a shadow away from
+// it, in the colour of what light is left.
+vec3 inRoom(vec2 p, vec3 c, vec4 lamp, vec3 hue) {
+  vec2 q = p - lamp.xy * 0.9;
+  float near = exp(-dot(q, q) / 24000.0) * min(lamp.z, 1.3);
+  c = mix(c, c * hue, near * 0.75);
+  float shade = shadowOf(p, lamp);
+  return c * (1.0 - shade * 0.20 * mix(vec3(1.0), hue, 0.9));
 }
 
 // Arches, a sphere and a screen of dots: how light (x) and how much of it there is (y).
@@ -123,7 +151,9 @@ vec3 haze(vec2 p, vec4 lamp, vec3 hue) {
   float off = abs(q.x * axis.y - q.y * axis.x);
   float cone = exp(-off * off / (900.0 + ahead * ahead * 0.20)) * smoothstep(-20.0, 30.0, along) * exp(-ahead / 210.0);
   float bloom = exp(-dot(q, q) / 1500.0);
-  return hue * lamp.z * (cone * 0.055 + bloom * 0.12);
+  // And a broad wash from its side, so that a lamp is missed when it goes out.
+  float wash = exp(-dot(q, q) / 70000.0);
+  return hue * lamp.z * (cone * 0.055 + bloom * 0.12 + wash * 0.022);
 }
 
 void main() {
@@ -143,7 +173,7 @@ void main() {
   vec3 c = mix(night, white, day);
 
   // The lamps in the haze.
-  c += (1.0 - day) * (haze(p, uLampA, vec3(1.0, 0.95, 0.88)) +
+  c += (1.0 - day) * (haze(p, uLampA, uKey.rgb) +
       haze(p, uLampB, mix(vec3(0.72, 0.82, 1.0), vec3(0.1, 0.8, 1.0), uNeon.x)) +
       haze(p, uLampC, mix(vec3(1.0, 0.72, 0.38), vec3(1.0, 0.2, 0.7), uNeon.y)));
 
@@ -153,6 +183,13 @@ void main() {
     vec3 dark = vec3(a.x * 0.62);
     vec3 light = vec3(0.93 - a.x * 0.78);
     c = mix(c, mix(dark, light, day), a.y * uSoft.z * (1.0 - below * 0.85));
+  }
+
+  if (day > 0.001) {
+    vec3 lit = inRoom(p, c, uLampA, mix(uKey.rgb, uKey.rgb * uKey.rgb * uKey.rgb, 0.8));
+    lit = inRoom(p, lit, uLampB, vec3(0.50, 0.68, 1.0));
+    lit = inRoom(p, lit, uLampC, vec3(1.0, 0.68, 0.30));
+    c = mix(c, lit, day);
   }
 
   vec3 glow = shine(p);
@@ -179,6 +216,9 @@ void main() {
   }
   // Light adds on black; on white the tubes colour the wall.
   c = mix(c + glow, mix(c, c * (0.55 + glow), clamp(dot(glow, vec3(0.5)), 0.0, 1.0)), day);
+
+  // The iris.
+  c *= mix(uKey.a, min(uKey.a, 1.05) * 0.4 + 0.6, day);
 
   vec2 uv = frag / uSize - 0.5;
   float v = smoothstep(0.30, 0.86, length(uv * vec2(1.05, 0.92)));

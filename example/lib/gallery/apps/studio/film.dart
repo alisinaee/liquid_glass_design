@@ -7,6 +7,8 @@ library;
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'rig.dart';
+
 /// How long the film is before it starts over.
 const double filmLength = 45;
 
@@ -133,6 +135,10 @@ class FilmFrame {
 
   /// How bright the edges of the glass are.
   late final double edge;
+
+  /// The parts, as the film uses them: the iris, the colour of the key light, the fill lamp
+  /// and the place of the light sequence.
+  late final double iris, kelvin, fill, sequence;
 
   /// The camera.
   late final Offset pan;
@@ -465,5 +471,13 @@ FilmFrame filmAt(double t, {required bool wide}) {
   f.spacing = _track(t, <double>[
     0, 22, 21.8, 22, 23, 13, 37.6, 13, 39.4, 24, 43.6, 24, 45, 22, //
   ]);
+  f.iris = _track(t, <double>[
+    25.4, restingIris, 26.8, 0.08, 28.4, 0.62, 29.8, restingIris, //
+  ]);
+  f.kelvin = _track(t, <double>[
+    25.8, 5600, 27.4, 3600, 29.2, 6600, 30.6, 5600, //
+  ]);
+  f.fill = _track(t, <double>[27.6, 1, 28, 0, 28.9, 0, 29.3, 1]);
+  f.sequence = t < 24 || t >= 38 ? 0 : (t - 24) / 14;
   return f;
 }

@@ -14,10 +14,13 @@ import '../liquid/tilt.dart';
 import '../shared.dart';
 import 'content.dart';
 import 'controls.dart';
+import 'controls_on_glass.dart';
 import 'film.dart';
 import 'look.dart';
+import 'rig.dart';
 
 export 'controls.dart' show StudioSet;
+export 'rig.dart' show LampMode, Rig;
 
 /// The glass of Studio, from that of the theme.
 GlassOpticalSpec studioGlass(GlassOpticalSpec base) => base.copyWith(
@@ -81,13 +84,31 @@ class StudioApp extends StatefulWidget {
 }
 
 class StudioAppState extends State<StudioApp>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin
+    implements Parts {
+  /// The viewer's settings of lamps and parts.
+  @override
+  final Rig rig = Rig();
+
+  @override
+  final ValueNotifier<Readout> readout = ValueNotifier<Readout>((
+    kelvin: 5600,
+    iris: 'f 2.8',
+    fill: true,
+    sequence: false,
+    mode: LampMode.orbit,
+  ));
+
+  @override
+  Listenable get frame => _frame;
+
   late final Ticker _ticker = createTicker(_tick);
   final ValueNotifier<int> _frame = ValueNotifier<int>(0);
   final GlassLight _light = GlassLight(angleDegrees: 248);
   final FocusNode _node = FocusNode(debugLabel: 'studio');
 
   /// What is on the screen, for the painters and for tests.
+  @override
   final Scene shown = Scene(Stage(const Size(390, 844)));
 
   /// The second of the film.
@@ -99,7 +120,7 @@ class StudioAppState extends State<StudioApp>
   bool get taken => _free.target == 1;
 
   /// The set that the viewer has, or that the film showed last.
-  late final ValueNotifier<StudioSet> set = ValueNotifier<StudioSet>(
+  late final ValueNotifier<StudioSet> chosenSet = ValueNotifier<StudioSet>(
     StudioSet.noir,
   );
 
@@ -115,6 +136,19 @@ class StudioAppState extends State<StudioApp>
   final _Spring _leanX = _Spring(0, 0.8, 0.72);
   final _Spring _leanY = _Spring(0, 0.8, 0.72);
   final _Spring _bar = _Spring(1, 1.6);
+  final _Spring _fill = _Spring(1, 1.6);
+  final ValueNotifier<NeonState> _neonLight = ValueNotifier<NeonState>((
+    cyan: 0,
+    pink: 0,
+    amber: 0,
+    origin: Offset.zero,
+    scale: 1,
+    wide: false,
+  ));
+
+  // The pointers that a control on a piece has for itself, and where the pointer is.
+  final Set<int> _claimed = <int>{};
+  Offset? _pointed;
 
   // What asks for a new build, each only when it changes.
   final ValueNotifier<(int, int, int, int)> _glass =
@@ -161,10 +195,12 @@ class StudioAppState extends State<StudioApp>
     for (final ChangeNotifier n in <ChangeNotifier>[
       _frame,
       playing,
-      set,
+      chosenSet,
       _glass,
       _caption,
       _barShown,
+      readout,
+      _neonLight,
     ]) {
       n.dispose();
     }
@@ -186,7 +222,7 @@ class StudioAppState extends State<StudioApp>
 
   // Without movement: every spring is where it wants to be.
   void _settle() {
-    for (final _Spring s in <_Spring>[_free, _day, _neon, _bar]) {
+    for (final _Spring s in <_Spring>[_free, _day, _neon, _bar, _fill]) {
       s.snap(s.target);
     }
     _leanX.snap(0);
@@ -210,16 +246,20 @@ class StudioAppState extends State<StudioApp>
       _leanX,
       _leanY,
       _bar,
+      _fill,
     ]) {
       s.step(dt);
     }
+    if (taken) _lampsMove(dt);
     final bool flying = _drift(dt);
     _refresh(dt);
     final bool resting =
         !playing.value &&
         !flying &&
         _held == null &&
+        !(taken && rig.moving) &&
         !<_Spring>[
+          _fill,
           _free,
           _day,
           _neon,
@@ -231,6 +271,20 @@ class StudioAppState extends State<StudioApp>
     if (!playing.value) _idle += dt;
     if (resting) _ticker.stop();
   }
+
+  void _lampsMove(double dt) {
+    rig.step(dt);
+    final Offset? at = _pointed;
+    if (rig.mode == LampMode.follow && at != null && _lamp == null) {
+      // The key lamp goes after the pointer along its rail, with weight.
+      final Stage stage = shown.stage;
+      final double to = stage.angleOf(stage.toDesign(at));
+      lamps[0] += ((to - lamps[0] + 540) % 360 - 180) * math.min(1, dt * 4);
+    }
+  }
+
+  // How far the mode and the sequence have turned lamp [i] from where it was put.
+  double _turned(int i) => rig.turn + sequenceTurn(i, rig.sequence);
 
   // Thrown pieces slide and bounce off the walls; with the film they find their places again.
   bool _drift(double dt) {
@@ -247,9 +301,8 @@ class StudioAppState extends State<StudioApp>
       }
       at += v * dt;
       if (taken) {
-        final Offset home = stage.toScreen(
-          Offset(f.pieces[i].x, f.pieces[i].y),
-        );
+        final Pose pose = _pose(f, i);
+        final Offset home = stage.toScreen(Offset(pose.x, pose.y));
         final Offset p = home + at;
         final double x = p.dx.clamp(24, stage.size.width - 24);
         final double y = p.dy.clamp(_top + 30, stage.size.height - 110);
@@ -269,6 +322,12 @@ class StudioAppState extends State<StudioApp>
     return moving;
   }
 
+  // The viewer's studio has its parts out, whatever the film was showing when it was taken.
+  FilmFrame get _bench => filmAt(chapters[3].still, wide: _wide);
+
+  Pose _pose(FilmFrame f, int i) =>
+      Pose.lerp(f.pieces[i], _bench.pieces[i], _free.value.clamp(0.0, 1.0));
+
   static double _turn(double from, double to, double t) =>
       from + ((to - from + 540) % 360 - 180) * t;
 
@@ -277,7 +336,7 @@ class StudioAppState extends State<StudioApp>
     final Stage stage = shown.stage;
     final FilmFrame f = filmAt(time, wide: _wide);
     final double k = _free.value.clamp(0.0, 1.0);
-    final StudioSet chosen = set.value;
+    final StudioSet chosen = chosenSet.value;
     double mix(double a, double b) => a + (b - a) * k;
     if (!taken && k < 0.01) {
       final StudioSet now = f.day > 0.5
@@ -285,16 +344,29 @@ class StudioAppState extends State<StudioApp>
           : f.neon[0] > 0.5
           ? StudioSet.neon
           : StudioSet.noir;
-      if (set.value != now) set.value = now;
+      if (chosenSet.value != now) chosenSet.value = now;
     }
     final Offset lean = _calm
         ? Offset.zero
         : Offset(_leanX.value, _leanY.value);
     final double day = mix(f.day, _day.value);
+    final double iris = mix(f.iris, rig.iris);
+    final double exposure = exposureOf(iris);
+    final double fill = mix(f.fill, _fill.value);
+    // The film plays its sequence on the small player too.
+    final double sequence = taken ? rig.sequence : f.sequence;
+    final double moved = taken ? 1 : 0;
     shown
+      ..iris = iris
+      ..kelvin = mix(f.kelvin, rig.kelvin)
+      ..fill = fill
+      ..sequence = sequence
       ..time = time
       ..day = day.clamp(0.0, 1.0)
-      ..neon = <double>[for (final double n in f.neon) mix(n, _neon.value)]
+      ..neon = <double>[
+        for (final double n in f.neon)
+          mix(n, _neon.value) * (0.55 + 0.45 * exposure),
+      ]
       ..art = mix(
         f.art,
         math.max(f.art, switch (chosen) {
@@ -303,9 +375,12 @@ class StudioAppState extends State<StudioApp>
           StudioSet.neon => 0.25,
         }),
       )
-      ..focus = mix(f.focus, 5)
-      ..softX = mix(f.softX, -188)
-      ..soft = mix(f.soft, chosen == StudioSet.noir ? 0.4 : 0)
+      ..focus = mix(
+        math.max(0, f.focus + (restingIris - f.iris) * -18),
+        focusOf(rig.iris),
+      )
+      ..softX = mix(f.softX, -188 + sequenceSlide(rig.sequence))
+      ..soft = mix(f.soft, chosen == StudioSet.noir ? 0.4 : 0) * exposure
       ..floor = f.floor
       ..strips = f.strips * (1 - k)
       ..ripple = f.ripple * (1 - k)
@@ -315,19 +390,29 @@ class StudioAppState extends State<StudioApp>
       ..pan = f.pan * (1 - k)
       ..letterbox = f.letterbox * (1 - k)
       ..lean = lean
-      ..spacing = f.spacing * stage.unit
+      ..spacing = mix(f.spacing, _bench.spacing) * stage.unit
       ..lampAngle = <double>[
         for (int i = 0; i < 3; i++)
-          _turn(f.lampAngle[i], lamps[i], k) +
+          _turn(
+                f.lampAngle[i] + sequenceTurn(i, f.sequence) * (1 - moved),
+                lamps[i] + _turned(i),
+                k,
+              ) +
               lean.dx * (26 - i * 6) +
               lean.dy * 8,
       ]
       ..lampPower = <double>[
         for (int i = 0; i < 3; i++)
           mix(
-            f.lampPower[i],
-            math.max(f.lampPower[i], const <double>[1, 0.7, 0.9][i]),
-          ),
+                f.lampPower[i],
+                math.max(f.lampPower[i], const <double>[1, 0.7, 0.9][i]),
+              ) *
+              exposure *
+              switch (i) {
+                0 => mix(1, sequenceDim(rig.sequence)),
+                1 => fill,
+                _ => 1,
+              },
       ];
     shown.rail = mix(
       (shown.lampPower.reduce((double a, double b) => a + b) / 1.5).clamp(
@@ -338,7 +423,7 @@ class StudioAppState extends State<StudioApp>
       1,
     );
     shown.shapes = <Shape>[
-      for (int i = 0; i < pieceCount; i++) _shape(f.pieces[i], i, stage, lean),
+      for (int i = 0; i < pieceCount; i++) _shape(_pose(f, i), i, stage, lean),
     ];
 
     _light.angleDegrees = shown.lampAngle[0];
@@ -349,12 +434,37 @@ class StudioAppState extends State<StudioApp>
         : const Color(0xFFF6F6F8);
     double carried = 0;
     for (int i = 0; i < pieceCount; i++) {
-      final double content = (f.content[i] * 50).round() / 50;
+      // One thing fades out, then the other in.
+      final FilmFrame bench = _bench;
+      final bool same = f.parts[i] == bench.parts[i], mine = k >= 0.5;
+      final double strength = same
+          ? mix(f.content[i], bench.content[i])
+          : mine
+          ? bench.content[i] * (2 * k - 1)
+          : f.content[i] * (1 - 2 * k);
+      final double content = (strength * 50).round() / 50;
       carried = math.max(carried, content);
       final _PieceState p = _pieces[i];
-      p.content.value = (f.parts[i], content, ink);
-      p.corners.value = _corners(f.pieces[i], shown.shapes[i], stage);
+      p.content.value = (mine ? bench.parts[i] : f.parts[i], content, ink);
+      p.corners.value = _corners(_pose(f, i), shown.shapes[i], stage);
     }
+    readout.value = (
+      kelvin: (shown.kelvin / 50).round() * 50,
+      iris: fNumber(shown.iris),
+      fill: taken ? rig.fill : f.fill > 0.5,
+      sequence: taken ? rig.playing : f.sequence > 0,
+      mode: taken ? rig.mode : LampMode.orbit,
+    );
+    double tenth(double v) => (v * 10).round() / 10;
+    final Offset origin = stage.toScreen(shown.pan * shown.zoom);
+    _neonLight.value = (
+      cyan: tenth(shown.neon[0]),
+      pink: tenth(shown.neon[1]),
+      amber: tenth(shown.neon[2]),
+      origin: Offset(origin.dx.roundToDouble(), origin.dy.roundToDouble()),
+      scale: (stage.unit * shown.zoom * 100).round() / 100,
+      wide: stage.wide,
+    );
     final double lit = (shown.edge * 20).roundToDouble();
     _glass.value = (
       shown.spacing.round(),
@@ -395,17 +505,57 @@ class StudioAppState extends State<StudioApp>
 
   // The viewer's hand.
 
+  @override
+  void claim(int pointer) => _claimed.add(pointer);
+
+  @override
+  void set(void Function(Rig rig) change) {
+    take();
+    change(rig);
+    _fill.target = rig.fill ? 1 : 0;
+    _wakeControls();
+    _calm ? _refresh() : _run();
+  }
+
+  @override
+  void chooseMode(LampMode mode) {
+    set((Rig r) {
+      // The lamps start from where they are.
+      for (int i = 0; i < 3; i++) {
+        lamps[i] += r.turn;
+      }
+      r
+        ..mode = mode
+        ..phase = 0;
+    });
+  }
+
   /// The film stops, and the studio is the viewer's: as it is, with all its lamps.
   void take() {
     if (taken) return;
     playing.value = false;
-    lamps.setAll(0, filmAt(time, wide: _wide).lampAngle);
+    final FilmFrame f = filmAt(time, wide: _wide);
+    rig
+      ..iris = f.iris
+      ..kelvin = f.kelvin
+      ..fill = f.fill > 0.5
+      ..playing = false
+      ..sequence = f.sequence
+      ..mode = LampMode.still
+      ..phase = 0;
+    _fill
+      ..snap(f.fill)
+      ..target = rig.fill ? 1 : 0;
+    for (int i = 0; i < 3; i++) {
+      // Where they stand now, less what the sequence adds.
+      lamps[i] = f.lampAngle[i];
+    }
     _day
       ..snap(shown.day)
-      ..target = set.value.day;
+      ..target = chosenSet.value.day;
     _neon
       ..snap(shown.neon[0])
-      ..target = set.value.tubes;
+      ..target = chosenSet.value.tubes;
     _free.target = 1;
     _run();
   }
@@ -413,7 +563,7 @@ class StudioAppState extends State<StudioApp>
   /// A change of set is a change of light.
   void choose(StudioSet to) {
     take();
-    set.value = to;
+    chosenSet.value = to;
     _day.target = to.day;
     _neon.target = to.tubes;
     _wakeControls();
@@ -453,6 +603,7 @@ class StudioAppState extends State<StudioApp>
   }
 
   void _point(Offset at) {
+    _pointed = at;
     if (_calm) return;
     final Size size = shown.stage.size;
     _leanX.target = (at.dx / size.width * 2 - 1).clamp(-1.0, 1.0);
@@ -460,13 +611,16 @@ class StudioAppState extends State<StudioApp>
   }
 
   void _down(PointerDownEvent e) {
-    _node.requestFocus();
+    // A control keeps the focus that it has just asked for.
+    if (!_claimed.contains(e.pointer)) _node.requestFocus();
     if (_looking) setState(() => _looking = false);
     take();
     _wakeControls();
     final Offset p = e.localPosition;
     _lamp = null;
     _held = null;
+    // A control on a piece has this pointer: the piece stays.
+    if (_claimed.contains(e.pointer)) return;
     for (int i = 0; i < 3; i++) {
       if ((shown.lampAt(i) - p).distance < 32) _lamp = i;
     }
@@ -501,6 +655,11 @@ class StudioAppState extends State<StudioApp>
 
   void _move(PointerMoveEvent e) {
     _wakeControls();
+    // Turning a knob does not tip the light.
+    if (_claimed.contains(e.pointer)) {
+      _pointed = e.localPosition;
+      return;
+    }
     _point(e.localPosition);
     if (_lamp case final int i) {
       final Stage stage = shown.stage;
@@ -508,7 +667,8 @@ class StudioAppState extends State<StudioApp>
       lamps[i] =
           stage.angleOf(stage.toDesign(e.localPosition)) -
           shown.lean.dx * (26 - i * 6) -
-          shown.lean.dy * 8;
+          shown.lean.dy * 8 -
+          _turned(i);
     } else if (_held case final int i) {
       // With what waits inside it.
       for (int j = 0; j < pieceCount; j++) {
@@ -524,7 +684,8 @@ class StudioAppState extends State<StudioApp>
     _calm ? _refresh() : _run();
   }
 
-  void _up([PointerEvent? _]) {
+  void _up([PointerEvent? e]) {
+    _claimed.remove(e?.pointer);
     if (_held case final int i) {
       if (_calm) _speeds[i] = Offset.zero;
       // The ones inside fly with it.
@@ -614,83 +775,92 @@ class StudioAppState extends State<StudioApp>
                 _leanX.target = 0;
                 _leanY.target = 0;
               },
-              child: GlassLayerGroup(
-                light: _light,
-                shareBackdrop: false,
-                child: GlassScene(
-                  background: RepaintBoundary(
-                    child: CustomPaint(
-                      size: Size.infinite,
-                      painter: SetPainter(shown, _frame),
+              child: GlassGlowScope(
+                child: GlassLayerGroup(
+                  light: _light,
+                  shareBackdrop: false,
+                  child: GlassScene(
+                    background: RepaintBoundary(
+                      child: CustomPaint(
+                        size: Size.infinite,
+                        painter: SetPainter(shown, _frame),
+                      ),
                     ),
-                  ),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: <Widget>[
-                      _stage(context),
-                      IgnorePointer(
-                        child: CustomPaint(
-                          painter: EdgeLightPainter(shown, _frame),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: <Widget>[
+                        ValueListenableBuilder<NeonState>(
+                          valueListenable: _neonLight,
+                          builder: (BuildContext context, NeonState now, _) =>
+                              NeonLight(now),
                         ),
-                      ),
-                      IgnorePointer(
-                        child: CustomPaint(painter: LampPainter(shown, _frame)),
-                      ),
-                      Positioned(
-                        left: 20,
-                        right: 20,
-                        bottom: math.max(16, safe.bottom) + 62,
-                        child: IgnorePointer(child: _captionLine()),
-                      ),
-                      if (back != null)
+                        _stage(context),
+                        IgnorePointer(
+                          child: CustomPaint(
+                            painter: EdgeLightPainter(shown, _frame),
+                          ),
+                        ),
+                        IgnorePointer(
+                          child: CustomPaint(
+                            painter: LampPainter(shown, _frame),
+                          ),
+                        ),
                         Positioned(
-                          top: safe.top + 10,
-                          left: 12,
-                          child: const BackGlass(),
+                          left: 20,
+                          right: 20,
+                          bottom: math.max(16, safe.bottom) + 62,
+                          child: IgnorePointer(child: _captionLine()),
                         ),
-                      if (_looking)
-                        if (look?.picker case final WidgetBuilder picker)
+                        if (back != null)
                           Positioned(
+                            top: safe.top + 10,
                             left: 12,
-                            right: 12,
-                            bottom: math.max(16, safe.bottom) + 60,
-                            child: Center(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 520,
-                                ),
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xF2121216),
-                                    borderRadius: BorderRadius.circular(
-                                      Round.stage,
-                                    ),
+                            child: const BackGlass(),
+                          ),
+                        if (_looking)
+                          if (look?.picker case final WidgetBuilder picker)
+                            Positioned(
+                              left: 12,
+                              right: 12,
+                              bottom: math.max(16, safe.bottom) + 60,
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 520,
                                   ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(Gap.xs),
-                                    child: picker(context),
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xF2121216),
+                                      borderRadius: BorderRadius.circular(
+                                        Round.stage,
+                                      ),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(Gap.xs),
+                                      child: picker(context),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                      Positioned(
-                        left: 12,
-                        right: 12,
-                        bottom: math.max(12, safe.bottom),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 560),
-                            // Between its buttons a touch is not one on the stage.
-                            child: Listener(
-                              behavior: HitTestBehavior.deferToChild,
-                              onPointerDown: (_) => _wakeControls(),
-                              child: _controls(context),
+                        Positioned(
+                          left: 12,
+                          right: 12,
+                          bottom: math.max(12, safe.bottom),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 560),
+                              // Between its buttons a touch is not one on the stage.
+                              child: Listener(
+                                behavior: HitTestBehavior.deferToChild,
+                                onPointerDown: (_) => _wakeControls(),
+                                child: _controls(context),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -857,7 +1027,7 @@ class StudioAppState extends State<StudioApp>
         ),
         const SizedBox(width: 6),
         ValueListenableBuilder<StudioSet>(
-          valueListenable: set,
+          valueListenable: chosenSet,
           builder: (BuildContext context, StudioSet chosen, _) =>
               SetSwitch(chosen: chosen, onChosen: choose),
         ),
@@ -950,28 +1120,38 @@ class _Piece extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final _PieceState state = app._pieces[index];
-    final Widget content = IgnorePointer(
-      child: ExcludeSemantics(
-        child: ValueListenableBuilder<(Part, double, Color)>(
-          valueListenable: state.content,
-          builder: (BuildContext context, (Part, double, Color) now, _) {
-            final (Part part, double opacity, Color ink) = now;
-            if (opacity <= 0 || part == Part.none) {
-              return const SizedBox.expand();
-            }
-            final bool wide = app._wide;
-            return Opacity(
-              opacity: opacity,
-              child: FittedBox(
-                child: SizedBox.fromSize(
-                  size: partSize(part, wide: wide),
-                  child: partContent(part, ink, wide: wide),
+    final Widget content = ValueListenableBuilder<(Part, double, Color)>(
+      valueListenable: state.content,
+      builder: (BuildContext context, (Part, double, Color) now, _) {
+        final (Part part, double opacity, Color ink) = now;
+        if (opacity <= 0 || part == Part.none) {
+          return const SizedBox.expand();
+        }
+        final bool wide = app._wide;
+        // Its controls are there once it can be seen.
+        final bool there = opacity > 0.6;
+        return IgnorePointer(
+          ignoring: !there,
+          child: ExcludeFocus(
+            excluding: !there,
+            child: ExcludeSemantics(
+              excluding: !there,
+              child: Opacity(
+                opacity: opacity,
+                child: FittedBox(
+                  child: SizedBox.fromSize(
+                    size: partSize(part, wide: wide),
+                    child: KeyedSubtree(
+                      key: ValueKey<Part>(part),
+                      child: partContent(part, ink, app, wide: wide),
+                    ),
+                  ),
                 ),
               ),
-            );
-          },
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
     return ValueListenableBuilder<(double, double)>(
       valueListenable: state.corners,

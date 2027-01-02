@@ -11,6 +11,7 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import '../../design/tokens.dart' hide Type;
 import 'film.dart';
+import 'rig.dart';
 
 /// The one accent.
 const Color amber = Color(0xFFFFB454);
@@ -41,6 +42,11 @@ class Scene {
   List<Shape> shapes = const <Shape>[];
   double spacing = 20;
 
+  double iris = restingIris, kelvin = 5600, fill = 1, sequence = 0;
+
+  /// How bright the set is.
+  double get exposure => exposureOf(iris);
+
   /// How visible the lamps and their rail are.
   double rail = 0;
 
@@ -48,7 +54,7 @@ class Scene {
   Offset lampAt(int i) => stage.toScreen(stage.lamp(lampAngle[i]));
 
   Color lampColor(int i) => switch (i) {
-    0 => const Color(0xFFFFF3DE),
+    0 => kelvinColor(kelvin),
     1 => Color.lerp(const Color(0xFFBFD2FF), const Color(0xFF23D7FF), neon[0])!,
     _ => Color.lerp(amber, const Color(0xFFFF36B4), neon[1])!,
   };
@@ -214,12 +220,37 @@ class SetPainter extends CustomPainter {
       ],
       scene.lean.dx,
       scene.lean.dy,
+      ...<double>[
+        kelvinColor(scene.kelvin).r,
+        kelvinColor(scene.kelvin).g,
+        kelvinColor(scene.kelvin).b,
+        scene.exposure,
+      ],
+      ..._pieces(),
     ];
     for (int i = 0; i < values.length; i++) {
       shader.setFloat(i, values[i]);
     }
     canvas.drawRect(Offset.zero & size, Paint()..shader = shader);
     _words(canvas);
+  }
+
+  // Where the pieces are, as the shader sees the set, for the shadows that the lamps throw.
+  List<double> _pieces() {
+    final Stage stage = scene.stage;
+    return <double>[
+      for (int i = 0; i < pieceCount; i++)
+        if (i < scene.shapes.length) ...<double>[
+          ((scene.shapes[i].rect.center.dx - stage.middle.dx) / stage.unit) /
+                  scene.zoom -
+              scene.pan.dx,
+          ((scene.shapes[i].rect.center.dy - stage.middle.dy) / stage.unit) /
+                  scene.zoom -
+              scene.pan.dy,
+          scene.shapes[i].rect.width / 2 / stage.unit / scene.zoom,
+          scene.shapes[i].rect.height / 2 / stage.unit / scene.zoom,
+        ] else ...<double>[0, 0, 0, 0],
+    ];
   }
 
   // A great word in the middle distance, which a focus pull brings out.

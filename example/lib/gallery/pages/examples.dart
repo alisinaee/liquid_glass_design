@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
+import '../apps/calendar/entry.dart';
 import '../apps/control_centre.dart';
 import '../apps/frame.dart';
 import '../apps/liquid/app.dart';
@@ -178,6 +179,7 @@ GlassScene(
   ),
 )''',
   ),
+  calendarExample,
   ExampleApp(
     'music',
     'Music player',
@@ -299,7 +301,11 @@ GlassMerge(
   ),
 ];
 
-/// The apps as a gallery of their own: the featured films across the page, then the others in
+// The featured apps that are films, and the glass on the card of one that brings none.
+const Set<String> _films = <String>{'studio', 'liquid'};
+Widget _calendarGlass(ValueListenable<double> time) => CalendarGlass(time);
+
+/// The apps as a gallery of their own: the featured ones across the page, then the others in
 /// a calm grid, and the portfolio that is built with the kit.
 class ExampleCards extends StatefulWidget {
   const ExampleCards({super.key});
@@ -486,7 +492,9 @@ class _Featured extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: <Widget>[
-                      ExcludeSemantics(child: app.overlay!(time)),
+                      ExcludeSemantics(
+                        child: (app.overlay ?? _calendarGlass)(time),
+                      ),
                       Positioned(
                         left: Gap.m,
                         bottom: Gap.m,
@@ -507,7 +515,9 @@ class _Featured extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
-                                      'FEATURED FILM',
+                                      _films.contains(app.slug)
+                                          ? 'FEATURED FILM'
+                                          : 'FEATURED APP',
                                       style: Type.over(const Color(0xCCFFFFFF)),
                                     ),
                                     const SizedBox(height: Gap.xs),

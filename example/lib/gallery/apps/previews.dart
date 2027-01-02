@@ -316,6 +316,68 @@ class _StudioLight extends CustomPainter {
   bool shouldRepaint(_StudioLight old) => false;
 }
 
+/// A toolbar and an event of real glass over the week, for the featured card of the calendar.
+class CalendarGlass extends StatelessWidget {
+  const CalendarGlass(this.time, {super.key});
+
+  final ValueListenable<double> time;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints room) {
+      final double w = room.maxWidth, h = room.maxHeight;
+      const TextStyle said = TextStyle(
+        color: Color(0xFFFFFFFF),
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        height: 1.3,
+      );
+      return Stack(
+        children: <Widget>[
+          Positioned(
+            right: 16,
+            top: 16,
+            child: GlassSurface(
+              borderRadius: 999,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              child: const Text('Day   Week   Month', style: said),
+            ),
+          ),
+          ValueListenableBuilder<double>(
+            valueListenable: time,
+            builder: (BuildContext context, double t, Widget? event) =>
+                Positioned(
+                  left: w * 0.52 + math.sin(t * 0.35) * w * 0.06 - 40,
+                  top: h * 0.3 + math.sin(t * 0.55) * h * 0.12,
+                  child: event!,
+                ),
+            child: const GlassSurface(
+              borderRadius: 22,
+              tint: Color(0x4D0A84FF),
+              padding: EdgeInsets.fromLTRB(18, 14, 26, 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text('Design review', style: said),
+                  Text(
+                    '13:00 to 14:00',
+                    style: TextStyle(
+                      color: Color(0xCCFFFFFF),
+                      fontSize: 13,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
 /// Drops of real glass that meet and part, for the featured card of Liquid.
 class LiquidDrops extends StatelessWidget {
   const LiquidDrops(this.time, {super.key});

@@ -192,32 +192,33 @@ void main() {
     });
   }
 
-  testWidgets('the examples lead with the two films, then the apps', (
-    WidgetTester tester,
-  ) async {
-    final SemanticsHandle semantics = tester.ensureSemantics();
-    expect(
-      <String>[for (final ExampleApp a in exampleApps.take(2)) a.slug],
-      <String>['studio', 'liquid'],
-    );
-    expect(exampleApps.where((ExampleApp a) => a.wide), exampleApps.take(2));
-    for (final Size size in const <Size>[Size(320, 700), Size(1440, 900)]) {
-      await open(tester, '/examples', size);
-      expect(find.bySemanticsLabel('Open Studio'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    }
-    await tester.ensureVisible(find.bySemanticsLabel('Open Liquid'));
-    await pass(tester);
-    await tester.tap(find.bySemanticsLabel('Open Liquid'));
-    await pass(tester);
-    expect(find.byType(LiquidApp), findsOneWidget);
-    await open(tester, '/examples', const Size(1440, 900));
-    await tester.tap(find.bySemanticsLabel('Open Studio'));
-    await pass(tester);
-    expect(find.byType(StudioApp), findsOneWidget);
-    await leave(tester);
-    semantics.dispose();
-  });
+  testWidgets(
+    'the examples lead with the films and the calendar, then the apps',
+    (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      expect(
+        <String>[for (final ExampleApp a in exampleApps.take(3)) a.slug],
+        <String>['studio', 'liquid', 'calendar'],
+      );
+      expect(exampleApps.where((ExampleApp a) => a.wide), exampleApps.take(3));
+      for (final Size size in const <Size>[Size(320, 700), Size(1440, 900)]) {
+        await open(tester, '/examples', size);
+        expect(find.bySemanticsLabel('Open Studio'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+      await tester.ensureVisible(find.bySemanticsLabel('Open Liquid'));
+      await pass(tester);
+      await tester.tap(find.bySemanticsLabel('Open Liquid'));
+      await pass(tester);
+      expect(find.byType(LiquidApp), findsOneWidget);
+      await open(tester, '/examples', const Size(1440, 900));
+      await tester.tap(find.bySemanticsLabel('Open Studio'));
+      await pass(tester);
+      expect(find.byType(StudioApp), findsOneWidget);
+      await leave(tester);
+      semantics.dispose();
+    },
+  );
 
   for (final Size size in sizes) {
     testWidgets('every app takes a look at ${size.width.round()}', (

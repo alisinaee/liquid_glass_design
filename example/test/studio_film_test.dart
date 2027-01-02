@@ -5,6 +5,7 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 import 'package:liquid_glass_design_example/gallery/apps/studio/app.dart';
 import 'package:liquid_glass_design_example/gallery/apps/studio/film.dart';
 import 'package:liquid_glass_design_example/gallery/apps/studio/look.dart';
+import 'package:liquid_glass_design_example/gallery/apps/studio/rig.dart';
 
 // Everything of a frame as numbers, with how far each may move in a sixtieth.
 Iterable<(String, double, double)> values(FilmFrame f) sync* {
@@ -36,6 +37,9 @@ Iterable<(String, double, double)> values(FilmFrame f) sync* {
   yield ('panY', f.pan.dy, 2);
   yield ('letterbox', f.letterbox, 0.05);
   yield ('spacing', f.spacing, 1);
+  yield ('iris', f.iris, 0.05);
+  yield ('kelvin', f.kelvin, 60);
+  yield ('fill', f.fill, 0.08);
 }
 
 void main() {
@@ -321,7 +325,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Play'));
       await pass(tester, 30);
       expect(app.taken, isFalse);
-      expect(app.set.value, StudioSet.noir);
+      expect(app.chosenSet.value, StudioSet.noir);
       await leave(tester);
       semantics.dispose();
     });
@@ -357,6 +361,118 @@ void main() {
       app.toggle();
       await pass(tester, 30);
       expect(app.offsets[0].distance, lessThan(2));
+      await leave(tester);
+    });
+
+    testWidgets('has parts that work, and a piece stays put under them', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      final StudioAppState app = await open(tester, playing: false);
+      app.seek(chapters.last.still);
+      await pass(tester);
+      app.take();
+      await pass(tester, 20);
+
+      for (final String label in const <String>[
+        'Fill lamp',
+        'Iris',
+        'Key light colour temperature',
+        'Play the light sequence',
+        'Light sequence position',
+        'Lamps orbit',
+        'Lamps sweep',
+        'Lamps stay still',
+        'Key lamp follows the pointer',
+      ]) {
+        final Size size = tester
+            .getSemantics(find.bySemanticsLabel(label))
+            .rect
+            .size;
+        expect(size.shortestSide, greaterThanOrEqualTo(43), reason: label);
+      }
+
+      Future<void> tap(String label) async {
+        await tester.tap(find.bySemanticsLabel(label));
+        await pass(tester, 12);
+      }
+
+      final double fill = app.shown.lampPower[1];
+      await tap('Fill lamp');
+      expect(app.rig.fill, isFalse);
+      expect(app.shown.lampPower[1], lessThan(fill * 0.2));
+      await tap('Fill lamp');
+      expect(app.rig.fill, isTrue);
+
+      final List<Offset> before = <Offset>[
+        for (final Shape s in app.shown.shapes) s.rect.center,
+      ];
+      void stayed() {
+        for (int i = 0; i < before.length; i++) {
+          expect(
+            (app.shown.shapes[i].rect.center - before[i]).distance,
+            lessThan(3),
+            reason: 'piece $i',
+          );
+        }
+      }
+
+      // Round the dial, over its top, clockwise.
+      final Offset dial = tester.getCenter(find.bySemanticsLabel('Iris'));
+      final double r =
+          tester.getRect(find.bySemanticsLabel('Iris')).width * 0.4;
+      final double soft = app.shown.focus, bright = app.shown.exposure;
+      final TestGesture turn = await tester.startGesture(dial + Offset(-r, 0));
+      for (final Offset to in <Offset>[
+        Offset(-r * 0.7, -r * 0.7),
+        Offset(0, -r),
+        Offset(r * 0.7, -r * 0.7),
+      ]) {
+        await turn.moveTo(dial + to);
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      await turn.up();
+      await pass(tester, 10);
+      expect(app.rig.iris, greaterThan(0.7));
+      expect(app.shown.exposure, lessThan(bright));
+      expect(app.shown.focus, lessThan(soft));
+      stayed();
+
+      final Finder bars = find.bySemanticsLabel('Key light colour temperature');
+      await tester.dragFrom(
+        tester.getCenter(bars),
+        Offset(-tester.getSize(bars).width, 0),
+      );
+      await pass(tester, 10);
+      expect(app.rig.kelvin, warmest);
+      expect(find.text('3200 K'), findsOneWidget);
+      stayed();
+
+      await tap('Play the light sequence');
+      expect(app.rig.playing, isTrue);
+      expect(app.rig.sequence, greaterThan(0));
+      await tap('Pause the light sequence');
+      final double at = app.rig.sequence;
+      await pass(tester, 10);
+      expect(app.rig.sequence, at);
+
+      await tap('Lamps orbit');
+      final double angle = app.shown.lampAngle[0];
+      await pass(tester, 20);
+      expect((app.shown.lampAngle[0] - angle).abs(), greaterThan(10));
+      await tap('Lamps stay still');
+      await pass(tester, 20);
+      final double held = app.shown.lampAngle[0];
+      await pass(tester, 20);
+      expect(app.shown.lampAngle[0], closeTo(held, 1));
+
+      // Keys on a focused control.
+      await tester.tapAt(dial);
+      final double iris = app.rig.iris;
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await pass(tester, 3);
+      expect(app.rig.iris, closeTo(iris - 0.08, 0.001));
+      semantics.dispose();
       await leave(tester);
     });
 
