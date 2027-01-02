@@ -10,6 +10,7 @@ import 'package:liquid_glass_design_example/site/dock.dart';
 import 'package:liquid_glass_design_example/site/icons.dart';
 import 'package:liquid_glass_design_example/site/look.dart';
 import 'package:liquid_glass_design_example/site/menu_layer.dart';
+import 'package:liquid_glass_design_example/site/parts.dart';
 import 'package:liquid_glass_design_example/site/paper_parts.dart';
 import 'package:liquid_glass_design_example/site/section.dart';
 import 'package:liquid_glass_design_example/site/site_controller.dart';
@@ -135,6 +136,16 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the lines of a service wrap prettily', (tester) async {
+    final c = SiteController(initial: const SiteRoute(SiteScene.about));
+    await show(tester, c, const Size(1440, 900));
+    final text = content.about.parts.first.items.first.text;
+    expect(
+      find.byWidgetPredicate((w) => w is Pretty && w.parts.first.$1 == text),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('choosing a row or a filter changes what is shown', (
     tester,
   ) async {
@@ -243,6 +254,54 @@ void main() {
     expect(seen(), greaterThan(.9));
     await tester.pumpAndSettle();
     expect(find.byType(BoxArrival), findsNothing);
+  });
+
+  for (final calm in [false, true]) {
+    testWidgets('a box is gone after 0.34 s, reduced motion $calm', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: calm);
+      final c = SiteController();
+      await show(tester, c, const Size(1440, 900));
+      c.toggleMenu();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 320));
+      expect(find.byType(BoxArrival), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 40));
+      await tester.pump();
+      expect(find.byType(BoxArrival), findsNothing);
+    });
+  }
+
+  testWidgets('a hovered globe darkens on the white pill', (tester) async {
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic,
+    );
+    final c = SiteController(initial: const SiteRoute(SiteScene.experience));
+    await show(tester, c, const Size(1440, 900));
+    // The first entry that has a plain link.
+    final globe = find.byWidgetPredicate(
+      (w) => w is SiteIcon && w.name == 'globe',
+    );
+    for (final key in content.workKeys) {
+      c.select(key, wide: true);
+      await tester.pumpAndSettle();
+      if (globe.evaluate().isNotEmpty) break;
+    }
+    Color? ink() => tester.widget<SiteIcon>(globe.first).color;
+    expect(ink(), Tone.teal.line);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await tester.ensureVisible(globe.first);
+    await tester.pumpAndSettle();
+    await mouse.moveTo(tester.getCenter(globe.first));
+    await tester.pump();
+    expect(ink(), Tone.teal.dark);
   });
 
   testWidgets('the simple page rises when it is there', (tester) async {

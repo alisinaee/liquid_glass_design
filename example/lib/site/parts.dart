@@ -939,8 +939,14 @@ class DetailFoot extends StatelessWidget implements Lined {
                       url: l.url,
                       fontSize: box.u,
                       out: l.url.startsWith('http'),
-                      lead: (s) => logoOf(l.label, l.url).isEmpty
-                          ? SiteIcon('globe', size: s, tone: Tone.teal)
+                      // On white a toned drawing turns darker at once.
+                      lead: (s, hovered) => logoOf(l.label, l.url).isEmpty
+                          ? SiteIcon(
+                              'globe',
+                              size: s,
+                              opacity: .86,
+                              color: hovered ? Tone.teal.dark : Tone.teal.line,
+                            )
                           : SiteLogo(logoOf(l.label, l.url), size: s),
                     ),
                 ],

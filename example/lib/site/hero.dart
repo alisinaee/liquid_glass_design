@@ -563,7 +563,7 @@ class _HeroIn extends StatelessWidget {
       center: narrow,
       lead: narrow || logoOf(w.label, w.url).isEmpty
           ? null
-          : (s) => SiteLogo(logoOf(w.label, w.url), size: s),
+          : (s, _) => SiteLogo(logoOf(w.label, w.url), size: s),
     );
     final status = p.status.isEmpty || less >= 2
         ? null

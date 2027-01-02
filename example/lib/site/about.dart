@@ -216,6 +216,7 @@ class AboutSection extends StatelessWidget {
       height: 1.3,
       spacing: -.015,
     );
+    final text = look.body(box.u, weight: look.wMid);
     Widget service(int i, TitledText s) {
       var url = part > 0
           ? c.links.about('${s.title}, ${s.text}')
@@ -253,13 +254,19 @@ class AboutSection extends StatelessWidget {
                         opacity: .86,
                       ),
                       SizedBox(width: h4.fontSize! * .45),
-                      Expanded(child: Text(whole(s.title), style: h4)),
+                      Expanded(child: Text(s.title, style: h4)),
                       Arrow(url, size: h4.fontSize!, hovered: hovered),
                     ],
                   ),
                 ),
                 SizedBox(height: box.u * .25),
-                Text(whole(s.text), style: look.body(box.u, weight: look.wMid)),
+                // `.services p` is `text-wrap: pretty`, and its words may
+                // break at a hyphen, as the site does not keep them whole.
+                Pretty(
+                  [(s.text, '')],
+                  style: text,
+                  builder: (line) => Text(line.first.$1, style: text),
+                ),
               ],
             ),
           ),
