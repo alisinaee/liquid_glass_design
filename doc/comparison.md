@@ -81,7 +81,7 @@ Drawn with this package. More on each in the [design guide](design-guide.md).
 | Glass on your own shapes and widgets | yes | mostly the controls they ship |
 | How it is put together | Flutter widgets in one scene | platform views, with their cost and limits when clipped, animated or scrolled |
 | Follows future changes by Apple | with a new version of the package | with the system |
-| 3D tilt and neon light | yes, ready-made | no ready-made one; `rotation3DEffect` turns a view, the rest is your own code |
+| 3D tilt and neon light | yes | n/s |
 
 ## SwiftUI
 
@@ -126,7 +126,7 @@ The names on the left are SwiftUI's, of iOS 26.
 | `DisclosureGroup`, `ContentUnavailableView` | `GlassDisclosureGroup`, `GlassContentUnavailable` | yes |
 | `Gauge`, `ProgressView` | `GlassGauge`, `GlassProgress` | yes |
 | **Also here** | | |
-| | `GlassTilt`, `GlassDepth` | 3D tilt and floating layers |
+| `rotation3DEffect`, with your own gesture code | `GlassTilt`, `GlassDepth` | 3D tilt and floating layers, ready-made |
 | | `NeonText`, `NeonIcon`, `NeonPath`, `GlassGlow`, `GlassGlowScope` | neon that lights the glass |
 | **Not here** | | |
 | `TipKit`, `ShareLink`, `PhotosPicker`, `Map`, `Chart`, `Table`, widgets, Live Activities | | no |
