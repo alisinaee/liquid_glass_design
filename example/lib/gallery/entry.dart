@@ -9,6 +9,7 @@ class Demo {
     this.states = const <(String, WidgetBuilder)>[],
     this.width = 300,
     this.height = 200,
+    this.stateHeight,
     this.open,
     this.shot,
     double? shotWidth,
@@ -26,6 +27,9 @@ class Demo {
   /// The size the [demo] is laid out in; it is scaled to the stage.
   final double width;
   final double height;
+
+  /// The height of the [states] where they are much lower than the [demo].
+  final double? stateHeight;
 
   /// The width of what the [demo] draws, so that a picture can fill its frame with it.
   final double shotWidth;

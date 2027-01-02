@@ -336,19 +336,14 @@ Widget _unavailable(BuildContext context, Values v, SetValue set) {
   return Center(
     child: SizedBox(
       width: 320,
-      child: pane(
-        context,
-        padding: EdgeInsets.zero,
-        radius: 28,
-        GlassContentUnavailable(
-          title: title,
-          icon: v.flag('icon') ? Icon(icon) : null,
-          description: v.flag('text') ? description : null,
-          actions: <Widget>[
-            if (v.flag('action'))
-              GlassButton(onPressed: () {}, child: Text(action)),
-          ],
-        ),
+      child: GlassContentUnavailable(
+        title: title,
+        icon: v.flag('icon') ? Icon(icon) : null,
+        description: v.flag('text') ? description : null,
+        actions: <Widget>[
+          if (v.flag('action'))
+            GlassButton(onPressed: () {}, child: Text(action)),
+        ],
       ),
     ),
   );
@@ -356,7 +351,8 @@ Widget _unavailable(BuildContext context, Values v, SetValue set) {
 
 const ComponentSpec contentUnavailableSpec = ComponentSpec(
   size: Size(330, 280),
-  wallpaper: 'orbits',
+  wallpaper: 'grid',
+  calm: true,
   build: _unavailable,
   code: _unavailableCode,
   controls: <Control<Object>>[

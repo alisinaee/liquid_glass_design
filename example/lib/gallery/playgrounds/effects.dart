@@ -126,7 +126,7 @@ String _concentricCode(Values v) {
     child = dartCall('GlassConcentricRectangle', <(String, String?)>[
       ('inset', n(v.number('inset'))),
       ('minimum', unless(n(v.number('minimum')), '0', n(v.number('minimum')))),
-      ('color', 'Color(0x2EFFFFFF)'),
+      ('color', 'Color(0x1CFFFFFF)'),
       ('child', child.isEmpty ? null : child),
     ]);
   }
@@ -151,7 +151,7 @@ Widget _concentric(BuildContext context, Values v, SetValue set) {
     child = GlassConcentricRectangle(
       inset: v.number('inset'),
       minimum: v.number('minimum'),
-      color: ink.withValues(alpha: 0.18),
+      color: ink.withValues(alpha: 0.11),
       child: child,
     );
   }
@@ -383,39 +383,39 @@ Widget _inspector(BuildContext context, Values v, SetValue set) {
     ],
   );
   return Center(
-    child: SizedBox(
-      width: 460,
-      height: 270,
-      child: GlassInspector(
-        isPresented: shown,
-        onDismiss: () => set('shown', false),
-        width: v.number('width'),
-        breakpoint: v.choice('layout') == 'sheet' ? 1000 : 300,
-        inspector: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 12,
-          children: <Widget>[
-            say(context, 'Details', size: 17),
-            line('Kind', 'Photo'),
-            line('Size', '2.4 MB'),
-            line('Taken', 'Today'),
-          ],
-        ),
-        child: Center(
-          child: Column(
+    // The dim of the sheet ends in round corners.
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: SizedBox(
+        width: 460,
+        height: 270,
+        child: GlassInspector(
+          isPresented: shown,
+          onDismiss: () => set('shown', false),
+          width: v.number('width'),
+          breakpoint: v.choice('layout') == 'sheet' ? 1000 : 300,
+          inspector: Column(
             mainAxisSize: MainAxisSize.min,
-            spacing: 14,
+            spacing: 12,
             children: <Widget>[
-              pane(
-                context,
-                say(context, 'Harbour at dusk', size: 17),
-                padding: const EdgeInsets.all(16),
-              ),
-              GlassButton(
-                onPressed: () => set('shown', !shown),
-                child: Text(shown ? 'Hide details' : 'Show details'),
-              ),
+              say(context, 'Details', size: 17),
+              line('Kind', 'Photo'),
+              line('Size', '2.4 MB'),
+              line('Taken', 'Today'),
             ],
+          ),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 14,
+              children: <Widget>[
+                say(context, 'Harbour at dusk', size: 17),
+                GlassButton(
+                  onPressed: () => set('shown', !shown),
+                  child: Text(shown ? 'Hide details' : 'Show details'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -425,7 +425,8 @@ Widget _inspector(BuildContext context, Values v, SetValue set) {
 
 const ComponentSpec inspectorSpec = ComponentSpec(
   size: Size(470, 280),
-  wallpaper: 'orbits',
+  wallpaper: 'grid',
+  calm: true,
   build: _inspector,
   code: _inspectorCode,
   controls: <Control<Object>>[

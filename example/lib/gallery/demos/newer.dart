@@ -11,10 +11,11 @@ import '../playgrounds/pickers.dart';
 
 /// [spec] with values of its own, which start at [at].
 class _Live extends StatefulWidget {
-  const _Live(this.spec, this.at);
+  const _Live(this.spec, this.at, {this.height});
 
   final ComponentSpec spec;
   final Map<String, Object> at;
+  final double? height;
 
   @override
   State<_Live> createState() => _LiveState();
@@ -25,7 +26,10 @@ class _LiveState extends State<_Live> {
 
   @override
   Widget build(BuildContext context) => SizedBox.fromSize(
-    size: widget.spec.size,
+    size: Size(
+      widget.spec.size.width,
+      widget.height ?? widget.spec.size.height,
+    ),
     child: widget.spec.build(
       context,
       _values,
@@ -38,6 +42,7 @@ Demo _demo(
   String slug,
   ComponentSpec spec, {
   double? shotWidth,
+  double? stateHeight,
   Map<String, Object> at = const <String, Object>{},
   List<(String, Map<String, Object>)> states =
       const <(String, Map<String, Object>)>[],
@@ -46,10 +51,14 @@ Demo _demo(
   width: spec.size.width,
   height: spec.size.height,
   shotWidth: shotWidth,
+  stateHeight: stateHeight,
   demo: (BuildContext context) => _Live(spec, at),
   states: <(String, WidgetBuilder)>[
     for (final (String name, Map<String, Object> values) in states)
-      (name, (BuildContext context) => _Live(spec, values)),
+      (
+        name,
+        (BuildContext context) => _Live(spec, values, height: stateHeight),
+      ),
   ],
 );
 
@@ -69,6 +78,7 @@ final List<Demo> newerEntries = <Demo>[
   _demo(
     'date-picker',
     datePickerSpec,
+    stateHeight: 140,
     states: const <(String, Map<String, Object>)>[
       ('Compact', <String, Object>{'style': 'compact', 'mode': 'dateAndTime'}),
     ],
@@ -76,6 +86,7 @@ final List<Demo> newerEntries = <Demo>[
   _demo(
     'color-picker',
     colorPickerSpec,
+    stateHeight: 140,
     states: const <(String, Map<String, Object>)>[
       ('As a well', <String, Object>{'style': 'compact'}),
     ],

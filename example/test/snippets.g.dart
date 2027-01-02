@@ -750,11 +750,11 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 12,
       minimum: 6,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
       child: GlassConcentricRectangle(
         inset: 12,
         minimum: 6,
-        color: Color(0x2EFFFFFF),
+        color: Color(0x1CFFFFFF),
       ),
     ),
   ),
@@ -769,15 +769,15 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 12,
       minimum: 6,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
       child: GlassConcentricRectangle(
         inset: 12,
         minimum: 6,
-        color: Color(0x2EFFFFFF),
+        color: Color(0x1CFFFFFF),
         child: GlassConcentricRectangle(
           inset: 12,
           minimum: 6,
-          color: Color(0x2EFFFFFF),
+          color: Color(0x1CFFFFFF),
         ),
       ),
     ),
@@ -793,11 +793,11 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 5,
       minimum: 6,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
       child: GlassConcentricRectangle(
         inset: 5,
         minimum: 6,
-        color: Color(0x2EFFFFFF),
+        color: Color(0x1CFFFFFF),
       ),
     ),
   ),
@@ -812,7 +812,7 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 16,
       minimum: 6,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
     ),
   ),
 )
@@ -826,11 +826,11 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 12,
       minimum: 6,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
       child: GlassConcentricRectangle(
         inset: 12,
         minimum: 6,
-        color: Color(0x2EFFFFFF),
+        color: Color(0x1CFFFFFF),
       ),
     ),
   ),
@@ -845,11 +845,11 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 12,
       minimum: 6,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
       child: GlassConcentricRectangle(
         inset: 12,
         minimum: 6,
-        color: Color(0x2EFFFFFF),
+        color: Color(0x1CFFFFFF),
       ),
     ),
   ),
@@ -864,11 +864,11 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 12,
       minimum: 6,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
       child: GlassConcentricRectangle(
         inset: 12,
         minimum: 6,
-        color: Color(0x2EFFFFFF),
+        color: Color(0x1CFFFFFF),
       ),
     ),
   ),
@@ -883,11 +883,11 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 4,
       minimum: 6,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
       child: GlassConcentricRectangle(
         inset: 4,
         minimum: 6,
-        color: Color(0x2EFFFFFF),
+        color: Color(0x1CFFFFFF),
       ),
     ),
   ),
@@ -902,11 +902,11 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 14,
       minimum: 6,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
       child: GlassConcentricRectangle(
         inset: 14,
         minimum: 6,
-        color: Color(0x2EFFFFFF),
+        color: Color(0x1CFFFFFF),
       ),
     ),
   ),
@@ -921,11 +921,11 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 24,
       minimum: 6,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
       child: GlassConcentricRectangle(
         inset: 24,
         minimum: 6,
-        color: Color(0x2EFFFFFF),
+        color: Color(0x1CFFFFFF),
       ),
     ),
   ),
@@ -939,10 +939,10 @@ abstract class Snippets extends State<StatefulWidget> {
     height: 170,
     child: GlassConcentricRectangle(
       inset: 12,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
       child: GlassConcentricRectangle(
         inset: 12,
-        color: Color(0x2EFFFFFF),
+        color: Color(0x1CFFFFFF),
       ),
     ),
   ),
@@ -957,11 +957,11 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 12,
       minimum: 10,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
       child: GlassConcentricRectangle(
         inset: 12,
         minimum: 10,
-        color: Color(0x2EFFFFFF),
+        color: Color(0x1CFFFFFF),
       ),
     ),
   ),
@@ -976,11 +976,11 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 12,
       minimum: 20,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
       child: GlassConcentricRectangle(
         inset: 12,
         minimum: 20,
-        color: Color(0x2EFFFFFF),
+        color: Color(0x1CFFFFFF),
       ),
     ),
   ),
@@ -995,7 +995,7 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 12,
       minimum: 6,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
     ),
   ),
 )
@@ -1009,15 +1009,15 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 12,
       minimum: 6,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
       child: GlassConcentricRectangle(
         inset: 12,
         minimum: 6,
-        color: Color(0x2EFFFFFF),
+        color: Color(0x1CFFFFFF),
         child: GlassConcentricRectangle(
           inset: 12,
           minimum: 6,
-          color: Color(0x2EFFFFFF),
+          color: Color(0x1CFFFFFF),
         ),
       ),
     ),
@@ -1032,7 +1032,7 @@ abstract class Snippets extends State<StatefulWidget> {
     height: 170,
     child: GlassConcentricRectangle(
       inset: 4,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
     ),
   ),
 )
@@ -1046,15 +1046,15 @@ abstract class Snippets extends State<StatefulWidget> {
     child: GlassConcentricRectangle(
       inset: 24,
       minimum: 20,
-      color: Color(0x2EFFFFFF),
+      color: Color(0x1CFFFFFF),
       child: GlassConcentricRectangle(
         inset: 24,
         minimum: 20,
-        color: Color(0x2EFFFFFF),
+        color: Color(0x1CFFFFFF),
         child: GlassConcentricRectangle(
           inset: 24,
           minimum: 20,
-          color: Color(0x2EFFFFFF),
+          color: Color(0x1CFFFFFF),
         ),
       ),
     ),
@@ -4028,6 +4028,12 @@ return GlassLayerGroup(
   ;
 
   Object? s311() => GlassButton(
+  onPressed: save,
+  child: const Text('Play album'),
+)
+  ;
+
+  Object? s312() => GlassButton(
   controlSize: GlassControlSize.mini,
   onPressed: save,
   child: const Row(
@@ -4037,7 +4043,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s312() => GlassButton(
+  Object? s313() => GlassButton(
   controlSize: GlassControlSize.small,
   onPressed: save,
   child: const Row(
@@ -4047,7 +4053,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s313() => GlassButton(
+  Object? s314() => GlassButton(
   controlSize: GlassControlSize.large,
   onPressed: save,
   child: const Row(
@@ -4057,7 +4063,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s314() => GlassButton(
+  Object? s315() => GlassButton(
   controlSize: GlassControlSize.extraLarge,
   onPressed: save,
   child: const Row(
@@ -4067,7 +4073,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s315() => GlassButton(
+  Object? s316() => GlassButton(
   shape: GlassButtonShape.capsule,
   onPressed: save,
   child: const Row(
@@ -4077,7 +4083,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s316() => GlassButton(
+  Object? s317() => GlassButton(
   shape: GlassButtonShape.roundedRectangle,
   onPressed: save,
   child: const Row(
@@ -4087,7 +4093,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s317() => GlassButton(
+  Object? s318() => GlassButton(
   shape: GlassButtonShape.circle,
   onPressed: save,
   child: const Row(
@@ -4097,19 +4103,13 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s318() => GlassButton(
+  Object? s319() => GlassButton(
   role: GlassActionRole.destructive,
   onPressed: save,
   child: const Row(
     mainAxisSize: MainAxisSize.min,
     children: [Icon(Icons.play_arrow), SizedBox(width: 8), Text('Play album')],
   ),
-)
-  ;
-
-  Object? s319() => GlassButton(
-  onPressed: save,
-  child: const Text('Play album'),
 )
   ;
 
@@ -4135,7 +4135,6 @@ return GlassLayerGroup(
 
   Object? s322() => GlassButton(
   controlSize: GlassControlSize.mini,
-  role: GlassActionRole.destructive,
   borderRadius: 8,
   onPressed: save,
   child: const Row(
@@ -4149,9 +4148,9 @@ return GlassLayerGroup(
   variant: GlassButtonVariant.icon,
   controlSize: GlassControlSize.extraLarge,
   shape: GlassButtonShape.circle,
-  semanticsLabel: 'Share',
+  semanticsLabel: 'Play album',
   onPressed: null,
-  child: const Icon(Icons.ios_share),
+  child: const Icon(Icons.play_arrow),
 )
   ;
 

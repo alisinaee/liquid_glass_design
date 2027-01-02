@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
+import '../catalog/look.dart';
 import '../controls/controls.dart';
 import '../entry.dart';
 import 'common.dart';
@@ -51,7 +52,15 @@ Widget _picker(BuildContext context, Values v, SetValue set) {
         semanticsLabel: 'Repeat',
         style: wheel ? GlassPickerStyle.wheel : GlassPickerStyle.menu,
       );
-      if (wheel) return SizedBox(width: 220, child: picker);
+      // A wheel of small words lies on a frosted card, as it would in an app.
+      if (wheel) {
+        return GlassCard(
+          // A look that is being tried comes with the theme.
+          spec: LookScope.of(context) == null ? GlassOpticalSpec.frosted : null,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: SizedBox(width: 200, child: picker),
+        );
+      }
       return Row(
         mainAxisSize: MainAxisSize.min,
         spacing: 12,
@@ -64,6 +73,7 @@ Widget _picker(BuildContext context, Values v, SetValue set) {
 const ComponentSpec pickerSpec = ComponentSpec(
   size: Size(280, 210),
   wallpaper: 'arcs',
+  calm: true,
   build: _picker,
   code: _pickerCode,
   controls: <Control<Object>>[

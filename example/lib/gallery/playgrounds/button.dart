@@ -8,12 +8,15 @@ const Map<String, IconData> _icons = <String, IconData>{
   'play': Icons.play_arrow_rounded,
   'add': Icons.add_rounded,
   'share': Icons.ios_share_rounded,
+  // An icon button has one whatever is said.
+  'text': Icons.play_arrow_rounded,
 };
 
 const Map<String, String> _labels = <String, String>{
   'play': 'Play album',
   'add': 'New note',
   'share': 'Share',
+  'text': 'Play album',
 };
 
 String _code(Values v) {
@@ -29,7 +32,7 @@ String _code(Values v) {
   final double radius = v.number('radius');
   final String child = iconOnly
       ? 'const Icon($glyph)'
-      : v.flag('withIcon')
+      : icon != 'text'
       ? "const Row(\n  mainAxisSize: MainAxisSize.min,\n  children: [Icon($glyph), SizedBox(width: 8), Text('${_labels[icon]}')],\n)"
       : "const Text('${_labels[icon]}')";
   return dartCall('GlassButton', <(String, String?)>[
@@ -50,7 +53,10 @@ String _code(Values v) {
         'GlassButtonShape.${v.choice('shape')}',
       ),
     ),
-    ('role', v.flag('destructive') ? 'GlassActionRole.destructive' : null),
+    (
+      'role',
+      v.choice('state') == 'destructive' ? 'GlassActionRole.destructive' : null,
+    ),
     (
       'accentColor',
       accent == null || (variant != 'prominent' && variant != 'tinted')
@@ -59,7 +65,7 @@ String _code(Values v) {
     ),
     ('borderRadius', radius >= 32 ? null : radius.round().toString()),
     ('semanticsLabel', iconOnly ? "'${_labels[icon]}'" : null),
-    ('onPressed', v.flag('enabled') ? 'save' : 'null'),
+    ('onPressed', v.choice('state') == 'disabled' ? 'null' : 'save'),
     ('child', child),
   ]);
 }
@@ -79,13 +85,13 @@ Widget _build(BuildContext context, Values v, SetValue set) {
         variant: variant,
         controlSize: GlassControlSize.values.byName(v.choice('size')),
         shape: GlassButtonShape.values.byName(v.choice('shape')),
-        role: v.flag('destructive')
+        role: v.choice('state') == 'destructive'
             ? GlassActionRole.destructive
             : GlassActionRole.normal,
         accentColor: v.colour('accent'),
         borderRadius: radius >= 32 ? null : radius,
         semanticsLabel: iconOnly ? _labels[icon] : null,
-        onPressed: v.flag('enabled') ? () {} : null,
+        onPressed: v.choice('state') == 'disabled' ? null : () {},
         child: iconOnly
             ? Icon(
                 _icons[icon],
@@ -94,7 +100,7 @@ Widget _build(BuildContext context, Values v, SetValue set) {
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  if (v.flag('withIcon')) ...<Widget>[
+                  if (icon != 'text') ...<Widget>[
                     Icon(_icons[icon]),
                     const SizedBox(width: 8),
                   ],
@@ -127,7 +133,12 @@ const ComponentSpec buttonSpec = ComponentSpec(
       'icon',
       'Action',
       initial: 'play',
-      options: <String, String>{'play': 'Play', 'add': 'New', 'share': 'Share'},
+      options: <String, String>{
+        'play': 'Play',
+        'add': 'New',
+        'share': 'Share',
+        'text': 'No icon',
+      },
     ),
     ChoiceControl(
       'size',
@@ -152,9 +163,16 @@ const ComponentSpec buttonSpec = ComponentSpec(
         'circle': 'Circle',
       },
     ),
-    FlagControl('destructive', 'Destructive'),
-    FlagControl('withIcon', 'Icon before the label', initial: true),
-    FlagControl('enabled', 'Enabled', initial: true),
+    ChoiceControl(
+      'state',
+      'State',
+      initial: 'normal',
+      options: <String, String>{
+        'normal': 'Normal',
+        'destructive': 'Destructive',
+        'disabled': 'Disabled',
+      },
+    ),
     NumberControl(
       'radius',
       'Corner radius',
@@ -182,7 +200,7 @@ const ComponentSpec buttonSpec = ComponentSpec(
       'size': 'extraLarge',
     }),
     Variant('Destructive', <String, Object>{
-      'destructive': true,
+      'state': 'destructive',
       'icon': 'share',
       'shape': 'roundedRectangle',
     }),
@@ -192,6 +210,6 @@ const ComponentSpec buttonSpec = ComponentSpec(
       'shape': 'circle',
       'size': 'small',
     }),
-    Variant('Disabled', <String, Object>{'enabled': false}),
+    Variant('Disabled', <String, Object>{'state': 'disabled'}),
   ],
 );

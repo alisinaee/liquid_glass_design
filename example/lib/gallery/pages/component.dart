@@ -328,7 +328,10 @@ class _ComponentPageState extends State<ComponentPage> {
                         toolbar: false,
                         playOnHover: true,
                         natural: true,
-                        size: Size(component.demo.width, component.demo.height),
+                        size: Size(
+                          component.demo.width,
+                          component.demo.stateHeight ?? component.demo.height,
+                        ),
                         child: Center(child: Builder(builder: builder)),
                       ),
                     ],

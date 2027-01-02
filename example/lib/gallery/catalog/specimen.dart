@@ -32,9 +32,12 @@ List<Color> specimenColours(Brightness page) => page == Brightness.dark
 /// the same in every stretch of it, so that every specimen has something for its glass to
 /// bend without asking for the eye.
 class _Ground extends CustomPainter {
-  const _Ground(this.page);
+  const _Ground(this.page, {this.calm = false});
 
   final Brightness page;
+
+  /// Soft colour only: no edge or line under what is read.
+  final bool calm;
 
   // One stretch of the pattern.
   static const double _across = 292, _down = 228;
@@ -58,8 +61,17 @@ class _Ground extends CustomPainter {
               stops: const <double>[0.2, 1],
             ).createShader(Rect.fromCircle(center: o + at, radius: r)),
         );
-        soft(const Offset(64, 74), 130, of(0).withValues(alpha: 0.6));
-        soft(const Offset(236, 160), 120, of(1).withValues(alpha: 0.5));
+        soft(
+          const Offset(64, 74),
+          130,
+          of(0).withValues(alpha: calm ? 0.35 : 0.6),
+        );
+        soft(
+          const Offset(236, 160),
+          120,
+          of(1).withValues(alpha: calm ? 0.3 : 0.5),
+        );
+        if (calm) continue;
         canvas.drawCircle(o + const Offset(82, 66), 34, Paint()..color = of(0));
         canvas.drawCircle(
           o + const Offset(214, 132),
@@ -86,12 +98,14 @@ class _Ground extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Ground old) => old.page != page;
+  bool shouldRepaint(_Ground old) => old.page != page || old.calm != calm;
 }
 
 /// The theme of glass and text on that ground.
 AppleThemeData specimenTheme(Brightness page) =>
     page == Brightness.dark ? AppleThemeData.dark() : AppleThemeData.light();
+
+const double _smallest = 0.75;
 
 /// [spec] as it is for each of [variants], in one row that wraps.
 class Specimens extends StatelessWidget {
@@ -123,12 +137,19 @@ class Specimens extends StatelessWidget {
             data: IconThemeData(color: theme.colors.label),
             child: GlassScene(
               background: RepaintBoundary(
-                child: CustomPaint(size: Size.infinite, painter: _Ground(page)),
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: _Ground(page, calm: spec.calm),
+                ),
               ),
               child: LayoutBuilder(
                 builder: (BuildContext context, BoxConstraints room) {
-                  // A wide component takes a wide cell.
-                  final double least = spec.size.width > 380 ? 440 : 260;
+                  // A wide component takes a wide cell, and none so narrow that a
+                  // specimen is drawn under three quarters of its size.
+                  final double least = math.max(
+                    spec.size.width > 380 ? 440 : 260,
+                    spec.size.width * _smallest + 2 * Gap.m,
+                  );
                   final int across = (room.maxWidth / least).floor().clamp(
                     1,
                     math.min(most, math.max(1, variants.length)),
@@ -196,7 +217,10 @@ class _SpecimenState extends State<_Specimen> {
       children: <Widget>[
         SizedBox(
           // A tall component needs the room to be read.
-          height: widget.spec.size.height > 230 ? 300 : 180,
+          height: math.max(
+            widget.spec.size.height > 230 ? 300 : 180,
+            widget.spec.size.height * _smallest,
+          ),
           child: Center(
             child: FittedBox(
               fit: BoxFit.scaleDown,
