@@ -13,11 +13,13 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import '../backgrounds/backgrounds.dart';
 import '../backgrounds/player.dart';
+import '../controls/rows.dart';
 import '../design/tokens.dart';
 import '../shell/nav.dart';
 import '../stage/stage.dart';
 import 'model.dart';
 import 'state.dart';
+import 'subjects.dart';
 
 /// How the design of a state lies in the free part of the stage.
 @immutable
@@ -253,6 +255,25 @@ class _StudioStageState extends State<StudioStage>
             listenable: model,
             builder: (BuildContext context, _) {
               final StudioState state = model.state;
+              if (state.subject != StudioSubject.shapes) {
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    map.area.left,
+                    map.area.top,
+                    math.max(0, size.width - map.area.right),
+                    math.max(0, size.height - map.area.bottom),
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      // No bigger than one and a half times as it was drawn.
+                      constraints: BoxConstraints.loose(
+                        subjectSizes[state.subject]! * 1.5,
+                      ),
+                      child: FittedBox(child: SubjectView(state: state)),
+                    ),
+                  ),
+                );
+              }
               final Widget glass = _Glasses(state: state, map: map);
               final double? wipe = state.wipe;
               if (wipe == null) return glass;
@@ -278,6 +299,10 @@ class _StudioStageState extends State<StudioStage>
           builder: (BuildContext context, _) {
             final StudioState state = model.state;
             final int chosen = model.selected;
+            // A piece of UI is used, not dragged.
+            if (state.subject != StudioSubject.shapes) {
+              return const SizedBox.shrink();
+            }
             return Stack(
               children: <Widget>[
                 for (int i = 0; i < state.pieces.length; i++)
@@ -310,7 +335,7 @@ class _StudioStageState extends State<StudioStage>
                       onRelease: (Offset velocity) => _throw(i, velocity),
                     ),
                   ),
-                if (widget.handles.value == StudioTab.shape)
+                if (widget.handles.value == StudioTab.adjust)
                   ..._corners(map, state.pieces[chosen]),
               ],
             );
@@ -323,7 +348,13 @@ class _StudioStageState extends State<StudioStage>
           end: Gap.xs,
           top: widget.toolbarTop,
           bottom: widget.toolbarTop == null ? Gap.m : null,
-          child: Center(child: _Toolbar(model: model)),
+          child: Center(
+            child: _Toolbar(
+              model: model,
+              room: size.width - 2 * Gap.xs,
+              short: size.height < 420,
+            ),
+          ),
         ),
       ],
     );
@@ -582,11 +613,23 @@ class _GripState extends State<_Grip> {
 }
 
 /// The light as a handle on an orbit around the stage.
-class _Sun extends StatelessWidget {
+class _Sun extends StatefulWidget {
   const _Sun({required this.model, required this.map});
 
   final StudioModel model;
   final StageMap map;
+
+  @override
+  State<_Sun> createState() => _SunState();
+}
+
+class _SunState extends State<_Sun> {
+  bool _over = false;
+  bool _dragged = false;
+  bool _focused = false;
+
+  StudioModel get model => widget.model;
+  StageMap get map => widget.map;
 
   @override
   Widget build(BuildContext context) {
@@ -611,21 +654,22 @@ class _Sun extends StatelessWidget {
 
         return Stack(
           children: <Widget>[
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(
-                  painter: _Orbit(
-                    centre,
-                    radius,
-                    a,
-                    // Read against the wallpaper, whichever side of it shows.
-                    wallpaperOf(
-                      model.state.wallpaper,
-                    ).on(Theme.of(context).brightness),
+            if (_over || _dragged || _focused)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _Orbit(
+                      centre,
+                      radius,
+                      a,
+                      // Read against the wallpaper, whichever side of it shows.
+                      wallpaperOf(
+                        model.state.wallpaper,
+                      ).on(Theme.of(context).brightness),
+                    ),
                   ),
                 ),
               ),
-            ),
             Positioned.fromRect(
               rect: Rect.fromCircle(center: at, radius: 22),
               child: Semantics(
@@ -637,6 +681,7 @@ class _Sun extends StatelessWidget {
                 onIncrease: () => turn(angle + 5),
                 onDecrease: () => turn(angle - 5),
                 child: Focus(
+                  onFocusChange: (bool v) => setState(() => _focused = v),
                   onKeyEvent: (_, KeyEvent e) {
                     if (e is KeyUpEvent) return KeyEventResult.ignored;
                     final int by = switch (e.logicalKey) {
@@ -653,10 +698,16 @@ class _Sun extends StatelessWidget {
                   child: Builder(
                     builder: (BuildContext context) => MouseRegion(
                       cursor: SystemMouseCursors.grab,
+                      onEnter: (_) => setState(() => _over = true),
+                      onExit: (_) => setState(() => _over = false),
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         excludeFromSemantics: true,
-                        onPanDown: (_) => Focus.of(context).requestFocus(),
+                        onPanDown: (_) {
+                          setState(() => _dragged = true);
+                          Focus.of(context).requestFocus();
+                        },
+                        onPanCancel: () => setState(() => _dragged = false),
                         onPanUpdate: (DragUpdateDetails d) {
                           // From the handle's corner to the middle of the orbit.
                           final Offset from =
@@ -666,15 +717,18 @@ class _Sun extends StatelessWidget {
                               centre;
                           turn(math.atan2(from.dx, -from.dy) * 180 / math.pi);
                         },
-                        onPanEnd: (_) => model.commit(),
+                        onPanEnd: (_) {
+                          setState(() => _dragged = false);
+                          model.commit();
+                        },
                         child: Center(
                           child: ListenableBuilder(
                             listenable: Focus.of(context),
                             builder: (BuildContext context, _) => _Dot(
-                              Focus.of(context).hasFocus ? 36 : 30,
+                              Focus.of(context).hasFocus ? 30 : 24,
                               child: const Icon(
                                 Icons.wb_sunny_rounded,
-                                size: 18,
+                                size: 15,
                                 color: Color(0xFF8A5200),
                               ),
                             ),
@@ -740,7 +794,8 @@ class _Wipe extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Select<double?>(
     model: model,
-    select: () => model.state.wipe,
+    select: () =>
+        model.state.subject == StudioSubject.shapes ? model.state.wipe : null,
     builder: (BuildContext context, double? wipe) {
       if (wipe == null) return const SizedBox.shrink();
       final Rect area = map.area;
@@ -861,7 +916,9 @@ class _LoupeState extends State<_Loupe> {
     builder: (BuildContext context, _) {
       final StudioModel model = widget.model;
       final StudioState state = model.state;
-      if (!state.loupe) return const SizedBox.shrink();
+      if (!state.loupe || state.subject != StudioSubject.shapes) {
+        return const SizedBox.shrink();
+      }
       final Rect area = widget.map.area;
       final double side = math.min(
         area.width < 500 ? 112 : 200,
@@ -972,87 +1029,124 @@ class _LoupeState extends State<_Loupe> {
   }
 }
 
-/// Background, its movement, the appearance, the wipe and the loupe.
-class _Toolbar extends StatelessWidget {
-  const _Toolbar({required this.model});
+/// What stands on the stage, the background and its movement, the appearance, the wipe and
+/// the loupe: one bar of glass.
+class _Toolbar extends StatefulWidget {
+  const _Toolbar({
+    required this.model,
+    required this.room,
+    required this.short,
+  });
 
   final StudioModel model;
 
+  /// The width there is for it.
+  final double room;
+
+  /// A low stage: the tools take one line with the subjects.
+  final bool short;
+
   @override
-  Widget build(BuildContext context) =>
-      Select<(String, double, bool, bool, bool)>(
-        model: model,
-        select: () {
-          final StudioState s = model.state;
-          return (s.wallpaper, s.speed, s.playing, s.wipe != null, s.loupe);
-        },
-        builder: (BuildContext context, (String, double, bool, bool, bool) v) {
+  State<_Toolbar> createState() => _ToolbarState();
+}
+
+class _ToolbarState extends State<_Toolbar> {
+  // Where there is no room for both: the backgrounds instead of the tools.
+  bool _swatches = false;
+
+  StudioModel get model => widget.model;
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) => Select<(String, double, bool, bool, bool, StudioSubject)>(
+    model: model,
+    select: () {
+      final StudioState s = model.state;
+      return (
+        s.wallpaper,
+        s.speed,
+        s.playing,
+        s.wipe != null,
+        s.loupe,
+        s.subject,
+      );
+    },
+    builder:
+        (
+          BuildContext context,
+          (String, double, bool, bool, bool, StudioSubject) v,
+        ) {
           final (
             String wallpaper,
             double speed,
             bool playing,
             bool wipe,
             bool loupe,
+            StudioSubject subject,
           ) = v;
           final Color ink = AppleTheme.of(context).colors.label;
           final bool dark = Theme.of(context).brightness == Brightness.dark;
-          final double side = MediaQuery.sizeOf(context).width < 720 ? 32 : 36;
           void set(StudioState next) {
             model
               ..change(next)
               ..commit();
           }
 
-          Widget button(
-            String label,
-            Widget child,
-            VoidCallback onPressed, {
-            bool? on,
-          }) => GlassPressable(
-            onPressed: onPressed,
-            semanticsLabel: label,
-            selected: on,
-            minSize: side,
-            fill: on == true ? ink.withValues(alpha: 0.22) : null,
-            child: child,
-          );
-          Widget pill(List<Widget> children) => GlassSurface(
-            borderRadius: Round.pill,
-            padding: const EdgeInsets.all(2),
-            child: Row(mainAxisSize: MainAxisSize.min, children: children),
-          );
-          return Wrap(
-            alignment: WrapAlignment.center,
-            spacing: Gap.xs,
-            runSpacing: Gap.xs,
-            children: <Widget>[
-              pill(<Widget>[
+          return Builder(
+            builder: (BuildContext context) {
+              final bool small = widget.room < 520 || widget.short;
+              final double side = small ? 34 : 36;
+              Widget button(
+                String label,
+                Widget child,
+                VoidCallback? onPressed, {
+                bool? on,
+              }) => Hint(
+                label,
+                above: !small,
+                child: GlassPressable(
+                  onPressed: onPressed,
+                  semanticsLabel: label,
+                  selected: on,
+                  minSize: side,
+                  fill: on == true ? ink.withValues(alpha: 0.22) : null,
+                  child: child,
+                ),
+              );
+              Widget dot(Wallpaper w, bool chosen) => Container(
+                width: chosen ? 22 : 18,
+                height: chosen ? 22 : 18,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: w.swatch,
+                    stops: const <double>[0.45, 0.55],
+                  ),
+                  border: Border.all(
+                    color: ink.withValues(alpha: chosen ? 1 : 0.35),
+                    width: chosen ? 2 : 1,
+                  ),
+                ),
+              );
+              Widget line() => Container(
+                width: 1,
+                height: 20,
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                color: ink.withValues(alpha: 0.22),
+              );
+              final List<Widget> backgrounds = <Widget>[
                 for (final Wallpaper w in wallpapers)
                   button(
                     'Background: ${w.name}',
-                    Container(
-                      width: w.id == wallpaper ? 22 : 16,
-                      height: w.id == wallpaper ? 22 : 16,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: w.swatch,
-                          stops: const <double>[0.45, 0.55],
-                        ),
-                        border: Border.all(
-                          color: ink.withValues(
-                            alpha: w.id == wallpaper ? 1 : 0.35,
-                          ),
-                          width: w.id == wallpaper ? 2 : 1,
-                        ),
-                      ),
-                    ),
+                    dot(w, w.id == wallpaper),
                     () => set(model.state.copyWith(wallpaper: w.id)),
+                    on: w.id == wallpaper ? true : null,
                   ),
-              ]),
-              pill(<Widget>[
+              ];
+              final List<Widget> tools = <Widget>[
                 button(
                   playing ? 'Pause the background' : 'Play the background',
                   Icon(
@@ -1080,21 +1174,95 @@ class _Toolbar extends StatelessWidget {
                   ),
                   SiteNav.of(context).toggleTheme,
                 ),
-                button(
-                  'Compare with a plain blur',
-                  Icon(Icons.compare_rounded, size: 19, color: ink),
-                  () => set(model.state.copyWith(wipe: wipe ? null : 0.5)),
-                  on: wipe,
+                if (subject == StudioSubject.shapes) ...<Widget>[
+                  button(
+                    'Compare with a plain blur',
+                    Icon(Icons.compare_rounded, size: 19, color: ink),
+                    () => set(model.state.copyWith(wipe: wipe ? null : 0.5)),
+                    on: wipe,
+                  ),
+                  button(
+                    'Loupe on the rim, four times',
+                    Icon(Icons.zoom_in_rounded, size: 21, color: ink),
+                    () => set(model.state.copyWith(loupe: !loupe)),
+                    on: loupe,
+                  ),
+                ],
+              ];
+              final Widget subjects = ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: math.min(340, widget.room - 8),
                 ),
-                button(
-                  'Loupe on the rim, four times',
-                  Icon(Icons.zoom_in_rounded, size: 21, color: ink),
-                  () => set(model.state.copyWith(loupe: !loupe)),
-                  on: loupe,
+                child: GlassSegmentedControl<StudioSubject>(
+                  children: <StudioSubject, Widget>{
+                    for (final StudioSubject s in StudioSubject.values)
+                      s: Text(
+                        s.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  },
+                  groupValue: subject,
+                  onValueChanged: (StudioSubject s) =>
+                      set(model.state.copyWith(subject: s)),
                 ),
-              ]),
-            ],
+              );
+              Widget row(List<Widget> children) => ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: math.max(0, widget.room - 8),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: children,
+                  ),
+                ),
+              );
+              final Widget below = small
+                  ? row(<Widget>[
+                      button(
+                        _swatches ? 'Hide the backgrounds' : 'Backgrounds',
+                        _swatches
+                            ? Icon(Icons.close_rounded, size: 19, color: ink)
+                            : dot(wallpaperOf(wallpaper), true),
+                        () => setState(() => _swatches = !_swatches),
+                      ),
+                      line(),
+                      ...(_swatches ? backgrounds : tools),
+                    ])
+                  : row(<Widget>[...backgrounds, line(), ...tools]);
+              return GlassSurface(
+                borderRadius: 30,
+                padding: const EdgeInsets.all(4),
+                child: !widget.short
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          subjects,
+                          const SizedBox(height: 2),
+                          below,
+                        ],
+                      )
+                    : ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: math.max(0, widget.room - 8),
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              SizedBox(width: 300, child: subjects),
+                              line(),
+                              below,
+                            ],
+                          ),
+                        ),
+                      ),
+              );
+            },
           );
         },
-      );
+  );
 }

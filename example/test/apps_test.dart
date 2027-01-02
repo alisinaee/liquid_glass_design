@@ -3,9 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 import 'package:liquid_glass_design_example/gallery/app.dart';
+import 'package:liquid_glass_design_example/gallery/apps/frame.dart';
+import 'package:liquid_glass_design_example/gallery/apps/liquid/app.dart';
 import 'package:liquid_glass_design_example/gallery/apps/pictures.dart';
+import 'package:liquid_glass_design_example/gallery/apps/shared.dart';
 import 'package:liquid_glass_design_example/gallery/backgrounds/backgrounds.dart';
 import 'package:liquid_glass_design_example/gallery/controls/code_block.dart';
+import 'package:liquid_glass_design_example/gallery/pages/examples.dart';
+import 'package:liquid_glass_design_example/gallery/shell/nav.dart';
+import 'package:liquid_glass_design_example/gallery/studio/state.dart';
 
 void main() {
   setUpAll(() async {
@@ -184,4 +190,86 @@ void main() {
       semantics.dispose();
     });
   }
+
+  testWidgets('the examples lead with Liquid, then the apps', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    for (final Size size in const <Size>[Size(320, 700), Size(1440, 900)]) {
+      await open(tester, '/examples', size);
+      expect(find.text('Apps'), findsOneWidget);
+      expect(find.bySemanticsLabel('Open Liquid'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Liquid').first).dy,
+        lessThan(tester.getTopLeft(find.text('Apps')).dy),
+      );
+      expect(tester.takeException(), isNull);
+    }
+    await tester.tap(find.bySemanticsLabel('Open Liquid'));
+    await pass(tester);
+    expect(find.byType(LiquidApp), findsOneWidget);
+    await leave(tester);
+    semantics.dispose();
+  });
+
+  for (final Size size in sizes) {
+    testWidgets('every app takes a look at ${size.width.round()}', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      for (final ExampleApp app in exampleApps) {
+        await open(tester, '/examples/${app.slug}?look=frost', size);
+        expect(tester.takeException(), isNull, reason: app.slug);
+        final Finder inside = find.byType(AppSurface).first;
+        expect(
+          AppLook.of(tester.element(inside))?.spec,
+          isNotNull,
+          reason: app.slug,
+        );
+        await leave(tester);
+      }
+      semantics.dispose();
+    });
+  }
+
+  testWidgets('a look is chosen, kept in the address and given back', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    await open(tester, '/examples/music', const Size(1440, 900));
+    Uri at() => SiteNav.of(tester.element(find.byType(AppPage))).location;
+    GlassOpticalSpec? look() =>
+        AppLook.of(tester.element(find.byType(AppSurface).first))?.spec;
+    expect(look(), isNull);
+    await tester.tap(find.bySemanticsLabel('Look: Frost'));
+    await pass(tester);
+    expect(at().queryParameters['look'], 'frost');
+    expect(look(), presetOf('frost').spec);
+    await tester.tap(find.bySemanticsLabel('Look: Original'));
+    await pass(tester);
+    expect(at().queryParameters['look'], isNull);
+    expect(look(), isNull);
+    await leave(tester);
+    semantics.dispose();
+  });
+
+  testWidgets('Liquid offers the looks from within', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    await open(tester, '/examples/liquid', const Size(390, 844));
+    await tester.tap(find.bySemanticsLabel('Change the look'));
+    await pass(tester);
+    await tester.tap(find.bySemanticsLabel('Look: Frost'));
+    await pass(tester);
+    expect(tester.takeException(), isNull);
+    expect(
+      SiteNav.of(
+        tester.element(find.byType(AppPage)),
+      ).location.queryParameters['look'],
+      'frost',
+    );
+    await leave(tester);
+    semantics.dispose();
+  });
 }

@@ -26,7 +26,15 @@ class AppPage extends StatefulWidget {
     required this.uses,
     required this.code,
     required this.app,
+    this.strip,
+    this.wide = false,
   });
+
+  /// Lies under the app, such as a switcher of looks.
+  final Widget? strip;
+
+  /// On a wide screen it is a stage as wide as the page, not a phone.
+  final bool wide;
 
   final String name;
   final String about;
@@ -55,12 +63,20 @@ class _AppPageState extends State<AppPage> {
     final Shade shade = Shade.of(context);
     final SiteRouting routing = SiteNav.of(context);
     if (screen.phone) {
+      final Widget? strip = widget.strip;
       return Title(
         title: '${widget.name} · Liquid Glass Design',
         color: shade.accent,
         child: Material(
           color: shade.page,
-          child: RepaintBoundary(child: _live(routing.back)),
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              RepaintBoundary(child: _live(routing.back)),
+              // A wide app offers the switcher by itself.
+              if (strip != null && !widget.wide) _LookTab(strip),
+            ],
+          ),
         ),
       );
     }
@@ -146,16 +162,52 @@ class _AppPageState extends State<AppPage> {
           context,
           LayoutBuilder(
             builder: (BuildContext context, BoxConstraints room) {
+              if (widget.wide) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    head,
+                    const SizedBox(height: Gap.l),
+                    SizedBox(
+                      height: (screen.height - 140).clamp(620.0, 780.0),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(Round.stage),
+                        child: RepaintBoundary(child: _live(null)),
+                      ),
+                    ),
+                    if (widget.strip case final Widget strip) ...<Widget>[
+                      const SizedBox(height: Gap.m),
+                      strip,
+                    ],
+                    const SizedBox(height: Gap.xl),
+                    parts,
+                  ],
+                );
+              }
               final bool beside = room.maxWidth >= 720;
               final double scale = <double>[
                 1,
-                (screen.height - 2 * Gap.l) / (deviceSize.height + 2 * _bezel),
+                (screen.height - 2 * Gap.l - (widget.strip == null ? 0 : 100)) /
+                    (deviceSize.height + 2 * _bezel),
                 room.maxWidth / (deviceSize.width + 2 * _bezel),
               ].reduce(math.min).clamp(0.5, 1.0);
-              final Widget device = DeviceFrame(
+              final Widget frame = DeviceFrame(
                 scale: scale,
                 child: _live(null),
               );
+              final Widget device = widget.strip == null
+                  ? frame
+                  : SizedBox(
+                      width: (deviceSize.width + 2 * _bezel) * scale,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          frame,
+                          const SizedBox(height: Gap.s),
+                          widget.strip!,
+                        ],
+                      ),
+                    );
               if (!beside) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,6 +238,63 @@ class _AppPageState extends State<AppPage> {
                 ],
               );
             },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// On a phone the app has the whole screen: a small tab at its side brings the switcher up
+// over it, and takes it away.
+class _LookTab extends StatefulWidget {
+  const _LookTab(this.strip);
+
+  final Widget strip;
+
+  @override
+  State<_LookTab> createState() => _LookTabState();
+}
+
+class _LookTabState extends State<_LookTab> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final Shade shade = Shade.of(context);
+    return Stack(
+      children: <Widget>[
+        if (_open)
+          Positioned(
+            left: Gap.s,
+            right: Gap.s,
+            top: MediaQuery.paddingOf(context).top + 64,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: shade.surface,
+                borderRadius: BorderRadius.circular(Round.stage),
+                border: Border.all(color: shade.line),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(Gap.xs),
+                child: widget.strip,
+              ),
+            ),
+          ),
+        Positioned(
+          left: 0,
+          top: MediaQuery.sizeOf(context).height * 0.42,
+          child: GlassPressable(
+            onPressed: () => setState(() => _open = !_open),
+            semanticsLabel: _open ? 'Close the looks' : 'Change the look',
+            fill: shade.surface.withValues(alpha: 0.85),
+            radius: Round.card,
+            minSize: 36,
+            child: Icon(
+              _open ? Icons.close_rounded : Icons.palette_outlined,
+              size: 18,
+              color: shade.ink,
+            ),
           ),
         ),
       ],

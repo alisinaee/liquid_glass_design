@@ -7,8 +7,20 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import '../backgrounds/backgrounds.dart';
 
-/// Which tab of the inspector a value belongs to.
-enum StudioTab { optics, shape, light, presets }
+/// The tabs of the inspector.
+enum StudioTab { looks, adjust, code }
+
+/// What stands on the stage: bare glass, or a piece of UI made of it.
+enum StudioSubject {
+  shapes('Shapes'),
+  card('Card'),
+  controls('Controls'),
+  player('Player');
+
+  const StudioSubject(this.label);
+
+  final String label;
+}
 
 /// One value of [GlassOpticalSpec] as a control.
 @immutable
@@ -22,7 +34,6 @@ class SpecParam {
     this.max,
     this.digits,
     this.unit,
-    this.tab,
     this.group,
     this.get,
     this.put,
@@ -39,7 +50,8 @@ class SpecParam {
   final double max;
   final int digits;
   final String unit;
-  final StudioTab tab;
+
+  /// The part of "All values" that it is in.
   final String group;
   final double Function(GlassOpticalSpec s) get;
   final GlassOpticalSpec Function(GlassOpticalSpec s, double v) put;
@@ -65,9 +77,6 @@ String number(double v, [int digits = 2]) {
   return s == '-0' ? '0' : s;
 }
 
-const StudioTab _o = StudioTab.optics;
-const StudioTab _l = StudioTab.light;
-
 /// Every value of the look. The superellipse exponent is also given to the surface itself.
 final List<SpecParam> specParams = <SpecParam>[
   SpecParam(
@@ -79,7 +88,6 @@ final List<SpecParam> specParams = <SpecParam>[
     40,
     1,
     ' px',
-    _o,
     'Blur',
     (s) => s.blurSigma,
     (s, v) => s.copyWith(blurSigma: v),
@@ -93,7 +101,6 @@ final List<SpecParam> specParams = <SpecParam>[
     20,
     1,
     ' px',
-    _o,
     'Blur',
     (s) => s.rimBlurSigma,
     (s, v) => s.copyWith(rimBlurSigma: v),
@@ -107,7 +114,6 @@ final List<SpecParam> specParams = <SpecParam>[
     200,
     0,
     ' px',
-    _o,
     'Blur',
     (s) => s.clearWidth,
     (s, v) => s.copyWith(clearWidth: v),
@@ -121,7 +127,6 @@ final List<SpecParam> specParams = <SpecParam>[
     140,
     0,
     ' px',
-    _o,
     'Edge',
     (s) => s.edgeWidth,
     (s, v) => s.copyWith(edgeWidth: v),
@@ -135,7 +140,6 @@ final List<SpecParam> specParams = <SpecParam>[
     200,
     0,
     ' px',
-    _o,
     'Edge',
     (s) => s.edgeBend,
     (s, v) => s.copyWith(edgeBend: v),
@@ -149,7 +153,6 @@ final List<SpecParam> specParams = <SpecParam>[
     5,
     1,
     '',
-    _o,
     'Edge',
     (s) => s.edgeCurve,
     (s, v) => s.copyWith(edgeCurve: v),
@@ -163,7 +166,6 @@ final List<SpecParam> specParams = <SpecParam>[
     1,
     2,
     '',
-    _o,
     'Edge',
     (s) => s.reflect,
     (s, v) => s.copyWith(reflect: v),
@@ -177,7 +179,6 @@ final List<SpecParam> specParams = <SpecParam>[
     1,
     2,
     '',
-    _o,
     'Edge',
     (s) => s.prism,
     (s, v) => s.copyWith(prism: v),
@@ -191,7 +192,6 @@ final List<SpecParam> specParams = <SpecParam>[
     1,
     2,
     '',
-    _o,
     'Edge',
     (s) => s.split,
     (s, v) => s.copyWith(split: v),
@@ -205,7 +205,6 @@ final List<SpecParam> specParams = <SpecParam>[
     2,
     2,
     '×',
-    _o,
     'Lens',
     (s) => s.zoom,
     (s, v) => s.copyWith(zoom: v),
@@ -219,7 +218,6 @@ final List<SpecParam> specParams = <SpecParam>[
     1,
     2,
     '',
-    _o,
     'Lens',
     (s) => s.bulge,
     (s, v) => s.copyWith(bulge: v),
@@ -233,7 +231,6 @@ final List<SpecParam> specParams = <SpecParam>[
     6,
     1,
     '',
-    _o,
     'Lens',
     (s) => s.dome,
     (s, v) => s.copyWith(dome: v),
@@ -247,7 +244,6 @@ final List<SpecParam> specParams = <SpecParam>[
     1.5,
     2,
     ' rad',
-    _o,
     'Lens',
     (s) => s.twistRadians,
     (s, v) => s.copyWith(twistRadians: v),
@@ -261,7 +257,6 @@ final List<SpecParam> specParams = <SpecParam>[
     1,
     2,
     '',
-    _o,
     'Body',
     (s) => s.tint,
     (s, v) => s.copyWith(tint: v),
@@ -275,7 +270,6 @@ final List<SpecParam> specParams = <SpecParam>[
     1.8,
     2,
     '×',
-    _o,
     'Body',
     (s) => s.contrast,
     (s, v) => s.copyWith(contrast: v),
@@ -289,7 +283,6 @@ final List<SpecParam> specParams = <SpecParam>[
     0.08,
     3,
     '',
-    _o,
     'Body',
     (s) => s.grainOpacity,
     (s, v) => s.copyWith(grainOpacity: v),
@@ -303,7 +296,6 @@ final List<SpecParam> specParams = <SpecParam>[
     40,
     0,
     ' px',
-    _o,
     'Waves',
     (s) => s.waveHeight,
     (s, v) => s.copyWith(waveHeight: v),
@@ -317,7 +309,6 @@ final List<SpecParam> specParams = <SpecParam>[
     600,
     0,
     ' px',
-    _o,
     'Waves',
     (s) => s.waveSize,
     (s, v) => s.copyWith(waveSize: v),
@@ -331,7 +322,6 @@ final List<SpecParam> specParams = <SpecParam>[
     4,
     1,
     '×',
-    _o,
     'Waves',
     (s) => s.waveSpeed,
     (s, v) => s.copyWith(waveSpeed: v),
@@ -345,7 +335,6 @@ final List<SpecParam> specParams = <SpecParam>[
     360,
     0,
     '°',
-    _l,
     'Light',
     (s) => s.lightAngleDegrees,
     (s, v) => s.copyWith(lightAngleDegrees: v),
@@ -359,7 +348,6 @@ final List<SpecParam> specParams = <SpecParam>[
     1,
     2,
     '',
-    _l,
     'Light',
     (s) => s.lightSpread,
     (s, v) => s.copyWith(lightSpread: v),
@@ -373,7 +361,6 @@ final List<SpecParam> specParams = <SpecParam>[
     1.5,
     2,
     '',
-    _l,
     'Light',
     (s) => s.lightFar,
     (s, v) => s.copyWith(lightFar: v),
@@ -387,7 +374,6 @@ final List<SpecParam> specParams = <SpecParam>[
     2,
     2,
     '',
-    _l,
     'Rim',
     (s) => s.rimStrength,
     (s, v) => s.copyWith(rimStrength: v),
@@ -401,7 +387,6 @@ final List<SpecParam> specParams = <SpecParam>[
     4,
     1,
     ' px',
-    _l,
     'Rim',
     (s) => s.rimWidth,
     (s, v) => s.copyWith(rimWidth: v),
@@ -415,7 +400,6 @@ final List<SpecParam> specParams = <SpecParam>[
     1,
     2,
     '',
-    _l,
     'Rim',
     (s) => s.gloss,
     (s, v) => s.copyWith(gloss: v),
@@ -429,7 +413,6 @@ final List<SpecParam> specParams = <SpecParam>[
     1,
     2,
     '',
-    _l,
     'Rim',
     (s) => s.innerDark,
     (s, v) => s.copyWith(innerDark: v),
@@ -443,7 +426,6 @@ final List<SpecParam> specParams = <SpecParam>[
     1,
     2,
     '',
-    _l,
     'Shadow',
     (s) => s.shadowOpacity,
     (s, v) => s.copyWith(shadowOpacity: v),
@@ -457,7 +439,6 @@ final List<SpecParam> specParams = <SpecParam>[
     240,
     0,
     ' px',
-    _l,
     'Shadow',
     (s) => s.shadowSize,
     (s, v) => s.copyWith(shadowSize: v),
@@ -471,7 +452,6 @@ final List<SpecParam> specParams = <SpecParam>[
     160,
     0,
     ' px',
-    _l,
     'Shadow',
     (s) => s.shadowOffsetY,
     (s, v) => s.copyWith(shadowOffsetY: v),
@@ -485,7 +465,6 @@ final List<SpecParam> specParams = <SpecParam>[
     10,
     1,
     '',
-    StudioTab.shape,
     'Corners',
     (s) => s.cornerExponent,
     (s, v) => s.copyWith(cornerExponent: v),
@@ -495,100 +474,329 @@ final List<SpecParam> specParams = <SpecParam>[
 SpecParam specParam(String name) =>
     specParams.firstWhere((SpecParam p) => p.name == name);
 
-/// A named look.
+/// The kinds of looks.
+enum PresetGroup {
+  everyday('Everyday'),
+  lens('Lens'),
+  colour('Colour'),
+  effects('Effects');
+
+  const PresetGroup(this.label);
+
+  final String label;
+}
+
+/// A named look, with the scene that shows it best.
 @immutable
 class Preset {
   const Preset(
     this.id,
     this.name,
     this.spec, {
+    required this.group,
+    required this.note,
     this.radius = 48,
     this.tint = 0,
+    this.pieces = StudioState.startPieces,
+    this.spacing = 32,
+    this.wallpaper = 'mesh',
+    this.subject = StudioSubject.shapes,
   });
 
   final String id;
   final String name;
+  final PresetGroup group;
+
+  /// What it is like, in two to four words.
+  final String note;
   final GlassOpticalSpec spec;
   final double radius;
 
   /// ARGB of the colour in the glass, 0 for none.
   final int tint;
+
+  /// The glasses of its scene, and how far they reach for each other.
+  final List<Piece> pieces;
+  final double spacing;
+
+  /// The background of its scene, and what stands on it.
+  final String wallpaper;
+  final StudioSubject subject;
 }
 
-// The glass of the kit's dark theme: clear, bright at the rim.
+// Clear glass with a bright rim, which the other looks start from.
 final GlassOpticalSpec _clear = AppleThemeData.dark().glass.copyWith(
-  tint: -0.08,
+  blurSigma: 1.2,
+  rimBlurSigma: 0.2,
+  edgeWidth: 70,
+  edgeBend: 150,
+  bulge: 0.12,
+  tint: -0.04,
+  rimStrength: 1.4,
+  shadowOpacity: 0.45,
 );
 
-/// The looks of the studio. The first is what it starts with.
+// A coloured glass: a little soft, so the colour is what is seen.
+final GlassOpticalSpec _dyed = _clear.copyWith(
+  blurSigma: 3,
+  rimBlurSigma: 0.6,
+  tint: 0,
+  gloss: 0.3,
+);
+
+const List<Piece> _one = <Piece>[Piece(0, 0, 360, 230)];
+const List<Piece> _round = <Piece>[Piece(0, 0, 270, 270)];
+
+/// The looks of the studio, by group. The first is what it starts with.
 final List<Preset> presets = <Preset>[
-  Preset('clear', 'Clear', _clear),
-  const Preset('frost', 'Frost', GlassOpticalSpec.frosted, radius: 40),
-  const Preset('droplet', 'Droplet', GlassOpticalSpec.droplet, radius: 160),
   Preset(
-    'prism',
-    'Prism',
-    _clear.copyWith(
-      prism: 1,
-      split: 1,
-      edgeWidth: 90,
-      edgeBend: 170,
-      blurSigma: 0.6,
-      tint: -0.05,
-    ),
-    radius: 60,
-  ),
-  Preset(
-    'loupe',
-    'Loupe',
-    _clear.copyWith(
-      zoom: 1.5,
-      bulge: 0.35,
-      blurSigma: 0,
-      rimBlurSigma: 0,
-      edgeWidth: 40,
-      edgeBend: 70,
-      tint: 0,
-      rimStrength: 1.8,
-    ),
-    radius: 160,
-  ),
-  Preset(
-    'ripple',
-    'Ripple',
-    _clear.copyWith(waveHeight: 14, waveSize: 160, blurSigma: 1, tint: -0.1),
+    'clear',
+    'Clear',
+    _clear,
+    group: PresetGroup.everyday,
+    note: 'Crisp, bright rim',
     radius: 64,
   ),
   Preset(
-    'vortex',
-    'Vortex',
-    _clear.copyWith(twistRadians: 0.9, bulge: 0.3, blurSigma: 1),
-    radius: 160,
+    'regular',
+    'Regular',
+    GlassOpticalSpec.iosRegular.copyWith(blurSigma: 14, tint: -0.18),
+    group: PresetGroup.everyday,
+    note: 'The system material',
+    radius: 56,
+    pieces: _one,
+    wallpaper: 'type',
   ),
-  const Preset('ios', 'iOS regular', GlassOpticalSpec.iosRegular),
+  Preset(
+    'frost',
+    'Frost',
+    GlassOpticalSpec.frosted.copyWith(tint: 0.16, grainOpacity: 0.04),
+    group: PresetGroup.everyday,
+    note: 'Deep, soft blur',
+    radius: 44,
+    pieces: _one,
+  ),
   Preset(
     'milk',
     'Milk',
-    GlassOpticalSpec.iosRegular.copyWith(tint: 0.55, prism: 0.1),
+    GlassOpticalSpec.iosRegular.copyWith(blurSigma: 20, tint: 0.68, prism: 0.1),
+    group: PresetGroup.everyday,
+    note: 'Bright, opaque white',
     radius: 56,
+    pieces: _one,
   ),
   Preset(
     'smoke',
     'Smoke',
     _clear.copyWith(
       tint: -0.72,
-      blurSigma: 14,
-      rimBlurSigma: 3,
-      rimStrength: 0.9,
+      blurSigma: 7,
+      rimBlurSigma: 1.5,
+      rimStrength: 1.1,
       shadowOpacity: 0.6,
     ),
+    group: PresetGroup.everyday,
+    note: 'Dark and readable',
     radius: 32,
+    pieces: _one,
   ),
-  const Preset('deep', 'Deep lens', GlassOpticalSpec.resWebDefault, radius: 72),
+  Preset(
+    'droplet',
+    'Droplet',
+    GlassOpticalSpec.droplet.copyWith(
+      blurSigma: 0.6,
+      rimBlurSigma: 0.2,
+      zoom: 1.15,
+      bulge: 0.9,
+      rimStrength: 1.6,
+      gloss: 0.6,
+    ),
+    group: PresetGroup.lens,
+    note: 'Round, fat lens',
+    radius: 260,
+    pieces: <Piece>[Piece(-60, 0, 260, 260), Piece(150, 50, 120, 120)],
+    spacing: 44,
+    wallpaper: 'type',
+  ),
+  Preset(
+    'magnifier',
+    'Magnifier',
+    _clear.copyWith(
+      zoom: 1.75,
+      bulge: 0.12,
+      blurSigma: 0,
+      rimBlurSigma: 0,
+      edgeWidth: 30,
+      edgeBend: 44,
+      tint: 0,
+      prism: 0.15,
+      rimStrength: 1.9,
+      shadowOpacity: 0.7,
+    ),
+    group: PresetGroup.lens,
+    note: 'Zooms into type',
+    radius: 260,
+    pieces: _round,
+    wallpaper: 'type',
+  ),
+  Preset(
+    'deep',
+    'Deep lens',
+    GlassOpticalSpec.resWebDefault.copyWith(
+      blurSigma: 2,
+      rimBlurSigma: 0.4,
+      edgeWidth: 130,
+      edgeBend: 200,
+      tint: -0.32,
+    ),
+    group: PresetGroup.lens,
+    note: 'Wide bending bevel',
+    radius: 96,
+    pieces: _one,
+    wallpaper: 'type',
+  ),
+  Preset(
+    'concave',
+    'Concave',
+    _clear.copyWith(
+      bulge: -0.5,
+      zoom: 0.66,
+      blurSigma: 0,
+      rimBlurSigma: 0,
+      edgeWidth: 20,
+      edgeBend: 30,
+    ),
+    group: PresetGroup.lens,
+    note: 'Shrinks the view',
+    radius: 260,
+    pieces: _round,
+    wallpaper: 'type',
+  ),
+  Preset(
+    'honey',
+    'Honey',
+    _dyed,
+    group: PresetGroup.colour,
+    note: 'Warm amber',
+    tint: 0x8CF59E0B,
+    radius: 84,
+    wallpaper: 'type',
+  ),
+  Preset(
+    'ocean',
+    'Ocean',
+    _dyed.copyWith(waveHeight: 7, waveSize: 220, waveSpeed: 0.7),
+    group: PresetGroup.colour,
+    note: 'Cool, soft swell',
+    tint: 0x800EA5E9,
+    radius: 72,
+    pieces: _one,
+  ),
+  Preset(
+    'rose',
+    'Rose',
+    _dyed.copyWith(blurSigma: 16, rimBlurSigma: 4, edgeBend: 60),
+    group: PresetGroup.colour,
+    note: 'Frosted pink',
+    tint: 0x80F43F5E,
+    radius: 260,
+    pieces: <Piece>[Piece(0, 0, 420, 170)],
+    wallpaper: 'type',
+  ),
+  Preset(
+    'mint',
+    'Mint',
+    _dyed.copyWith(blurSigma: 0.8, edgeWidth: 40, edgeBend: 60, gloss: 0.6),
+    group: PresetGroup.colour,
+    note: 'Clear green pane',
+    tint: 0x7310B981,
+    radius: 24,
+    pieces: _one,
+  ),
+  Preset(
+    'grape',
+    'Grape',
+    _dyed.copyWith(bulge: 0.6, dome: 3, tint: -0.25),
+    group: PresetGroup.colour,
+    note: 'Rich violet drops',
+    tint: 0xA68B5CF6,
+    radius: 260,
+    pieces: <Piece>[
+      Piece(-110, 10, 190, 190),
+      Piece(80, -30, 160, 160),
+      Piece(190, 80, 100, 100),
+    ],
+    spacing: 56,
+  ),
+  Preset(
+    'prism',
+    'Prism',
+    _clear.copyWith(
+      prism: 1,
+      split: 1,
+      edgeWidth: 130,
+      edgeBend: 200,
+      blurSigma: 0,
+      rimBlurSigma: 0,
+      tint: 0,
+      rimStrength: 1.6,
+    ),
+    group: PresetGroup.effects,
+    note: 'Splits the colours',
+    radius: 100,
+    pieces: _one,
+    wallpaper: 'type',
+  ),
+  Preset(
+    'ripple',
+    'Ripple',
+    _clear.copyWith(waveHeight: 26, waveSize: 130, blurSigma: 0.4, tint: -0.06),
+    group: PresetGroup.effects,
+    note: 'Moving water',
+    radius: 80,
+    pieces: _one,
+    wallpaper: 'type',
+  ),
+  Preset(
+    'vortex',
+    'Vortex',
+    _clear.copyWith(twistRadians: 1.4, bulge: 0.35, blurSigma: 0.4),
+    group: PresetGroup.effects,
+    note: 'Twisted picture',
+    radius: 260,
+    pieces: _round,
+    wallpaper: 'type',
+  ),
+  Preset(
+    'fluid',
+    'Fluid',
+    _clear.copyWith(bulge: 0.3, edgeWidth: 60, gloss: 0.5),
+    group: PresetGroup.effects,
+    note: 'Drops that merge',
+    radius: 260,
+    pieces: <Piece>[
+      Piece(-140, -10, 170, 170),
+      Piece(20, 20, 130, 130),
+      Piece(150, -20, 150, 150),
+      Piece(40, -110, 80, 80),
+    ],
+    spacing: 90,
+  ),
 ];
 
-Preset presetOf(String id) =>
-    presets.firstWhere((Preset p) => p.id == id, orElse: () => presets.first);
+/// Ids of looks of earlier links, and what is closest to them now.
+const Map<String, String> oldPresetIds = <String, String>{
+  'ios': 'regular',
+  'loupe': 'magnifier',
+};
+
+Preset presetOf(String id) {
+  final String now = oldPresetIds[id] ?? id;
+  return presets.firstWhere(
+    (Preset p) => p.id == now,
+    orElse: () => presets.first,
+  );
+}
 
 /// One glass: where its middle is from the middle of the stage, and how big it is.
 @immutable
@@ -646,6 +854,7 @@ class StudioState {
     required this.playing,
     required this.wipe,
     required this.loupe,
+    this.subject = StudioSubject.shapes,
   });
 
   /// As the studio opens.
@@ -656,9 +865,10 @@ class StudioState {
       spec: p.spec,
       radius: p.radius,
       tint: p.tint,
-      pieces: startPieces,
-      spacing: 32,
-      wallpaper: 'arcs',
+      pieces: p.pieces,
+      spacing: p.spacing,
+      wallpaper: p.wallpaper,
+      subject: p.subject,
       speed: 1,
       playing: true,
       wipe: null,
@@ -667,8 +877,8 @@ class StudioState {
   }
 
   static const List<Piece> startPieces = <Piece>[
-    Piece(-80, 0, 320, 220),
-    Piece(190, 30, 140, 140),
+    Piece(-70, -5, 310, 210),
+    Piece(192, 40, 150, 150),
   ];
 
   /// Where a further glass appears.
@@ -701,6 +911,10 @@ class StudioState {
   /// Where the line between plain blur and Liquid Glass is, from 0 to 1.
   final double? wipe;
   final bool loupe;
+  final StudioSubject subject;
+
+  /// The corners of a piece of UI: rounder than this cuts into what it holds.
+  double get subjectRadius => radius < 56 ? radius : 56;
 
   /// Whether the glasses flow into one: waving glass is drawn on its own.
   bool get merges => pieces.length > 1 && spec.waveHeight <= 0;
@@ -719,6 +933,7 @@ class StudioState {
     bool? playing,
     Object? wipe = _keep,
     bool? loupe,
+    StudioSubject? subject,
   }) => StudioState(
     preset: preset ?? this.preset,
     spec: spec ?? this.spec,
@@ -731,6 +946,7 @@ class StudioState {
     playing: playing ?? this.playing,
     wipe: identical(wipe, _keep) ? this.wipe : wipe as double?,
     loupe: loupe ?? this.loupe,
+    subject: subject ?? this.subject,
   );
 
   StudioState withPiece(int i, Piece p) =>
@@ -743,9 +959,18 @@ class StudioState {
     ],
   );
 
-  /// The look of [p], with the glasses and the scene as they are.
-  StudioState withPreset(Preset p) =>
-      copyWith(preset: p.id, spec: p.spec, radius: p.radius, tint: p.tint);
+  /// The scene of [p]. A subject that was chosen by hand stays, so that looks can be
+  /// compared on it.
+  StudioState withPreset(Preset p) => copyWith(
+    preset: p.id,
+    spec: p.spec,
+    radius: p.radius,
+    tint: p.tint,
+    pieces: p.pieces,
+    spacing: p.spacing,
+    wallpaper: p.wallpaper,
+    subject: subject == presetOf(preset).subject ? p.subject : subject,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -760,10 +985,12 @@ class StudioState {
       other.speed == speed &&
       other.playing == playing &&
       other.wipe == wipe &&
-      other.loupe == loupe;
+      other.loupe == loupe &&
+      other.subject == subject;
 
   @override
   int get hashCode => Object.hash(
+    subject,
     preset,
     spec,
     radius,
@@ -801,6 +1028,7 @@ class StudioState {
             .join('_'),
       if (spacing != start.spacing) 'm': number(spacing, 0),
       if (wallpaper != start.wallpaper) 'bg': wallpaper,
+      if (subject != start.subject) 'on': subject.name,
       if (speed != start.speed) 'v': number(speed),
       if (!playing) 'still': '1',
       if (wipe != null) 'wipe': number(wipe!),
@@ -859,6 +1087,7 @@ class StudioState {
       playing: query['still'] == '1' ? false : null,
       wipe: read(query['wipe'], 0, 1),
       loupe: query['zoom'] == '1' ? true : null,
+      subject: StudioSubject.values.asNameMap()[query['on']],
     );
   }
 
@@ -888,6 +1117,15 @@ class StudioState {
     String call(String name, List<String> lines, String indent) =>
         '$name(\n${lines.map((String l) => '$indent$pad$l').join('\n')}\n$indent)';
 
+    if (subject != StudioSubject.shapes) {
+      // A piece of UI: the look goes to the theme, and everything made of the kit takes it.
+      return call('AppleTheme', <String>[
+        'data: AppleThemeData.dark().copyWith(\n'
+            '$pad${pad}glass: ${specCode('$pad$pad')},\n'
+            '$pad),',
+        'child: ${call('GlassSurface', <String>[if (subjectRadius != 38) 'borderRadius: ${number(subjectRadius, 0)},', if (tint != 0) 'tint: const Color(0x${tint.toRadixString(16).padLeft(8, '0').toUpperCase()}),', 'padding: const EdgeInsets.all(20),', "child: const Text('Your content'),"], pad)},',
+      ], '');
+    }
     if (pieces.length == 1) {
       return call(
         'GlassSurface',

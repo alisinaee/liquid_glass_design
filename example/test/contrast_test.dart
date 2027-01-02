@@ -53,6 +53,21 @@ void main() {
     }
   });
 
+  test('the bright backgrounds say how bright they are', () {
+    // The brightest ink of each shader, which its `peak` has to reach.
+    for (final (String id, Color ink) in <(String, Color)>[
+      ('mesh', const Color(0xFFFFF5EB)),
+      ('type', const Color(0xFFF4ECDA)),
+    ]) {
+      final Wallpaper w = wallpaperOf(id);
+      expect(w.id, id);
+      expect(
+        w.peak.computeLuminance(),
+        greaterThanOrEqualTo(ink.computeLuminance() - 0.001),
+      );
+    }
+  });
+
   test('the text colours keep 4.5:1 on every solid surface', () {
     for (final Shade s in <Shade>[Shade.night, Shade.day]) {
       for (final Color ground in <Color>[s.page, s.surface]) {

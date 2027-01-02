@@ -1,21 +1,27 @@
 /// The example apps. Each gets its own folder and page; see the README of the catalog.
 library;
 
+import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import '../apps/control_centre.dart';
 import '../apps/frame.dart';
+import '../apps/liquid/app.dart';
+import '../apps/liquid/background.dart';
 import '../apps/music.dart';
 import '../apps/maps.dart';
 import '../apps/photos.dart';
 import '../apps/previews.dart';
 import '../apps/shared.dart';
 import '../backgrounds/backgrounds.dart';
+import '../controls/look_picker.dart';
 import '../design/tokens.dart';
 import '../shell/nav.dart';
 import '../stage/stage.dart';
+import '../studio/state.dart';
 import 'page.dart';
 
 /// One example app.
@@ -31,6 +37,8 @@ class ExampleApp {
     this.preview,
     this.uses = const <String>[],
     this.code = '',
+    this.wide = false,
+    this.glass,
   });
 
   final String slug;
@@ -51,8 +59,17 @@ class ExampleApp {
   /// The components it uses, and how a part of it is written.
   final List<String> uses;
   final String code;
+
+  /// It takes the width of the page instead of a phone, and is featured.
+  final bool wide;
+
+  /// Its own glass, if that is not the apps' usual one: where a look glides from.
+  final GlassOpticalSpec Function(GlassOpticalSpec base)? glass;
 }
 
+Widget _liquid(BuildContext context) => const LiquidApp();
+CustomPainter _liquidPreview(ValueListenable<double> time) =>
+    LiquidBackground(time);
 Widget _music(BuildContext context) => const MusicApp();
 CustomPainter _musicPreview(ValueListenable<double> time) => MusicPreview(time);
 Widget _controls(BuildContext context) => const ControlCentreApp();
@@ -65,6 +82,49 @@ CustomPainter _photosPreview(ValueListenable<double> time) =>
     PhotosPreview(time);
 
 const List<ExampleApp> exampleApps = <ExampleApp>[
+  ExampleApp(
+    'liquid',
+    'Liquid',
+    'Drops of glass that flow together into a working screen.',
+    Icons.water_drop_rounded,
+    'orbits',
+    about:
+        'Twelve pieces of glass in one GlassMerge. Drag and fling the drops, stir '
+        'them with the pointer or tap the water, and watch the same drops swell '
+        'into a home screen, a player and controls. Pull a card hard and a drop '
+        'tears off and flows home. Tilt a phone to pour them.',
+    build: _liquid,
+    preview: _liquidPreview,
+    uses: <String>['merge', 'surface', 'scene', 'slider', 'springs'],
+    wide: true,
+    glass: liquidGlass,
+    code: '''
+// Every piece keeps its glassId, so the drop that floated becomes the card.
+// A simulation moves the boxes in each frame; the GlassMerge joins them.
+GlassScene(
+  background: CustomPaint(painter: poster),
+  child: GlassMerge(
+    spacing: 22,
+    spec: AppleTheme.of(context).glass.copyWith(
+      blurSigma: 2.5, edgeWidth: 52, edgeBend: 104, prism: 0.6),
+    child: CustomMultiChildLayout(
+      delegate: Water(simulation, relayout: frame), // no rebuild per frame
+      children: [
+        for (final body in simulation.bodies)
+          LayoutId(
+            id: body.index,
+            child: GlassSurface(
+              glassId: body.index,
+              borderRadius: body.goal.radius,
+              cornerExponent: body.goal.exponent,
+              child: contentOf(body),
+            ),
+          ),
+      ],
+    ),
+  ),
+)''',
+  ),
   ExampleApp(
     'music',
     'Music player',
@@ -186,7 +246,8 @@ GlassMerge(
   ),
 ];
 
-/// The cards of the apps, and the portfolio that is built with the kit.
+/// The apps as a gallery of their own: the featured one across the page, then the others in
+/// a calm grid, and the portfolio that is built with the kit.
 class ExampleCards extends StatefulWidget {
   const ExampleCards({super.key});
 
@@ -195,104 +256,137 @@ class ExampleCards extends StatefulWidget {
 }
 
 class _ExampleCardsState extends State<ExampleCards> {
-  // The card that moves: under the pointer, or the one in front on a phone. At rest none
-  // moves on a wide screen: the bar's glass would redraw the whole page for it.
+  // The card of the grid that moves: the one under the pointer.
   int? _hover;
-  int _page = 0;
 
   @override
   Widget build(BuildContext context) {
     final SiteRouting routing = SiteNav.of(context);
-    final int count = exampleApps.length + 1;
-    ExampleApp? appAt(int i) => i < exampleApps.length ? exampleApps[i] : null;
-
-    Widget front(int i) {
-      final ExampleApp? a = appAt(i);
-      return MouseRegion(
-        onEnter: (_) => setState(() => _hover = i),
-        onExit: (_) => setState(() => _hover = null),
-        child: _CardFront(
-          name: a?.name ?? 'Portfolio',
-          summary: a?.summary ?? 'A whole site built with the kit.',
-          icon: a?.icon ?? Icons.arrow_outward_rounded,
-          open: a == null
-              ? openPortfolio
-              : () => routing.go('/examples/${a.slug}'),
+    final Shade shade = Shade.of(context);
+    final ExampleApp featured = exampleApps.firstWhere(
+      (ExampleApp a) => a.wide,
+    );
+    final List<ExampleApp> others = <ExampleApp>[
+      for (final ExampleApp a in exampleApps)
+        if (!a.wide) a,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _Featured(
+          app: featured,
+          open: () => routing.go('/examples/${featured.slug}'),
         ),
-      );
-    }
-
-    // The picture under the glass of a card.
-    Widget ground(int i, bool phone) {
-      final ExampleApp? a = appAt(i);
-      final CustomPainter Function(ValueListenable<double>)? painter =
-          a?.preview;
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(Round.card),
-        child: RepaintBoundary(
-          child: painter == null
-              ? CustomPaint(
-                  size: Size.infinite,
-                  painter: _still(context, a?.wallpaper ?? 'arcs'),
-                )
-              : Living(
-                  moving: i == (_hover ?? (phone ? _page : -1)),
-                  builder:
-                      (BuildContext context, ValueListenable<double> time) =>
-                          CustomPaint(
-                            size: Size.infinite,
-                            painter: painter(time),
-                          ),
-                ),
-        ),
-      );
-    }
-
-    return AppSurface(
-      brightness: Brightness.dark,
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints room) {
-          if (room.maxWidth < 600) {
-            // A row to swipe through, with a peek of the next.
-            return SizedBox(
-              height: 300,
-              child: PageView(
-                controller: PageController(
-                  viewportFraction: (280 / room.maxWidth).clamp(0.5, 0.9),
-                ),
-                padEnds: false,
-                onPageChanged: (int page) => setState(() => _page = page),
-                children: <Widget>[
-                  for (int i = 0; i < count; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(right: Gap.s),
-                      child: GlassScene(
-                        background: ground(i, true),
-                        child: front(i),
-                      ),
+        const SizedBox(height: Gap.xxl),
+        Semantics(header: true, child: Text('Apps', style: Type.h2(shade.ink))),
+        const SizedBox(height: Gap.m),
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints room) {
+            final int columns = room.maxWidth >= 1000
+                ? 5
+                : room.maxWidth >= 600
+                ? 3
+                : 2;
+            final double width =
+                (room.maxWidth - (columns - 1) * Gap.m) / columns;
+            return Wrap(
+              spacing: Gap.m,
+              runSpacing: Gap.l,
+              children: <Widget>[
+                for (int i = 0; i <= others.length; i++)
+                  SizedBox(
+                    width: width,
+                    child: _card(
+                      context,
+                      i,
+                      i < others.length ? others[i] : null,
+                      routing,
                     ),
-                ],
-              ),
+                  ),
+              ],
             );
-          }
-          final int columns = room.maxWidth >= 1000 ? 5 : 3;
-          final double width =
-              (room.maxWidth - (columns - 1) * Gap.m) / columns;
-          Widget grid(Widget Function(int i) of) => Wrap(
-            spacing: Gap.m,
-            runSpacing: Gap.m,
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _card(
+    BuildContext context,
+    int i,
+    ExampleApp? app,
+    SiteRouting routing,
+  ) {
+    final Shade shade = Shade.of(context);
+    final String name = app?.name ?? 'Portfolio';
+    final String summary = app?.summary ?? 'A whole site built with the kit.';
+    final CustomPainter Function(ValueListenable<double>)? painter =
+        app?.preview;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = i),
+      onExit: (_) => setState(() => _hover = null),
+      child: GlassPressable(
+        onPressed: app == null
+            ? openPortfolio
+            : () => routing.go('/examples/${app.slug}'),
+        semanticsLabel: 'Open $name',
+        radius: Round.stage,
+        child: ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              for (int i = 0; i < count; i++)
-                SizedBox(width: width, height: 320, child: of(i)),
+              AspectRatio(
+                aspectRatio: 4 / 5,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(Round.stage),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      RepaintBoundary(
+                        child: painter == null
+                            ? CustomPaint(painter: _still(context, 'arcs'))
+                            : Living(
+                                moving: i == _hover,
+                                builder: (_, ValueListenable<double> time) =>
+                                    CustomPaint(painter: painter(time)),
+                              ),
+                      ),
+                      Center(
+                        child: Container(
+                          width: 60,
+                          height: 60,
+                          decoration: const BoxDecoration(
+                            color: Color(0x8C0A0A0C),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            app?.icon ?? Icons.arrow_outward_rounded,
+                            size: 28,
+                            color: const Color(0xFFFFFFFF),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: Gap.s),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Type.h3(shade.ink),
+              ),
+              const SizedBox(height: Gap.xxs),
+              Text(
+                summary,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Type.ui(shade.dim, weight: 400),
+              ),
             ],
-          );
-          // One scene for all of them: a scene each would have the bars take five
-          // pictures of five scenes in every frame that one card moves.
-          return GlassScene(
-            background: grid((int i) => ground(i, false)),
-            child: grid(front),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
@@ -308,59 +402,84 @@ class _ExampleCardsState extends State<ExampleCards> {
   }
 }
 
-class _CardFront extends StatelessWidget {
-  const _CardFront({
-    required this.name,
-    required this.summary,
-    required this.icon,
-    required this.open,
-  });
+// The one across the page: its ground moves, and real drops meet on it.
+class _Featured extends StatelessWidget {
+  const _Featured({required this.app, required this.open});
 
-  final String name;
-  final String summary;
-  final IconData icon;
+  final ExampleApp app;
   final VoidCallback open;
 
   @override
   Widget build(BuildContext context) {
-    final Color ink = AppleTheme.of(context).colors.label;
-    return Padding(
-      padding: const EdgeInsets.all(Gap.s),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Expanded(
-            child: Center(
-              child: GlassSurface(
-                borderRadius: Round.card,
-                child: SizedBox.square(
-                  dimension: 72,
-                  child: Icon(icon, size: 32, color: ink),
+    const Color ink = Color(0xFFFFFFFF);
+    final bool phone = Screen.of(context).phone;
+    return AppSurface(
+      brightness: Brightness.dark,
+      child: SizedBox(
+        height: phone ? 420 : 440,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(Round.stage),
+          child: Living(
+            moving: true,
+            builder: (BuildContext context, ValueListenable<double> time) =>
+                GlassScene(
+                  background: RepaintBoundary(
+                    child: CustomPaint(
+                      size: Size.infinite,
+                      painter: app.preview!(time),
+                    ),
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      ExcludeSemantics(child: LiquidDrops(time)),
+                      Positioned(
+                        left: Gap.m,
+                        bottom: Gap.m,
+                        right: Gap.m,
+                        child: Align(
+                          alignment: Alignment.bottomLeft,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 420),
+                            child: GlassSurface(
+                              borderRadius: Round.stage,
+                              tint: const Color(0x990B0A22),
+                              onPressed: open,
+                              semanticsLabel: 'Open ${app.name}',
+                              padding: const EdgeInsets.all(Gap.l),
+                              child: ExcludeSemantics(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      'FEATURED',
+                                      style: Type.over(const Color(0xCCFFFFFF)),
+                                    ),
+                                    const SizedBox(height: Gap.xs),
+                                    Text(
+                                      app.name,
+                                      style: type(
+                                        34,
+                                        weight: 700,
+                                        color: ink,
+                                        height: 1.1,
+                                      ),
+                                    ),
+                                    const SizedBox(height: Gap.xs),
+                                    Text(app.summary, style: Type.body(ink)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ),
           ),
-          GlassSurface(
-            borderRadius: Round.card,
-            onPressed: open,
-            semanticsLabel: 'Open $name',
-            padding: const EdgeInsets.all(Gap.s),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(name, style: Type.ui(ink, weight: 700)),
-                const SizedBox(height: 2),
-                Text(
-                  summary,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Type.ui(ink, weight: 400),
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -383,16 +502,260 @@ class ExamplesPage extends StatelessWidget {
             children: <Widget>[
               Semantics(
                 header: true,
-                child: Text('Example apps', style: Type.h1(screen, shade.ink)),
+                child: Text('Examples', style: Type.display(screen, shade.ink)),
               ),
               const SizedBox(height: Gap.s),
               Text(
-                'Small apps made of the kit, to use right here.',
+                'Whole apps made of the kit, to use right here.',
                 style: Type.body(shade.dim),
               ),
-              const SizedBox(height: Gap.l),
+              const SizedBox(height: Gap.xl),
               const ExampleCards(),
             ],
+          ),
+          bottom: Gap.xxl,
+        ),
+      ],
+    );
+  }
+}
+
+/// The id of the look an app has of its own.
+const String _original = 'original';
+
+// An app with the switcher of looks: the chosen one is handed to it, and stands in the
+// address.
+class _Looks extends StatefulWidget {
+  const _Looks({super.key, required this.app});
+
+  final ExampleApp app;
+
+  @override
+  State<_Looks> createState() => _LooksState();
+}
+
+class _LooksState extends State<_Looks> with SingleTickerProviderStateMixin {
+  late final AnimationController _glide = AnimationController(
+    vsync: this,
+    duration: Motion.page,
+    value: 1,
+  );
+  String? _look;
+  GlassOpticalSpec? _from;
+
+  String get _path => '/examples/${widget.app.slug}';
+
+  GlassOpticalSpec get _own {
+    final GlassOpticalSpec usual = appTheme(Brightness.dark).glass;
+    return widget.app.glass?.call(usual) ?? usual;
+  }
+
+  GlassOpticalSpec _specOf(String id) =>
+      id == _original ? _own : presetOf(id).spec;
+
+  // The glass as it is right now on the way to the chosen look.
+  GlassOpticalSpec get _now => _glide.isCompleted
+      ? _specOf(_look!)
+      : GlassOpticalSpec.lerp(
+          _from ?? _own,
+          _specOf(_look!),
+          Curves.easeInOut.transform(_glide.value),
+        );
+
+  String _asked(Uri at) {
+    final String? id = at.queryParameters['look'];
+    return presets.any((Preset p) => p.id == id) ? id! : _original;
+  }
+
+  void _choose(String id) {
+    if (id == _look) return;
+    setState(() {
+      _from = _now;
+      _look = id;
+      Motion.calm(context) ? _glide.value = 1 : _glide.forward(from: 0);
+    });
+    final SiteRouting routing = SiteNav.of(context);
+    final Map<String, String> query = <String, String>{
+      ...routing.location.queryParameters,
+      'look': id,
+    };
+    if (id == _original) query.remove('look');
+    routing.replace(
+      context,
+      Uri(
+        path: _path,
+        queryParameters: query.isEmpty ? null : query,
+      ).toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _glide.dispose();
+    super.dispose();
+  }
+
+  Widget _strip(BuildContext context) => _LookStrip(
+    selected: _look!,
+    onChanged: _choose,
+    // Beside a phone frame and over a phone there is little room.
+    compact: true,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final Uri at = SiteNav.of(context).location;
+    // The address may also change by itself, by the browser's back and forward.
+    if (at.path == _path && (_look == null || _asked(at) != _look)) {
+      _look = _asked(at);
+    }
+    _look ??= _original;
+    final ExampleApp app = widget.app;
+    return AnimatedBuilder(
+      animation: _glide,
+      builder: (BuildContext context, _) {
+        final bool own = _look == _original && _glide.isCompleted;
+        final int tint = _look == _original ? 0 : presetOf(_look!).tint;
+        return AppLook(
+          spec: own ? null : _now,
+          tint: tint == 0 ? null : Color(tint),
+          picker: app.wide ? (BuildContext context) => _strip(context) : null,
+          child: AppPage(
+            name: app.name,
+            about: app.about,
+            uses: app.uses,
+            code: app.code,
+            app: app.build!,
+            wide: app.wide,
+            strip: _strip(context),
+          ),
+        );
+      },
+    );
+  }
+}
+
+// A mouse drags the strip too: there is no wheel that goes sideways.
+class _Dragged extends MaterialScrollBehavior {
+  const _Dragged();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => PointerDeviceKind.values.toSet();
+}
+
+// The app's own look first, then the looks of the studio.
+class _LookStrip extends StatefulWidget {
+  const _LookStrip({
+    required this.selected,
+    required this.onChanged,
+    this.compact = false,
+  });
+
+  final String selected;
+  final ValueChanged<String> onChanged;
+  final bool compact;
+
+  @override
+  State<_LookStrip> createState() => _LookStripState();
+}
+
+class _LookStripState extends State<_LookStrip> {
+  late final ScrollController _scroll = () {
+    final int at = presets.indexWhere((Preset p) => p.id == widget.selected);
+    return ScrollController(
+      initialScrollOffset: at < 2
+          ? 0
+          : (at - 1) * ((widget.compact ? 84 : 128) + Gap.xs),
+    );
+  }();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final String selected = widget.selected;
+    final ValueChanged<String> onChanged = widget.onChanged;
+    final bool compact = widget.compact;
+    final Shade shade = Shade.of(context);
+    final bool own = selected == _original;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SizedBox(
+          width: 68,
+          child: GlassPressable(
+            onPressed: () => onChanged(_original),
+            semanticsLabel: 'Look: Original',
+            selected: own,
+            radius: Round.card,
+            padding: const EdgeInsets.all(3),
+            child: ExcludeSemantics(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Container(
+                    height: compact ? 56 : 84,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: shade.raised,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: own ? shade.accent : shade.line,
+                        width: own ? 3 : 1,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 20,
+                      color: shade.ink,
+                    ),
+                  ),
+                  const SizedBox(height: Gap.xxs),
+                  Text(
+                    'Original',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Type.ui(shade.ink, weight: own ? 700 : 500),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: Gap.xs),
+        // The cards of the studio's LookPicker, which has no room for "Original".
+        Expanded(
+          child: SizedBox(
+            height:
+                (compact ? 56 : 84) +
+                6 +
+                (compact ? 24 : 38) * MediaQuery.textScalerOf(context).scale(1),
+            child: ScrollConfiguration(
+              behavior: const _Dragged(),
+              child: ListView.separated(
+                controller: _scroll,
+                scrollDirection: Axis.horizontal,
+                itemCount: presets.length,
+                separatorBuilder: (_, _) => const SizedBox(width: Gap.xs),
+                itemBuilder: (BuildContext context, int i) => SizedBox(
+                  width: compact ? 84 : 128,
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: LookCard(
+                      preset: presets[i],
+                      selected: selected == presets[i].id,
+                      height: compact ? 56 : 84,
+                      note: !compact,
+                      onPressed: () => onChanged(presets[i].id),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -414,16 +777,8 @@ class ExamplePage extends StatelessWidget {
       (ExampleApp a) => a.slug == slug,
       orElse: () => exampleApps.first,
     );
-    final WidgetBuilder? build_ = app.build;
-    if (build_ != null) {
-      return AppPage(
-        key: ValueKey<String>(app.slug),
-        name: app.name,
-        about: app.about,
-        uses: app.uses,
-        code: app.code,
-        app: build_,
-      );
+    if (app.build != null) {
+      return _Looks(key: ValueKey<String>(app.slug), app: app);
     }
     return SitePage(
       title: app.name,
