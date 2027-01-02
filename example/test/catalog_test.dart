@@ -116,9 +116,10 @@ String _snippetFile() {
 /// The parameters of the constructors or of the function called [name] in the package.
 Map<String, (String?, String)> _parameters(String name) {
   final String source = <String>[
+    // A disk lists files in an order of its own.
     for (final FileSystemEntity f in Directory(
       '../lib/src',
-    ).listSync(recursive: true))
+    ).listSync(recursive: true)..sort((a, b) => a.path.compareTo(b.path)))
       if (f is File && f.path.endsWith('.dart')) f.readAsStringSync(),
   ].join('\n').replaceAll(RegExp(r'//[^\n]*'), '');
   final Map<String, (String?, String)> found = <String, (String?, String)>{};
@@ -159,10 +160,12 @@ Map<String, (String?, String)> _parameters(String name) {
           RegExp('class $name\\b'),
           source.length,
         );
+        // Only in the class itself: another one may have a field of that name.
+        final int end = at < 0 ? -1 : source.indexOf('\n}', at);
         type = RegExp(
-          '^  (?:final )?([A-Z\\w][^=;(]*?) $id(?:;| =|,)',
+          '^  (?:final )?([A-Z\\w](?:[^=;(]|Function\\([^)]*\\))*?) $id(?:;| =|,)',
           multiLine: true,
-        ).firstMatch(source.substring(at < 0 ? 0 : at))?[1];
+        ).firstMatch(source.substring(at < 0 ? 0 : at, end < 0 ? null : end))?[1];
         // `double lift, press;` declares two.
         type = type?.replaceFirst(RegExp(r' \w+,.*$'), '');
       }
