@@ -66,7 +66,7 @@ void main() {
       for (final Component c in components) c.slug,
     };
     expect(slugs.length, components.length);
-    expect(slugs.length, 51);
+    expect(slugs.length, 53);
     for (final String taken in <String>[
       'hero',
       'components',

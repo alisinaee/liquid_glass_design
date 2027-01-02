@@ -11,6 +11,10 @@ import '../entry.dart';
 /// The colour of text and icons on the stage.
 Color inkOf(BuildContext context) => AppleTheme.of(context).colors.label;
 
+/// [tilt], or none for who asked for less motion.
+GlassTilt? tiltOf(BuildContext context, GlassTilt tilt) =>
+    MediaQuery.disableAnimationsOf(context) ? null : tilt;
+
 /// A line of text in the colour of the stage.
 Widget say(
   BuildContext context,

@@ -395,38 +395,49 @@ class _ExampleCardsState extends State<ExampleCards> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              AspectRatio(
-                aspectRatio: 4 / 5,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(Round.stage),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: <Widget>[
-                      RepaintBoundary(
-                        child: painter == null
-                            ? CustomPaint(painter: _still(context, 'arcs'))
-                            : Living(
-                                moving: i == _hover,
-                                builder: (_, ValueListenable<double> time) =>
-                                    CustomPaint(painter: painter(time)),
-                              ),
-                      ),
-                      Center(
-                        child: Container(
-                          width: 60,
-                          height: 60,
-                          decoration: const BoxDecoration(
-                            color: Color(0x8C0A0A0C),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            app?.icon ?? Icons.arrow_outward_rounded,
-                            size: 28,
-                            color: const Color(0xFFFFFFFF),
+              // The picture turns like an object. Its glass is hidden under it, so the
+              // plainest is enough.
+              GlassSurface(
+                tilt: MediaQuery.disableAnimationsOf(context)
+                    ? null
+                    : GlassTilt.subtle,
+                borderRadius: Round.stage,
+                tierPolicy: const GlassTierPolicy(
+                  forcedTier: GlassRendererTier.accessible,
+                ),
+                child: AspectRatio(
+                  aspectRatio: 4 / 5,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(Round.stage),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: <Widget>[
+                        RepaintBoundary(
+                          child: painter == null
+                              ? CustomPaint(painter: _still(context, 'arcs'))
+                              : Living(
+                                  moving: i == _hover,
+                                  builder: (_, ValueListenable<double> time) =>
+                                      CustomPaint(painter: painter(time)),
+                                ),
+                        ),
+                        Center(
+                          child: Container(
+                            width: 60,
+                            height: 60,
+                            decoration: const BoxDecoration(
+                              color: Color(0x8C0A0A0C),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              app?.icon ?? Icons.arrow_outward_rounded,
+                              size: 28,
+                              color: const Color(0xFFFFFFFF),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -504,6 +515,9 @@ class _Featured extends StatelessWidget {
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 420),
                             child: GlassSurface(
+                              tilt: MediaQuery.disableAnimationsOf(context)
+                                  ? null
+                                  : GlassTilt.card,
                               borderRadius: Round.stage,
                               tint: const Color(0x990B0A22),
                               onPressed: open,

@@ -8,6 +8,7 @@ import '../entry.dart';
 import '../playgrounds/content.dart';
 import '../playgrounds/effects.dart';
 import '../playgrounds/pickers.dart';
+import '../playgrounds/tilt_neon.dart';
 
 /// [spec] with values of its own, which start at [at].
 class _Live extends StatefulWidget {
@@ -43,6 +44,7 @@ Demo _demo(
   ComponentSpec spec, {
   double? shotWidth,
   double? stateHeight,
+  WidgetBuilder? shot,
   Map<String, Object> at = const <String, Object>{},
   List<(String, Map<String, Object>)> states =
       const <(String, Map<String, Object>)>[],
@@ -52,6 +54,7 @@ Demo _demo(
   height: spec.size.height,
   shotWidth: shotWidth,
   stateHeight: stateHeight,
+  shot: shot,
   demo: (BuildContext context) => _Live(spec, at),
   states: <(String, WidgetBuilder)>[
     for (final (String name, Map<String, Object> values) in states)
@@ -63,6 +66,8 @@ Demo _demo(
 );
 
 final List<Demo> newerEntries = <Demo>[
+  _demo('tilt', tiltSpec, shot: tiltPicture, shotWidth: 310),
+  _demo('neon', neonSpec),
   _demo('glass-effect', glassEffectSpec),
   _demo('concentric', concentricSpec),
   _demo('background-extension', backgroundExtensionSpec),

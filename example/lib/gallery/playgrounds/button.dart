@@ -29,7 +29,6 @@ String _code(Values v) {
   };
   final bool iconOnly = variant == 'icon';
   final Color? accent = v.colour('accent');
-  final double radius = v.number('radius');
   final String child = iconOnly
       ? 'const Icon($glyph)'
       : icon != 'text'
@@ -63,7 +62,7 @@ String _code(Values v) {
           ? null
           : 'const ${dartColour(accent)}',
     ),
-    ('borderRadius', radius >= 32 ? null : radius.round().toString()),
+    ('tilt', v.flag('tilt3d') ? 'GlassTilt.button' : null),
     ('semanticsLabel', iconOnly ? "'${_labels[icon]}'" : null),
     ('onPressed', v.choice('state') == 'disabled' ? 'null' : 'save'),
     ('child', child),
@@ -76,7 +75,6 @@ Widget _build(BuildContext context, Values v, SetValue set) {
   );
   final String icon = v.choice('icon');
   final bool iconOnly = variant == GlassButtonVariant.icon;
-  final double radius = v.number('radius');
   return Center(
     // The largest sizes are made to fit a narrow stage.
     child: FittedBox(
@@ -89,7 +87,7 @@ Widget _build(BuildContext context, Values v, SetValue set) {
             ? GlassActionRole.destructive
             : GlassActionRole.normal,
         accentColor: v.colour('accent'),
-        borderRadius: radius >= 32 ? null : radius,
+        tilt: v.flag('tilt3d') ? tiltOf(context, GlassTilt.button) : null,
         semanticsLabel: iconOnly ? _labels[icon] : null,
         onPressed: v.choice('state') == 'disabled' ? null : () {},
         child: iconOnly
@@ -173,14 +171,6 @@ const ComponentSpec buttonSpec = ComponentSpec(
         'disabled': 'Disabled',
       },
     ),
-    NumberControl(
-      'radius',
-      'Corner radius',
-      initial: 32,
-      min: 8,
-      max: 32,
-      unit: ' px',
-    ),
     ColourControl(
       'accent',
       'Accent',
@@ -192,23 +182,27 @@ const ComponentSpec buttonSpec = ComponentSpec(
         0xFFB51E50: 'Pink',
       },
     ),
+    FlagControl('tilt3d', '3D'),
   ],
   variants: <Variant>[
-    Variant('Regular', <String, Object>{}),
+    Variant('Regular', <String, Object>{'tilt3d': true}),
     Variant('Prominent', <String, Object>{
       'variant': 'prominent',
       'size': 'extraLarge',
+      'tilt3d': true,
     }),
     Variant('Destructive', <String, Object>{
       'state': 'destructive',
       'icon': 'share',
       'shape': 'roundedRectangle',
+      'tilt3d': true,
     }),
     Variant('Small circle', <String, Object>{
       'variant': 'icon',
       'icon': 'add',
       'shape': 'circle',
       'size': 'small',
+      'tilt3d': true,
     }),
     Variant('Disabled', <String, Object>{'state': 'disabled'}),
   ],

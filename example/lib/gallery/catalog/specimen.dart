@@ -124,7 +124,9 @@ class Specimens extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Brightness page = Theme.of(context).brightness;
+    final Brightness page = spec.night
+        ? Brightness.dark
+        : Theme.of(context).brightness;
     final Shade shade = Shade.of(context);
     final AppleThemeData theme = specimenTheme(page);
     return ClipRRect(

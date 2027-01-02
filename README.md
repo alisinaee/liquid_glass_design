@@ -89,10 +89,10 @@ Every picture opens the live page of the component.
 
 | | | | |
 | --- | --- | --- | --- |
-| [![GlassSurface](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/surface.webp)](https://alisinaee.github.io/liquid_glass_design/#/surface)<br>GlassSurface | [![GlassEffect](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/glass-effect.webp)](https://alisinaee.github.io/liquid_glass_design/#/glass-effect)<br>GlassEffect | [![GlassOpticalSpec](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/variants.webp)](https://alisinaee.github.io/liquid_glass_design/#/variants)<br>GlassOpticalSpec | [![Tint](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/tint.webp)](https://alisinaee.github.io/liquid_glass_design/#/tint)<br>Tint |
-| [![SuperellipseBorder](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/corners.webp)](https://alisinaee.github.io/liquid_glass_design/#/corners)<br>SuperellipseBorder | [![GlassConcentricRectangle](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/concentric.webp)](https://alisinaee.github.io/liquid_glass_design/#/concentric)<br>GlassConcentricRectangle | [![GlassSpring](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/springs.webp)](https://alisinaee.github.io/liquid_glass_design/#/springs)<br>GlassSpring | [![GlassLayerGroup](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/layer-group.webp)](https://alisinaee.github.io/liquid_glass_design/#/layer-group)<br>GlassLayerGroup |
-| [![GlassMerge](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/merge.webp)](https://alisinaee.github.io/liquid_glass_design/#/merge)<br>GlassMerge | [![Morphing](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/morph.webp)](https://alisinaee.github.io/liquid_glass_design/#/morph)<br>Morphing | [![GlassLight](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/light.webp)](https://alisinaee.github.io/liquid_glass_design/#/light)<br>GlassLight | [![GlassScene](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/scene.webp)](https://alisinaee.github.io/liquid_glass_design/#/scene)<br>GlassScene |
-| [![GlassBackgroundExtension](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/background-extension.webp)](https://alisinaee.github.io/liquid_glass_design/#/background-extension)<br>GlassBackgroundExtension |  |  |  |
+| [![GlassSurface](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/surface.webp)](https://alisinaee.github.io/liquid_glass_design/#/surface)<br>GlassSurface | [![GlassTilt](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/tilt.webp)](https://alisinaee.github.io/liquid_glass_design/#/tilt)<br>GlassTilt | [![Neon](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/neon.webp)](https://alisinaee.github.io/liquid_glass_design/#/neon)<br>Neon | [![GlassEffect](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/glass-effect.webp)](https://alisinaee.github.io/liquid_glass_design/#/glass-effect)<br>GlassEffect |
+| [![GlassOpticalSpec](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/variants.webp)](https://alisinaee.github.io/liquid_glass_design/#/variants)<br>GlassOpticalSpec | [![Tint](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/tint.webp)](https://alisinaee.github.io/liquid_glass_design/#/tint)<br>Tint | [![SuperellipseBorder](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/corners.webp)](https://alisinaee.github.io/liquid_glass_design/#/corners)<br>SuperellipseBorder | [![GlassConcentricRectangle](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/concentric.webp)](https://alisinaee.github.io/liquid_glass_design/#/concentric)<br>GlassConcentricRectangle |
+| [![GlassSpring](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/springs.webp)](https://alisinaee.github.io/liquid_glass_design/#/springs)<br>GlassSpring | [![GlassLayerGroup](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/layer-group.webp)](https://alisinaee.github.io/liquid_glass_design/#/layer-group)<br>GlassLayerGroup | [![GlassMerge](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/merge.webp)](https://alisinaee.github.io/liquid_glass_design/#/merge)<br>GlassMerge | [![Morphing](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/morph.webp)](https://alisinaee.github.io/liquid_glass_design/#/morph)<br>Morphing |
+| [![GlassLight](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/light.webp)](https://alisinaee.github.io/liquid_glass_design/#/light)<br>GlassLight | [![GlassScene](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/scene.webp)](https://alisinaee.github.io/liquid_glass_design/#/scene)<br>GlassScene | [![GlassBackgroundExtension](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/background-extension.webp)](https://alisinaee.github.io/liquid_glass_design/#/background-extension)<br>GlassBackgroundExtension |  |
 
 **Bars**
 
@@ -135,6 +135,8 @@ The snippets use your own values and callbacks, such as `index` or `save`. All p
 | Component | What it is | Main properties | Apple | |
 | --- | --- | --- | --- | --- |
 | **GlassSurface** | Glass that bends what lies behind it. | `child`, `borderRadius`, `padding`, `tint` | glassEffect(_:in:) | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/surface) |
+| **GlassTilt** | Glass that turns in space. | `maxAngle`, `perspective`, `lift`, `press` | No system API | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/tilt) |
+| **Neon** | Tubes of light that glow on the glass. | `NeonText.text`, `NeonText.style`, `NeonText.color`, `NeonText.intensity` | No system API | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/neon) |
 | **GlassEffect** | SwiftUI’s glassEffect, by name. | `child`, `glass`, `shape`, `padding` | glassEffect(_:in:), Glass | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/glass-effect) |
 | **GlassOpticalSpec** | Regular, clear, frosted and droplet. | `blurSigma`, `edgeBend`, `tint`, `rimStrength` | Glass.regular, Glass.clear | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/variants) |
 | **Tint** | Colour in the glass, still see-through. | `tint`, `spec`, `borderRadius`, `child` | Glass.tint(_:) | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/tint) |
@@ -153,6 +155,15 @@ The snippets use your own values and callbacks, such as `index` or `save`. All p
 
 ```dart
 GlassSurface(borderRadius: 40, padding: const EdgeInsets.all(24), child: const Text('Glass'))
+// GlassTilt
+GlassCard(tilt: GlassTilt.card, child: const GlassDepth(z: 32, child: Text('Aurora')))
+// Neon
+GlassGlowScope(
+  child: Column(
+    children: [
+      NeonText('Open late', style: const TextStyle(fontSize: 40)),
+      NeonIcon(Icons.favorite, semanticLabel: 'Heart'), const GlassCard(child: Text('Lit by neon')),
+    ]))
 // GlassEffect
 const Text('Liquid Glass').glassEffect(
   glass: Glass.regular.tint(const Color(0x660A84FF)).interactive(),

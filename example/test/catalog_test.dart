@@ -124,8 +124,8 @@ Map<String, (String?, String)> _parameters(String name) {
   final Map<String, (String?, String)> found = <String, (String?, String)>{};
   final RegExp start = RegExp(
     name.startsWith('show')
-        ? '\\b$name(?:<\\w+>)?\\(\\{'
-        : '^\\s*(?:const )?$name(?:\\.\\w+)?\\(\\{',
+        ? '\\b$name(?:<\\w+>)?\\(()\\{'
+        : '^\\s*(?:const )?$name(?:\\.\\w+)?\\(((?:\\s*this\\.\\w+,)*)\\s*\\{',
     multiLine: true,
   );
   for (final RegExpMatch m in start.allMatches(source)) {
@@ -141,6 +141,11 @@ Map<String, (String?, String)> _parameters(String name) {
         from = i + 1;
       }
     }
+    // The ones given by place come first and are always asked for.
+    parts.insertAll(0, <String>[
+      for (final RegExpMatch p in RegExp(r'this\.\w+').allMatches(m[1]!))
+        'required ${p[0]}',
+    ]);
     for (final String part in parts.where((String p) => p.isNotEmpty)) {
       final List<String> sides = part.split(' = ');
       final bool required = sides.first.startsWith('required ');
@@ -155,16 +160,24 @@ Map<String, (String?, String)> _parameters(String name) {
           source.length,
         );
         type = RegExp(
-          '^  (?:final )?([A-Z\\w][^=;(]*?) $id(?:;| =)',
+          '^  (?:final )?([A-Z\\w][^=;(]*?) $id(?:;| =|,)',
           multiLine: true,
         ).firstMatch(source.substring(at < 0 ? 0 : at))?[1];
+        // `double lift, press;` declares two.
+        type = type?.replaceFirst(RegExp(r' \w+,.*$'), '');
       }
       final String value = required
           ? 'required'
           : sides.length > 1
           ? sides[1].replaceFirst('const ', '').trim()
           : 'null';
-      found.putIfAbsent(id, () => (type, value));
+      // A private constant is shown as what it stands for.
+      final String? meant = value.startsWith('_')
+          ? RegExp(
+              'const \\w+ $value = (?:const )?([^;]+);',
+            ).firstMatch(source)?.group(1)
+          : null;
+      found.putIfAbsent(id, () => (type, meant ?? value));
     }
   }
   return found;
@@ -177,6 +190,8 @@ const Map<String, String> _sources = <String, String>{
   'corners': 'SuperellipseBorder',
   'morph': 'GlassSurface',
   'popover': 'showGlassPopover',
+  'tilt': 'GlassTilt',
+  'neon': 'NeonPath',
 };
 
 void main() {
@@ -207,13 +222,15 @@ void main() {
       expect(info.properties, isNotEmpty, reason: c.slug);
       expect(info.dos, isNotEmpty, reason: c.slug);
       expect(info.donts, isNotEmpty, reason: c.slug);
-      final Map<String, (String?, String)> real = _parameters(
-        _sources[c.slug] ?? info.name,
-      );
       for (final ComponentProperty p in info.properties) {
+        // `Other.name` is a value of another class of the same page.
+        final List<String> name = p.name.split('.');
+        final Map<String, (String?, String)> real = _parameters(
+          name.length > 1 ? name.first : _sources[c.slug] ?? info.name,
+        );
         final String at = '${c.slug}.${p.name}';
-        expect(real, contains(p.name), reason: at);
-        final (String? type, String value) = real[p.name]!;
+        expect(real, contains(name.last), reason: at);
+        final (String? type, String value) = real[name.last]!;
         if (type != null) expect(p.type, type, reason: at);
         // An enum may be named without its type.
         expect(
@@ -341,6 +358,14 @@ void main() {
     );
     await wait(tester);
     expect(controller().value.number('angle'), isNot(325));
+
+    await open(tester, 'neon', const Size(1440, 900), Brightness.dark);
+    await tester.drag(
+      find.bySemanticsLabel('Drag the light round the glass'),
+      const Offset(60, 40),
+    );
+    await wait(tester);
+    expect(controller().value.number('angle'), isNot(250));
 
     await open(tester, 'morph', const Size(1440, 900), Brightness.dark);
     await tester.tap(find.bySemanticsLabel('Close the tools'));

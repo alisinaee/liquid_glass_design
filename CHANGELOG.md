@@ -16,7 +16,7 @@
 - `GlassTabBar` has badges and a search tab that opens in place. Toolbar items have badges, a tint and can leave the shared background.
 - Menus have sections, submenus, checkmarks, subtitles and disabled items. `showGlassSheet` takes `detents`. `GlassScrollEdge` has a hard style.
 - Example: Liquid, where drops become a home screen, a player and controls; 18 looks to choose from, in the example apps too; a new playground and catalog.
-- Example: the catalog shows all 51 components and the new options, with the 18 looks to try on each.
+- Example: the catalog shows all components and the new options, with pages for GlassTilt and neon, with the 18 looks to try on each.
 - A comparison with similar packages and SwiftUI in `doc/comparison.md`.
 
 ## 0.1.0

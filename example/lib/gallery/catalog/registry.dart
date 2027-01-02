@@ -24,6 +24,7 @@ import '../playgrounds/overlays.dart';
 import '../playgrounds/pickers.dart';
 import '../playgrounds/slider.dart';
 import '../playgrounds/tab_bar.dart';
+import '../playgrounds/tilt_neon.dart';
 import 'info.dart';
 
 export 'info.dart';
@@ -31,6 +32,8 @@ export 'info.dart';
 /// The live stage and the controls of every component, by its address.
 final Map<String, ComponentSpec> componentSpecs = <String, ComponentSpec>{
   'surface': surfaceSpec,
+  'tilt': tiltSpec,
+  'neon': neonSpec,
   'glass-effect': glassEffectSpec,
   'concentric': concentricSpec,
   'background-extension': backgroundExtensionSpec,

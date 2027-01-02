@@ -24,6 +24,11 @@ enum CatalogSection {
       'scene',
     ],
   ),
+  motion(
+    'Motion and light',
+    'Glass that turns, and light that reaches it.',
+    <String>['tilt', 'neon'],
+  ),
   layout('Layout and organisation', 'What holds content together.', <String>[
     'list',
     'card',
