@@ -135,6 +135,329 @@ GlassSurface(
     ],
   ),
   ComponentInfo(
+    slug: 'tilt',
+    name: 'GlassTilt',
+    category: ComponentCategory.material,
+    summary: 'Glass that turns in space.',
+    apple: 'No system API',
+    code: '''
+GlassCard(
+  tilt: GlassTilt.card,
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'maxAngle',
+        'double',
+        '12 * math.pi / 180',
+        'Furthest turn, in radians.',
+      ),
+      ComponentProperty(
+        'perspective',
+        'double',
+        '0.0012',
+        'How strongly the far side shrinks.',
+      ),
+      ComponentProperty('lift', 'double', '0.035', 'Growth under the pointer.'),
+      ComponentProperty('press', 'double', '0.035', 'Shrinking while held.'),
+      ComponentProperty('glare', 'double', '0.5', 'Strength of the sheen.'),
+      ComponentProperty('frequency', 'double', '2.1', 'How fast it follows.'),
+      ComponentProperty(
+        'dampingRatio',
+        'double',
+        '0.55',
+        'Below 1 it swings past before it rests.',
+      ),
+      ComponentProperty(
+        'device',
+        'ValueListenable<Offset>?',
+        'null',
+        'Tilt from the sensors of the app.',
+      ),
+      ComponentProperty(
+        'GlassDepth.z',
+        'double',
+        'required',
+        'How far a child floats above the face.',
+      ),
+    ],
+    dos: <String>[
+      'Use it on a few cards and large buttons that stand alone.',
+      'Float only titles and icons with GlassDepth.',
+      'Leave room round it: it grows a little.',
+    ],
+    donts: <String>[
+      'Do not tilt bars, menus, lists or text fields.',
+      'Do not hide information behind the movement.',
+    ],
+  ),
+  ComponentInfo(
+    slug: 'neon',
+    name: 'Neon',
+    category: ComponentCategory.material,
+    summary: 'Tubes of light that glow on the glass.',
+    apple: 'No system API',
+    code: '''
+GlassGlowScope(
+  child: Column(
+    children: [
+      NeonText('Open late', style: const TextStyle(fontSize: 40)),
+      NeonIcon(Icons.favorite, semanticLabel: 'Heart'),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty('NeonText.text', 'String', 'required', 'The words.'),
+      ComponentProperty(
+        'NeonText.style',
+        'TextStyle?',
+        'null',
+        'Size and face of the words.',
+      ),
+      ComponentProperty(
+        'NeonText.color',
+        'Color',
+        'Color(0xFFFF2D95)',
+        'The colour of the tube.',
+      ),
+      ComponentProperty(
+        'NeonText.intensity',
+        'double',
+        '1',
+        'How bright it is.',
+      ),
+      ComponentProperty(
+        'NeonText.glow',
+        'double?',
+        'null',
+        'Halo round the tube.',
+      ),
+      ComponentProperty(
+        'NeonText.reach',
+        'double',
+        '200',
+        'How far it lights glass.',
+      ),
+      ComponentProperty('NeonText.on', 'bool', 'true', 'Switched on or off.'),
+      ComponentProperty(
+        'NeonText.stutter',
+        'bool',
+        'true',
+        'Flickers as it starts.',
+      ),
+      ComponentProperty(
+        'NeonText.textAlign',
+        'TextAlign',
+        'TextAlign.start',
+        'How lines are set.',
+      ),
+      ComponentProperty('NeonIcon.icon', 'IconData', 'required', 'The shape.'),
+      ComponentProperty(
+        'NeonIcon.size',
+        'double?',
+        'null',
+        'The size of the icon.',
+      ),
+      ComponentProperty(
+        'NeonIcon.color',
+        'Color',
+        'Color(0xFFFF2D95)',
+        'The colour of the tube.',
+      ),
+      ComponentProperty(
+        'NeonIcon.intensity',
+        'double',
+        '1',
+        'How bright it is.',
+      ),
+      ComponentProperty(
+        'NeonIcon.glow',
+        'double?',
+        'null',
+        'Halo round the tube.',
+      ),
+      ComponentProperty(
+        'NeonIcon.reach',
+        'double',
+        '200',
+        'How far it lights glass.',
+      ),
+      ComponentProperty('NeonIcon.on', 'bool', 'true', 'Switched on or off.'),
+      ComponentProperty(
+        'NeonIcon.stutter',
+        'bool',
+        'true',
+        'Flickers as it starts.',
+      ),
+      ComponentProperty(
+        'NeonIcon.filled',
+        'bool',
+        'false',
+        'Filled, not an outlined tube.',
+      ),
+      ComponentProperty(
+        'NeonIcon.semanticLabel',
+        'String?',
+        'null',
+        'What screen readers say.',
+      ),
+      ComponentProperty(
+        'NeonPath.size',
+        'Size',
+        'required',
+        'The box of the path.',
+      ),
+      ComponentProperty(
+        'NeonPath.path',
+        'Path Function(Size size)',
+        'required',
+        'The line the tube follows.',
+      ),
+      ComponentProperty(
+        'NeonPath.width',
+        'double',
+        '4',
+        'Thickness of the tube.',
+      ),
+      ComponentProperty(
+        'NeonPath.color',
+        'Color',
+        'Color(0xFFFF2D95)',
+        'The colour of the tube.',
+      ),
+      ComponentProperty(
+        'NeonPath.intensity',
+        'double',
+        '1',
+        'How bright it is.',
+      ),
+      ComponentProperty(
+        'NeonPath.glow',
+        'double',
+        '16',
+        'Halo round the tube.',
+      ),
+      ComponentProperty(
+        'NeonPath.reach',
+        'double',
+        '200',
+        'How far it lights glass.',
+      ),
+      ComponentProperty('NeonPath.on', 'bool', 'true', 'Switched on or off.'),
+      ComponentProperty(
+        'NeonPath.stutter',
+        'bool',
+        'true',
+        'Flickers as it starts.',
+      ),
+      ComponentProperty(
+        'GlassGlow.color',
+        'Color',
+        'required',
+        'The colour of the light.',
+      ),
+      ComponentProperty(
+        'GlassGlow.intensity',
+        'double',
+        '1',
+        '0 is off, 1 a neon tube.',
+      ),
+      ComponentProperty(
+        'GlassGlow.radius',
+        'double',
+        '200',
+        'How far it reaches.',
+      ),
+      ComponentProperty(
+        'GlassGlow.child',
+        'Widget',
+        'SizedBox.shrink()',
+        'What gives the light.',
+      ),
+      ComponentProperty(
+        'GlassGlowScope.child',
+        'Widget',
+        'required',
+        'The neon and the glass it lights.',
+      ),
+    ],
+    dos: <String>[
+      'Put a GlassGlowScope round the neon and the glass.',
+      'Keep it for a sign or one accent, on a dark ground.',
+      'Give a NeonIcon that means something a semanticLabel.',
+    ],
+    donts: <String>[
+      'Do not light every control.',
+      'Do not let colour alone say that something is on.',
+    ],
+  ),
+  ComponentInfo(
+    slug: 'glass-effect',
+    name: 'GlassEffect',
+    category: ComponentCategory.material,
+    summary: 'SwiftUI’s glassEffect, by name.',
+    apple: 'glassEffect(_:in:), Glass',
+    code: '''
+const Text('Liquid Glass').glassEffect(
+  glass: Glass.regular.tint(const Color(0x660A84FF)).interactive(),
+  shape: const GlassShape.roundedRectangle(20),
+  padding: const EdgeInsets.all(16),
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'child',
+        'Widget',
+        'required',
+        'What lies on the glass.',
+      ),
+      ComponentProperty(
+        'glass',
+        'Glass',
+        'Glass.regular',
+        'Regular, clear or identity, with tint and interactive.',
+      ),
+      ComponentProperty(
+        'shape',
+        'GlassShape',
+        'GlassShape.capsule()',
+        'Capsule, circle, rounded or concentric.',
+      ),
+      ComponentProperty(
+        'padding',
+        'EdgeInsetsGeometry',
+        'EdgeInsets.zero',
+        'Space between outline and child.',
+      ),
+      ComponentProperty(
+        'id',
+        'Object?',
+        'null',
+        'SwiftUI’s glassEffectID, for morphing.',
+      ),
+      ComponentProperty(
+        'union',
+        'Object?',
+        'null',
+        'Pieces with the same value are one shape.',
+      ),
+      ComponentProperty(
+        'onPressed',
+        'VoidCallback?',
+        'null',
+        'Makes the whole glass a button.',
+      ),
+    ],
+    dos: <String>[
+      'Write it like SwiftUI when you port a SwiftUI screen.',
+      'Use Glass.identity to turn the effect off without a rebuild.',
+    ],
+    donts: <String>[
+      'Put small text on clear glass over a busy picture.',
+      'Nest one glassEffect in another.',
+    ],
+  ),
+  ComponentInfo(
     slug: 'variants',
     name: 'GlassOpticalSpec',
     category: ComponentCategory.material,
@@ -277,6 +600,48 @@ Container(
       'Nest corners with smaller radii inside.',
     ],
     donts: <String>['Mix circular and continuous corners on one screen.'],
+  ),
+  ComponentInfo(
+    slug: 'concentric',
+    name: 'GlassConcentricRectangle',
+    category: ComponentCategory.material,
+    summary: 'Corners that share one centre.',
+    apple: 'ConcentricRectangle, containerShape',
+    code: '''
+const GlassSurface(
+  borderRadius: 44,
+  child: SizedBox(
+    width: 240,
+    height: 160,
+    child: GlassConcentricRectangle(inset: 10, color: Color(0x330A84FF)),
+  ),
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'inset',
+        'double',
+        '0',
+        'Distance to the edge of the container.',
+      ),
+      ComponentProperty(
+        'minimum',
+        'double',
+        '0',
+        'Smallest corner radius, also without a container.',
+      ),
+      ComponentProperty('color', 'Color?', 'null', 'The fill of the shape.'),
+      ComponentProperty(
+        'child',
+        'Widget?',
+        'null',
+        'What lies in it; it is cut to the shape.',
+      ),
+    ],
+    dos: <String>[
+      'Nest artwork and buttons in cards with it.',
+      'Keep the same inset all around.',
+    ],
+    donts: <String>['Give inner corners the same radius as the outer ones.'],
   ),
   ComponentInfo(
     slug: 'springs',
@@ -553,6 +918,45 @@ GlassScene(
     ],
   ),
   ComponentInfo(
+    slug: 'background-extension',
+    name: 'GlassBackgroundExtension',
+    category: ComponentCategory.material,
+    summary: 'A picture that runs on under the bars.',
+    apple: 'backgroundExtensionEffect()',
+    code: '''
+GlassBackgroundExtension(
+  extent: const EdgeInsetsDirectional.only(start: 88),
+  child: const ColoredBox(color: Color(0xFF2563EB)),
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'child',
+        'Widget',
+        'required',
+        'The picture. It gets the room less the extent.',
+      ),
+      ComponentProperty(
+        'extent',
+        'EdgeInsetsGeometry',
+        'required',
+        'How far it is carried on at each side.',
+      ),
+      ComponentProperty(
+        'blurSigma',
+        'double',
+        '18.0',
+        'Blur of the mirrored strips.',
+      ),
+    ],
+    dos: <String>[
+      'Use it for pictures and gradients behind a sidebar or a bar.',
+      'Give it a bounded size.',
+    ],
+    donts: <String>[
+      'Put a widget with a GlobalKey or its own work in it; it is copied.',
+    ],
+  ),
+  ComponentInfo(
     slug: 'navigation-bar',
     name: 'GlassNavigationBar',
     category: ComponentCategory.bars,
@@ -720,6 +1124,12 @@ GlassTabBar(
         'double',
         '520.0',
         'The widest the bar grows.',
+      ),
+      ComponentProperty(
+        'search',
+        'GlassTabSearch?',
+        'null',
+        'A search tab that opens into a field.',
       ),
     ],
     dos: <String>[
@@ -917,6 +1327,53 @@ GlassSplitView(
     donts: <String>['Nest one split view in another.'],
   ),
   ComponentInfo(
+    slug: 'inspector',
+    name: 'GlassInspector',
+    category: ComponentCategory.bars,
+    summary: 'Details beside, or as a sheet.',
+    apple: 'inspector(isPresented:content:)',
+    code: '''
+GlassInspector(
+  isPresented: open,
+  onDismiss: () => setState(() => open = false),
+  inspector: const Text('Details'),
+  child: const Text('Document'),
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'isPresented',
+        'bool',
+        'required',
+        'Whether the panel is shown.',
+      ),
+      ComponentProperty(
+        'onDismiss',
+        'VoidCallback',
+        'required',
+        'Called when the user closes it.',
+      ),
+      ComponentProperty('child', 'Widget', 'required', 'The main content.'),
+      ComponentProperty(
+        'inspector',
+        'Widget',
+        'required',
+        'Content of the panel.',
+      ),
+      ComponentProperty('width', 'double', '320.0', 'Width of the column.'),
+      ComponentProperty(
+        'breakpoint',
+        'double',
+        '720.0',
+        'Below this width it is a sheet.',
+      ),
+    ],
+    dos: <String>[
+      'Use it for the properties of what is selected.',
+      'Set isPresented to false in onDismiss.',
+    ],
+    donts: <String>['Put the main task of the screen in it.'],
+  ),
+  ComponentInfo(
     slug: 'scroll-edge',
     name: 'GlassScrollEdge',
     category: ComponentCategory.bars,
@@ -952,6 +1409,12 @@ GlassScrollEdge(
         'Color?',
         'null',
         'Fades to this colour; needed with glass in the content.',
+      ),
+      ComponentProperty(
+        'style',
+        'GlassScrollEdgeStyle',
+        'soft',
+        'soft fades, hard draws a line.',
       ),
     ],
     dos: <String>[
@@ -1019,6 +1482,24 @@ GlassButton(
         'String?',
         'null',
         'What a screen reader says; needed for icon buttons.',
+      ),
+      ComponentProperty(
+        'controlSize',
+        'GlassControlSize',
+        'regular',
+        'mini to extraLarge.',
+      ),
+      ComponentProperty(
+        'shape',
+        'GlassButtonShape',
+        'automatic',
+        'capsule, roundedRectangle or circle.',
+      ),
+      ComponentProperty(
+        'role',
+        'GlassActionRole',
+        'normal',
+        'destructive draws it in red.',
       ),
     ],
     dos: <String>[
@@ -1165,6 +1646,36 @@ GlassSlider(
         'String?',
         'null',
         'What the value is, for screen readers.',
+      ),
+      ComponentProperty(
+        'neutralValue',
+        'double?',
+        'null',
+        'Where the fill starts.',
+      ),
+      ComponentProperty(
+        'showTicks',
+        'bool',
+        'false',
+        'A mark at every division.',
+      ),
+      ComponentProperty(
+        'minimumLabel',
+        'Widget?',
+        'null',
+        'Text or icon before the track.',
+      ),
+      ComponentProperty(
+        'maximumLabel',
+        'Widget?',
+        'null',
+        'Text or icon after it.',
+      ),
+      ComponentProperty(
+        'showThumb',
+        'bool',
+        'true',
+        'Without it the track is dragged itself.',
       ),
     ],
     dos: <String>[
@@ -1332,6 +1843,60 @@ const Column(
     donts: <String>['Show a ring and a bar for the same task.'],
   ),
   ComponentInfo(
+    slug: 'gauge',
+    name: 'GlassGauge',
+    category: ComponentCategory.controls,
+    summary: 'A value in a range, as a ring or bar.',
+    apple: 'Gauge',
+    code: '''
+const GlassGauge.circular(
+  value: 0.72,
+  label: 'Battery',
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'value',
+        'double',
+        'required',
+        'The value, kept within the range.',
+      ),
+      ComponentProperty('label', 'String', 'required', 'What is measured.'),
+      ComponentProperty('min', 'double', '0.0', 'Start of the range.'),
+      ComponentProperty('max', 'double', '1.0', 'End of the range.'),
+      ComponentProperty(
+        'currentValueLabel',
+        'String?',
+        'null',
+        'The value in words; a percentage without it.',
+      ),
+      ComponentProperty(
+        'color',
+        'Color?',
+        'null',
+        'The colour of the filled part.',
+      ),
+      ComponentProperty(
+        'gradient',
+        'List<Color>?',
+        'null',
+        'Colours along the range instead.',
+      ),
+      ComponentProperty(
+        'thickness',
+        'double',
+        '10.0',
+        'Width of the track; 8 for a ring.',
+      ),
+    ],
+    dos: <String>[
+      'Use it for a level that has a known range.',
+      'Say the unit in currentValueLabel.',
+    ],
+    donts: <String>[
+      'Use it for the progress of a task; that is a progress bar.',
+    ],
+  ),
+  ComponentInfo(
     slug: 'badge',
     name: 'GlassBadge',
     category: ComponentCategory.controls,
@@ -1374,6 +1939,172 @@ GlassBadge(
       'Use the dot when the number does not matter.',
     ],
     donts: <String>['Badge many things at once.', 'Write a sentence into it.'],
+  ),
+  ComponentInfo(
+    slug: 'picker',
+    name: 'GlassPicker',
+    category: ComponentCategory.controls,
+    summary: 'One of several, as a menu or a wheel.',
+    apple: 'Picker, pickerStyle',
+    code: '''
+GlassPicker<int>(
+  options: const {0: 'Daily', 1: 'Weekly', 2: 'Monthly'},
+  value: view,
+  onChanged: (v) => setState(() => view = v),
+  semanticsLabel: 'Repeat',
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'options',
+        'Map<T, String>',
+        'required',
+        'The values and their names.',
+      ),
+      ComponentProperty('value', 'T', 'required', 'The chosen value.'),
+      ComponentProperty(
+        'onChanged',
+        'ValueChanged<T>?',
+        'required',
+        'Called with the new value; null disables it.',
+      ),
+      ComponentProperty(
+        'semanticsLabel',
+        'String',
+        'required',
+        'What is picked.',
+      ),
+      ComponentProperty('style', 'GlassPickerStyle', 'menu', 'menu or wheel.'),
+      ComponentProperty(
+        'menuWidth',
+        'double',
+        '250.0',
+        'Largest width of the menu.',
+      ),
+    ],
+    dos: <String>[
+      'Use the menu for a choice that is made now and then.',
+      'Use the wheel where the neighbours matter, as with a time.',
+    ],
+    donts: <String>[
+      'Hide two choices in a menu; a segmented control shows both.',
+    ],
+  ),
+  ComponentInfo(
+    slug: 'date-picker',
+    name: 'GlassDatePicker',
+    category: ComponentCategory.controls,
+    summary: 'A day, a time or both.',
+    apple: 'DatePicker',
+    code: '''
+GlassDatePicker(
+  value: due,
+  onChanged: (v) => setState(() => due = v),
+  style: GlassDatePickerStyle.graphical,
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty('value', 'DateTime', 'required', 'The chosen moment.'),
+      ComponentProperty(
+        'onChanged',
+        'ValueChanged<DateTime>?',
+        'required',
+        'Called with the new one; null disables it.',
+      ),
+      ComponentProperty(
+        'mode',
+        'GlassDatePickerMode',
+        'date',
+        'date, time or dateAndTime.',
+      ),
+      ComponentProperty(
+        'style',
+        'GlassDatePickerStyle',
+        'compact',
+        'Buttons with a popover, or in place.',
+      ),
+      ComponentProperty(
+        'min',
+        'DateTime?',
+        'null',
+        'The first day that can be chosen.',
+      ),
+      ComponentProperty('max', 'DateTime?', 'null', 'The last one.'),
+      ComponentProperty(
+        'minuteInterval',
+        'int',
+        '1',
+        'Steps of the minute wheel.',
+      ),
+      ComponentProperty(
+        'use24HourFormat',
+        'bool?',
+        'null',
+        'As the platform says without it.',
+      ),
+      ComponentProperty(
+        'firstDayOfWeek',
+        'int',
+        'DateTime.monday',
+        'The column a week starts with.',
+      ),
+    ],
+    dos: <String>[
+      'Set min and max where not every day makes sense.',
+      'Use the compact style in a form.',
+    ],
+    donts: <String>[
+      'Use it for a date of birth without a sensible starting value.',
+    ],
+  ),
+  ComponentInfo(
+    slug: 'color-picker',
+    name: 'GlassColorPicker',
+    category: ComponentCategory.controls,
+    summary: 'A colour by swatch, spectrum or sliders.',
+    apple: 'ColorPicker',
+    code: '''
+GlassColorPicker(
+  color: colour,
+  onChanged: (v) => setState(() => colour = v),
+  semanticsLabel: 'Accent colour',
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty('color', 'Color', 'required', 'The chosen colour.'),
+      ComponentProperty(
+        'onChanged',
+        'ValueChanged<Color>?',
+        'required',
+        'Called with the new one; null disables it.',
+      ),
+      ComponentProperty(
+        'semanticsLabel',
+        'String',
+        'required',
+        'What the colour is for.',
+      ),
+      ComponentProperty(
+        'style',
+        'GlassColorPickerStyle',
+        'compact',
+        'A well with a popover, or in place.',
+      ),
+      ComponentProperty(
+        'supportsOpacity',
+        'bool',
+        'true',
+        'Whether there is an opacity slider.',
+      ),
+      ComponentProperty(
+        'colorName',
+        'String Function(Color color)?',
+        'null',
+        'How a colour is read out.',
+      ),
+    ],
+    dos: <String>[
+      'Offer swatches that suit what they are used for.',
+      'Show the result at once.',
+    ],
+    donts: <String>['Use it where three fixed choices would do.'],
   ),
   ComponentInfo(
     slug: 'menu-button',
@@ -1541,6 +2272,18 @@ showGlassSheet<void>(
         'Color',
         'Color(0x73000000)',
         'The dimming behind it.',
+      ),
+      ComponentProperty(
+        'detents',
+        'List<GlassSheetDetent>?',
+        'null',
+        'Heights it rests at.',
+      ),
+      ComponentProperty(
+        'initialDetent',
+        'GlassSheetDetent?',
+        'null',
+        'The one it opens at.',
       ),
     ],
     dos: <String>[
@@ -1799,6 +2542,96 @@ GlassTextField(
     donts: <String>['Rely on the placeholder alone for a long form.'],
   ),
   ComponentInfo(
+    slug: 'secure-field',
+    name: 'GlassSecureField',
+    category: ComponentCategory.input,
+    summary: 'A password with a button to see it.',
+    apple: 'SecureField',
+    code: '''
+const GlassSecureField(
+  placeholder: 'Password',
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'controller',
+        'TextEditingController?',
+        'null',
+        'The text, if you need it.',
+      ),
+      ComponentProperty('placeholder', 'String?', 'null', 'Hint while empty.'),
+      ComponentProperty(
+        'errorText',
+        'String?',
+        'null',
+        'Shown below when the input is wrong.',
+      ),
+      ComponentProperty(
+        'onChanged',
+        'ValueChanged<String>?',
+        'null',
+        'Called on every edit.',
+      ),
+      ComponentProperty(
+        'revealable',
+        'bool',
+        'true',
+        'Whether the characters can be shown.',
+      ),
+      ComponentProperty('enabled', 'bool', 'true', 'Whether it can be edited.'),
+    ],
+    dos: <String>[
+      'Keep the button that shows the characters.',
+      'Say what is wrong in errorText.',
+    ],
+    donts: <String>['Use it for text that is not secret.'],
+  ),
+  ComponentInfo(
+    slug: 'text-editor',
+    name: 'GlassTextEditor',
+    category: ComponentCategory.input,
+    summary: 'Several lines that grow as you write.',
+    apple: 'TextEditor',
+    code: '''
+const GlassTextEditor(
+  placeholder: 'Write a note',
+  minLines: 3,
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'controller',
+        'TextEditingController?',
+        'null',
+        'The text, if you need it.',
+      ),
+      ComponentProperty('placeholder', 'String?', 'null', 'Hint while empty.'),
+      ComponentProperty(
+        'errorText',
+        'String?',
+        'null',
+        'Shown below when the input is wrong.',
+      ),
+      ComponentProperty(
+        'onChanged',
+        'ValueChanged<String>?',
+        'null',
+        'Called on every edit.',
+      ),
+      ComponentProperty('minLines', 'int', '4', 'The height it starts with.'),
+      ComponentProperty(
+        'maxLines',
+        'int',
+        '10',
+        'Grows up to this, then scrolls.',
+      ),
+      ComponentProperty('enabled', 'bool', 'true', 'Whether it can be edited.'),
+    ],
+    dos: <String>[
+      'Use it for text that may run to several lines.',
+      'Give it a clear placeholder.',
+    ],
+    donts: <String>['Use it for a name or an address; a text field is better.'],
+  ),
+  ComponentInfo(
     slug: 'card',
     name: 'GlassCard',
     category: ComponentCategory.input,
@@ -1882,5 +2715,152 @@ GlassListSection(
     donts: <String>[
       'Put hundreds of rows into one section: it does not build lazily.',
     ],
+  ),
+  ComponentInfo(
+    slug: 'disclosure-group',
+    name: 'GlassDisclosureGroup',
+    category: ComponentCategory.input,
+    summary: 'A row that unfolds its contents.',
+    apple: 'DisclosureGroup',
+    code: '''
+const GlassDisclosureGroup(
+  title: 'Advanced',
+  children: [Text('Proxy'), Text('DNS')],
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty('title', 'String', 'required', 'The name of the row.'),
+      ComponentProperty(
+        'children',
+        'List<Widget>',
+        'required',
+        'What unfolds.',
+      ),
+      ComponentProperty(
+        'leading',
+        'Widget?',
+        'null',
+        'An icon before the title.',
+      ),
+      ComponentProperty(
+        'initiallyExpanded',
+        'bool',
+        'false',
+        'Open at the start.',
+      ),
+      ComponentProperty(
+        'expanded',
+        'bool?',
+        'null',
+        'Set it to control it yourself.',
+      ),
+      ComponentProperty(
+        'onExpansionChanged',
+        'ValueChanged<bool>?',
+        'null',
+        'Called when it is tapped.',
+      ),
+    ],
+    dos: <String>[
+      'Hide details that few people need.',
+      'Name the row after what is inside.',
+    ],
+    donts: <String>[
+      'Nest groups more than one deep.',
+      'Hide the main content of a screen.',
+    ],
+  ),
+  ComponentInfo(
+    slug: 'swipe-actions',
+    name: 'GlassSwipeActions',
+    category: ComponentCategory.input,
+    summary: 'Actions that a swipe brings out.',
+    apple: 'swipeActions(edge:allowsFullSwipe:content:)',
+    code: '''
+GlassSwipeActions(
+  trailing: [
+    GlassSwipeAction(label: 'Delete', destructive: true, onPressed: delete),
+  ],
+  child: const GlassListTile(title: 'Harbour at dusk'),
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'child',
+        'Widget',
+        'required',
+        'The row, usually a GlassListTile.',
+      ),
+      ComponentProperty(
+        'leading',
+        'List<GlassSwipeAction>',
+        '<GlassSwipeAction>[]',
+        'Actions at the start.',
+      ),
+      ComponentProperty(
+        'trailing',
+        'List<GlassSwipeAction>',
+        '<GlassSwipeAction>[]',
+        'Actions at the end.',
+      ),
+      ComponentProperty(
+        'allowsFullSwipe',
+        'bool',
+        'true',
+        'A long swipe runs the first action.',
+      ),
+      ComponentProperty(
+        'actionWidth',
+        'double',
+        '80.0',
+        'Width of one action.',
+      ),
+    ],
+    dos: <String>[
+      'Offer the same actions somewhere visible too.',
+      'Put the most likely action first; it lies at the edge.',
+    ],
+    donts: <String>['Put more than three actions on a side.'],
+  ),
+  ComponentInfo(
+    slug: 'content-unavailable',
+    name: 'GlassContentUnavailable',
+    category: ComponentCategory.input,
+    summary: 'What to show where nothing is.',
+    apple: 'ContentUnavailableView',
+    code: '''
+GlassContentUnavailable(
+  title: 'No results',
+  icon: const Icon(Icons.search),
+  description: 'Check the spelling or try another word.',
+  actions: [GlassButton(onPressed: undo, child: const Text('Clear search'))],
+)''',
+    properties: <ComponentProperty>[
+      ComponentProperty(
+        'title',
+        'String',
+        'required',
+        'What is missing, in a few words.',
+      ),
+      ComponentProperty('icon', 'Widget?', 'null', 'A large quiet icon.'),
+      ComponentProperty(
+        'description',
+        'String?',
+        'null',
+        'Why, and what to do.',
+      ),
+      ComponentProperty(
+        'actions',
+        'List<Widget>',
+        '<Widget>[]',
+        'What can be done.',
+      ),
+      ComponentProperty(
+        'padding',
+        'EdgeInsetsGeometry',
+        'EdgeInsets.all(24.0)',
+        'Space around it.',
+      ),
+    ],
+    dos: <String>['Say what to do next.', 'Keep the title short and plain.'],
+    donts: <String>['Use it while something is still loading.'],
   ),
 ];

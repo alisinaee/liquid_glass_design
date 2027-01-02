@@ -6,7 +6,9 @@ import 'package:flutter/rendering.dart';
 
 import '../geometry/superellipse.dart';
 import '../motion/glass_body.dart';
+import 'glass_homography.dart';
 import 'glass_optical_spec.dart';
+import 'glass_pose.dart';
 
 double _lerp(double a, double b, double t) => a + (b - a) * t;
 
@@ -285,6 +287,75 @@ class GlassLens {
     ];
   }
 
+  /// The values of `liquid_glass_design_tilt.frag`, in its order, for glass that is turned in
+  /// space or seen in perspective.
+  ///
+  /// [fragmentOf] leads from the glass to fragments and [pictureOf] to picture px, both from the
+  /// coordinates of the flat glass in its render box. [pose] turns the light, [light] is where
+  /// the lamp is. The rest is as in [upload].
+  List<double> tiltUniforms({
+    required GlassHomography fragmentOf,
+    required GlassHomography pictureOf,
+    required Size picture,
+    required double pixel,
+    required double pictureBlur,
+    required Offset light,
+    required GlassPose? pose,
+    bool blurredUnderGlassOnly = false,
+  }) {
+    final GlassHomography middle = GlassHomography.move(center);
+    final List<double> flat = uniforms(
+      toFragments: GlassPlacement.same,
+      toPicture: GlassPlacement.same,
+      picture: picture,
+      pixel: pixel,
+      pictureBlur: pictureBlur,
+      light: pose?.light(light) ?? light,
+      blurredUnderGlassOnly: blurredUnderGlassOnly,
+    );
+    final Offset near = pose?.nearSide ?? Offset.zero;
+    final Offset glare = pose?.glareAt(light, half) ?? Offset.zero;
+    // Seen through a slab at an angle, things move a little. Glass that bends nothing has no
+    // thickness to do so.
+    final Offset shift = (pose?.normal ?? Offset.zero) * math.min(_before[9] * 0.25, 14);
+    return <double>[
+      picture.width,
+      picture.height,
+      ...(fragmentOf * middle).inverse.rows,
+      ...(pictureOf * middle).rows,
+      ...flat.sublist(14),
+      near.dx, near.dy, pose?.activity ?? 0, 0, //
+      glare.dx, glare.dy, math.max(half.width, half.height) * 0.85, (pose?.glare ?? 0) * alpha,
+      shift.dx, shift.dy,
+    ];
+  }
+
+  /// The values of the shadow shader for glass that is turned, which are drawn through the same
+  /// perspective as the glass. It lifts off: the shadow drops further, gets softer and slides
+  /// away from the side that came nearer, and the tight one where it touches fades.
+  List<double> tiltedShadowValues(GlassPose pose) {
+    final List<double> v = shadowValues;
+    final double up = pose.raise;
+    final double drop = v[6];
+    final double soft = v[7];
+    final Offset slide = pose.nearSide * (pose.activity * (soft * 0.22 + 5));
+    return <double>[
+      ...v.sublist(0, 6),
+      drop + up * (drop * 0.3 + 7) + slide.dy,
+      math.max(1, soft * (1 + 0.35 * up)),
+      v[8] * (1 - 0.08 * up),
+      (v[9] * (1 - 0.7 * up)).clamp(0.0, 1.0),
+      slide.dx,
+    ];
+  }
+
+  /// How far the shadow of glass that is turned reaches around it.
+  double tiltedShadowReach(GlassPose pose) {
+    if (_shadow[2] <= 0) return 0;
+    final List<double> v = tiltedShadowValues(pose);
+    return v[6].abs() + v[7] + v[10].abs() + 12;
+  }
+
   /// What all shapes of merged glass share, in the order of `liquid_glass_design_merged.frag`,
   /// up to its `uMerge`. The lens has to be made for a square of the thickness that the merged
   /// glass has, at the origin.
@@ -332,8 +403,11 @@ class GlassLens {
   ];
 
   /// Hands the shadow to `liquid_glass_design_shadow.frag`.
-  void uploadShadow(ui.FragmentShader shader) {
-    final List<double> values = shadowValues;
+  void uploadShadow(ui.FragmentShader shader, [GlassPose? pose]) {
+    // The last value is how far it slid sideways, which only turned glass does.
+    final List<double> values = pose == null
+        ? <double>[...shadowValues, 0]
+        : tiltedShadowValues(pose);
     for (int i = 0; i < values.length; i++) {
       shader.setFloat(i, values[i]);
     }

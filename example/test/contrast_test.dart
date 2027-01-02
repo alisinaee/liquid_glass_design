@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 import 'package:liquid_glass_design_example/gallery/backgrounds/backgrounds.dart';
+import 'package:liquid_glass_design_example/gallery/catalog/look.dart';
+import 'package:liquid_glass_design_example/gallery/catalog/specimen.dart';
 import 'package:liquid_glass_design_example/gallery/design/tokens.dart';
 import 'package:liquid_glass_design_example/gallery/shell/shell.dart';
 import 'package:liquid_glass_design_example/gallery/stage/stage.dart';
+import 'package:liquid_glass_design_example/gallery/studio/state.dart';
 
 double _ratio(Color a, Color b) {
   final double x = a.computeLuminance();
@@ -50,6 +53,54 @@ void main() {
           );
         }
       }
+    }
+  });
+
+  test('a look tried on a stage keeps text as readable', () {
+    for (final Brightness page in Brightness.values) {
+      for (final Wallpaper w in wallpapers) {
+        final AppleThemeData stage = stageTheme(w, page);
+        final Color behind = w.on(page) == Brightness.dark ? w.peak : w.shade!;
+        for (final Preset look in presets) {
+          final Color glass = _through(behind, lookTheme(stage, look).glass);
+          expect(
+            _ratio(Color.alphaBlend(stage.colors.label, glass), glass),
+            greaterThanOrEqualTo(4.5),
+            reason: '${look.id} on ${w.id}, ${page.name}',
+          );
+        }
+      }
+    }
+  });
+
+  test('text on the glass and the names of specimens keep 4.5:1', () {
+    for (final Brightness page in Brightness.values) {
+      final AppleThemeData theme = specimenTheme(page);
+      for (final Color ground in specimenColours(page)) {
+        final Color glass = _through(ground, theme.glass);
+        expect(
+          _ratio(Color.alphaBlend(theme.colors.label, glass), glass),
+          greaterThanOrEqualTo(4.5),
+          reason: '$ground, ${page.name}',
+        );
+      }
+      final Shade s = page == Brightness.dark ? Shade.night : Shade.day;
+      expect(_ratio(s.ink, s.surface), greaterThanOrEqualTo(4.5));
+    }
+  });
+
+  test('the bright backgrounds say how bright they are', () {
+    // The brightest ink of each shader, which its `peak` has to reach.
+    for (final (String id, Color ink) in <(String, Color)>[
+      ('mesh', const Color(0xFFFFF5EB)),
+      ('type', const Color(0xFFF4ECDA)),
+    ]) {
+      final Wallpaper w = wallpaperOf(id);
+      expect(w.id, id);
+      expect(
+        w.peak.computeLuminance(),
+        greaterThanOrEqualTo(ink.computeLuminance() - 0.001),
+      );
     }
   });
 

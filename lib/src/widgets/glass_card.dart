@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../engine/glass_optical_spec.dart';
 import '../engine/glass_renderer_tier.dart';
+import '../engine/glass_tilt.dart';
 import '../tokens/apple_theme.dart';
 import 'glass_pressable.dart';
 
@@ -19,6 +20,7 @@ class GlassCard extends StatelessWidget {
     this.tierPolicy,
     this.spec,
     this.enableHaptics = true,
+    this.tilt,
   });
 
   /// Card content.
@@ -45,6 +47,10 @@ class GlassCard extends StatelessWidget {
   /// Whether to emit a selection haptic.
   final bool enableHaptics;
 
+  /// Turns it in space under the pointer, see `GlassSurface.tilt`. A card that lies on glass is
+  /// plain and stays flat.
+  final GlassTilt? tilt;
+
   @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
@@ -66,6 +72,12 @@ class GlassCard extends StatelessWidget {
         child: content,
       );
     }
-    return GlassPlate(radius: radius, tierPolicy: tierPolicy, spec: spec, child: content);
+    return GlassPlate(
+      radius: radius,
+      tierPolicy: tierPolicy,
+      spec: spec,
+      tilt: tilt,
+      child: content,
+    );
   }
 }

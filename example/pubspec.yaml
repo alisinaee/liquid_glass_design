@@ -30,11 +30,15 @@ flutter:
 
   # The moving backgrounds of the catalog's stages.
   shaders:
+    - shaders/mesh.frag
+    - shaders/type.frag
     - shaders/ribbon.frag
     - shaders/orbits.frag
     - shaders/grid.frag
     - shaders/mercury.frag
     - shaders/arcs.frag
+    # The set of the Studio example.
+    - shaders/studio.frag
 
   # Geist under the name of the web's usual family, so that no font comes from a CDN. It is
   # one variable file with every weight.

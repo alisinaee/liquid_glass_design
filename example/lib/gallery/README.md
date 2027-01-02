@@ -12,6 +12,29 @@ control that the kit offers.
 
 That gives it a page, a tile, a search result and a `#/shot/<slug>` picture.
 
+3. Write its address into its section in `catalog/sections.dart`.
+4. Take its README picture: the `#/shot/<slug>?theme=dark` page at 800 × 500 with a
+   pixel ratio of 2, saved as `screenshots/kit/<slug>.webp` below 60 KB. Then write the
+   README again with `dart tool/readme.dart`.
+
+A component whose demo is its playground at some values goes into `demos/newer.dart`.
+
+## The views of a component
+
+Examples, Playground, Code and Guidelines. The panel of the Playground has a Look group,
+the presets and the properties. A look is one of the 18 of the studio, tried on the stage:
+`catalog/look.dart` puts its glass into the theme, keeps text as readable as before and
+adds it to the code. It is in the address as `?look=<id>`. It changes the material; the
+colour of the dyed looks belongs to a surface and does not reach the components.
+Presets that are named as the options of one choice are not shown: that row says it.
+
+## Sections
+
+Foundations, Layout and organisation, Menus and actions, Navigation and search,
+Presentation, Selection and input, and Status, in the order of `catalog/sections.dart`.
+The Components page shows each component's first presets on a ground of soft shapes
+(`catalog/specimen.dart`).
+
 ## Controls for a component
 
 Write a `ComponentSpec` in `playgrounds/` and list it in `componentSpecs` of
@@ -20,7 +43,7 @@ Write a `ComponentSpec` in `playgrounds/` and list it in `componentSpecs` of
 - `controls`: one `Control` each (choice, number, count, flag, colour), with default and range.
 - `build`: the component from the `Values`.
 - `code`: the Dart that builds the same, with `dartCall`.
-- `variants`: named sets of values.
+- `variants`: named sets of values, shown as Presets; three to five.
 - `size` and `wallpaper` of its stage.
 
 Copy `playgrounds/button.dart`.

@@ -26,6 +26,8 @@ abstract class Snippets extends State<StatefulWidget> {
   late Set<String> chosen;
   late bool open, wifi, music, scrollingDown, hidden, valid;
   late double volume, guests;
+  late DateTime due;
+  late Color colour;
   late int view, page, index;
   late String query;
   late Object current;
@@ -172,13 +174,567 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s15() => GlassSurface(
+  Object? s15() => GlassCard(
+  tilt: GlassTilt.card,
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)
+  ;
+
+  Object? s16() => GlassCard(
+  tilt: GlassTilt.subtle,
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)
+  ;
+
+  Object? s17() => GlassCard(
+  tilt: const GlassTilt(
+      maxAngle: 0.262,
+      glare: 0.60,
+      lift: 0.060,
+      dampingRatio: 0.48,
+    ),
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)
+  ;
+
+  Object? s18() => GlassCard(
+  child: const Text('Aurora'),
+)
+  ;
+
+  Object? s19() => GlassCard(
+  tilt: const GlassTilt(
+      maxAngle: 0.000,
+      glare: 0.50,
+      lift: 0.035,
+      dampingRatio: 0.55,
+    ),
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)
+  ;
+
+  Object? s20() => GlassCard(
+  tilt: const GlassTilt(
+      maxAngle: 0.175,
+      glare: 0.50,
+      lift: 0.035,
+      dampingRatio: 0.55,
+    ),
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)
+  ;
+
+  Object? s21() => GlassCard(
+  tilt: const GlassTilt(
+      maxAngle: 0.349,
+      glare: 0.50,
+      lift: 0.035,
+      dampingRatio: 0.55,
+    ),
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)
+  ;
+
+  Object? s22() => GlassCard(
+  tilt: const GlassTilt(
+      maxAngle: 0.209,
+      glare: 0.00,
+      lift: 0.035,
+      dampingRatio: 0.55,
+    ),
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)
+  ;
+
+  Object? s23() => GlassCard(
+  tilt: const GlassTilt(
+      maxAngle: 0.209,
+      glare: 1.00,
+      lift: 0.035,
+      dampingRatio: 0.55,
+    ),
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)
+  ;
+
+  Object? s24() => GlassCard(
+  tilt: const GlassTilt(
+      maxAngle: 0.209,
+      glare: 0.50,
+      lift: 0.000,
+      dampingRatio: 0.55,
+    ),
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)
+  ;
+
+  Object? s25() => GlassCard(
+  tilt: const GlassTilt(
+      maxAngle: 0.209,
+      glare: 0.50,
+      lift: 0.040,
+      dampingRatio: 0.55,
+    ),
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)
+  ;
+
+  Object? s26() => GlassCard(
+  tilt: const GlassTilt(
+      maxAngle: 0.209,
+      glare: 0.50,
+      lift: 0.080,
+      dampingRatio: 0.55,
+    ),
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)
+  ;
+
+  Object? s27() => GlassCard(
+  tilt: const GlassTilt(
+      maxAngle: 0.209,
+      glare: 0.50,
+      lift: 0.035,
+      dampingRatio: 0.30,
+    ),
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)
+  ;
+
+  Object? s28() => GlassCard(
+  tilt: const GlassTilt(
+      maxAngle: 0.209,
+      glare: 0.50,
+      lift: 0.035,
+      dampingRatio: 0.65,
+    ),
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)
+  ;
+
+  Object? s29() => GlassCard(
+  tilt: const GlassTilt(
+      maxAngle: 0.209,
+      glare: 0.50,
+      lift: 0.035,
+      dampingRatio: 1.00,
+    ),
+  child: const GlassDepth(z: 32, child: Text('Aurora')),
+)
+  ;
+
+  Object? s30() => GlassCard(
+  tilt: GlassTilt.card,
+  child: const Text('Aurora'),
+)
+  ;
+
+  Object? s31() => GlassCard(
+  tilt: GlassTilt.card,
+  child: const GlassDepth(z: 24, child: Text('Aurora')),
+)
+  ;
+
+  Object? s32() => GlassCard(
+  tilt: GlassTilt.card,
+  child: const GlassDepth(z: 48, child: Text('Aurora')),
+)
+  ;
+
+  Object? s33() => GlassCard(
+  tilt: const GlassTilt(
+      maxAngle: 0.000,
+      glare: 0.00,
+      lift: 0.000,
+      dampingRatio: 0.30,
+    ),
+  child: const Text('Aurora'),
+)
+  ;
+
+  Object? s34() => GlassGlowScope(
+  child: Column(
+    children: [
+      NeonText('Open late', style: const TextStyle(fontSize: 40)),
+      NeonIcon(Icons.favorite, semanticLabel: 'Heart'),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s35() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonIcon(
+        Icons.favorite,
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s36() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonText(
+        'Open',
+        color: const Color(0xFF00E5FF),
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s37() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonPath(
+        size: const Size(160, 24),
+        path: (size) => Path()
+            ..moveTo(0, size.height / 2)
+            ..lineTo(size.width, size.height / 2),
+        color: const Color(0xFFFFB020),
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s38() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      GlassGlow(
+        color: const Color(0xFF30D158),
+        child: const SizedBox.square(dimension: 24),
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s39() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonIcon(
+        Icons.favorite,
+        on: false,
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s40() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonText(
+        'Open',
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s41() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonPath(
+        size: const Size(160, 24),
+        path: (size) => Path()
+            ..moveTo(0, size.height / 2)
+            ..lineTo(size.width, size.height / 2),
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s42() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      GlassGlow(
+        color: const Color(0xFFFF2D95),
+        child: const SizedBox.square(dimension: 24),
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s43() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonIcon(
+        Icons.favorite,
+        color: const Color(0xFF00E5FF),
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s44() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonIcon(
+        Icons.favorite,
+        color: const Color(0xFFFFB020),
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s45() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonIcon(
+        Icons.favorite,
+        color: const Color(0xFF30D158),
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s46() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonIcon(
+        Icons.favorite,
+        intensity: 0.20,
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s47() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonIcon(
+        Icons.favorite,
+        intensity: 0.60,
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s48() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonIcon(
+        Icons.favorite,
+        reach: 60,
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s49() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonIcon(
+        Icons.favorite,
+        reach: 180,
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s50() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonIcon(
+        Icons.favorite,
+        reach: 300,
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s51() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeonText(
+        'Open',
+        intensity: 0.20,
+        reach: 60,
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s52() => GlassGlowScope(
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      GlassGlow(
+        color: const Color(0xFF30D158),
+        intensity: 0,
+        radius: 300,
+        child: const SizedBox.square(dimension: 24),
+      ),
+      const SizedBox(height: 16),
+      const GlassCard(child: Text('Lit by neon')),
+    ],
+  ),
+)
+  ;
+
+  Object? s53() => const Text('Liquid Glass').glassEffect(
+  glass: Glass.regular.tint(const Color(0x660A84FF)).interactive(),
+  shape: const GlassShape.roundedRectangle(20),
+  padding: const EdgeInsets.all(16),
+)
+  ;
+
+  Object? s54() => const Text('Liquid Glass').glassEffect(
+  glass: Glass.regular.interactive(),
+  padding: const EdgeInsets.all(20),
+)
+  ;
+
+  Object? s55() => const Text('Liquid Glass').glassEffect(
+  glass: Glass.regular.tint(const Color(0x8C0A84FF)).interactive(),
+  padding: const EdgeInsets.all(20),
+)
+  ;
+
+  Object? s56() => const Icon(Icons.play_arrow).glassEffect(
+  glass: Glass.regular.tint(const Color(0x8CBF5AF2)).interactive(),
+  shape: const GlassShape.circle(),
+  padding: const EdgeInsets.all(20),
+)
+  ;
+
+  Object? s57() => const Text('Liquid Glass').glassEffect(
+  glass: Glass.clear.interactive(),
+  shape: const GlassShape.roundedRectangle(22),
+  padding: const EdgeInsets.all(20),
+)
+  ;
+
+  Object? s58() => const Text('Liquid Glass').glassEffect(
+  glass: Glass.clear.interactive(),
+  padding: const EdgeInsets.all(20),
+)
+  ;
+
+  Object? s59() => const Text('Liquid Glass').glassEffect(
+  glass: Glass.identity.interactive(),
+  padding: const EdgeInsets.all(20),
+)
+  ;
+
+  Object? s60() => const Icon(Icons.play_arrow).glassEffect(
+  glass: Glass.regular.interactive(),
+  shape: const GlassShape.circle(),
+  padding: const EdgeInsets.all(20),
+)
+  ;
+
+  Object? s61() => const Text('Liquid Glass').glassEffect(
+  glass: Glass.regular.interactive(),
+  shape: const GlassShape.roundedRectangle(22),
+  padding: const EdgeInsets.all(20),
+)
+  ;
+
+  Object? s62() => const Text('Liquid Glass').glassEffect(
+  glass: Glass.regular.tint(const Color(0x8CBF5AF2)).interactive(),
+  padding: const EdgeInsets.all(20),
+)
+  ;
+
+  Object? s63() => const Text('Liquid Glass').glassEffect(
+  glass: Glass.regular.tint(const Color(0x8C30D158)).interactive(),
+  padding: const EdgeInsets.all(20),
+)
+  ;
+
+  Object? s64() => const Text('Liquid Glass').glassEffect(
+  glass: Glass.regular.tint(const Color(0x8CFF9F0A)).interactive(),
+  padding: const EdgeInsets.all(20),
+)
+  ;
+
+  Object? s65() => const Text('Liquid Glass').glassEffect(
+  padding: const EdgeInsets.all(20),
+)
+  ;
+
+  Object? s66() => const Text('Liquid Glass').glassEffect(
+  glass: Glass.identity.tint(const Color(0x8CFF9F0A)),
+  shape: const GlassShape.roundedRectangle(40),
+  padding: const EdgeInsets.all(20),
+)
+  ;
+
+  Object? s67() => GlassSurface(
   spec: GlassOpticalSpec.iosClear, // or iosRegular, frosted, droplet
   child: const SizedBox(width: 132, height: 72),
 )
   ;
 
-  Object? s16() => GlassSurface(
+  Object? s68() => GlassSurface(
   spec: GlassOpticalSpec.iosRegular,
   borderRadius: 44,
   draggable: true,
@@ -186,7 +742,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s17() => GlassSurface(
+  Object? s69() => GlassSurface(
   spec: GlassOpticalSpec.iosClear,
   borderRadius: 44,
   draggable: true,
@@ -194,7 +750,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s18() => GlassSurface(
+  Object? s70() => GlassSurface(
   spec: GlassOpticalSpec.frosted,
   borderRadius: 44,
   draggable: true,
@@ -202,7 +758,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s19() => GlassSurface(
+  Object? s71() => GlassSurface(
   spec: GlassOpticalSpec.droplet,
   borderRadius: 72,
   draggable: true,
@@ -210,7 +766,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s20() => GlassSurface(
+  Object? s72() => GlassSurface(
   spec: GlassOpticalSpec.droplet,
   borderRadius: 44,
   draggable: true,
@@ -218,7 +774,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s21() => GlassSurface(
+  Object? s73() => GlassSurface(
   spec: GlassOpticalSpec.iosRegular.copyWith(tint: -0.80),
   borderRadius: 44,
   draggable: true,
@@ -226,7 +782,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s22() => GlassSurface(
+  Object? s74() => GlassSurface(
   spec: GlassOpticalSpec.iosRegular.copyWith(tint: 0.80),
   borderRadius: 44,
   draggable: true,
@@ -234,7 +790,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s23() => GlassSurface(
+  Object? s75() => GlassSurface(
   spec: GlassOpticalSpec.iosRegular,
   borderRadius: 8,
   draggable: true,
@@ -242,7 +798,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s24() => GlassSurface(
+  Object? s76() => GlassSurface(
   spec: GlassOpticalSpec.iosRegular,
   borderRadius: 40,
   draggable: true,
@@ -250,7 +806,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s25() => GlassSurface(
+  Object? s77() => GlassSurface(
   spec: GlassOpticalSpec.iosRegular,
   borderRadius: 72,
   draggable: true,
@@ -258,14 +814,14 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s26() => GlassSurface(
+  Object? s78() => GlassSurface(
   spec: GlassOpticalSpec.iosRegular,
   borderRadius: 44,
   child: const Text('Regular'),
 )
   ;
 
-  Object? s27() => GlassSurface(
+  Object? s79() => GlassSurface(
   spec: GlassOpticalSpec.iosRegular.copyWith(tint: -0.80),
   borderRadius: 8,
   draggable: true,
@@ -273,20 +829,20 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s28() => GlassSurface(
+  Object? s80() => GlassSurface(
   spec: GlassOpticalSpec.droplet.copyWith(tint: 0.80),
   borderRadius: 72,
   child: const Text('Droplet'),
 )
   ;
 
-  Object? s29() => GlassSurface(
+  Object? s81() => GlassSurface(
   tint: const Color(0xFF007AFF).withValues(alpha: 0.75),
   child: const Text('Blue'),
 )
   ;
 
-  Object? s30() => GlassSurface(
+  Object? s82() => GlassSurface(
   tint: const Color(0xFF0066D6).withValues(alpha: 0.75),
   borderRadius: 40,
   draggable: true,
@@ -294,7 +850,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s31() => GlassSurface(
+  Object? s83() => GlassSurface(
   tint: const Color(0xFFB51E50).withValues(alpha: 0.55),
   borderRadius: 40,
   draggable: true,
@@ -302,7 +858,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s32() => GlassSurface(
+  Object? s84() => GlassSurface(
   tint: const Color(0xFF17803D).withValues(alpha: 1.00),
   borderRadius: 40,
   draggable: true,
@@ -310,7 +866,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s33() => GlassSurface(
+  Object? s85() => GlassSurface(
   tint: const Color(0xFF6B30B0).withValues(alpha: 0.75),
   borderRadius: 60,
   draggable: true,
@@ -318,7 +874,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s34() => GlassSurface(
+  Object? s86() => GlassSurface(
   tint: const Color(0xFF17803D).withValues(alpha: 0.75),
   borderRadius: 40,
   draggable: true,
@@ -326,7 +882,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s35() => GlassSurface(
+  Object? s87() => GlassSurface(
   tint: const Color(0xFFB94311).withValues(alpha: 0.75),
   borderRadius: 40,
   draggable: true,
@@ -334,7 +890,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s36() => GlassSurface(
+  Object? s88() => GlassSurface(
   tint: const Color(0xFFB51E50).withValues(alpha: 0.75),
   borderRadius: 40,
   draggable: true,
@@ -342,7 +898,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s37() => GlassSurface(
+  Object? s89() => GlassSurface(
   tint: const Color(0xFF6B30B0).withValues(alpha: 0.75),
   borderRadius: 40,
   draggable: true,
@@ -350,7 +906,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s38() => GlassSurface(
+  Object? s90() => GlassSurface(
   tint: const Color(0xFF0066D6).withValues(alpha: 0.50),
   borderRadius: 40,
   draggable: true,
@@ -358,7 +914,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s39() => GlassSurface(
+  Object? s91() => GlassSurface(
   tint: const Color(0xFF0066D6).withValues(alpha: 1.00),
   borderRadius: 40,
   draggable: true,
@@ -366,7 +922,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s40() => GlassSurface(
+  Object? s92() => GlassSurface(
   tint: const Color(0xFF0066D6).withValues(alpha: 0.75),
   borderRadius: 12,
   draggable: true,
@@ -374,7 +930,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s41() => GlassSurface(
+  Object? s93() => GlassSurface(
   tint: const Color(0xFF0066D6).withValues(alpha: 0.75),
   borderRadius: 36,
   draggable: true,
@@ -382,7 +938,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s42() => GlassSurface(
+  Object? s94() => GlassSurface(
   tint: const Color(0xFF0066D6).withValues(alpha: 0.75),
   borderRadius: 60,
   draggable: true,
@@ -390,14 +946,14 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s43() => GlassSurface(
+  Object? s95() => GlassSurface(
   tint: const Color(0xFF0066D6).withValues(alpha: 0.75),
   borderRadius: 40,
   child: const Text('Focus until 18:00'),
 )
   ;
 
-  Object? s44() => GlassSurface(
+  Object? s96() => GlassSurface(
   tint: const Color(0xFF0066D6).withValues(alpha: 0.50),
   borderRadius: 12,
   draggable: true,
@@ -405,14 +961,14 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s45() => GlassSurface(
+  Object? s97() => GlassSurface(
   tint: const Color(0xFF6B30B0).withValues(alpha: 1.00),
   borderRadius: 60,
   child: const Text('Focus until 18:00'),
 )
   ;
 
-  Object? s46() => Container(
+  Object? s98() => Container(
   decoration: const ShapeDecoration(
     color: Color(0x14FFFFFF),
     shape: SuperellipseBorder(radius: 36),
@@ -420,7 +976,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s47() => Container(
+  Object? s99() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -434,7 +990,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s48() => Container(
+  Object? s100() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -448,7 +1004,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s49() => Container(
+  Object? s101() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -462,7 +1018,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s50() => Container(
+  Object? s102() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -475,7 +1031,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s51() => Container(
+  Object? s103() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -489,7 +1045,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s52() => Container(
+  Object? s104() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -503,7 +1059,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s53() => Container(
+  Object? s105() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -517,7 +1073,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s54() => Container(
+  Object? s106() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -531,7 +1087,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s55() => Container(
+  Object? s107() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -544,7 +1100,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s56() => Container(
+  Object? s108() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -558,7 +1114,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s57() => Container(
+  Object? s109() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -572,7 +1128,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s58() => Container(
+  Object? s110() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -586,7 +1142,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s59() => Container(
+  Object? s111() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -600,7 +1156,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s60() => Container(
+  Object? s112() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -614,7 +1170,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s61() => Container(
+  Object? s113() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -627,7 +1183,7 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Object? s62() => Container(
+  Object? s114() => Container(
   width: 240,
   height: 160,
   decoration: const ShapeDecoration(
@@ -641,7 +1197,337 @@ abstract class Snippets extends State<StatefulWidget> {
 )
   ;
 
-  Future<void> s63() async {
+  Object? s115() => const GlassSurface(
+  borderRadius: 44,
+  child: SizedBox(
+    width: 240,
+    height: 160,
+    child: GlassConcentricRectangle(inset: 10, color: Color(0x330A84FF)),
+  ),
+)
+  ;
+
+  Object? s116() => const GlassSurface(
+  borderRadius: 44,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 12,
+      minimum: 6,
+      color: Color(0x1CFFFFFF),
+      child: GlassConcentricRectangle(
+        inset: 12,
+        minimum: 6,
+        color: Color(0x1CFFFFFF),
+      ),
+    ),
+  ),
+)
+  ;
+
+  Object? s117() => const GlassSurface(
+  borderRadius: 64,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 12,
+      minimum: 6,
+      color: Color(0x1CFFFFFF),
+      child: GlassConcentricRectangle(
+        inset: 12,
+        minimum: 6,
+        color: Color(0x1CFFFFFF),
+        child: GlassConcentricRectangle(
+          inset: 12,
+          minimum: 6,
+          color: Color(0x1CFFFFFF),
+        ),
+      ),
+    ),
+  ),
+)
+  ;
+
+  Object? s118() => const GlassSurface(
+  borderRadius: 28,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 5,
+      minimum: 6,
+      color: Color(0x1CFFFFFF),
+      child: GlassConcentricRectangle(
+        inset: 5,
+        minimum: 6,
+        color: Color(0x1CFFFFFF),
+      ),
+    ),
+  ),
+)
+  ;
+
+  Object? s119() => const GlassSurface(
+  borderRadius: 44,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 16,
+      minimum: 6,
+      color: Color(0x1CFFFFFF),
+    ),
+  ),
+)
+  ;
+
+  Object? s120() => const GlassSurface(
+  borderRadius: 16,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 12,
+      minimum: 6,
+      color: Color(0x1CFFFFFF),
+      child: GlassConcentricRectangle(
+        inset: 12,
+        minimum: 6,
+        color: Color(0x1CFFFFFF),
+      ),
+    ),
+  ),
+)
+  ;
+
+  Object? s121() => const GlassSurface(
+  borderRadius: 40,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 12,
+      minimum: 6,
+      color: Color(0x1CFFFFFF),
+      child: GlassConcentricRectangle(
+        inset: 12,
+        minimum: 6,
+        color: Color(0x1CFFFFFF),
+      ),
+    ),
+  ),
+)
+  ;
+
+  Object? s122() => const GlassSurface(
+  borderRadius: 64,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 12,
+      minimum: 6,
+      color: Color(0x1CFFFFFF),
+      child: GlassConcentricRectangle(
+        inset: 12,
+        minimum: 6,
+        color: Color(0x1CFFFFFF),
+      ),
+    ),
+  ),
+)
+  ;
+
+  Object? s123() => const GlassSurface(
+  borderRadius: 44,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 4,
+      minimum: 6,
+      color: Color(0x1CFFFFFF),
+      child: GlassConcentricRectangle(
+        inset: 4,
+        minimum: 6,
+        color: Color(0x1CFFFFFF),
+      ),
+    ),
+  ),
+)
+  ;
+
+  Object? s124() => const GlassSurface(
+  borderRadius: 44,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 14,
+      minimum: 6,
+      color: Color(0x1CFFFFFF),
+      child: GlassConcentricRectangle(
+        inset: 14,
+        minimum: 6,
+        color: Color(0x1CFFFFFF),
+      ),
+    ),
+  ),
+)
+  ;
+
+  Object? s125() => const GlassSurface(
+  borderRadius: 44,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 24,
+      minimum: 6,
+      color: Color(0x1CFFFFFF),
+      child: GlassConcentricRectangle(
+        inset: 24,
+        minimum: 6,
+        color: Color(0x1CFFFFFF),
+      ),
+    ),
+  ),
+)
+  ;
+
+  Object? s126() => const GlassSurface(
+  borderRadius: 44,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 12,
+      color: Color(0x1CFFFFFF),
+      child: GlassConcentricRectangle(
+        inset: 12,
+        color: Color(0x1CFFFFFF),
+      ),
+    ),
+  ),
+)
+  ;
+
+  Object? s127() => const GlassSurface(
+  borderRadius: 44,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 12,
+      minimum: 10,
+      color: Color(0x1CFFFFFF),
+      child: GlassConcentricRectangle(
+        inset: 12,
+        minimum: 10,
+        color: Color(0x1CFFFFFF),
+      ),
+    ),
+  ),
+)
+  ;
+
+  Object? s128() => const GlassSurface(
+  borderRadius: 44,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 12,
+      minimum: 20,
+      color: Color(0x1CFFFFFF),
+      child: GlassConcentricRectangle(
+        inset: 12,
+        minimum: 20,
+        color: Color(0x1CFFFFFF),
+      ),
+    ),
+  ),
+)
+  ;
+
+  Object? s129() => const GlassSurface(
+  borderRadius: 44,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 12,
+      minimum: 6,
+      color: Color(0x1CFFFFFF),
+    ),
+  ),
+)
+  ;
+
+  Object? s130() => const GlassSurface(
+  borderRadius: 44,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 12,
+      minimum: 6,
+      color: Color(0x1CFFFFFF),
+      child: GlassConcentricRectangle(
+        inset: 12,
+        minimum: 6,
+        color: Color(0x1CFFFFFF),
+        child: GlassConcentricRectangle(
+          inset: 12,
+          minimum: 6,
+          color: Color(0x1CFFFFFF),
+        ),
+      ),
+    ),
+  ),
+)
+  ;
+
+  Object? s131() => const GlassSurface(
+  borderRadius: 16,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 4,
+      color: Color(0x1CFFFFFF),
+    ),
+  ),
+)
+  ;
+
+  Object? s132() => const GlassSurface(
+  borderRadius: 64,
+  child: SizedBox(
+    width: 250,
+    height: 170,
+    child: GlassConcentricRectangle(
+      inset: 24,
+      minimum: 20,
+      color: Color(0x1CFFFFFF),
+      child: GlassConcentricRectangle(
+        inset: 24,
+        minimum: 20,
+        color: Color(0x1CFFFFFF),
+        child: GlassConcentricRectangle(
+          inset: 24,
+          minimum: 20,
+          color: Color(0x1CFFFFFF),
+        ),
+      ),
+    ),
+  ),
+)
+  ;
+
+  Future<void> s133() async {
 // Glass that can be pulled:
 GlassSurface(draggable: true, stretch: 1.6, child: const Text('Pull me'));
 
@@ -651,7 +1537,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s64() async {
+  Future<void> s134() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -663,7 +1549,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s65() async {
+  Future<void> s135() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -675,7 +1561,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s66() async {
+  Future<void> s136() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -687,7 +1573,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s67() async {
+  Future<void> s137() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -699,7 +1585,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s68() async {
+  Future<void> s138() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -711,7 +1597,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s69() async {
+  Future<void> s139() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -723,7 +1609,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s70() async {
+  Future<void> s140() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -735,7 +1621,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s71() async {
+  Future<void> s141() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -747,7 +1633,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s72() async {
+  Future<void> s142() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -759,7 +1645,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s73() async {
+  Future<void> s143() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -771,7 +1657,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s74() async {
+  Future<void> s144() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -783,7 +1669,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s75() async {
+  Future<void> s145() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -795,7 +1681,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s76() async {
+  Future<void> s146() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -807,7 +1693,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s77() async {
+  Future<void> s147() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -819,7 +1705,7 @@ controller.animateWith(
 );
   }
 
-  Future<void> s78() async {
+  Future<void> s148() async {
 controller.animateWith(
   GlassSpring(
     start: controller.value,
@@ -831,7 +1717,7 @@ controller.animateWith(
 );
   }
 
-  Object? s79() => GlassLayerGroup(
+  Object? s149() => GlassLayerGroup(
   child: Row(
     children: const [
       GlassSurface(child: Text('One')),
@@ -842,7 +1728,7 @@ controller.animateWith(
 )
   ;
 
-  Future<Object?> s80() async {
+  Future<Object?> s150() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 325);
 
@@ -860,7 +1746,7 @@ return GlassLayerGroup(
 );
   }
 
-  Object? s81() => Row(
+  Object? s151() => Row(
   mainAxisSize: MainAxisSize.min,
   spacing: 10,
   children: const [
@@ -871,7 +1757,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Future<Object?> s82() async {
+  Future<Object?> s152() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 325, spin: 45);
 
@@ -889,7 +1775,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s83() async {
+  Future<Object?> s153() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 325);
 
@@ -906,7 +1792,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s84() async {
+  Future<Object?> s154() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 0);
 
@@ -924,7 +1810,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s85() async {
+  Future<Object?> s155() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 180);
 
@@ -942,7 +1828,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s86() async {
+  Future<Object?> s156() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 360);
 
@@ -960,7 +1846,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s87() async {
+  Future<Object?> s157() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 325, spin: 90);
 
@@ -978,7 +1864,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s88() async {
+  Future<Object?> s158() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 325);
 
@@ -996,7 +1882,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s89() async {
+  Future<Object?> s159() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 325);
 
@@ -1014,7 +1900,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s90() async {
+  Future<Object?> s160() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 325);
 
@@ -1033,7 +1919,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s91() async {
+  Future<Object?> s161() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 0);
 
@@ -1050,7 +1936,7 @@ return GlassLayerGroup(
 );
   }
 
-  Object? s92() => Row(
+  Object? s162() => Row(
   mainAxisSize: MainAxisSize.min,
   spacing: 24,
   children: const [
@@ -1061,7 +1947,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s93() => GlassMerge(
+  Object? s163() => GlassMerge(
   spacing: 28, // closer than this, glass flows together
   child: Row(
     children: const [
@@ -1073,7 +1959,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s94() => GlassMerge(
+  Object? s164() => GlassMerge(
   spacing: 8,
   child: Row(
     spacing: 20,
@@ -1088,7 +1974,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s95() => GlassMerge(
+  Object? s165() => GlassMerge(
   spacing: 40,
   child: Row(
     spacing: 12,
@@ -1103,7 +1989,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s96() => GlassMerge(
+  Object? s166() => GlassMerge(
   spacing: 28,
   child: Row(
     spacing: 24,
@@ -1119,7 +2005,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s97() => GlassMerge(
+  Object? s167() => GlassMerge(
   spacing: 28,
   tint: const Color(0x99007AFF),
   child: Row(
@@ -1135,7 +2021,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s98() => GlassMerge(
+  Object? s168() => GlassMerge(
   spacing: 0,
   child: Row(
     spacing: 20,
@@ -1150,7 +2036,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s99() => GlassMerge(
+  Object? s169() => GlassMerge(
   spacing: 30,
   child: Row(
     spacing: 20,
@@ -1165,7 +2051,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s100() => GlassMerge(
+  Object? s170() => GlassMerge(
   spacing: 60,
   child: Row(
     spacing: 20,
@@ -1180,7 +2066,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s101() => GlassMerge(
+  Object? s171() => GlassMerge(
   spacing: 28,
   child: Row(
     spacing: 0,
@@ -1195,7 +2081,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s102() => GlassMerge(
+  Object? s172() => GlassMerge(
   spacing: 28,
   child: Row(
     spacing: 24,
@@ -1210,7 +2096,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s103() => GlassMerge(
+  Object? s173() => GlassMerge(
   spacing: 28,
   child: Row(
     spacing: 48,
@@ -1225,7 +2111,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s104() => GlassMerge(
+  Object? s174() => GlassMerge(
   spacing: 28,
   child: Row(
     spacing: 20,
@@ -1240,7 +2126,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s105() => GlassMerge(
+  Object? s175() => GlassMerge(
   spacing: 28,
   child: Row(
     spacing: 20,
@@ -1255,7 +2141,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s106() => GlassMerge(
+  Object? s176() => GlassMerge(
   spacing: 28,
   child: Row(
     spacing: 20,
@@ -1271,7 +2157,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s107() => GlassMerge(
+  Object? s177() => GlassMerge(
   spacing: 28,
   child: Row(
     spacing: 20,
@@ -1286,7 +2172,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s108() => GlassMerge(
+  Object? s178() => GlassMerge(
   spacing: 28,
   tint: const Color(0x991E9E48),
   child: Row(
@@ -1302,7 +2188,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s109() => GlassMerge(
+  Object? s179() => GlassMerge(
   spacing: 28,
   tint: const Color(0x99E0245E),
   child: Row(
@@ -1318,7 +2204,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s110() => GlassMerge(
+  Object? s180() => GlassMerge(
   spacing: 0,
   child: Row(
     spacing: 0,
@@ -1334,7 +2220,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s111() => GlassMerge(
+  Object? s181() => GlassMerge(
   spacing: 60,
   tint: const Color(0x99E0245E),
   child: Row(
@@ -1350,7 +2236,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s112() => GlassMerge(
+  Object? s182() => GlassMerge(
   spacing: 24,
   child: Row(
     mainAxisSize: MainAxisSize.min,
@@ -1367,7 +2253,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s113() => GlassMerge(
+  Object? s183() => GlassMerge(
   spacing: 28,
   child: Row(
     mainAxisSize: MainAxisSize.min,
@@ -1397,7 +2283,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s114() => GlassMerge(
+  Object? s184() => GlassMerge(
   spacing: 48,
   child: Row(
     mainAxisSize: MainAxisSize.min,
@@ -1431,7 +2317,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s115() => GlassMerge(
+  Object? s185() => GlassMerge(
   spacing: 28,
   child: Row(
     mainAxisSize: MainAxisSize.min,
@@ -1464,7 +2350,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s116() => GlassMerge(
+  Object? s186() => GlassMerge(
   spacing: 28,
   child: Row(
     mainAxisSize: MainAxisSize.min,
@@ -1486,7 +2372,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s117() => GlassMerge(
+  Object? s187() => GlassMerge(
   spacing: 28,
   child: Row(
     mainAxisSize: MainAxisSize.min,
@@ -1520,7 +2406,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s118() => GlassMerge(
+  Object? s188() => GlassMerge(
   spacing: 0,
   child: Row(
     mainAxisSize: MainAxisSize.min,
@@ -1550,7 +2436,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s119() => GlassMerge(
+  Object? s189() => GlassMerge(
   spacing: 30,
   child: Row(
     mainAxisSize: MainAxisSize.min,
@@ -1580,7 +2466,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s120() => GlassMerge(
+  Object? s190() => GlassMerge(
   spacing: 60,
   child: Row(
     mainAxisSize: MainAxisSize.min,
@@ -1610,7 +2496,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s121() => GlassMerge(
+  Object? s191() => GlassMerge(
   spacing: 28,
   child: Row(
     mainAxisSize: MainAxisSize.min,
@@ -1643,7 +2529,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s122() => GlassMerge(
+  Object? s192() => GlassMerge(
   spacing: 28,
   tint: const Color(0x99007AFF),
   child: Row(
@@ -1674,7 +2560,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s123() => GlassMerge(
+  Object? s193() => GlassMerge(
   spacing: 28,
   tint: const Color(0x991E9E48),
   child: Row(
@@ -1705,7 +2591,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s124() => GlassMerge(
+  Object? s194() => GlassMerge(
   spacing: 28,
   tint: const Color(0x99E0245E),
   child: Row(
@@ -1736,7 +2622,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s125() => GlassMerge(
+  Object? s195() => GlassMerge(
   spacing: 0,
   child: Row(
     mainAxisSize: MainAxisSize.min,
@@ -1758,7 +2644,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s126() => GlassMerge(
+  Object? s196() => GlassMerge(
   spacing: 60,
   tint: const Color(0x99E0245E),
   child: Row(
@@ -1797,7 +2683,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Future<Object?> s127() async {
+  Future<Object?> s197() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 325, spin: 45);
 
@@ -1807,7 +2693,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s128() async {
+  Future<Object?> s198() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 325);
 
@@ -1817,7 +2703,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s129() async {
+  Future<Object?> s199() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 90);
 
@@ -1827,7 +2713,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s130() async {
+  Future<Object?> s200() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 180);
 
@@ -1837,7 +2723,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s131() async {
+  Future<Object?> s201() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 325, spin: 45);
 
@@ -1847,7 +2733,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s132() async {
+  Future<Object?> s202() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 0);
 
@@ -1857,7 +2743,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s133() async {
+  Future<Object?> s203() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 360);
 
@@ -1867,7 +2753,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s134() async {
+  Future<Object?> s204() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 325, spin: 90);
 
@@ -1877,7 +2763,7 @@ return GlassLayerGroup(
 );
   }
 
-  Future<Object?> s135() async {
+  Future<Object?> s205() async {
 // Keep the light in a State.
 final light = GlassLight(angleDegrees: 360, spin: 90);
 
@@ -1887,13 +2773,13 @@ return GlassLayerGroup(
 );
   }
 
-  Object? s136() => GlassScene(
+  Object? s206() => GlassScene(
   background: Image.asset('assets/sea.webp', fit: BoxFit.cover),
   child: const Center(child: GlassSurface(child: Text('Hello'))),
 )
   ;
 
-  Object? s137() => GlassScene(
+  Object? s207() => GlassScene(
   background: Image.asset('assets/arcs.webp', fit: BoxFit.cover),
   child: Center(
     child: GlassSurface(
@@ -1906,7 +2792,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s138() => GlassScene(
+  Object? s208() => GlassScene(
   background: Image.asset('assets/arcs.webp', fit: BoxFit.cover),
   child: Center(
     child: GlassSurface(
@@ -1919,7 +2805,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s139() => GlassScene(
+  Object? s209() => GlassScene(
   background: Image.asset('assets/orbits.webp', fit: BoxFit.cover),
   child: Center(
     child: GlassSurface(
@@ -1932,7 +2818,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s140() => GlassScene(
+  Object? s210() => GlassScene(
   background: Image.asset('assets/orbits.webp', fit: BoxFit.cover),
   child: Center(
     child: GlassSurface(
@@ -1945,7 +2831,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s141() => GlassScene(
+  Object? s211() => GlassScene(
   background: Image.asset('assets/ribbon.webp', fit: BoxFit.cover),
   child: Center(
     child: GlassSurface(
@@ -1958,7 +2844,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s142() => GlassScene(
+  Object? s212() => GlassScene(
   background: Image.asset('assets/arcs.webp', fit: BoxFit.cover),
   child: Center(
     child: GlassSurface(
@@ -1971,7 +2857,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s143() => GlassScene(
+  Object? s213() => GlassScene(
   background: Image.asset('assets/arcs.webp', fit: BoxFit.cover),
   child: Center(
     child: GlassSurface(
@@ -1984,7 +2870,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s144() => GlassScene(
+  Object? s214() => GlassScene(
   background: Image.asset('assets/arcs.webp', fit: BoxFit.cover),
   child: Center(
     child: GlassSurface(
@@ -1997,7 +2883,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s145() => GlassScene(
+  Object? s215() => GlassScene(
   background: Image.asset('assets/arcs.webp', fit: BoxFit.cover),
   child: Center(
     child: GlassSurface(
@@ -2010,7 +2896,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s146() => GlassScene(
+  Object? s216() => GlassScene(
   background: Image.asset('assets/arcs.webp', fit: BoxFit.cover),
   child: Center(
     child: GlassSurface(
@@ -2023,7 +2909,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s147() => GlassScene(
+  Object? s217() => GlassScene(
   background: Image.asset('assets/ribbon.webp', fit: BoxFit.cover),
   child: Center(
     child: GlassSurface(
@@ -2036,7 +2922,103 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s148() => GlassNavigationBar(
+  Object? s218() => GlassBackgroundExtension(
+  extent: const EdgeInsetsDirectional.only(start: 88),
+  child: const ColoredBox(color: Color(0xFF2563EB)),
+)
+  ;
+
+  Object? s219() => GlassBackgroundExtension(
+  extent: const EdgeInsetsDirectional.only(start: 76),
+  child: Image.asset('assets/dusk.webp', fit: BoxFit.cover),
+)
+  ;
+
+  Object? s220() => GlassBackgroundExtension(
+  extent: const EdgeInsets.only(bottom: 60),
+  child: Image.asset('assets/dusk.webp', fit: BoxFit.cover),
+)
+  ;
+
+  Object? s221() => GlassBackgroundExtension(
+  extent: const EdgeInsets.all(56),
+  child: Image.asset('assets/dusk.webp', fit: BoxFit.cover),
+)
+  ;
+
+  Object? s222() => GlassBackgroundExtension(
+  extent: const EdgeInsetsDirectional.only(start: 96),
+  blurSigma: 0,
+  child: Image.asset('assets/dusk.webp', fit: BoxFit.cover),
+)
+  ;
+
+  Object? s223() => GlassBackgroundExtension(
+  extent: const EdgeInsets.only(bottom: 76),
+  child: Image.asset('assets/dusk.webp', fit: BoxFit.cover),
+)
+  ;
+
+  Object? s224() => GlassBackgroundExtension(
+  extent: const EdgeInsets.all(76),
+  child: Image.asset('assets/dusk.webp', fit: BoxFit.cover),
+)
+  ;
+
+  Object? s225() => GlassBackgroundExtension(
+  extent: const EdgeInsetsDirectional.only(start: 56),
+  child: Image.asset('assets/dusk.webp', fit: BoxFit.cover),
+)
+  ;
+
+  Object? s226() => GlassBackgroundExtension(
+  extent: const EdgeInsetsDirectional.only(start: 78),
+  child: Image.asset('assets/dusk.webp', fit: BoxFit.cover),
+)
+  ;
+
+  Object? s227() => GlassBackgroundExtension(
+  extent: const EdgeInsetsDirectional.only(start: 100),
+  child: Image.asset('assets/dusk.webp', fit: BoxFit.cover),
+)
+  ;
+
+  Object? s228() => GlassBackgroundExtension(
+  extent: const EdgeInsetsDirectional.only(start: 76),
+  blurSigma: 0,
+  child: Image.asset('assets/dusk.webp', fit: BoxFit.cover),
+)
+  ;
+
+  Object? s229() => GlassBackgroundExtension(
+  extent: const EdgeInsetsDirectional.only(start: 76),
+  blurSigma: 15,
+  child: Image.asset('assets/dusk.webp', fit: BoxFit.cover),
+)
+  ;
+
+  Object? s230() => GlassBackgroundExtension(
+  extent: const EdgeInsetsDirectional.only(start: 76),
+  blurSigma: 30,
+  child: Image.asset('assets/dusk.webp', fit: BoxFit.cover),
+)
+  ;
+
+  Object? s231() => GlassBackgroundExtension(
+  extent: const EdgeInsetsDirectional.only(start: 56),
+  blurSigma: 0,
+  child: Image.asset('assets/dusk.webp', fit: BoxFit.cover),
+)
+  ;
+
+  Object? s232() => GlassBackgroundExtension(
+  extent: const EdgeInsets.all(100),
+  blurSigma: 30,
+  child: Image.asset('assets/dusk.webp', fit: BoxFit.cover),
+)
+  ;
+
+  Object? s233() => GlassNavigationBar(
   title: const Text('Library'),
   leading: GlassPressable(
     onPressed: back,
@@ -2051,19 +3033,19 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s149() => GlassNavigationBar(
+  Object? s234() => GlassNavigationBar(
   title: const Text('Library'),
   leading: GlassPressable(onPressed: back, semanticsLabel: 'Back', child: const Icon(Icons.arrow_back)),
   trailing: GlassPressable(onPressed: more, semanticsLabel: 'More', child: const Icon(Icons.more_horiz)),
 )
   ;
 
-  Object? s150() => GlassNavigationBar(
+  Object? s235() => GlassNavigationBar(
   title: const Text('Library'),
 )
   ;
 
-  Object? s151() => GlassNavigationBar(
+  Object? s236() => GlassNavigationBar(
   title: const Text('Library'),
   leading: GlassPressable(onPressed: back, semanticsLabel: 'Back', child: const Icon(Icons.arrow_back)),
   trailing: GlassPressable(onPressed: more, semanticsLabel: 'More', child: const Icon(Icons.more_horiz)),
@@ -2071,7 +3053,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s152() => GlassNavigationBar(
+  Object? s237() => GlassNavigationBar(
   title: const Text('Library'),
   leading: GlassPressable(onPressed: back, semanticsLabel: 'Back', child: const Icon(Icons.arrow_back)),
   trailing: GlassPressable(onPressed: more, semanticsLabel: 'More', child: const Icon(Icons.more_horiz)),
@@ -2080,19 +3062,19 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s153() => GlassNavigationBar(
+  Object? s238() => GlassNavigationBar(
   title: const Text('Library'),
   trailing: GlassPressable(onPressed: more, semanticsLabel: 'More', child: const Icon(Icons.more_horiz)),
 )
   ;
 
-  Object? s154() => GlassNavigationBar(
+  Object? s239() => GlassNavigationBar(
   title: const Text('Library'),
   leading: GlassPressable(onPressed: back, semanticsLabel: 'Back', child: const Icon(Icons.arrow_back)),
 )
   ;
 
-  Object? s155() => GlassNavigationBar(
+  Object? s240() => GlassNavigationBar(
   title: const Text('Library'),
   leading: GlassPressable(onPressed: back, semanticsLabel: 'Back', child: const Icon(Icons.arrow_back)),
   trailing: GlassPressable(onPressed: more, semanticsLabel: 'More', child: const Icon(Icons.more_horiz)),
@@ -2100,7 +3082,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s156() => GlassNavigationBar(
+  Object? s241() => GlassNavigationBar(
   title: const Text('Library'),
   leading: GlassPressable(onPressed: back, semanticsLabel: 'Back', child: const Icon(Icons.arrow_back)),
   trailing: GlassPressable(onPressed: more, semanticsLabel: 'More', child: const Icon(Icons.more_horiz)),
@@ -2108,7 +3090,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s157() => GlassNavigationBar(
+  Object? s242() => GlassNavigationBar(
   title: const Text('Library'),
   leading: GlassPressable(onPressed: back, semanticsLabel: 'Back', child: const Icon(Icons.arrow_back)),
   trailing: GlassPressable(onPressed: more, semanticsLabel: 'More', child: const Icon(Icons.more_horiz)),
@@ -2116,7 +3098,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s158() => GlassNavigationBar(
+  Object? s243() => GlassNavigationBar(
   title: const Text('Library'),
   leading: GlassPressable(onPressed: back, semanticsLabel: 'Back', child: const Icon(Icons.arrow_back)),
   trailing: GlassPressable(onPressed: more, semanticsLabel: 'More', child: const Icon(Icons.more_horiz)),
@@ -2124,7 +3106,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s159() => GlassNavigationBar(
+  Object? s244() => GlassNavigationBar(
   title: const Text('Library'),
   leading: GlassPressable(onPressed: back, semanticsLabel: 'Back', child: const Icon(Icons.arrow_back)),
   trailing: GlassPressable(onPressed: more, semanticsLabel: 'More', child: const Icon(Icons.more_horiz)),
@@ -2133,14 +3115,14 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s160() => GlassNavigationBar(
+  Object? s245() => GlassNavigationBar(
   title: const Text('Library'),
   height: 72,
   borderRadius: 36,
 )
   ;
 
-  Object? s161() => CustomScrollView(
+  Object? s246() => CustomScrollView(
   slivers: [
     const SliverGlassNavigationBar(title: Text('Inbox')),
     SliverList.builder(
@@ -2150,7 +3132,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s162() => CustomScrollView(
+  Object? s247() => CustomScrollView(
   slivers: [
     SliverGlassNavigationBar(
       title: const Text('Inbox'),
@@ -2163,7 +3145,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s163() => CustomScrollView(
+  Object? s248() => CustomScrollView(
   slivers: [
     SliverGlassNavigationBar(
       title: const Text('Inbox'),
@@ -2177,7 +3159,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s164() => CustomScrollView(
+  Object? s249() => CustomScrollView(
   slivers: [
     SliverGlassNavigationBar(
       title: const Text('Inbox'),
@@ -2192,7 +3174,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s165() => CustomScrollView(
+  Object? s250() => CustomScrollView(
   slivers: [
     SliverGlassNavigationBar(
       title: const Text('Inbox'),
@@ -2206,7 +3188,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s166() => CustomScrollView(
+  Object? s251() => CustomScrollView(
   slivers: [
     SliverGlassNavigationBar(
       title: const Text('Inbox'),
@@ -2220,7 +3202,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s167() => CustomScrollView(
+  Object? s252() => CustomScrollView(
   slivers: [
     SliverGlassNavigationBar(
       title: const Text('Inbox'),
@@ -2234,7 +3216,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s168() => CustomScrollView(
+  Object? s253() => CustomScrollView(
   slivers: [
     SliverGlassNavigationBar(
       title: const Text('Inbox'),
@@ -2248,7 +3230,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s169() => CustomScrollView(
+  Object? s254() => CustomScrollView(
   slivers: [
     SliverGlassNavigationBar(
       title: const Text('Inbox'),
@@ -2262,7 +3244,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s170() => CustomScrollView(
+  Object? s255() => CustomScrollView(
   slivers: [
     SliverGlassNavigationBar(
       title: const Text('Inbox'),
@@ -2274,7 +3256,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s171() => CustomScrollView(
+  Object? s256() => CustomScrollView(
   slivers: [
     SliverGlassNavigationBar(
       title: const Text('Inbox'),
@@ -2288,7 +3270,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s172() => GlassTabBar(
+  Object? s257() => GlassTabBar(
   items: const [
     GlassTabItem(label: 'Home', icon: Icon(Icons.home)),
     GlassTabItem(label: 'Library', icon: Icon(Icons.library_music)),
@@ -2302,7 +3284,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s173() => GlassTabBar(
+  Object? s258() => GlassTabBar(
   items: const [
       GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
       GlassTabItem(label: 'Browse', icon: Icon(Icons.circle)),
@@ -2315,7 +3297,32 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s174() => GlassTabBar(
+  Object? s259() => GlassTabBar(
+  items: const [
+      GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
+      GlassTabItem(label: 'Browse', icon: Icon(Icons.circle), badge: 3),
+      GlassTabItem(label: 'Radio', icon: Icon(Icons.circle), badgeLabel: 'New'),
+    ],
+  currentIndex: index,
+  onTap: (i) => setState(() => index = i),
+  searchIcon: const Icon(Icons.search),
+  onSearchTap: openSearch,
+)
+  ;
+
+  Object? s260() => GlassTabBar(
+  items: const [
+      GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
+      GlassTabItem(label: 'Browse', icon: Icon(Icons.circle)),
+      GlassTabItem(label: 'Radio', icon: Icon(Icons.circle)),
+    ],
+  currentIndex: index,
+  onTap: (i) => setState(() => index = i),
+  search: GlassTabSearch(active: open, onActiveChanged: (v) => setState(() => open = v)),
+)
+  ;
+
+  Object? s261() => GlassTabBar(
   items: const [
       GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
       GlassTabItem(label: 'Browse', icon: Icon(Icons.circle)),
@@ -2329,7 +3336,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s175() => GlassTabBar(
+  Object? s262() => GlassTabBar(
   items: const [
       GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
       GlassTabItem(label: 'Browse', icon: Icon(Icons.circle)),
@@ -2344,7 +3351,19 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s176() => GlassTabBar(
+  Object? s263() => GlassTabBar(
+  items: const [
+      GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
+      GlassTabItem(label: 'Browse', icon: Icon(Icons.circle)),
+    ],
+  currentIndex: index,
+  onTap: (i) => setState(() => index = i),
+  searchIcon: const Icon(Icons.search),
+  onSearchTap: openSearch,
+)
+  ;
+
+  Object? s264() => GlassTabBar(
   items: const [
       GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
       GlassTabItem(label: 'Browse', icon: Icon(Icons.circle)),
@@ -2354,22 +3373,49 @@ return GlassLayerGroup(
     ],
   currentIndex: index,
   onTap: (i) => setState(() => index = i),
-)
-  ;
-
-  Object? s177() => GlassTabBar(
-  items: const [
-      GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
-      GlassTabItem(label: 'Browse', icon: Icon(Icons.circle)),
-    ],
-  currentIndex: index,
-  onTap: (i) => setState(() => index = i),
   searchIcon: const Icon(Icons.search),
   onSearchTap: openSearch,
 )
   ;
 
-  Object? s178() => GlassTabBar(
+  Object? s265() => GlassTabBar(
+  items: const [
+      GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
+      GlassTabItem(label: 'Browse', icon: Icon(Icons.circle)),
+      GlassTabItem(label: 'Radio', icon: Icon(Icons.circle)),
+    ],
+  currentIndex: index,
+  onTap: (i) => setState(() => index = i),
+)
+  ;
+
+  Object? s266() => GlassTabBar(
+  items: const [
+      GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
+      GlassTabItem(label: 'Browse', icon: Icon(Icons.circle)),
+      GlassTabItem(label: 'Radio', icon: Icon(Icons.circle)),
+    ],
+  currentIndex: index,
+  onTap: (i) => setState(() => index = i),
+  minimized: true,
+  searchIcon: const Icon(Icons.search),
+  onSearchTap: openSearch,
+)
+  ;
+
+  Object? s267() => GlassTabBar(
+  items: const [
+      GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
+      GlassTabItem(label: 'Browse', icon: Icon(Icons.circle), badge: 3),
+    ],
+  currentIndex: index,
+  onTap: (i) => setState(() => index = i),
+  minimized: true,
+  accessory: const Text('Slow Tide, Mira Vale'),
+)
+  ;
+
+  Object? s268() => GlassTabBar(
   items: const [
       GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
       GlassTabItem(label: 'Browse', icon: Icon(Icons.circle)),
@@ -2379,51 +3425,11 @@ return GlassLayerGroup(
     ],
   currentIndex: index,
   onTap: (i) => setState(() => index = i),
-  searchIcon: const Icon(Icons.search),
-  onSearchTap: openSearch,
+  search: GlassTabSearch(active: open, onActiveChanged: (v) => setState(() => open = v)),
 )
   ;
 
-  Object? s179() => GlassTabBar(
-  items: const [
-      GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
-      GlassTabItem(label: 'Browse', icon: Icon(Icons.circle)),
-      GlassTabItem(label: 'Radio', icon: Icon(Icons.circle)),
-    ],
-  currentIndex: index,
-  onTap: (i) => setState(() => index = i),
-)
-  ;
-
-  Object? s180() => GlassTabBar(
-  items: const [
-      GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
-      GlassTabItem(label: 'Browse', icon: Icon(Icons.circle)),
-      GlassTabItem(label: 'Radio', icon: Icon(Icons.circle)),
-    ],
-  currentIndex: index,
-  onTap: (i) => setState(() => index = i),
-  minimized: true,
-  searchIcon: const Icon(Icons.search),
-  onSearchTap: openSearch,
-)
-  ;
-
-  Object? s181() => GlassTabBar(
-  items: const [
-      GlassTabItem(label: 'Listen', icon: Icon(Icons.circle)),
-      GlassTabItem(label: 'Browse', icon: Icon(Icons.circle)),
-    ],
-  currentIndex: index,
-  onTap: (i) => setState(() => index = i),
-  minimized: true,
-  searchIcon: const Icon(Icons.search),
-  onSearchTap: openSearch,
-  accessory: const Text('Slow Tide, Mira Vale'),
-)
-  ;
-
-  Object? s182() => GlassToolbar(
+  Object? s269() => GlassToolbar(
   children: [
     GlassToolbarGroup([
       GlassToolbarItem(
@@ -2438,7 +3444,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s183() => GlassToolbar(
+  Object? s270() => GlassToolbar(
   children: [
   GlassToolbarGroup([
     GlassToolbarItem(
@@ -2466,7 +3472,65 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s184() => GlassToolbar(
+  Object? s271() => GlassToolbar(
+  children: [
+  GlassToolbarGroup([
+    GlassToolbarItem(
+      onPressed: back,
+      icon: const Icon(Icons.arrow_back),
+      semanticsLabel: 'Back',
+    ),
+  ]),
+  const GlassToolbarSpacer.flexible(),
+  GlassToolbarGroup([
+    GlassToolbarItem(
+      onPressed: share,
+      icon: const Icon(Icons.ios_share),
+      semanticsLabel: 'Share',
+      badge: 3,
+    ),
+    GlassToolbarItem(
+      onPressed: favourite,
+      icon: const Icon(Icons.favorite_border),
+      semanticsLabel: 'Favourite',
+    ),
+  ]),
+  const GlassToolbarSpacer.fixed(),
+  GlassToolbarGroup([GlassToolbarItem(onPressed: done, label: 'Done', prominent: true)]),
+  ],
+)
+  ;
+
+  Object? s272() => GlassToolbar(
+  children: [
+  GlassToolbarGroup([
+    GlassToolbarItem(
+      onPressed: back,
+      icon: const Icon(Icons.arrow_back),
+      semanticsLabel: 'Back',
+      sharedBackground: false,
+    ),
+  ]),
+  const GlassToolbarSpacer.flexible(),
+  GlassToolbarGroup([
+    GlassToolbarItem(
+      onPressed: share,
+      icon: const Icon(Icons.ios_share),
+      semanticsLabel: 'Share',
+    ),
+    GlassToolbarItem(
+      onPressed: favourite,
+      icon: const Icon(Icons.favorite_border),
+      semanticsLabel: 'Favourite',
+    ),
+  ]),
+  const GlassToolbarSpacer.fixed(),
+  GlassToolbarGroup([GlassToolbarItem(onPressed: done, label: 'Done')]),
+  ],
+)
+  ;
+
+  Object? s273() => GlassToolbar(
   children: [
   const GlassToolbarSpacer.flexible(),
   GlassToolbarGroup([
@@ -2490,7 +3554,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s185() => GlassToolbar(
+  Object? s274() => GlassToolbar(
   children: [
   GlassToolbarGroup([
     GlassToolbarItem(
@@ -2518,7 +3582,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s186() => GlassToolbar(
+  Object? s275() => GlassToolbar(
   children: [
   const GlassToolbarSpacer.flexible(),
   GlassToolbarGroup([
@@ -2539,7 +3603,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s187() => GlassToolbar(
+  Object? s276() => GlassToolbar(
   children: [
   GlassToolbarGroup([
     GlassToolbarItem(
@@ -2562,7 +3626,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s188() => GlassToolbar(
+  Object? s277() => GlassToolbar(
   children: [
   GlassToolbarGroup([
     GlassToolbarItem(
@@ -2595,7 +3659,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s189() => GlassToolbar(
+  Object? s278() => GlassToolbar(
   children: [
   GlassToolbarGroup([
     GlassToolbarItem(
@@ -2621,7 +3685,89 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s190() => GlassToolbar(
+  Object? s279() => GlassToolbar(
+  children: [
+  GlassToolbarGroup([
+    GlassToolbarItem(
+      onPressed: back,
+      icon: const Icon(Icons.arrow_back),
+      semanticsLabel: 'Back',
+    ),
+  ]),
+  const GlassToolbarSpacer.flexible(),
+  GlassToolbarGroup([
+    GlassToolbarItem(
+      onPressed: share,
+      icon: const Icon(Icons.ios_share),
+      semanticsLabel: 'Share',
+    ),
+    GlassToolbarItem(
+      onPressed: favourite,
+      icon: const Icon(Icons.favorite_border),
+      semanticsLabel: 'Favourite',
+    ),
+  ]),
+  const GlassToolbarSpacer.fixed(),
+  GlassToolbarGroup([GlassToolbarItem(onPressed: done, label: 'Done', prominent: true)]),
+  ],
+)
+  ;
+
+  Object? s280() => GlassToolbar(
+  children: [
+  GlassToolbarGroup([
+    GlassToolbarItem(
+      onPressed: back,
+      icon: const Icon(Icons.arrow_back),
+      semanticsLabel: 'Back',
+    ),
+  ]),
+  const GlassToolbarSpacer.flexible(),
+  GlassToolbarGroup([
+    GlassToolbarItem(
+      onPressed: share,
+      icon: const Icon(Icons.ios_share),
+      semanticsLabel: 'Share',
+      badge: 3,
+    ),
+    GlassToolbarItem(
+      onPressed: favourite,
+      icon: const Icon(Icons.favorite_border),
+      semanticsLabel: 'Favourite',
+    ),
+  ]),
+  const GlassToolbarSpacer.fixed(),
+  GlassToolbarGroup([GlassToolbarItem(onPressed: done, label: 'Done')]),
+  ],
+)
+  ;
+
+  Object? s281() => GlassToolbar(
+  children: [
+  GlassToolbarGroup([
+    GlassToolbarItem(
+      onPressed: back,
+      icon: const Icon(Icons.arrow_back),
+      semanticsLabel: 'Back',
+      sharedBackground: false,
+    ),
+  ]),
+  const GlassToolbarSpacer.flexible(),
+  GlassToolbarGroup([
+    GlassToolbarItem(
+      onPressed: share,
+      icon: const Icon(Icons.ios_share),
+      semanticsLabel: 'Share',
+      badge: 3,
+    ),
+  ]),
+  const GlassToolbarSpacer.fixed(),
+  GlassToolbarGroup([GlassToolbarItem(onPressed: done, label: 'Done', prominent: true)]),
+  ],
+)
+  ;
+
+  Object? s282() => GlassToolbar(
   children: [
   const GlassToolbarSpacer.fixed(),
   GlassToolbarGroup([
@@ -2645,7 +3791,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s191() => GlassButtonGroup(
+  Object? s283() => GlassButtonGroup(
   items: [
     GlassToolbarItem(
       onPressed: bold,
@@ -2661,7 +3807,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s192() => GlassButtonGroup(
+  Object? s284() => GlassButtonGroup(
   items: [
     GlassToolbarItem(
       onPressed: toggle,
@@ -2687,7 +3833,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s193() => GlassButtonGroup(
+  Object? s285() => GlassButtonGroup(
   axis: Axis.vertical,
   items: [
     GlassToolbarItem(
@@ -2714,7 +3860,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s194() => GlassButtonGroup(
+  Object? s286() => GlassButtonGroup(
   items: [
     GlassToolbarItem(
       onPressed: toggle,
@@ -2730,7 +3876,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s195() => GlassButtonGroup(
+  Object? s287() => GlassButtonGroup(
   items: [
     GlassToolbarItem(
       onPressed: toggle,
@@ -2761,7 +3907,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s196() => GlassButtonGroup(
+  Object? s288() => GlassButtonGroup(
   items: [
     GlassToolbarItem(
       onPressed: toggle,
@@ -2792,7 +3938,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s197() => GlassButtonGroup(
+  Object? s289() => GlassButtonGroup(
   items: [
     GlassToolbarItem(
       onPressed: toggle,
@@ -2818,7 +3964,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s198() => GlassButtonGroup(
+  Object? s290() => GlassButtonGroup(
   items: [
     GlassToolbarItem(
       onPressed: toggle,
@@ -2834,7 +3980,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s199() => GlassButtonGroup(
+  Object? s291() => GlassButtonGroup(
   axis: Axis.vertical,
   items: [
     GlassToolbarItem(
@@ -2866,14 +4012,14 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s200() => GlassSidebar(
+  Object? s292() => GlassSidebar(
   width: 220,
   collapsed: hidden,
   child: Column(children: rows),
 )
   ;
 
-  Object? s201() => GlassSidebar(
+  Object? s293() => GlassSidebar(
   width: 160,
   padding: const EdgeInsets.all(12),
   borderRadius: 22,
@@ -2881,7 +4027,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s202() => GlassSidebar(
+  Object? s294() => GlassSidebar(
   width: 160,
   collapsed: true,
   padding: const EdgeInsets.all(12),
@@ -2890,7 +4036,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s203() => GlassSidebar(
+  Object? s295() => GlassSidebar(
   width: 130,
   padding: const EdgeInsets.all(6),
   borderRadius: 22,
@@ -2898,7 +4044,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s204() => GlassSidebar(
+  Object? s296() => GlassSidebar(
   width: 130,
   padding: const EdgeInsets.all(12),
   borderRadius: 22,
@@ -2906,7 +4052,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s205() => GlassSidebar(
+  Object? s297() => GlassSidebar(
   width: 165,
   padding: const EdgeInsets.all(12),
   borderRadius: 22,
@@ -2914,7 +4060,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s206() => GlassSidebar(
+  Object? s298() => GlassSidebar(
   width: 200,
   padding: const EdgeInsets.all(12),
   borderRadius: 22,
@@ -2922,7 +4068,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s207() => GlassSidebar(
+  Object? s299() => GlassSidebar(
   width: 160,
   padding: const EdgeInsets.all(6),
   borderRadius: 22,
@@ -2930,7 +4076,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s208() => GlassSidebar(
+  Object? s300() => GlassSidebar(
   width: 160,
   padding: const EdgeInsets.all(13),
   borderRadius: 22,
@@ -2938,7 +4084,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s209() => GlassSidebar(
+  Object? s301() => GlassSidebar(
   width: 160,
   padding: const EdgeInsets.all(20),
   borderRadius: 22,
@@ -2946,7 +4092,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s210() => GlassSidebar(
+  Object? s302() => GlassSidebar(
   width: 160,
   padding: const EdgeInsets.all(12),
   borderRadius: 8,
@@ -2954,7 +4100,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s211() => GlassSidebar(
+  Object? s303() => GlassSidebar(
   width: 160,
   padding: const EdgeInsets.all(12),
   borderRadius: 36,
@@ -2962,7 +4108,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s212() => GlassSidebar(
+  Object? s304() => GlassSidebar(
   width: 130,
   collapsed: true,
   padding: const EdgeInsets.all(6),
@@ -2971,7 +4117,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s213() => GlassSidebar(
+  Object? s305() => GlassSidebar(
   width: 200,
   padding: const EdgeInsets.all(20),
   borderRadius: 36,
@@ -2979,14 +4125,14 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s214() => GlassSplitView(
+  Object? s306() => GlassSplitView(
   sidebar: Column(children: rows),
   detail: NoteView(note: current),
   sidebarCollapsed: hidden,
 )
   ;
 
-  Object? s215() => GlassSplitView(
+  Object? s307() => GlassSplitView(
   sidebar: Column(children: rows),
   detail: NoteView(note: current),
   sidebarWidth: 150,
@@ -2995,7 +4141,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s216() => GlassSplitView(
+  Object? s308() => GlassSplitView(
   sidebar: Column(children: rows),
   detail: NoteView(note: current),
   sidebarWidth: 150,
@@ -3005,7 +4151,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s217() => GlassSplitView(
+  Object? s309() => GlassSplitView(
   sidebar: Column(children: rows),
   detail: NoteView(note: current),
   sidebarWidth: 150,
@@ -3014,7 +4160,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s218() => GlassSplitView(
+  Object? s310() => GlassSplitView(
   sidebar: Column(children: rows),
   detail: NoteView(note: current),
   sidebarWidth: 130,
@@ -3023,7 +4169,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s219() => GlassSplitView(
+  Object? s311() => GlassSplitView(
   sidebar: Column(children: rows),
   detail: NoteView(note: current),
   sidebarWidth: 160,
@@ -3032,7 +4178,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s220() => GlassSplitView(
+  Object? s312() => GlassSplitView(
   sidebar: Column(children: rows),
   detail: NoteView(note: current),
   sidebarWidth: 190,
@@ -3041,7 +4187,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s221() => GlassSplitView(
+  Object? s313() => GlassSplitView(
   sidebar: Column(children: rows),
   detail: NoteView(note: current),
   sidebarWidth: 150,
@@ -3050,7 +4196,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s222() => GlassSplitView(
+  Object? s314() => GlassSplitView(
   sidebar: Column(children: rows),
   detail: NoteView(note: current),
   sidebarWidth: 150,
@@ -3059,7 +4205,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s223() => GlassSplitView(
+  Object? s315() => GlassSplitView(
   sidebar: Column(children: rows),
   detail: NoteView(note: current),
   sidebarWidth: 150,
@@ -3068,7 +4214,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s224() => GlassSplitView(
+  Object? s316() => GlassSplitView(
   sidebar: Column(children: rows),
   detail: NoteView(note: current),
   sidebarWidth: 150,
@@ -3077,7 +4223,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s225() => GlassSplitView(
+  Object? s317() => GlassSplitView(
   sidebar: Column(children: rows),
   detail: NoteView(note: current),
   sidebarWidth: 130,
@@ -3087,7 +4233,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s226() => GlassSplitView(
+  Object? s318() => GlassSplitView(
   sidebar: Column(children: rows),
   detail: NoteView(note: current),
   sidebarWidth: 190,
@@ -3096,32 +4242,99 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s227() => GlassScrollEdge(
+  Object? s319() => GlassInspector(
+  isPresented: open,
+  onDismiss: () => setState(() => open = false),
+  inspector: const Text('Details'),
+  child: const Text('Document'),
+)
+  ;
+
+  Object? s320() => GlassInspector(
+  isPresented: open,
+  onDismiss: () => setState(() => open = false),
+  width: 190,
+  inspector: const Text('Details'),
+  child: const Text('Document'),
+)
+  ;
+
+  Object? s321() => GlassInspector(
+  isPresented: open,
+  onDismiss: () => setState(() => open = false),
+  width: 240,
+  inspector: const Text('Details'),
+  child: const Text('Document'),
+)
+  ;
+
+  Object? s322() => GlassInspector(
+  isPresented: open,
+  onDismiss: () => setState(() => open = false),
+  width: 190,
+  breakpoint: 1000,
+  inspector: const Text('Details'),
+  child: const Text('Document'),
+)
+  ;
+
+  Object? s323() => GlassInspector(
+  isPresented: open,
+  onDismiss: () => setState(() => open = false),
+  width: 150,
+  inspector: const Text('Details'),
+  child: const Text('Document'),
+)
+  ;
+
+  Object? s324() => GlassInspector(
+  isPresented: open,
+  onDismiss: () => setState(() => open = false),
+  width: 195,
+  inspector: const Text('Details'),
+  child: const Text('Document'),
+)
+  ;
+
+  Object? s325() => GlassInspector(
+  isPresented: open,
+  onDismiss: () => setState(() => open = false),
+  width: 240,
+  breakpoint: 1000,
+  inspector: const Text('Details'),
+  child: const Text('Document'),
+)
+  ;
+
+  Object? s326() => GlassScrollEdge(
   top: 80,
   bottom: 96,
   child: ListView(children: rows),
 )
   ;
 
-  Object? s228() => GlassScrollEdge(
+  Object? s327() => GlassScrollEdge(
   top: 64,
   bottom: 64,
   child: ListView(children: rows),
 )
   ;
 
-  Object? s229() => GlassScrollEdge(
+  Object? s328() => GlassScrollEdge(
   top: 64,
   child: ListView(children: rows),
 )
   ;
 
-  Object? s230() => GlassScrollEdge(
+  Object? s329() => GlassScrollEdge(
+  top: 64,
+  bottom: 64,
+  style: GlassScrollEdgeStyle.hard,
   child: ListView(children: rows),
 )
   ;
 
-  Object? s231() => GlassScrollEdge(
+  Object? s330() => GlassScrollEdge(
   top: 64,
   bottom: 64,
   color: const Color(0xFF16161C),
@@ -3129,60 +4342,62 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s232() => GlassScrollEdge(
+  Object? s331() => GlassScrollEdge(
   bottom: 64,
   child: ListView(children: rows),
 )
   ;
 
-  Object? s233() => GlassScrollEdge(
+  Object? s332() => GlassScrollEdge(
   top: 50,
   bottom: 64,
   child: ListView(children: rows),
 )
   ;
 
-  Object? s234() => GlassScrollEdge(
+  Object? s333() => GlassScrollEdge(
   top: 100,
   bottom: 64,
   child: ListView(children: rows),
 )
   ;
 
-  Object? s235() => GlassScrollEdge(
+  Object? s334() => GlassScrollEdge(
   top: 64,
   bottom: 50,
   child: ListView(children: rows),
 )
   ;
 
-  Object? s236() => GlassScrollEdge(
+  Object? s335() => GlassScrollEdge(
   top: 64,
   bottom: 100,
   child: ListView(children: rows),
 )
   ;
 
-  Object? s237() => GlassScrollEdge(
+  Object? s336() => GlassScrollEdge(
   color: const Color(0xFF16161C),
   child: ListView(children: rows),
 )
   ;
 
-  Object? s238() => GlassScrollEdge(
+  Object? s337() => GlassScrollEdge(
   top: 100,
   bottom: 100,
+  style: GlassScrollEdgeStyle.hard,
   child: ListView(children: rows),
 )
   ;
 
-  Object? s239() => GlassButton(
+  Object? s338() => GlassButton(
   onPressed: save,
   child: const Text('Save'),
 )
   ;
 
-  Object? s240() => GlassButton(
+  Object? s339() => GlassButton(
+  tilt: GlassTilt.button,
   onPressed: save,
   child: const Row(
     mainAxisSize: MainAxisSize.min,
@@ -3191,7 +4406,60 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s241() => GlassButton(
+  Object? s340() => GlassButton(
+  variant: GlassButtonVariant.prominent,
+  controlSize: GlassControlSize.extraLarge,
+  tilt: GlassTilt.button,
+  onPressed: save,
+  child: const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [Icon(Icons.play_arrow), SizedBox(width: 8), Text('Play album')],
+  ),
+)
+  ;
+
+  Object? s341() => GlassButton(
+  shape: GlassButtonShape.roundedRectangle,
+  role: GlassActionRole.destructive,
+  tilt: GlassTilt.button,
+  onPressed: save,
+  child: const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [Icon(Icons.ios_share), SizedBox(width: 8), Text('Share')],
+  ),
+)
+  ;
+
+  Object? s342() => GlassButton(
+  variant: GlassButtonVariant.icon,
+  controlSize: GlassControlSize.small,
+  shape: GlassButtonShape.circle,
+  tilt: GlassTilt.button,
+  semanticsLabel: 'New note',
+  onPressed: save,
+  child: const Icon(Icons.add),
+)
+  ;
+
+  Object? s343() => GlassButton(
+  onPressed: null,
+  child: const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [Icon(Icons.play_arrow), SizedBox(width: 8), Text('Play album')],
+  ),
+)
+  ;
+
+  Object? s344() => GlassButton(
+  onPressed: save,
+  child: const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [Icon(Icons.play_arrow), SizedBox(width: 8), Text('Play album')],
+  ),
+)
+  ;
+
+  Object? s345() => GlassButton(
   variant: GlassButtonVariant.prominent,
   onPressed: save,
   child: const Row(
@@ -3201,34 +4469,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s242() => GlassButton(
-  variant: GlassButtonVariant.tinted,
-  onPressed: save,
-  child: const Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [Icon(Icons.add), SizedBox(width: 8), Text('New note')],
-  ),
-)
-  ;
-
-  Object? s243() => GlassButton(
-  variant: GlassButtonVariant.icon,
-  semanticsLabel: 'Share',
-  onPressed: save,
-  child: const Icon(Icons.ios_share),
-)
-  ;
-
-  Object? s244() => GlassButton(
-  onPressed: null,
-  child: const Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [Icon(Icons.play_arrow), SizedBox(width: 8), Text('Play album')],
-  ),
-)
-  ;
-
-  Object? s245() => GlassButton(
+  Object? s346() => GlassButton(
   variant: GlassButtonVariant.tinted,
   onPressed: save,
   child: const Row(
@@ -3238,7 +4479,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s246() => GlassButton(
+  Object? s347() => GlassButton(
   variant: GlassButtonVariant.icon,
   semanticsLabel: 'Play album',
   onPressed: save,
@@ -3246,7 +4487,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s247() => GlassButton(
+  Object? s348() => GlassButton(
   onPressed: save,
   child: const Row(
     mainAxisSize: MainAxisSize.min,
@@ -3255,7 +4496,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s248() => GlassButton(
+  Object? s349() => GlassButton(
   onPressed: save,
   child: const Row(
     mainAxisSize: MainAxisSize.min,
@@ -3264,14 +4505,14 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s249() => GlassButton(
+  Object? s350() => GlassButton(
   onPressed: save,
   child: const Text('Play album'),
 )
   ;
 
-  Object? s250() => GlassButton(
-  borderRadius: 8,
+  Object? s351() => GlassButton(
+  controlSize: GlassControlSize.mini,
   onPressed: save,
   child: const Row(
     mainAxisSize: MainAxisSize.min,
@@ -3280,8 +4521,8 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s251() => GlassButton(
-  borderRadius: 20,
+  Object? s352() => GlassButton(
+  controlSize: GlassControlSize.small,
   onPressed: save,
   child: const Row(
     mainAxisSize: MainAxisSize.min,
@@ -3290,22 +4531,95 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s252() => GlassButton(
+  Object? s353() => GlassButton(
+  controlSize: GlassControlSize.large,
+  onPressed: save,
+  child: const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [Icon(Icons.play_arrow), SizedBox(width: 8), Text('Play album')],
+  ),
+)
+  ;
+
+  Object? s354() => GlassButton(
+  controlSize: GlassControlSize.extraLarge,
+  onPressed: save,
+  child: const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [Icon(Icons.play_arrow), SizedBox(width: 8), Text('Play album')],
+  ),
+)
+  ;
+
+  Object? s355() => GlassButton(
+  shape: GlassButtonShape.capsule,
+  onPressed: save,
+  child: const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [Icon(Icons.play_arrow), SizedBox(width: 8), Text('Play album')],
+  ),
+)
+  ;
+
+  Object? s356() => GlassButton(
+  shape: GlassButtonShape.roundedRectangle,
+  onPressed: save,
+  child: const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [Icon(Icons.play_arrow), SizedBox(width: 8), Text('Play album')],
+  ),
+)
+  ;
+
+  Object? s357() => GlassButton(
+  shape: GlassButtonShape.circle,
+  onPressed: save,
+  child: const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [Icon(Icons.play_arrow), SizedBox(width: 8), Text('Play album')],
+  ),
+)
+  ;
+
+  Object? s358() => GlassButton(
+  role: GlassActionRole.destructive,
+  onPressed: save,
+  child: const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [Icon(Icons.play_arrow), SizedBox(width: 8), Text('Play album')],
+  ),
+)
+  ;
+
+  Object? s359() => GlassButton(
+  controlSize: GlassControlSize.mini,
+  tilt: GlassTilt.button,
+  onPressed: save,
+  child: const Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [Icon(Icons.play_arrow), SizedBox(width: 8), Text('Play album')],
+  ),
+)
+  ;
+
+  Object? s360() => GlassButton(
   variant: GlassButtonVariant.icon,
-  semanticsLabel: 'Share',
+  controlSize: GlassControlSize.extraLarge,
+  shape: GlassButtonShape.circle,
+  semanticsLabel: 'Play album',
   onPressed: null,
-  child: const Icon(Icons.ios_share),
+  child: const Icon(Icons.play_arrow),
 )
   ;
 
-  Object? s253() => GlassChip(
+  Object? s361() => GlassChip(
   label: 'Music',
   selected: music,
   onPressed: () => setState(() => music = !music),
 )
   ;
 
-  Object? s254() => Wrap(
+  Object? s362() => Wrap(
   spacing: 8,
   runSpacing: 8,
   children: [
@@ -3337,7 +4651,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s255() => Wrap(
+  Object? s363() => Wrap(
   spacing: 8,
   runSpacing: 8,
   children: [
@@ -3365,7 +4679,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s256() => Wrap(
+  Object? s364() => Wrap(
   spacing: 8,
   runSpacing: 8,
   children: [
@@ -3394,7 +4708,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s257() => Wrap(
+  Object? s365() => Wrap(
   spacing: 8,
   runSpacing: 8,
   children: [
@@ -3422,7 +4736,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s258() => Wrap(
+  Object? s366() => Wrap(
   spacing: 8,
   runSpacing: 8,
   children: [
@@ -3442,7 +4756,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s259() => Wrap(
+  Object? s367() => Wrap(
   spacing: 8,
   runSpacing: 8,
   children: [
@@ -3480,7 +4794,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s260() => Wrap(
+  Object? s368() => Wrap(
   spacing: 8,
   runSpacing: 8,
   children: [
@@ -3516,7 +4830,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s261() => Wrap(
+  Object? s369() => Wrap(
   spacing: 8,
   runSpacing: 8,
   children: [
@@ -3538,7 +4852,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s262() => Wrap(
+  Object? s370() => Wrap(
   spacing: 8,
   runSpacing: 8,
   children: [
@@ -3566,14 +4880,14 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s263() => GlassSegmentedControl<int>(
+  Object? s371() => GlassSegmentedControl<int>(
   children: const {0: Text('Day'), 1: Text('Week')},
   groupValue: view,
   onValueChanged: (v) => setState(() => view = v),
 )
   ;
 
-  Object? s264() => GlassSegmentedControl<int>(
+  Object? s372() => GlassSegmentedControl<int>(
   children: const {0: Text('Day'), 1: Text('Week'), 2: Text('Month')},
   groupValue: view,
   onValueChanged: (v) => setState(() => view = v),
@@ -3582,7 +4896,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s265() => GlassSegmentedControl<int>(
+  Object? s373() => GlassSegmentedControl<int>(
   children: const {0: Text('Day'), 1: Text('Week'), 2: Text('Month'), 3: Text('Year')},
   groupValue: view,
   onValueChanged: (v) => setState(() => view = v),
@@ -3591,7 +4905,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s266() => GlassSegmentedControl<int>(
+  Object? s374() => GlassSegmentedControl<int>(
   children: const {0: Text('Day'), 1: Text('Week'), 2: Text('Month')},
   groupValue: view,
   onValueChanged: (v) => setState(() => view = v),
@@ -3600,7 +4914,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s267() => GlassSegmentedControl<int>(
+  Object? s375() => GlassSegmentedControl<int>(
   children: const {0: Text('Day'), 1: Text('Week'), 2: Text('Month')},
   groupValue: view,
   onValueChanged: null,
@@ -3609,7 +4923,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s268() => GlassSegmentedControl<int>(
+  Object? s376() => GlassSegmentedControl<int>(
   children: const {0: Text('Day'), 1: Text('Week')},
   groupValue: view,
   onValueChanged: (v) => setState(() => view = v),
@@ -3618,7 +4932,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s269() => GlassSegmentedControl<int>(
+  Object? s377() => GlassSegmentedControl<int>(
   children: const {0: Text('Day'), 1: Text('Week'), 2: Text('Month')},
   groupValue: view,
   onValueChanged: (v) => setState(() => view = v),
@@ -3627,7 +4941,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s270() => GlassSegmentedControl<int>(
+  Object? s378() => GlassSegmentedControl<int>(
   children: const {0: Text('Day'), 1: Text('Week'), 2: Text('Month')},
   groupValue: view,
   onValueChanged: (v) => setState(() => view = v),
@@ -3636,7 +4950,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s271() => GlassSegmentedControl<int>(
+  Object? s379() => GlassSegmentedControl<int>(
   children: const {0: Text('Day'), 1: Text('Week'), 2: Text('Month')},
   groupValue: view,
   onValueChanged: (v) => setState(() => view = v),
@@ -3645,7 +4959,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s272() => GlassSegmentedControl<int>(
+  Object? s380() => GlassSegmentedControl<int>(
   children: const {0: Text('Day'), 1: Text('Week'), 2: Text('Month')},
   groupValue: view,
   onValueChanged: (v) => setState(() => view = v),
@@ -3654,7 +4968,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s273() => GlassSegmentedControl<int>(
+  Object? s381() => GlassSegmentedControl<int>(
   children: const {0: Text('Day'), 1: Text('Week'), 2: Text('Month')},
   groupValue: view,
   onValueChanged: (v) => setState(() => view = v),
@@ -3663,7 +4977,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s274() => GlassSegmentedControl<int>(
+  Object? s382() => GlassSegmentedControl<int>(
   children: const {0: Text('Day'), 1: Text('Week'), 2: Text('Month')},
   groupValue: view,
   onValueChanged: (v) => setState(() => view = v),
@@ -3672,7 +4986,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s275() => GlassSegmentedControl<int>(
+  Object? s383() => GlassSegmentedControl<int>(
   children: const {0: Text('Day'), 1: Text('Week')},
   groupValue: view,
   onValueChanged: (v) => setState(() => view = v),
@@ -3681,7 +4995,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s276() => GlassSegmentedControl<int>(
+  Object? s384() => GlassSegmentedControl<int>(
   children: const {0: Text('Day'), 1: Text('Week'), 2: Text('Month'), 3: Text('Year')},
   groupValue: view,
   onValueChanged: null,
@@ -3690,44 +5004,56 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s277() => GlassSlider(
+  Object? s385() => GlassSlider(
   value: volume,
   onChanged: (v) => setState(() => volume = v),
   semanticsLabel: 'Volume',
 )
   ;
 
-  Object? s278() => GlassSlider(
+  Object? s386() => GlassSlider(
   value: volume,
   semanticsLabel: 'Volume',
   onChanged: (v) => setState(() => volume = v),
 )
   ;
 
-  Object? s279() => GlassSlider(
+  Object? s387() => GlassSlider(
   value: volume,
   divisions: 5,
+  showTicks: true,
+  minimumLabel: const Icon(Icons.volume_mute),
+  maximumLabel: const Icon(Icons.volume_up),
   semanticsLabel: 'Volume',
   onChanged: (v) => setState(() => volume = v),
 )
   ;
 
-  Object? s280() => GlassSlider(
+  Object? s388() => GlassSlider(
   value: volume,
+  neutralValue: 0.5,
+  semanticsLabel: 'Volume',
+  onChanged: (v) => setState(() => volume = v),
+)
+  ;
+
+  Object? s389() => GlassSlider(
+  value: volume,
+  showThumb: false,
   activeColor: const Color(0xFFFF9F0A),
   semanticsLabel: 'Volume',
   onChanged: (v) => setState(() => volume = v),
 )
   ;
 
-  Object? s281() => GlassSlider(
+  Object? s390() => GlassSlider(
   value: volume,
   semanticsLabel: 'Volume',
   onChanged: null,
 )
   ;
 
-  Object? s282() => GlassSlider(
+  Object? s391() => GlassSlider(
   value: volume,
   divisions: 10,
   semanticsLabel: 'Volume',
@@ -3735,7 +5061,32 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s283() => GlassSlider(
+  Object? s392() => GlassSlider(
+  value: volume,
+  showTicks: true,
+  semanticsLabel: 'Volume',
+  onChanged: (v) => setState(() => volume = v),
+)
+  ;
+
+  Object? s393() => GlassSlider(
+  value: volume,
+  minimumLabel: const Icon(Icons.volume_mute),
+  maximumLabel: const Icon(Icons.volume_up),
+  semanticsLabel: 'Volume',
+  onChanged: (v) => setState(() => volume = v),
+)
+  ;
+
+  Object? s394() => GlassSlider(
+  value: volume,
+  showThumb: false,
+  semanticsLabel: 'Volume',
+  onChanged: (v) => setState(() => volume = v),
+)
+  ;
+
+  Object? s395() => GlassSlider(
   value: volume,
   activeColor: const Color(0xFFA550F0),
   semanticsLabel: 'Volume',
@@ -3743,7 +5094,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s284() => GlassSlider(
+  Object? s396() => GlassSlider(
   value: volume,
   activeColor: const Color(0xFF2BB856),
   semanticsLabel: 'Volume',
@@ -3751,7 +5102,15 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s285() => GlassSlider(
+  Object? s397() => GlassSlider(
+  value: volume,
+  activeColor: const Color(0xFFFF9F0A),
+  semanticsLabel: 'Volume',
+  onChanged: (v) => setState(() => volume = v),
+)
+  ;
+
+  Object? s398() => GlassSlider(
   value: volume,
   activeColor: const Color(0xFFF5386F),
   semanticsLabel: 'Volume',
@@ -3759,23 +5118,35 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s286() => GlassSlider(
+  Object? s399() => GlassSlider(
+  value: volume,
+  showTicks: true,
+  neutralValue: 0.5,
+  minimumLabel: const Icon(Icons.volume_mute),
+  maximumLabel: const Icon(Icons.volume_up),
+  semanticsLabel: 'Volume',
+  onChanged: (v) => setState(() => volume = v),
+)
+  ;
+
+  Object? s400() => GlassSlider(
   value: volume,
   divisions: 10,
+  showThumb: false,
   activeColor: const Color(0xFFF5386F),
   semanticsLabel: 'Volume',
   onChanged: null,
 )
   ;
 
-  Object? s287() => GlassSwitch(
+  Object? s401() => GlassSwitch(
   value: wifi,
   onChanged: (v) => setState(() => wifi = v),
   semanticsLabel: 'Wi-Fi',
 )
   ;
 
-  Object? s288() => GlassSwitch(
+  Object? s402() => GlassSwitch(
   value: wifi,
   onChanged: (v) => setState(() => wifi = v),
   activeColor: const Color(0xFFFF9F0A),
@@ -3783,14 +5154,14 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s289() => GlassSwitch(
+  Object? s403() => GlassSwitch(
   value: wifi,
   onChanged: null,
   semanticsLabel: 'Wi-Fi',
 )
   ;
 
-  Object? s290() => GlassSwitch(
+  Object? s404() => GlassSwitch(
   value: wifi,
   onChanged: (v) => setState(() => wifi = v),
   activeColor: const Color(0xFF007AFF),
@@ -3798,7 +5169,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s291() => GlassSwitch(
+  Object? s405() => GlassSwitch(
   value: wifi,
   onChanged: (v) => setState(() => wifi = v),
   activeColor: const Color(0xFFA550F0),
@@ -3806,7 +5177,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s292() => GlassSwitch(
+  Object? s406() => GlassSwitch(
   value: wifi,
   onChanged: (v) => setState(() => wifi = v),
   activeColor: const Color(0xFFF5386F),
@@ -3814,7 +5185,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s293() => GlassSwitch(
+  Object? s407() => GlassSwitch(
   value: wifi,
   onChanged: null,
   activeColor: const Color(0xFFF5386F),
@@ -3822,7 +5193,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s294() => GlassStepper(
+  Object? s408() => GlassStepper(
   value: guests,
   max: 8,
   onChanged: (v) => setState(() => guests = v),
@@ -3830,7 +5201,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s295() => GlassStepper(
+  Object? s409() => GlassStepper(
   value: guests,
   min: 1,
   max: 8,
@@ -3839,7 +5210,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s296() => GlassStepper(
+  Object? s410() => GlassStepper(
   value: guests,
   min: 2,
   max: 8,
@@ -3849,7 +5220,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s297() => GlassStepper(
+  Object? s411() => GlassStepper(
   value: guests,
   min: 1,
   max: 8,
@@ -3858,7 +5229,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s298() => GlassStepper(
+  Object? s412() => GlassStepper(
   value: guests,
   min: 3,
   max: 8,
@@ -3867,7 +5238,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s299() => GlassStepper(
+  Object? s413() => GlassStepper(
   value: guests,
   min: 1,
   max: 4,
@@ -3876,7 +5247,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s300() => GlassStepper(
+  Object? s414() => GlassStepper(
   value: guests,
   min: 1,
   max: 12,
@@ -3885,7 +5256,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s301() => GlassStepper(
+  Object? s415() => GlassStepper(
   value: guests,
   min: 1,
   max: 8,
@@ -3895,7 +5266,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s302() => GlassStepper(
+  Object? s416() => GlassStepper(
   value: guests,
   max: 4,
   onChanged: (v) => setState(() => guests = v),
@@ -3903,7 +5274,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s303() => GlassStepper(
+  Object? s417() => GlassStepper(
   value: guests,
   min: 3,
   max: 12,
@@ -3913,14 +5284,14 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s304() => GlassPageControl(
+  Object? s418() => GlassPageControl(
   count: 5,
   currentIndex: page,
   onChanged: (i) => setState(() => page = i),
 )
   ;
 
-  Object? s305() => GlassPageControl(
+  Object? s419() => GlassPageControl(
   count: 4,
   currentIndex: page,
   onChanged: (i) => setState(() => page = i),
@@ -3928,7 +5299,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s306() => GlassPageControl(
+  Object? s420() => GlassPageControl(
   count: 8,
   currentIndex: page,
   onChanged: (i) => setState(() => page = i),
@@ -3936,14 +5307,14 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s307() => GlassPageControl(
+  Object? s421() => GlassPageControl(
   count: 4,
   currentIndex: page,
   semanticsLabel: 'Place',
 )
   ;
 
-  Object? s308() => GlassPageControl(
+  Object? s422() => GlassPageControl(
   count: 2,
   currentIndex: page,
   onChanged: (i) => setState(() => page = i),
@@ -3951,14 +5322,14 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s309() => GlassPageControl(
+  Object? s423() => GlassPageControl(
   count: 8,
   currentIndex: page,
   semanticsLabel: 'Place',
 )
   ;
 
-  Object? s310() => const Column(
+  Object? s424() => const Column(
   children: [
     GlassProgress.linear(value: 0.65),
     GlassProgress.circular(), // unknown wait
@@ -3966,14 +5337,14 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s311() => GlassProgress.linear(
+  Object? s425() => GlassProgress.linear(
   value: 0.65,
   thickness: 8,
   semanticsLabel: 'Download',
 )
   ;
 
-  Object? s312() => GlassProgress.circular(
+  Object? s426() => GlassProgress.circular(
   value: 0.65,
   thickness: 8,
   size: 64,
@@ -3981,14 +5352,14 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s313() => GlassProgress.circular(
+  Object? s427() => GlassProgress.circular(
   thickness: 8,
   size: 64,
   semanticsLabel: 'Download',
 )
   ;
 
-  Object? s314() => GlassProgress.linear(
+  Object? s428() => GlassProgress.linear(
   value: 1.00,
   thickness: 8,
   color: const Color(0xFF2BB856),
@@ -3996,48 +5367,48 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s315() => GlassProgress.linear(
+  Object? s429() => GlassProgress.linear(
   value: 0.00,
   thickness: 8,
   semanticsLabel: 'Download',
 )
   ;
 
-  Object? s316() => GlassProgress.linear(
+  Object? s430() => GlassProgress.linear(
   value: 0.50,
   thickness: 8,
   semanticsLabel: 'Download',
 )
   ;
 
-  Object? s317() => GlassProgress.linear(
+  Object? s431() => GlassProgress.linear(
   value: 1.00,
   thickness: 8,
   semanticsLabel: 'Download',
 )
   ;
 
-  Object? s318() => GlassProgress.linear(
+  Object? s432() => GlassProgress.linear(
   thickness: 8,
   semanticsLabel: 'Download',
 )
   ;
 
-  Object? s319() => GlassProgress.linear(
+  Object? s433() => GlassProgress.linear(
   value: 0.65,
   thickness: 3,
   semanticsLabel: 'Download',
 )
   ;
 
-  Object? s320() => GlassProgress.linear(
+  Object? s434() => GlassProgress.linear(
   value: 0.65,
   thickness: 12,
   semanticsLabel: 'Download',
 )
   ;
 
-  Object? s321() => GlassProgress.linear(
+  Object? s435() => GlassProgress.linear(
   value: 0.65,
   thickness: 8,
   color: const Color(0xFF2BB856),
@@ -4045,7 +5416,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s322() => GlassProgress.linear(
+  Object? s436() => GlassProgress.linear(
   value: 0.65,
   thickness: 8,
   color: const Color(0xFFFF9F0A),
@@ -4053,7 +5424,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s323() => GlassProgress.linear(
+  Object? s437() => GlassProgress.linear(
   value: 0.65,
   thickness: 8,
   color: const Color(0xFFF5386F),
@@ -4061,13 +5432,13 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s324() => GlassProgress.linear(
+  Object? s438() => GlassProgress.linear(
   thickness: 3,
   semanticsLabel: 'Download',
 )
   ;
 
-  Object? s325() => GlassProgress.circular(
+  Object? s439() => GlassProgress.circular(
   value: 1.00,
   thickness: 12,
   size: 80,
@@ -4076,7 +5447,114 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s326() => GlassBadge(
+  Object? s440() => const GlassGauge.circular(
+  value: 0.72,
+  label: 'Battery',
+)
+  ;
+
+  Object? s441() => const GlassGauge.circular(
+  value: 0.72,
+  label: 'Battery',
+  thickness: 10,
+)
+  ;
+
+  Object? s442() => const GlassGauge.circular(
+  value: 0.72,
+  label: 'Battery',
+  gradient: [Color(0xFF30D158), Color(0xFFFFD60A), Color(0xFFFF453A)],
+  minLabel: '0',
+  maxLabel: '100',
+  thickness: 10,
+)
+  ;
+
+  Object? s443() => const GlassGauge.linear(
+  value: 0.72,
+  label: 'Battery',
+)
+  ;
+
+  Object? s444() => const GlassGauge.linear(
+  value: 0.40,
+  label: 'Battery',
+  gradient: [Color(0xFF30D158), Color(0xFFFFD60A), Color(0xFFFF453A)],
+  minLabel: '0',
+  maxLabel: '100',
+)
+  ;
+
+  Object? s445() => const GlassGauge.circular(
+  value: 0.00,
+  label: 'Battery',
+  thickness: 10,
+)
+  ;
+
+  Object? s446() => const GlassGauge.circular(
+  value: 0.50,
+  label: 'Battery',
+  thickness: 10,
+)
+  ;
+
+  Object? s447() => const GlassGauge.circular(
+  value: 1.00,
+  label: 'Battery',
+  thickness: 10,
+)
+  ;
+
+  Object? s448() => const GlassGauge.circular(
+  value: 0.72,
+  label: 'Battery',
+  thickness: 4,
+)
+  ;
+
+  Object? s449() => const GlassGauge.circular(
+  value: 0.72,
+  label: 'Battery',
+  thickness: 16,
+)
+  ;
+
+  Object? s450() => const GlassGauge.circular(
+  value: 0.72,
+  label: 'Battery',
+  gradient: [Color(0xFF30D158), Color(0xFFFFD60A), Color(0xFFFF453A)],
+  thickness: 10,
+)
+  ;
+
+  Object? s451() => const GlassGauge.circular(
+  value: 0.72,
+  label: 'Battery',
+  minLabel: '0',
+  maxLabel: '100',
+  thickness: 10,
+)
+  ;
+
+  Object? s452() => const GlassGauge.circular(
+  value: 0.00,
+  label: 'Battery',
+  gradient: [Color(0xFF30D158), Color(0xFFFFD60A), Color(0xFFFF453A)],
+  minLabel: '0',
+  maxLabel: '100',
+  thickness: 4,
+)
+  ;
+
+  Object? s453() => const GlassGauge.linear(
+  value: 1.00,
+  label: 'Battery',
+  thickness: 16,
+)
+  ;
+
+  Object? s454() => GlassBadge(
   count: 3,
   child: GlassButton(
     variant: GlassButtonVariant.icon,
@@ -4087,7 +5565,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s327() => GlassBadge(
+  Object? s455() => GlassBadge(
   count: 128,
   child: GlassButton(
     variant: GlassButtonVariant.icon,
@@ -4098,7 +5576,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s328() => GlassBadge(
+  Object? s456() => GlassBadge(
   label: 'NEW',
   child: GlassButton(
     variant: GlassButtonVariant.icon,
@@ -4109,7 +5587,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s329() => GlassBadge(
+  Object? s457() => GlassBadge(
   semanticsLabel: 'New mail',
   child: GlassButton(
     variant: GlassButtonVariant.icon,
@@ -4120,7 +5598,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s330() => GlassBadge(
+  Object? s458() => GlassBadge(
   count: 0,
   child: GlassButton(
     variant: GlassButtonVariant.icon,
@@ -4131,7 +5609,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s331() => GlassBadge(
+  Object? s459() => GlassBadge(
   count: 70,
   child: GlassButton(
     variant: GlassButtonVariant.icon,
@@ -4142,7 +5620,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s332() => GlassBadge(
+  Object? s460() => GlassBadge(
   count: 140,
   child: GlassButton(
     variant: GlassButtonVariant.icon,
@@ -4153,7 +5631,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s333() => GlassBadge(
+  Object? s461() => GlassBadge(
   count: 3,
   color: const Color(0xFF0066D6),
   child: GlassButton(
@@ -4165,7 +5643,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s334() => GlassBadge(
+  Object? s462() => GlassBadge(
   count: 3,
   color: const Color(0xFF17803D),
   child: GlassButton(
@@ -4177,7 +5655,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s335() => GlassBadge(
+  Object? s463() => GlassBadge(
   count: 3,
   color: const Color(0xFF6B30B0),
   child: GlassButton(
@@ -4189,7 +5667,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s336() => GlassBadge(
+  Object? s464() => GlassBadge(
   semanticsLabel: 'New mail',
   color: const Color(0xFF6B30B0),
   child: GlassButton(
@@ -4201,7 +5679,199 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s337() => GlassMenuButton(
+  Object? s465() => GlassPicker<int>(
+  options: const {0: 'Daily', 1: 'Weekly', 2: 'Monthly'},
+  value: view,
+  onChanged: (v) => setState(() => view = v),
+  semanticsLabel: 'Repeat',
+)
+  ;
+
+  Object? s466() => GlassPicker<int>(
+  options: const {0: 'Never', 1: 'Daily', 2: 'Weekly', 3: 'Monthly', 4: 'Yearly'},
+  value: view,
+  onChanged: (v) => setState(() => view = v),
+  semanticsLabel: 'Repeat',
+  style: GlassPickerStyle.wheel,
+)
+  ;
+
+  Object? s467() => GlassPicker<int>(
+  options: const {0: 'Never', 1: 'Daily', 2: 'Weekly', 3: 'Monthly'},
+  value: view,
+  onChanged: (v) => setState(() => view = v),
+  semanticsLabel: 'Repeat',
+)
+  ;
+
+  Object? s468() => GlassPicker<int>(
+  options: const {0: 'Never', 1: 'Daily', 2: 'Weekly', 3: 'Monthly'},
+  value: view,
+  onChanged: null,
+  semanticsLabel: 'Repeat',
+)
+  ;
+
+  Object? s469() => GlassPicker<int>(
+  options: const {0: 'Never', 1: 'Daily', 2: 'Weekly', 3: 'Monthly', 4: 'Yearly', 5: 'Custom'},
+  value: view,
+  onChanged: (v) => setState(() => view = v),
+  semanticsLabel: 'Repeat',
+  style: GlassPickerStyle.wheel,
+)
+  ;
+
+  Object? s470() => GlassPicker<int>(
+  options: const {0: 'Never', 1: 'Daily', 2: 'Weekly', 3: 'Monthly'},
+  value: view,
+  onChanged: (v) => setState(() => view = v),
+  semanticsLabel: 'Repeat',
+  style: GlassPickerStyle.wheel,
+)
+  ;
+
+  Object? s471() => GlassPicker<int>(
+  options: const {0: 'Never', 1: 'Daily'},
+  value: view,
+  onChanged: (v) => setState(() => view = v),
+  semanticsLabel: 'Repeat',
+)
+  ;
+
+  Object? s472() => GlassPicker<int>(
+  options: const {0: 'Never', 1: 'Daily', 2: 'Weekly', 3: 'Monthly', 4: 'Yearly', 5: 'Custom'},
+  value: view,
+  onChanged: (v) => setState(() => view = v),
+  semanticsLabel: 'Repeat',
+)
+  ;
+
+  Object? s473() => GlassPicker<int>(
+  options: const {0: 'Never', 1: 'Daily', 2: 'Weekly', 3: 'Monthly', 4: 'Yearly', 5: 'Custom'},
+  value: view,
+  onChanged: null,
+  semanticsLabel: 'Repeat',
+  style: GlassPickerStyle.wheel,
+)
+  ;
+
+  Object? s474() => GlassDatePicker(
+  value: due,
+  onChanged: (v) => setState(() => due = v),
+  style: GlassDatePickerStyle.graphical,
+)
+  ;
+
+  Object? s475() => GlassDatePicker(
+  value: due,
+  onChanged: (v) => setState(() => due = v),
+)
+  ;
+
+  Object? s476() => GlassDatePicker(
+  value: due,
+  onChanged: (v) => setState(() => due = v),
+  mode: GlassDatePickerMode.time,
+  style: GlassDatePickerStyle.graphical,
+)
+  ;
+
+  Object? s477() => GlassDatePicker(
+  value: due,
+  onChanged: (v) => setState(() => due = v),
+  mode: GlassDatePickerMode.dateAndTime,
+)
+  ;
+
+  Object? s478() => GlassDatePicker(
+  value: due,
+  onChanged: (v) => setState(() => due = v),
+  mode: GlassDatePickerMode.dateAndTime,
+  style: GlassDatePickerStyle.graphical,
+)
+  ;
+
+  Object? s479() => GlassDatePicker(
+  value: due,
+  onChanged: (v) => setState(() => due = v),
+  style: GlassDatePickerStyle.graphical,
+  use24HourFormat: true,
+)
+  ;
+
+  Object? s480() => GlassDatePicker(
+  value: due,
+  onChanged: (v) => setState(() => due = v),
+  style: GlassDatePickerStyle.graphical,
+  firstDayOfWeek: DateTime.sunday,
+)
+  ;
+
+  Object? s481() => GlassDatePicker(
+  value: due,
+  onChanged: null,
+  style: GlassDatePickerStyle.graphical,
+)
+  ;
+
+  Object? s482() => GlassDatePicker(
+  value: due,
+  onChanged: (v) => setState(() => due = v),
+  use24HourFormat: true,
+  firstDayOfWeek: DateTime.sunday,
+)
+  ;
+
+  Object? s483() => GlassDatePicker(
+  value: due,
+  onChanged: null,
+  mode: GlassDatePickerMode.dateAndTime,
+  style: GlassDatePickerStyle.graphical,
+)
+  ;
+
+  Object? s484() => GlassColorPicker(
+  color: colour,
+  onChanged: (v) => setState(() => colour = v),
+  semanticsLabel: 'Accent colour',
+)
+  ;
+
+  Object? s485() => GlassColorPicker(
+  color: colour,
+  onChanged: (v) => setState(() => colour = v),
+  semanticsLabel: 'Accent colour',
+  style: GlassColorPickerStyle.inline,
+)
+  ;
+
+  Object? s486() => GlassColorPicker(
+  color: colour,
+  onChanged: (v) => setState(() => colour = v),
+  semanticsLabel: 'Accent colour',
+  style: GlassColorPickerStyle.inline,
+  supportsOpacity: false,
+)
+  ;
+
+  Object? s487() => GlassColorPicker(
+  color: colour,
+  onChanged: null,
+  semanticsLabel: 'Accent colour',
+  style: GlassColorPickerStyle.inline,
+)
+  ;
+
+  Object? s488() => GlassColorPicker(
+  color: colour,
+  onChanged: null,
+  semanticsLabel: 'Accent colour',
+  style: GlassColorPickerStyle.inline,
+  supportsOpacity: false,
+)
+  ;
+
+  Object? s489() => GlassMenuButton(
   semanticsLabel: 'More actions',
   items: [
     GlassMenuItem(label: 'Copy', onSelected: copy),
@@ -4211,7 +5881,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s338() => GlassMenuButton(
+  Object? s490() => GlassMenuButton(
   semanticsLabel: 'File actions',
   items: [
     GlassMenuItem(
@@ -4240,7 +5910,90 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s339() => GlassMenuButton(
+  Object? s491() => GlassMenuButton(
+  semanticsLabel: 'File actions',
+  items: [
+    GlassMenuItem.section(
+      title: 'Photo',
+      items: [
+        GlassMenuItem(
+          label: 'Copy',
+          icon: const Icon(Icons.copy),
+          onSelected: copy,
+        ),
+        GlassMenuItem(
+          label: 'Share',
+          icon: const Icon(Icons.ios_share),
+          onSelected: share,
+        ),
+        GlassMenuItem(
+          label: 'Rename',
+          icon: const Icon(Icons.edit),
+          onSelected: rename,
+        ),
+      ],
+    ),
+    GlassMenuItem.section(
+      items: [
+        GlassMenuItem(
+          label: 'As a grid',
+          selected: true,
+          onSelected: done,
+        ),
+        GlassMenuItem(
+          label: 'Delete',
+          icon: const Icon(Icons.delete_outline),
+          destructive: true,
+          onSelected: delete,
+        ),
+      ],
+    ),
+  ],
+  child: const Icon(Icons.more_horiz),
+)
+  ;
+
+  Object? s492() => GlassMenuButton(
+  semanticsLabel: 'File actions',
+  items: [
+    GlassMenuItem(
+      label: 'Copy',
+      icon: const Icon(Icons.copy),
+      onSelected: copy,
+    ),
+    GlassMenuItem(
+      label: 'Share',
+      icon: const Icon(Icons.ios_share),
+      subtitle: 'A link anyone can open',
+      onSelected: share,
+    ),
+    GlassMenuItem(
+      label: 'Rename',
+      icon: const Icon(Icons.edit),
+      onSelected: rename,
+    ),
+    GlassMenuItem.submenu(
+      label: 'Move to',
+      icon: const Icon(Icons.folder_outlined),
+      items: [
+        GlassMenuItem(
+          label: 'Albums',
+          onSelected: done,
+        ),
+      ],
+    ),
+    GlassMenuItem(
+      label: 'Delete',
+      icon: const Icon(Icons.delete_outline),
+      destructive: true,
+      onSelected: delete,
+    ),
+  ],
+  child: const Icon(Icons.more_horiz),
+)
+  ;
+
+  Object? s493() => GlassMenuButton(
   semanticsLabel: 'File actions',
   items: [
     GlassMenuItem(
@@ -4265,30 +6018,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s340() => GlassMenuButton(
-  semanticsLabel: 'File actions',
-  items: [
-    GlassMenuItem(
-      label: 'Copy',
-      icon: const Icon(Icons.copy),
-      onSelected: copy,
-    ),
-    GlassMenuItem(
-      label: 'Share',
-      icon: const Icon(Icons.ios_share),
-      onSelected: share,
-    ),
-    GlassMenuItem(
-      label: 'Rename',
-      icon: const Icon(Icons.edit),
-      onSelected: rename,
-    ),
-  ],
-  child: const Icon(Icons.more_horiz),
-)
-  ;
-
-  Object? s341() => GlassMenuButton(
+  Object? s494() => GlassMenuButton(
   semanticsLabel: 'File actions',
   enabled: false,
   items: [
@@ -4318,7 +6048,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s342() => GlassMenuButton(
+  Object? s495() => GlassMenuButton(
   semanticsLabel: 'File actions',
   menuWidth: 180,
   items: [
@@ -4348,7 +6078,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s343() => GlassMenuButton(
+  Object? s496() => GlassMenuButton(
   semanticsLabel: 'File actions',
   menuWidth: 235,
   items: [
@@ -4378,7 +6108,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s344() => GlassMenuButton(
+  Object? s497() => GlassMenuButton(
   semanticsLabel: 'File actions',
   menuWidth: 290,
   items: [
@@ -4408,7 +6138,226 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s345() => GlassMenuButton(
+  Object? s498() => GlassMenuButton(
+  semanticsLabel: 'File actions',
+  items: [
+    GlassMenuItem(
+      label: 'Copy',
+      icon: const Icon(Icons.copy),
+      onSelected: copy,
+    ),
+    GlassMenuItem(
+      label: 'Share',
+      icon: const Icon(Icons.ios_share),
+      onSelected: share,
+    ),
+    GlassMenuItem(
+      label: 'Rename',
+      icon: const Icon(Icons.edit),
+      onSelected: rename,
+    ),
+  ],
+  child: const Icon(Icons.more_horiz),
+)
+  ;
+
+  Object? s499() => GlassMenuButton(
+  semanticsLabel: 'File actions',
+  items: [
+    GlassMenuItem.section(
+      title: 'Photo',
+      items: [
+        GlassMenuItem(
+          label: 'Copy',
+          icon: const Icon(Icons.copy),
+          onSelected: copy,
+        ),
+        GlassMenuItem(
+          label: 'Share',
+          icon: const Icon(Icons.ios_share),
+          onSelected: share,
+        ),
+        GlassMenuItem(
+          label: 'Rename',
+          icon: const Icon(Icons.edit),
+          onSelected: rename,
+        ),
+      ],
+    ),
+    GlassMenuItem.section(
+      items: [
+        GlassMenuItem(
+          label: 'Delete',
+          icon: const Icon(Icons.delete_outline),
+          destructive: true,
+          onSelected: delete,
+        ),
+      ],
+    ),
+  ],
+  child: const Icon(Icons.more_horiz),
+)
+  ;
+
+  Object? s500() => GlassMenuButton(
+  semanticsLabel: 'File actions',
+  items: [
+    GlassMenuItem(
+      label: 'Copy',
+      icon: const Icon(Icons.copy),
+      onSelected: copy,
+    ),
+    GlassMenuItem(
+      label: 'Share',
+      icon: const Icon(Icons.ios_share),
+      onSelected: share,
+    ),
+    GlassMenuItem(
+      label: 'Rename',
+      icon: const Icon(Icons.edit),
+      onSelected: rename,
+    ),
+    GlassMenuItem.submenu(
+      label: 'Move to',
+      icon: const Icon(Icons.folder_outlined),
+      items: [
+        GlassMenuItem(
+          label: 'Albums',
+          onSelected: done,
+        ),
+      ],
+    ),
+    GlassMenuItem(
+      label: 'Delete',
+      icon: const Icon(Icons.delete_outline),
+      destructive: true,
+      onSelected: delete,
+    ),
+  ],
+  child: const Icon(Icons.more_horiz),
+)
+  ;
+
+  Object? s501() => GlassMenuButton(
+  semanticsLabel: 'File actions',
+  items: [
+    GlassMenuItem(
+      label: 'Copy',
+      icon: const Icon(Icons.copy),
+      onSelected: copy,
+    ),
+    GlassMenuItem(
+      label: 'Share',
+      icon: const Icon(Icons.ios_share),
+      onSelected: share,
+    ),
+    GlassMenuItem(
+      label: 'Rename',
+      icon: const Icon(Icons.edit),
+      onSelected: rename,
+    ),
+    GlassMenuItem(
+      label: 'As a grid',
+      selected: true,
+      onSelected: done,
+    ),
+    GlassMenuItem(
+      label: 'Delete',
+      icon: const Icon(Icons.delete_outline),
+      destructive: true,
+      onSelected: delete,
+    ),
+  ],
+  child: const Icon(Icons.more_horiz),
+)
+  ;
+
+  Object? s502() => GlassMenuButton(
+  semanticsLabel: 'File actions',
+  items: [
+    GlassMenuItem(
+      label: 'Copy',
+      icon: const Icon(Icons.copy),
+      onSelected: copy,
+    ),
+    GlassMenuItem(
+      label: 'Share',
+      icon: const Icon(Icons.ios_share),
+      subtitle: 'A link anyone can open',
+      onSelected: share,
+    ),
+    GlassMenuItem(
+      label: 'Rename',
+      icon: const Icon(Icons.edit),
+      onSelected: rename,
+    ),
+    GlassMenuItem(
+      label: 'Delete',
+      icon: const Icon(Icons.delete_outline),
+      destructive: true,
+      onSelected: delete,
+    ),
+  ],
+  child: const Icon(Icons.more_horiz),
+)
+  ;
+
+  Object? s503() => GlassMenuButton(
+  semanticsLabel: 'File actions',
+  menuWidth: 180,
+  items: [
+    GlassMenuItem.section(
+      title: 'Photo',
+      items: [
+        GlassMenuItem(
+          label: 'Copy',
+          icon: const Icon(Icons.copy),
+          onSelected: copy,
+        ),
+        GlassMenuItem(
+          label: 'Share',
+          icon: const Icon(Icons.ios_share),
+          subtitle: 'A link anyone can open',
+          onSelected: share,
+        ),
+        GlassMenuItem(
+          label: 'Rename',
+          icon: const Icon(Icons.edit),
+          onSelected: rename,
+        ),
+        GlassMenuItem.submenu(
+          label: 'Move to',
+          icon: const Icon(Icons.folder_outlined),
+          items: [
+            GlassMenuItem(
+              label: 'Albums',
+              onSelected: done,
+            ),
+          ],
+        ),
+      ],
+    ),
+    GlassMenuItem.section(
+      items: [
+        GlassMenuItem(
+          label: 'As a grid',
+          selected: true,
+          onSelected: done,
+        ),
+        GlassMenuItem(
+          label: 'Delete',
+          icon: const Icon(Icons.delete_outline),
+          destructive: true,
+          onSelected: delete,
+        ),
+      ],
+    ),
+  ],
+  child: const Icon(Icons.more_horiz),
+)
+  ;
+
+  Object? s504() => GlassMenuButton(
   semanticsLabel: 'File actions',
   menuWidth: 290,
   enabled: false,
@@ -4430,7 +6379,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s346() => GlassContextMenu(
+  Object? s505() => GlassContextMenu(
   items: [
     GlassMenuItem(
       label: 'Copy',
@@ -4441,7 +6390,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s347() => GlassContextMenu(
+  Object? s506() => GlassContextMenu(
   items: [
     GlassMenuItem(
       label: 'Copy',
@@ -4468,22 +6417,78 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s348() => GlassContextMenu(
+  Object? s507() => GlassContextMenu(
+  items: [
+    GlassMenuItem.section(
+      title: 'Photo',
+      items: [
+        GlassMenuItem(
+          label: 'Copy',
+          icon: const Icon(Icons.copy),
+          onSelected: copy,
+        ),
+        GlassMenuItem(
+          label: 'Share',
+          icon: const Icon(Icons.ios_share),
+          onSelected: share,
+        ),
+        GlassMenuItem(
+          label: 'Rename',
+          icon: const Icon(Icons.edit),
+          onSelected: rename,
+        ),
+      ],
+    ),
+    GlassMenuItem.section(
+      items: [
+        GlassMenuItem(
+          label: 'As a grid',
+          selected: true,
+          onSelected: done,
+        ),
+        GlassMenuItem(
+          label: 'Delete',
+          icon: const Icon(Icons.delete_outline),
+          destructive: true,
+          onSelected: delete,
+        ),
+      ],
+    ),
+  ],
+)
+  ;
+
+  Object? s508() => GlassContextMenu(
   items: [
     GlassMenuItem(
       label: 'Copy',
+      icon: const Icon(Icons.copy),
       onSelected: copy,
     ),
     GlassMenuItem(
       label: 'Share',
+      icon: const Icon(Icons.ios_share),
+      subtitle: 'A link anyone can open',
       onSelected: share,
     ),
     GlassMenuItem(
       label: 'Rename',
+      icon: const Icon(Icons.edit),
       onSelected: rename,
+    ),
+    GlassMenuItem.submenu(
+      label: 'Move to',
+      icon: const Icon(Icons.folder_outlined),
+      items: [
+        GlassMenuItem(
+          label: 'Albums',
+          onSelected: done,
+        ),
+      ],
     ),
     GlassMenuItem(
       label: 'Delete',
+      icon: const Icon(Icons.delete_outline),
       destructive: true,
       onSelected: delete,
     ),
@@ -4491,7 +6496,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s349() => GlassContextMenu(
+  Object? s509() => GlassContextMenu(
   width: 280,
   borderRadius: 32,
   items: [
@@ -4520,7 +6525,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s350() => GlassContextMenu(
+  Object? s510() => GlassContextMenu(
   width: 180,
   items: [
     GlassMenuItem(
@@ -4548,7 +6553,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s351() => GlassContextMenu(
+  Object? s511() => GlassContextMenu(
   width: 235,
   items: [
     GlassMenuItem(
@@ -4576,7 +6581,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s352() => GlassContextMenu(
+  Object? s512() => GlassContextMenu(
   width: 290,
   items: [
     GlassMenuItem(
@@ -4604,7 +6609,30 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s353() => GlassContextMenu(
+  Object? s513() => GlassContextMenu(
+  items: [
+    GlassMenuItem(
+      label: 'Copy',
+      onSelected: copy,
+    ),
+    GlassMenuItem(
+      label: 'Share',
+      onSelected: share,
+    ),
+    GlassMenuItem(
+      label: 'Rename',
+      onSelected: rename,
+    ),
+    GlassMenuItem(
+      label: 'Delete',
+      destructive: true,
+      onSelected: delete,
+    ),
+  ],
+)
+  ;
+
+  Object? s514() => GlassContextMenu(
   items: [
     GlassMenuItem(
       label: 'Copy',
@@ -4625,7 +6653,140 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s354() => GlassContextMenu(
+  Object? s515() => GlassContextMenu(
+  items: [
+    GlassMenuItem.section(
+      title: 'Photo',
+      items: [
+        GlassMenuItem(
+          label: 'Copy',
+          icon: const Icon(Icons.copy),
+          onSelected: copy,
+        ),
+        GlassMenuItem(
+          label: 'Share',
+          icon: const Icon(Icons.ios_share),
+          onSelected: share,
+        ),
+        GlassMenuItem(
+          label: 'Rename',
+          icon: const Icon(Icons.edit),
+          onSelected: rename,
+        ),
+      ],
+    ),
+    GlassMenuItem.section(
+      items: [
+        GlassMenuItem(
+          label: 'Delete',
+          icon: const Icon(Icons.delete_outline),
+          destructive: true,
+          onSelected: delete,
+        ),
+      ],
+    ),
+  ],
+)
+  ;
+
+  Object? s516() => GlassContextMenu(
+  items: [
+    GlassMenuItem(
+      label: 'Copy',
+      icon: const Icon(Icons.copy),
+      onSelected: copy,
+    ),
+    GlassMenuItem(
+      label: 'Share',
+      icon: const Icon(Icons.ios_share),
+      onSelected: share,
+    ),
+    GlassMenuItem(
+      label: 'Rename',
+      icon: const Icon(Icons.edit),
+      onSelected: rename,
+    ),
+    GlassMenuItem.submenu(
+      label: 'Move to',
+      icon: const Icon(Icons.folder_outlined),
+      items: [
+        GlassMenuItem(
+          label: 'Albums',
+          onSelected: done,
+        ),
+      ],
+    ),
+    GlassMenuItem(
+      label: 'Delete',
+      icon: const Icon(Icons.delete_outline),
+      destructive: true,
+      onSelected: delete,
+    ),
+  ],
+)
+  ;
+
+  Object? s517() => GlassContextMenu(
+  items: [
+    GlassMenuItem(
+      label: 'Copy',
+      icon: const Icon(Icons.copy),
+      onSelected: copy,
+    ),
+    GlassMenuItem(
+      label: 'Share',
+      icon: const Icon(Icons.ios_share),
+      onSelected: share,
+    ),
+    GlassMenuItem(
+      label: 'Rename',
+      icon: const Icon(Icons.edit),
+      onSelected: rename,
+    ),
+    GlassMenuItem(
+      label: 'As a grid',
+      selected: true,
+      onSelected: done,
+    ),
+    GlassMenuItem(
+      label: 'Delete',
+      icon: const Icon(Icons.delete_outline),
+      destructive: true,
+      onSelected: delete,
+    ),
+  ],
+)
+  ;
+
+  Object? s518() => GlassContextMenu(
+  items: [
+    GlassMenuItem(
+      label: 'Copy',
+      icon: const Icon(Icons.copy),
+      onSelected: copy,
+    ),
+    GlassMenuItem(
+      label: 'Share',
+      icon: const Icon(Icons.ios_share),
+      subtitle: 'A link anyone can open',
+      onSelected: share,
+    ),
+    GlassMenuItem(
+      label: 'Rename',
+      icon: const Icon(Icons.edit),
+      onSelected: rename,
+    ),
+    GlassMenuItem(
+      label: 'Delete',
+      icon: const Icon(Icons.delete_outline),
+      destructive: true,
+      onSelected: delete,
+    ),
+  ],
+)
+  ;
+
+  Object? s519() => GlassContextMenu(
   borderRadius: 8,
   items: [
     GlassMenuItem(
@@ -4653,7 +6814,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s355() => GlassContextMenu(
+  Object? s520() => GlassContextMenu(
   borderRadius: 20,
   items: [
     GlassMenuItem(
@@ -4681,7 +6842,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s356() => GlassContextMenu(
+  Object? s521() => GlassContextMenu(
   borderRadius: 32,
   items: [
     GlassMenuItem(
@@ -4709,36 +6870,61 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s357() => GlassContextMenu(
+  Object? s522() => GlassContextMenu(
   width: 180,
   borderRadius: 8,
   items: [
-    GlassMenuItem(
-      label: 'Copy',
-      icon: const Icon(Icons.copy),
-      onSelected: copy,
+    GlassMenuItem.section(
+      title: 'Photo',
+      items: [
+        GlassMenuItem(
+          label: 'Copy',
+          icon: const Icon(Icons.copy),
+          onSelected: copy,
+        ),
+        GlassMenuItem(
+          label: 'Share',
+          icon: const Icon(Icons.ios_share),
+          subtitle: 'A link anyone can open',
+          onSelected: share,
+        ),
+        GlassMenuItem(
+          label: 'Rename',
+          icon: const Icon(Icons.edit),
+          onSelected: rename,
+        ),
+        GlassMenuItem.submenu(
+          label: 'Move to',
+          icon: const Icon(Icons.folder_outlined),
+          items: [
+            GlassMenuItem(
+              label: 'Albums',
+              onSelected: done,
+            ),
+          ],
+        ),
+      ],
     ),
-    GlassMenuItem(
-      label: 'Share',
-      icon: const Icon(Icons.ios_share),
-      onSelected: share,
-    ),
-    GlassMenuItem(
-      label: 'Rename',
-      icon: const Icon(Icons.edit),
-      onSelected: rename,
-    ),
-    GlassMenuItem(
-      label: 'Delete',
-      icon: const Icon(Icons.delete_outline),
-      destructive: true,
-      onSelected: delete,
+    GlassMenuItem.section(
+      items: [
+        GlassMenuItem(
+          label: 'As a grid',
+          selected: true,
+          onSelected: done,
+        ),
+        GlassMenuItem(
+          label: 'Delete',
+          icon: const Icon(Icons.delete_outline),
+          destructive: true,
+          onSelected: delete,
+        ),
+      ],
     ),
   ],
 )
   ;
 
-  Object? s358() => GlassContextMenu(
+  Object? s523() => GlassContextMenu(
   width: 290,
   borderRadius: 32,
   items: [
@@ -4758,7 +6944,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Object? s359() => Builder(
+  Object? s524() => Builder(
   // The popover opens beside the widget of this context.
   builder: (context) => GlassButton(
     onPressed: () => showGlassPopover<void>(
@@ -4770,7 +6956,7 @@ return GlassLayerGroup(
 )
   ;
 
-  Future<void> s360() async {
+  Future<void> s525() async {
 await showGlassPopover<void>(
   context: context,
   maxWidth: 260,
@@ -4779,7 +6965,7 @@ await showGlassPopover<void>(
 );
   }
 
-  Future<void> s361() async {
+  Future<void> s526() async {
 await showGlassPopover<void>(
   context: context,
   maxWidth: 320,
@@ -4788,7 +6974,7 @@ await showGlassPopover<void>(
 );
   }
 
-  Future<void> s362() async {
+  Future<void> s527() async {
 await showGlassPopover<void>(
   context: context,
   maxWidth: 260,
@@ -4798,7 +6984,7 @@ await showGlassPopover<void>(
 );
   }
 
-  Future<void> s363() async {
+  Future<void> s528() async {
 await showGlassPopover<void>(
   context: context,
   maxWidth: 220,
@@ -4807,7 +6993,7 @@ await showGlassPopover<void>(
 );
   }
 
-  Future<void> s364() async {
+  Future<void> s529() async {
 await showGlassPopover<void>(
   context: context,
   maxWidth: 280,
@@ -4816,7 +7002,7 @@ await showGlassPopover<void>(
 );
   }
 
-  Future<void> s365() async {
+  Future<void> s530() async {
 await showGlassPopover<void>(
   context: context,
   maxWidth: 340,
@@ -4825,7 +7011,7 @@ await showGlassPopover<void>(
 );
   }
 
-  Future<void> s366() async {
+  Future<void> s531() async {
 await showGlassPopover<void>(
   context: context,
   maxWidth: 260,
@@ -4834,7 +7020,7 @@ await showGlassPopover<void>(
 );
   }
 
-  Future<void> s367() async {
+  Future<void> s532() async {
 await showGlassPopover<void>(
   context: context,
   maxWidth: 260,
@@ -4843,7 +7029,7 @@ await showGlassPopover<void>(
 );
   }
 
-  Future<void> s368() async {
+  Future<void> s533() async {
 await showGlassPopover<void>(
   context: context,
   maxWidth: 260,
@@ -4852,7 +7038,7 @@ await showGlassPopover<void>(
 );
   }
 
-  Future<void> s369() async {
+  Future<void> s534() async {
 await showGlassPopover<void>(
   context: context,
   maxWidth: 220,
@@ -4861,7 +7047,7 @@ await showGlassPopover<void>(
 );
   }
 
-  Future<void> s370() async {
+  Future<void> s535() async {
 await showGlassPopover<void>(
   context: context,
   maxWidth: 340,
@@ -4871,14 +7057,14 @@ await showGlassPopover<void>(
 );
   }
 
-  Future<void> s371() async {
+  Future<void> s536() async {
 showGlassSheet<void>(
   context: context,
   builder: (context) => const PlaylistPicker(),
 );
   }
 
-  Future<void> s372() async {
+  Future<void> s537() async {
 await showGlassSheet<void>(
   context: context,
   barrierColor: const Color(0x73000000),
@@ -4886,7 +7072,16 @@ await showGlassSheet<void>(
 );
   }
 
-  Future<void> s373() async {
+  Future<void> s538() async {
+await showGlassSheet<void>(
+  context: context,
+  barrierColor: const Color(0x73000000),
+  detents: const [GlassSheetDetent.medium, GlassSheetDetent.large],
+  builder: (context) => const PlaylistPicker(),
+);
+  }
+
+  Future<void> s539() async {
 await showGlassSheet<void>(
   context: context,
   desktopMaxWidth: 360,
@@ -4895,7 +7090,7 @@ await showGlassSheet<void>(
 );
   }
 
-  Future<void> s374() async {
+  Future<void> s540() async {
 await showGlassSheet<void>(
   context: context,
   barrierColor: const Color(0x00000000),
@@ -4903,7 +7098,7 @@ await showGlassSheet<void>(
 );
   }
 
-  Future<void> s375() async {
+  Future<void> s541() async {
 await showGlassSheet<void>(
   context: context,
   barrierDismissible: false,
@@ -4912,7 +7107,7 @@ await showGlassSheet<void>(
 );
   }
 
-  Future<void> s376() async {
+  Future<void> s542() async {
 await showGlassSheet<void>(
   context: context,
   desktopMaxWidth: 320,
@@ -4921,7 +7116,7 @@ await showGlassSheet<void>(
 );
   }
 
-  Future<void> s377() async {
+  Future<void> s543() async {
 await showGlassSheet<void>(
   context: context,
   desktopMaxWidth: 480,
@@ -4930,7 +7125,7 @@ await showGlassSheet<void>(
 );
   }
 
-  Future<void> s378() async {
+  Future<void> s544() async {
 await showGlassSheet<void>(
   context: context,
   desktopMaxWidth: 640,
@@ -4939,7 +7134,7 @@ await showGlassSheet<void>(
 );
   }
 
-  Future<void> s379() async {
+  Future<void> s545() async {
 await showGlassSheet<void>(
   context: context,
   barrierColor: const Color(0x59000000),
@@ -4947,7 +7142,7 @@ await showGlassSheet<void>(
 );
   }
 
-  Future<void> s380() async {
+  Future<void> s546() async {
 await showGlassSheet<void>(
   context: context,
   barrierColor: const Color(0xB3000000),
@@ -4955,7 +7150,7 @@ await showGlassSheet<void>(
 );
   }
 
-  Future<void> s381() async {
+  Future<void> s547() async {
 await showGlassSheet<void>(
   context: context,
   barrierDismissible: false,
@@ -4964,7 +7159,16 @@ await showGlassSheet<void>(
 );
   }
 
-  Future<void> s382() async {
+  Future<void> s548() async {
+await showGlassSheet<void>(
+  context: context,
+  barrierColor: const Color(0x73000000),
+  detents: const [GlassSheetDetent.height(360)],
+  builder: (context) => const PlaylistPicker(),
+);
+  }
+
+  Future<void> s549() async {
 await showGlassSheet<void>(
   context: context,
   desktopMaxWidth: 320,
@@ -4973,17 +7177,18 @@ await showGlassSheet<void>(
 );
   }
 
-  Future<void> s383() async {
+  Future<void> s550() async {
 await showGlassSheet<void>(
   context: context,
   desktopMaxWidth: 640,
   barrierDismissible: false,
   barrierColor: const Color(0xB3000000),
+  detents: const [GlassSheetDetent.height(360)],
   builder: (context) => const PlaylistPicker(),
 );
   }
 
-  Future<void> s384() async {
+  Future<void> s551() async {
 final bool? allow = await showGlassAlert<bool>(
   context: context,
   title: 'Allow notifications?',
@@ -4998,7 +7203,7 @@ final bool? allow = await showGlassAlert<bool>(
 );
   }
 
-  Future<void> s385() async {
+  Future<void> s552() async {
 final bool? answer = await showGlassAlert<bool>(
   context: context,
   title: 'Allow notifications?',
@@ -5018,7 +7223,7 @@ final bool? answer = await showGlassAlert<bool>(
 );
   }
 
-  Future<void> s386() async {
+  Future<void> s553() async {
 final bool? answer = await showGlassAlert<bool>(
   context: context,
   title: 'Delete this album?',
@@ -5038,7 +7243,7 @@ final bool? answer = await showGlassAlert<bool>(
 );
   }
 
-  Future<void> s387() async {
+  Future<void> s554() async {
 final bool? answer = await showGlassAlert<bool>(
   context: context,
   title: 'Allow notifications?',
@@ -5061,7 +7266,7 @@ final bool? answer = await showGlassAlert<bool>(
 );
   }
 
-  Future<void> s388() async {
+  Future<void> s555() async {
 final bool? answer = await showGlassAlert<bool>(
   context: context,
   title: 'Allow notifications?',
@@ -5080,7 +7285,7 @@ final bool? answer = await showGlassAlert<bool>(
 );
   }
 
-  Future<void> s389() async {
+  Future<void> s556() async {
 final bool? answer = await showGlassAlert<bool>(
   context: context,
   title: 'Delete this album?',
@@ -5103,7 +7308,7 @@ final bool? answer = await showGlassAlert<bool>(
 );
   }
 
-  Future<void> s390() async {
+  Future<void> s557() async {
 showGlassActionSheet<void>(
   context: context,
   title: 'This photo',
@@ -5118,7 +7323,7 @@ showGlassActionSheet<void>(
 );
   }
 
-  Future<void> s391() async {
+  Future<void> s558() async {
 await showGlassActionSheet<void>(
   context: context,
   title: 'This photo',
@@ -5140,7 +7345,7 @@ await showGlassActionSheet<void>(
 );
   }
 
-  Future<void> s392() async {
+  Future<void> s559() async {
 await showGlassActionSheet<void>(
   context: context,
   title: 'This photo',
@@ -5157,7 +7362,7 @@ await showGlassActionSheet<void>(
 );
   }
 
-  Future<void> s393() async {
+  Future<void> s560() async {
 await showGlassActionSheet<void>(
   context: context,
   actions: [
@@ -5178,7 +7383,7 @@ await showGlassActionSheet<void>(
 );
   }
 
-  Future<void> s394() async {
+  Future<void> s561() async {
 await showGlassActionSheet<void>(
   context: context,
   title: 'This photo',
@@ -5196,7 +7401,7 @@ await showGlassActionSheet<void>(
 );
   }
 
-  Future<void> s395() async {
+  Future<void> s562() async {
 await showGlassActionSheet<void>(
   context: context,
   title: 'This photo',
@@ -5219,7 +7424,7 @@ await showGlassActionSheet<void>(
 );
   }
 
-  Future<void> s396() async {
+  Future<void> s563() async {
 await showGlassActionSheet<void>(
   context: context,
   actions: [
@@ -5236,7 +7441,7 @@ await showGlassActionSheet<void>(
 );
   }
 
-  Future<void> s397() async {
+  Future<void> s564() async {
 showGlassToast(
   context: context,
   message: 'Moved to Archive',
@@ -5246,7 +7451,7 @@ showGlassToast(
 );
   }
 
-  Future<void> s398() async {
+  Future<void> s565() async {
 showGlassToast(
   context: context,
   message: 'Saved to Photos',
@@ -5254,14 +7459,14 @@ showGlassToast(
 );
   }
 
-  Future<void> s399() async {
+  Future<void> s566() async {
 showGlassToast(
   context: context,
   message: 'Moved to Archive',
 );
   }
 
-  Future<void> s400() async {
+  Future<void> s567() async {
 showGlassToast(
   context: context,
   message: 'Moved to Archive',
@@ -5272,7 +7477,7 @@ showGlassToast(
 );
   }
 
-  Future<void> s401() async {
+  Future<void> s568() async {
 showGlassToast(
   context: context,
   message: 'Saved to Photos',
@@ -5282,7 +7487,7 @@ showGlassToast(
 );
   }
 
-  Future<void> s402() async {
+  Future<void> s569() async {
 showGlassToast(
   context: context,
   message: 'Message sent',
@@ -5292,7 +7497,7 @@ showGlassToast(
 );
   }
 
-  Future<void> s403() async {
+  Future<void> s570() async {
 showGlassToast(
   context: context,
   message: 'Moved to Archive',
@@ -5301,7 +7506,7 @@ showGlassToast(
 );
   }
 
-  Future<void> s404() async {
+  Future<void> s571() async {
 showGlassToast(
   context: context,
   message: 'Moved to Archive',
@@ -5309,7 +7514,7 @@ showGlassToast(
 );
   }
 
-  Future<void> s405() async {
+  Future<void> s572() async {
 showGlassToast(
   context: context,
   message: 'Moved to Archive',
@@ -5320,7 +7525,7 @@ showGlassToast(
 );
   }
 
-  Future<void> s406() async {
+  Future<void> s573() async {
 showGlassToast(
   context: context,
   message: 'Message sent',
@@ -5328,58 +7533,58 @@ showGlassToast(
 );
   }
 
-  Object? s407() => GlassSearchBar(
+  Object? s574() => GlassSearchBar(
   placeholder: 'Search songs',
   onChanged: (query) => setState(() => this.query = query),
 )
   ;
 
-  Object? s408() => GlassSearchBar(
+  Object? s575() => GlassSearchBar(
   placeholder: 'Search places',
   onChanged: (query) => setState(() => this.query = query),
 )
   ;
 
-  Object? s409() => GlassSearchBar(
+  Object? s576() => GlassSearchBar(
   placeholder: 'Search songs',
   onSubmitted: (query) => setState(() => this.query = query),
 )
   ;
 
-  Object? s410() => GlassSearchBar(
+  Object? s577() => GlassSearchBar(
   placeholder: 'Search settings',
   onChanged: (query) => setState(() => this.query = query),
 )
   ;
 
-  Object? s411() => GlassSearchBar(
+  Object? s578() => GlassSearchBar(
   placeholder: 'Search songs',
   onChanged: (query) => setState(() => this.query = query),
   autofocus: true,
 )
   ;
 
-  Object? s412() => GlassSearchBar(
+  Object? s579() => GlassSearchBar(
   placeholder: 'Search settings',
   onSubmitted: (query) => setState(() => this.query = query),
 )
   ;
 
-  Object? s413() => GlassTextField(
+  Object? s580() => GlassTextField(
   placeholder: 'Email',
   keyboardType: TextInputType.emailAddress,
   errorText: valid ? null : 'Enter an email address.',
 )
   ;
 
-  Object? s414() => GlassTextField(
+  Object? s581() => GlassTextField(
   placeholder: 'Email',
   keyboardType: TextInputType.emailAddress,
   prefix: const Icon(Icons.mail_outline),
 )
   ;
 
-  Object? s415() => GlassTextField(
+  Object? s582() => GlassTextField(
   placeholder: 'Email',
   keyboardType: TextInputType.emailAddress,
   prefix: const Icon(Icons.mail_outline),
@@ -5387,7 +7592,7 @@ showGlassToast(
 )
   ;
 
-  Object? s416() => GlassTextField(
+  Object? s583() => GlassTextField(
   placeholder: 'Note',
   keyboardType: TextInputType.multiline,
   prefix: const Icon(Icons.notes),
@@ -5395,7 +7600,7 @@ showGlassToast(
 )
   ;
 
-  Object? s417() => GlassTextField(
+  Object? s584() => GlassTextField(
   placeholder: 'Email',
   keyboardType: TextInputType.emailAddress,
   prefix: const Icon(Icons.mail_outline),
@@ -5403,27 +7608,27 @@ showGlassToast(
 )
   ;
 
-  Object? s418() => GlassTextField(
+  Object? s585() => GlassTextField(
   placeholder: 'Name',
   keyboardType: TextInputType.name,
   prefix: const Icon(Icons.person_outline),
 )
   ;
 
-  Object? s419() => GlassTextField(
+  Object? s586() => GlassTextField(
   placeholder: 'Note',
   keyboardType: TextInputType.multiline,
   prefix: const Icon(Icons.notes),
 )
   ;
 
-  Object? s420() => GlassTextField(
+  Object? s587() => GlassTextField(
   placeholder: 'Email',
   keyboardType: TextInputType.emailAddress,
 )
   ;
 
-  Object? s421() => GlassTextField(
+  Object? s588() => GlassTextField(
   placeholder: 'Email',
   keyboardType: TextInputType.emailAddress,
   prefix: const Icon(Icons.mail_outline),
@@ -5431,7 +7636,7 @@ showGlassToast(
 )
   ;
 
-  Object? s422() => GlassTextField(
+  Object? s589() => GlassTextField(
   placeholder: 'Email',
   keyboardType: TextInputType.emailAddress,
   prefix: const Icon(Icons.mail_outline),
@@ -5439,7 +7644,7 @@ showGlassToast(
 )
   ;
 
-  Object? s423() => GlassTextField(
+  Object? s590() => GlassTextField(
   placeholder: 'Email',
   keyboardType: TextInputType.emailAddress,
   prefix: const Icon(Icons.mail_outline),
@@ -5448,7 +7653,7 @@ showGlassToast(
 )
   ;
 
-  Object? s424() => GlassTextField(
+  Object? s591() => GlassTextField(
   placeholder: 'Note',
   keyboardType: TextInputType.multiline,
   enabled: false,
@@ -5456,13 +7661,93 @@ showGlassToast(
 )
   ;
 
-  Object? s425() => GlassCard(
+  Object? s592() => const GlassSecureField(
+  placeholder: 'Password',
+)
+  ;
+
+  Object? s593() => const GlassSecureField(
+  placeholder: 'Password',
+  errorText: 'Too short.',
+)
+  ;
+
+  Object? s594() => const GlassSecureField(
+  placeholder: 'Password',
+  revealable: false,
+)
+  ;
+
+  Object? s595() => const GlassSecureField(
+  placeholder: 'Password',
+  enabled: false,
+)
+  ;
+
+  Object? s596() => const GlassSecureField(
+  placeholder: 'Password',
+  revealable: false,
+  enabled: false,
+)
+  ;
+
+  Object? s597() => const GlassTextEditor(
+  placeholder: 'Write a note',
+  minLines: 3,
+)
+  ;
+
+  Object? s598() => const GlassTextEditor(
+  placeholder: 'Write a note',
+)
+  ;
+
+  Object? s599() => const GlassTextEditor(
+  placeholder: 'Write a note',
+  errorText: 'Write something first.',
+)
+  ;
+
+  Object? s600() => const GlassTextEditor(
+  placeholder: 'Write a note',
+  enabled: false,
+)
+  ;
+
+  Object? s601() => const GlassTextEditor(
+  placeholder: 'Write a note',
+  minLines: 2,
+)
+  ;
+
+  Object? s602() => const GlassTextEditor(
+  placeholder: 'Write a note',
+  minLines: 6,
+)
+  ;
+
+  Object? s603() => const GlassTextEditor(
+  placeholder: 'Write a note',
+  minLines: 2,
+  errorText: 'Write something first.',
+)
+  ;
+
+  Object? s604() => const GlassTextEditor(
+  placeholder: 'Write a note',
+  minLines: 6,
+  enabled: false,
+)
+  ;
+
+  Object? s605() => GlassCard(
   onPressed: openAlbum,
   child: const Text('Sunset'),
 )
   ;
 
-  Object? s426() => GlassCard(
+  Object? s606() => GlassCard(
+  tilt: GlassTilt.card,
   padding: const EdgeInsets.all(16),
   borderRadius: 28,
   onPressed: openAlbum,
@@ -5471,7 +7756,8 @@ showGlassToast(
 )
   ;
 
-  Object? s427() => GlassCard(
+  Object? s607() => GlassCard(
+  tilt: GlassTilt.card,
   padding: const EdgeInsets.all(8),
   borderRadius: 16,
   onPressed: openAlbum,
@@ -5480,14 +7766,15 @@ showGlassToast(
 )
   ;
 
-  Object? s428() => GlassCard(
+  Object? s608() => GlassCard(
+  tilt: GlassTilt.card,
   padding: const EdgeInsets.all(16),
   borderRadius: 28,
   child: const Text('Slow Harbour'),
 )
   ;
 
-  Object? s429() => GlassCard(
+  Object? s609() => GlassCard(
   padding: const EdgeInsets.all(8),
   borderRadius: 28,
   onPressed: openAlbum,
@@ -5496,7 +7783,7 @@ showGlassToast(
 )
   ;
 
-  Object? s430() => GlassCard(
+  Object? s610() => GlassCard(
   padding: const EdgeInsets.all(18),
   borderRadius: 28,
   onPressed: openAlbum,
@@ -5505,7 +7792,7 @@ showGlassToast(
 )
   ;
 
-  Object? s431() => GlassCard(
+  Object? s611() => GlassCard(
   padding: const EdgeInsets.all(28),
   borderRadius: 28,
   onPressed: openAlbum,
@@ -5514,7 +7801,7 @@ showGlassToast(
 )
   ;
 
-  Object? s432() => GlassCard(
+  Object? s612() => GlassCard(
   padding: const EdgeInsets.all(16),
   borderRadius: 8,
   onPressed: openAlbum,
@@ -5523,7 +7810,7 @@ showGlassToast(
 )
   ;
 
-  Object? s433() => GlassCard(
+  Object? s613() => GlassCard(
   padding: const EdgeInsets.all(16),
   borderRadius: 24,
   onPressed: openAlbum,
@@ -5532,7 +7819,7 @@ showGlassToast(
 )
   ;
 
-  Object? s434() => GlassCard(
+  Object? s614() => GlassCard(
   padding: const EdgeInsets.all(16),
   borderRadius: 40,
   onPressed: openAlbum,
@@ -5541,7 +7828,24 @@ showGlassToast(
 )
   ;
 
-  Object? s435() => GlassCard(
+  Object? s615() => GlassCard(
+  padding: const EdgeInsets.all(16),
+  borderRadius: 28,
+  onPressed: openAlbum,
+  semanticsLabel: 'Open the album',
+  child: const Text('Slow Harbour'),
+)
+  ;
+
+  Object? s616() => GlassCard(
+  padding: const EdgeInsets.all(16),
+  borderRadius: 28,
+  child: const Text('Slow Harbour'),
+)
+  ;
+
+  Object? s617() => GlassCard(
+  tilt: GlassTilt.card,
   padding: const EdgeInsets.all(8),
   borderRadius: 8,
   onPressed: openAlbum,
@@ -5550,14 +7854,14 @@ showGlassToast(
 )
   ;
 
-  Object? s436() => GlassCard(
+  Object? s618() => GlassCard(
   padding: const EdgeInsets.all(28),
   borderRadius: 40,
   child: const Text('Slow Harbour'),
 )
   ;
 
-  Object? s437() => GlassListSection(
+  Object? s619() => GlassListSection(
   header: 'Network',
   children: [
     GlassListTile(
@@ -5571,7 +7875,7 @@ showGlassToast(
 )
   ;
 
-  Object? s438() => GlassListSection(
+  Object? s620() => GlassListSection(
   header: 'Network',
   footer: 'Nearby devices can find you.',
   children: [
@@ -5586,7 +7890,7 @@ showGlassToast(
 )
   ;
 
-  Object? s439() => GlassListSection(
+  Object? s621() => GlassListSection(
   header: 'Network',
   footer: 'Nearby devices can find you.',
   children: [
@@ -5602,7 +7906,7 @@ showGlassToast(
 )
   ;
 
-  Object? s440() => GlassListSection(
+  Object? s622() => GlassListSection(
   children: [
     GlassListTile(
       title: 'Bluetooth',
@@ -5614,7 +7918,7 @@ showGlassToast(
 )
   ;
 
-  Object? s441() => GlassListSection(
+  Object? s623() => GlassListSection(
   footer: 'Nearby devices can find you.',
   children: [
     GlassListTile(
@@ -5628,7 +7932,7 @@ showGlassToast(
 )
   ;
 
-  Object? s442() => GlassListSection(
+  Object? s624() => GlassListSection(
   header: 'Network',
   footer: 'Nearby devices can find you.',
   children: [
@@ -5642,7 +7946,7 @@ showGlassToast(
 )
   ;
 
-  Object? s443() => GlassListSection(
+  Object? s625() => GlassListSection(
   header: 'Network',
   footer: 'Nearby devices can find you.',
   children: [
@@ -5656,7 +7960,7 @@ showGlassToast(
 )
   ;
 
-  Object? s444() => GlassListSection(
+  Object? s626() => GlassListSection(
   children: [
     GlassListTile(
       title: 'Bluetooth',
@@ -5664,6 +7968,254 @@ showGlassToast(
       onTap: openBluetooth,
     ),
   ],
+)
+  ;
+
+  Object? s627() => const GlassDisclosureGroup(
+  title: 'Advanced',
+  children: [Text('Proxy'), Text('DNS')],
+)
+  ;
+
+  Object? s628() => GlassDisclosureGroup(
+  title: 'Advanced',
+  leading: const Icon(Icons.tune),
+  expanded: open,
+  onExpansionChanged: (v) => setState(() => open = v),
+  children: const [Text('Proxy: off'), Text('DNS: automatic'), Text('IPv6: on')],
+)
+  ;
+
+  Object? s629() => GlassDisclosureGroup(
+  title: 'Advanced',
+  expanded: open,
+  onExpansionChanged: (v) => setState(() => open = v),
+  children: const [Text('Proxy: off'), Text('DNS: automatic'), Text('IPv6: on')],
+)
+  ;
+
+  Object? s630() => GlassDisclosureGroup(
+  title: 'Advanced',
+  leading: const Icon(Icons.tune),
+  expanded: open,
+  onExpansionChanged: (v) => setState(() => open = v),
+  children: const [Text('Proxy: off'), Text('DNS: automatic'), Text('IPv6: on'), Text('Private address')],
+)
+  ;
+
+  Object? s631() => GlassDisclosureGroup(
+  title: 'Advanced',
+  leading: const Icon(Icons.tune),
+  expanded: open,
+  onExpansionChanged: (v) => setState(() => open = v),
+  children: const [Text('Proxy: off')],
+)
+  ;
+
+  Object? s632() => GlassDisclosureGroup(
+  title: 'Advanced',
+  expanded: open,
+  onExpansionChanged: (v) => setState(() => open = v),
+  children: const [Text('Proxy: off'), Text('DNS: automatic'), Text('IPv6: on'), Text('Private address')],
+)
+  ;
+
+  Object? s633() => GlassSwipeActions(
+  trailing: [
+    GlassSwipeAction(label: 'Delete', destructive: true, onPressed: delete),
+  ],
+  child: const GlassListTile(title: 'Harbour at dusk'),
+)
+  ;
+
+  Object? s634() => GlassSwipeActions(
+  leading: [GlassSwipeAction(label: 'Read', onPressed: done)],
+  trailing: [
+      GlassSwipeAction(label: 'Delete', destructive: true, onPressed: delete),
+      GlassSwipeAction(label: 'Flag', onPressed: favourite),
+    ],
+  actionWidth: 76,
+  child: const GlassListTile(title: 'Harbour at dusk'),
+)
+  ;
+
+  Object? s635() => GlassSwipeActions(
+  leading: [GlassSwipeAction(label: 'Read', onPressed: done)],
+  trailing: [
+      GlassSwipeAction(label: 'Delete', destructive: true, onPressed: delete),
+      GlassSwipeAction(label: 'Flag', onPressed: favourite),
+      GlassSwipeAction(label: 'Share', onPressed: share),
+    ],
+  actionWidth: 68,
+  child: const GlassListTile(title: 'Harbour at dusk'),
+)
+  ;
+
+  Object? s636() => GlassSwipeActions(
+  leading: [GlassSwipeAction(label: 'Read', onPressed: done)],
+  trailing: [
+      GlassSwipeAction(label: 'Delete', destructive: true, onPressed: delete),
+    ],
+  actionWidth: 76,
+  child: const GlassListTile(title: 'Harbour at dusk'),
+)
+  ;
+
+  Object? s637() => GlassSwipeActions(
+  leading: [GlassSwipeAction(label: 'Read', onPressed: done)],
+  trailing: [
+      GlassSwipeAction(label: 'Delete', destructive: true, onPressed: delete),
+      GlassSwipeAction(label: 'Flag', onPressed: favourite),
+      GlassSwipeAction(label: 'Share', onPressed: share),
+    ],
+  actionWidth: 76,
+  child: const GlassListTile(title: 'Harbour at dusk'),
+)
+  ;
+
+  Object? s638() => GlassSwipeActions(
+  trailing: [
+      GlassSwipeAction(label: 'Delete', destructive: true, onPressed: delete),
+      GlassSwipeAction(label: 'Flag', onPressed: favourite),
+    ],
+  actionWidth: 76,
+  child: const GlassListTile(title: 'Harbour at dusk'),
+)
+  ;
+
+  Object? s639() => GlassSwipeActions(
+  leading: [GlassSwipeAction(label: 'Read', onPressed: done)],
+  trailing: [
+      GlassSwipeAction(label: 'Delete', destructive: true, onPressed: delete),
+      GlassSwipeAction(label: 'Flag', onPressed: favourite),
+    ],
+  allowsFullSwipe: false,
+  actionWidth: 76,
+  child: const GlassListTile(title: 'Harbour at dusk'),
+)
+  ;
+
+  Object? s640() => GlassSwipeActions(
+  leading: [GlassSwipeAction(label: 'Read', onPressed: done)],
+  trailing: [
+      GlassSwipeAction(label: 'Delete', destructive: true, onPressed: delete),
+      GlassSwipeAction(label: 'Flag', onPressed: favourite),
+    ],
+  actionWidth: 64,
+  child: const GlassListTile(title: 'Harbour at dusk'),
+)
+  ;
+
+  Object? s641() => GlassSwipeActions(
+  leading: [GlassSwipeAction(label: 'Read', onPressed: done)],
+  trailing: [
+      GlassSwipeAction(label: 'Delete', destructive: true, onPressed: delete),
+      GlassSwipeAction(label: 'Flag', onPressed: favourite),
+    ],
+  child: const GlassListTile(title: 'Harbour at dusk'),
+)
+  ;
+
+  Object? s642() => GlassSwipeActions(
+  leading: [GlassSwipeAction(label: 'Read', onPressed: done)],
+  trailing: [
+      GlassSwipeAction(label: 'Delete', destructive: true, onPressed: delete),
+      GlassSwipeAction(label: 'Flag', onPressed: favourite),
+    ],
+  actionWidth: 96,
+  child: const GlassListTile(title: 'Harbour at dusk'),
+)
+  ;
+
+  Object? s643() => GlassSwipeActions(
+  leading: [GlassSwipeAction(label: 'Read', onPressed: done)],
+  trailing: [
+      GlassSwipeAction(label: 'Delete', destructive: true, onPressed: delete),
+    ],
+  actionWidth: 64,
+  child: const GlassListTile(title: 'Harbour at dusk'),
+)
+  ;
+
+  Object? s644() => GlassSwipeActions(
+  trailing: [
+      GlassSwipeAction(label: 'Delete', destructive: true, onPressed: delete),
+      GlassSwipeAction(label: 'Flag', onPressed: favourite),
+      GlassSwipeAction(label: 'Share', onPressed: share),
+    ],
+  allowsFullSwipe: false,
+  actionWidth: 96,
+  child: const GlassListTile(title: 'Harbour at dusk'),
+)
+  ;
+
+  Object? s645() => GlassContentUnavailable(
+  title: 'No results',
+  icon: const Icon(Icons.search),
+  description: 'Check the spelling or try another word.',
+  actions: [GlassButton(onPressed: undo, child: const Text('Clear search'))],
+)
+  ;
+
+  Object? s646() => GlassContentUnavailable(
+  title: 'No results',
+  icon: const Icon(Icons.search_off),
+  description: 'Check the spelling or try another word.',
+  actions: [GlassButton(onPressed: undo, child: const Text('Clear search'))],
+)
+  ;
+
+  Object? s647() => GlassContentUnavailable(
+  title: 'You are offline',
+  icon: const Icon(Icons.wifi_off),
+  description: 'Connect to the internet to see your feed.',
+  actions: [GlassButton(onPressed: undo, child: const Text('Try again'))],
+)
+  ;
+
+  Object? s648() => GlassContentUnavailable(
+  title: 'No messages',
+  icon: const Icon(Icons.inbox),
+  description: 'New messages show up here.',
+)
+  ;
+
+  Object? s649() => GlassContentUnavailable(
+  title: 'No results',
+)
+  ;
+
+  Object? s650() => GlassContentUnavailable(
+  title: 'No messages',
+  icon: const Icon(Icons.inbox),
+  description: 'New messages show up here.',
+  actions: [GlassButton(onPressed: undo, child: const Text('Write one'))],
+)
+  ;
+
+  Object? s651() => GlassContentUnavailable(
+  title: 'No results',
+  description: 'Check the spelling or try another word.',
+  actions: [GlassButton(onPressed: undo, child: const Text('Clear search'))],
+)
+  ;
+
+  Object? s652() => GlassContentUnavailable(
+  title: 'No results',
+  icon: const Icon(Icons.search_off),
+  actions: [GlassButton(onPressed: undo, child: const Text('Clear search'))],
+)
+  ;
+
+  Object? s653() => GlassContentUnavailable(
+  title: 'No results',
+  icon: const Icon(Icons.search_off),
+  description: 'Check the spelling or try another word.',
+)
+  ;
+
+  Object? s654() => GlassContentUnavailable(
+  title: 'No messages',
 )
   ;
 }

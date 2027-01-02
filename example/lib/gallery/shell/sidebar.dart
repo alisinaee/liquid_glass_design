@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import '../catalog/registry.dart';
+import '../catalog/sections.dart';
 import '../design/scroll.dart';
 import '../design/tokens.dart';
 import 'nav.dart';
@@ -23,10 +24,10 @@ final List<_Row> _rows = <_Row>[
   const _Row('Components', path: '/components', icon: Icons.widgets_outlined),
   const _Row('Examples', path: '/examples', icon: Icons.phone_iphone_rounded),
   const _Row('Playground', path: '/playground', icon: Icons.tune_rounded),
-  for (final ComponentCategory c in ComponentCategory.values) ...<_Row>[
-    _Row(c.title, section: c.name),
-    for (final Component one in components)
-      if (one.info.category == c) _Row(one.info.name, path: '/${one.slug}'),
+  for (final CatalogSection s in CatalogSection.values) ...<_Row>[
+    _Row(s.title, section: s.name),
+    for (final Component one in s.components)
+      _Row(one.info.name, path: '/${one.slug}'),
   ],
 ];
 

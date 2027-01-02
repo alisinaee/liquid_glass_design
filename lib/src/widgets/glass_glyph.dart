@@ -16,6 +16,9 @@ enum GlassGlyphShape {
 
   /// Chevron pointing towards the end of the line.
   chevron,
+
+  /// Check mark, never mirrored.
+  check,
 }
 
 /// Draws a [GlassGlyphShape] with the ambient [IconTheme]. Internal.
@@ -81,6 +84,10 @@ class _GlyphPainter extends CustomPainter {
       case GlassGlyphShape.chevron:
         line(0.38, 0.22, 0.66, 0.5);
         line(0.66, 0.5, 0.38, 0.78);
+      case GlassGlyphShape.check:
+        canvas
+          ..drawLine(Offset(s * 0.18, s * 0.54), Offset(s * 0.4, s * 0.76), pen)
+          ..drawLine(Offset(s * 0.4, s * 0.76), Offset(s * 0.82, s * 0.26), pen);
     }
   }
 

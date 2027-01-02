@@ -13,11 +13,13 @@ Future<T?> showGlassRoute<T>({
   bool barrierDismissible = true,
   Color barrierColor = const Color(0x73000000),
   Alignment scaleAlignment = Alignment.center,
+  bool useRootNavigator = true,
 }) {
   final AppleThemeData theme = AppleTheme.of(context);
   final TextDirection direction = Directionality.of(context);
   return showGeneralDialog<T>(
     context: context,
+    useRootNavigator: useRootNavigator,
     barrierDismissible: barrierDismissible,
     barrierLabel: barrierLabel,
     barrierColor: barrierColor,

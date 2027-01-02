@@ -144,6 +144,8 @@ class ComponentSpec {
     required this.size,
     required this.wallpaper,
     this.variants = const <Variant>[],
+    this.calm = false,
+    this.night = false,
   });
 
   final List<Control<Object>> controls;
@@ -157,6 +159,12 @@ class ComponentSpec {
   final Size size;
   final String wallpaper;
   final List<Variant> variants;
+
+  /// Whether the ground under its specimens is only soft colour, for bare text.
+  final bool calm;
+
+  /// Whether its specimens are dark on a light page too, as neon needs.
+  final bool night;
 
   Values get defaults => Values(<String, Object>{
     for (final Control<Object> c in controls) c.id: c.initial,

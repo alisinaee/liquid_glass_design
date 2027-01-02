@@ -2,13 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import '../catalog/registry.dart';
+import '../catalog/sections.dart';
+import '../catalog/specimen.dart';
+import '../controls/controls.dart';
+import '../design/later.dart';
 import '../design/reveal.dart';
 import '../design/tokens.dart';
+import '../shell/nav.dart';
 import '../shell/shell_state.dart';
 import 'page.dart';
-import 'tile.dart';
 
-/// Every component, by category.
+/// Every component, in the parts that Apple's guidelines have: a calm heading, one line
+/// about it, and each component large on a quiet ground.
 class ComponentsPage extends StatefulWidget {
   const ComponentsPage({super.key});
 
@@ -17,18 +22,16 @@ class ComponentsPage extends StatefulWidget {
 }
 
 class _ComponentsPageState extends State<ComponentsPage> {
-  ComponentCategory? _only;
-  final Map<ComponentCategory, GlobalKey> _headings =
-      <ComponentCategory, GlobalKey>{
-        for (final ComponentCategory c in ComponentCategory.values)
-          c: GlobalKey(),
-      };
+  CatalogSection? _only;
+  final Map<CatalogSection, GlobalKey> _headings = <CatalogSection, GlobalKey>{
+    for (final CatalogSection s in CatalogSection.values) s: GlobalKey(),
+  };
 
-  // The category whose heading has passed the upper third.
+  // The part whose heading has passed the upper third.
   void _scrolled(ScrollController scroll) {
     String? at;
     final double line = MediaQuery.sizeOf(context).height / 3;
-    for (final MapEntry<ComponentCategory, GlobalKey> e in _headings.entries) {
+    for (final MapEntry<CatalogSection, GlobalKey> e in _headings.entries) {
       final RenderObject? box = e.value.currentContext?.findRenderObject();
       if (box is RenderBox && box.attached) {
         if (box.localToGlobal(Offset.zero).dy < line) at = e.key.name;
@@ -58,8 +61,7 @@ class _ComponentsPageState extends State<ComponentsPage> {
                 ),
                 const SizedBox(height: Gap.s),
                 Text(
-                  '${components.length} pieces of Liquid Glass, every one live. '
-                  'Point at a stage and its background moves.',
+                  '${components.length} pieces of Liquid Glass, every one live.',
                   style: Type.body(shade.dim),
                 ),
                 const SizedBox(height: Gap.l),
@@ -72,11 +74,11 @@ class _ComponentsPageState extends State<ComponentsPage> {
                       selected: _only == null,
                       onPressed: () => setState(() => _only = null),
                     ),
-                    for (final ComponentCategory c in ComponentCategory.values)
+                    for (final CatalogSection s in CatalogSection.values)
                       GlassChip(
-                        label: c.title,
-                        selected: _only == c,
-                        onPressed: () => setState(() => _only = c),
+                        label: s.title,
+                        selected: _only == s,
+                        onPressed: () => setState(() => _only = s),
                       ),
                   ],
                 ),
@@ -84,53 +86,89 @@ class _ComponentsPageState extends State<ComponentsPage> {
             ),
           ),
         ),
-        for (final ComponentCategory category in ComponentCategory.values)
-          if (_only == null || _only == category) ...<Widget>[
+        for (final CatalogSection section in CatalogSection.values)
+          if (_only == null || _only == section) ...<Widget>[
             pageBox(
               context,
-              Semantics(
-                key: _headings[category],
-                header: true,
-                child: Text(category.title, style: Type.h2(shade.ink)),
+              Column(
+                key: _headings[section],
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Container(height: 1, color: shade.line),
+                  const SizedBox(height: Gap.xl),
+                  SectionHeading(section.title, note: section.note),
+                ],
               ),
               top: Gap.xxl,
-              bottom: Gap.m,
+              bottom: Gap.xs,
             ),
-            _grid(
-              context,
-              components
-                  .where((Component c) => c.info.category == category)
-                  .toList(),
+            SliverList.builder(
+              itemCount: section.components.length,
+              itemBuilder: (BuildContext context, int i) =>
+                  _entry(context, section.components[i]),
             ),
           ],
       ],
     );
   }
 
-  Widget _grid(BuildContext context, List<Component> list) {
+  Widget _entry(BuildContext context, Component c) {
     final double edge = Screen.of(context).edge;
-    return SliverPadding(
-      padding: EdgeInsets.symmetric(horizontal: edge),
-      sliver: SliverLayoutBuilder(
-        builder: (BuildContext context, constraints) {
-          final double room = constraints.crossAxisExtent;
-          final double width = room.clamp(0, Measure.content);
-          final int columns = width >= 900 ? 3 : (width >= 560 ? 2 : 1);
-          return SliverPadding(
-            padding: EdgeInsets.symmetric(horizontal: (room - width) / 2),
-            sliver: SliverGrid.builder(
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                mainAxisExtent: 348,
-                mainAxisSpacing: Gap.l,
-                crossAxisSpacing: Gap.m,
+    final Shade shade = Shade.of(context);
+    final ComponentSpec? spec = c.spec;
+    final List<Variant> variants = spec == null
+        ? const <Variant>[]
+        : spec.variants.take(spec.size.width > 380 ? 2 : 3).toList();
+    return Padding(
+      key: ValueKey<String>(c.slug),
+      padding: EdgeInsets.fromLTRB(edge, Gap.xl, edge, 0),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: Measure.content),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              GlassPressable(
+                onPressed: () => SiteNav.of(context).go('/${c.slug}'),
+                semanticsLabel: 'Open ${c.info.name}',
+                radius: Round.control,
+                padding: const EdgeInsets.symmetric(vertical: Gap.xs),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(c.info.name, style: Type.h3(shade.ink)),
+                          Text(c.info.summary, style: Type.body(shade.dim)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: Gap.xs),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 18,
+                      color: shade.dim,
+                    ),
+                  ],
+                ),
               ),
-              itemCount: list.length,
-              itemBuilder: (BuildContext context, int i) =>
-                  ComponentTile(list[i], key: ValueKey<String>(list[i].slug)),
-            ),
-          );
-        },
+              const SizedBox(height: Gap.xs),
+              if (spec != null)
+                Later(
+                  placeholder: Container(
+                    height: 240,
+                    decoration: BoxDecoration(
+                      color: shade.surface,
+                      borderRadius: BorderRadius.circular(Round.stage),
+                    ),
+                  ),
+                  builder: (BuildContext context) =>
+                      Specimens(spec: spec, variants: variants),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
+import '../backgrounds/backgrounds.dart';
+import '../catalog/look.dart';
 import '../catalog/registry.dart';
+import '../catalog/sections.dart';
+import '../catalog/specimen.dart';
 import '../controls/code_block.dart';
 import '../controls/controls.dart';
 import '../controls/panel.dart';
@@ -11,9 +15,23 @@ import '../design/reveal.dart';
 import '../design/tokens.dart';
 import '../shell/nav.dart';
 import '../stage/stage.dart';
+import '../studio/state.dart';
 import 'page.dart';
 
-/// One component: a large live stage, its controls, its code and what to know about it.
+/// The views of the page of a component.
+enum ComponentView {
+  examples('Examples'),
+  playground('Playground'),
+  code('Code'),
+  guidelines('Guidelines');
+
+  const ComponentView(this.label);
+
+  final String label;
+}
+
+/// One component, in four views: finished examples to look at, a playground to change it,
+/// its code, and when to use it. The view is in the address, as `?view=playground`.
 class ComponentPage extends StatefulWidget {
   const ComponentPage(this.component, {super.key});
 
@@ -31,6 +49,91 @@ class _ComponentPageState extends State<ComponentPage> {
   final ValueNotifier<bool> _stageInView = ValueNotifier<bool>(true);
   final GlobalKey _stage = GlobalKey();
 
+  ComponentView _view = ComponentView.examples;
+
+  // The look that is tried on the playground, by its id; empty for the stage's own.
+  final ValueNotifier<String> _tried = ValueNotifier<String>('');
+
+  @override
+  void initState() {
+    super.initState();
+    _tried.addListener(_writeLook);
+  }
+
+  void _writeLook() {
+    final SiteRouting routing = SiteNav.of(context);
+    final Map<String, String> query = <String, String>{
+      ...routing.location.queryParameters,
+      'look': _tried.value,
+    };
+    if (_tried.value.isEmpty) query.remove('look');
+    routing.replace(
+      context,
+      Uri(
+        path: '/${widget.component.slug}',
+        queryParameters: query.isEmpty ? null : query,
+      ).toString(),
+    );
+  }
+
+  Preset? get _preset => _tried.value.isEmpty ? null : presetOf(_tried.value);
+
+  // What the address says, while it is the address of this page.
+  void _read() {
+    final Uri at = SiteNav.of(context).location;
+    if (at.path != '/${widget.component.slug}') return;
+    _view =
+        ComponentView.values.asNameMap()[at.queryParameters['view']] ??
+        ComponentView.examples;
+    final String look = at.queryParameters['look'] ?? '';
+    final bool known = presets.any((Preset p) => p.id == look);
+    // Read, not chosen: the address already says it.
+    _tried
+      ..removeListener(_writeLook)
+      ..value = known ? look : ''
+      ..addListener(_writeLook);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _read();
+  }
+
+  @override
+  void didUpdateWidget(ComponentPage old) {
+    super.didUpdateWidget(old);
+    _read();
+  }
+
+  void _show(ComponentView view) {
+    setState(() => _view = view);
+    final SiteRouting routing = SiteNav.of(context);
+    final Map<String, String> query = <String, String>{
+      ...routing.location.queryParameters,
+      'view': view.name,
+    };
+    if (view == ComponentView.examples) query.remove('view');
+    routing.replace(
+      context,
+      Uri(
+        path: '/${widget.component.slug}',
+        queryParameters: query.isEmpty ? null : query,
+      ).toString(),
+    );
+  }
+
+  String _code(BuildContext context, ComponentSpec spec, Values values) {
+    final String code = spec.code(values);
+    final Preset? look = _preset;
+    if (look == null) return code;
+    final AppleThemeData stage = stageTheme(
+      wallpaperOf(lookOf(widget.component).$1),
+      Theme.of(context).brightness,
+    );
+    return lookCode(look, stage, code);
+  }
+
   // Whether enough of the stage shows above the bars to change something on it.
   void _look(ScrollController _) {
     final RenderObject? box = _stage.currentContext?.findRenderObject();
@@ -44,6 +147,7 @@ class _ComponentPageState extends State<ComponentPage> {
   @override
   void dispose() {
     _stageInView.dispose();
+    _tried.dispose();
     _controller?.dispose();
     super.dispose();
   }
@@ -56,7 +160,9 @@ class _ComponentPageState extends State<ComponentPage> {
       barrierColor: const Color(0x1A000000),
       builder: (BuildContext sheet) => ConstrainedBox(
         constraints: BoxConstraints(maxHeight: most - 60),
-        child: SingleChildScrollView(child: ControlsPanel(_controller!)),
+        child: SingleChildScrollView(
+          child: ControlsPanel(_controller!, look: _tried),
+        ),
       ),
     );
   }
@@ -69,7 +175,8 @@ class _ComponentPageState extends State<ComponentPage> {
     final ComponentInfo info = component.info;
     final ComponentSpec? spec = component.spec;
     final int at = components.indexOf(component);
-    final bool beside = _controller != null && screen.side;
+    final bool playing = _view == ComponentView.playground;
+    final bool beside = playing && _controller != null && screen.side;
     final String page = info.slug;
 
     Widget box(Widget child, {double top = 0, int order = 0}) => pageBox(
@@ -79,21 +186,12 @@ class _ComponentPageState extends State<ComponentPage> {
       top: top,
     );
 
-    final Widget live = spec == null
-        ? Center(child: Builder(builder: component.demo.demo))
-        : ValueListenableBuilder<Values>(
-            valueListenable: _controller!,
-            builder: (BuildContext context, Values values, _) => SmoothValues(
-              values: values,
-              builder: (BuildContext context, Values shown) =>
-                  spec.build(context, shown, _controller.set),
-            ),
-          );
+    final double height = screen.phone ? Measure.phoneStage : Measure.stage;
 
     return SitePage(
       title: info.name,
       deep: true,
-      action: _controller != null && screen.phone
+      action: playing && _controller != null && screen.phone
           ? ValueListenableBuilder<bool>(
               valueListenable: _stageInView,
               builder: (BuildContext context, bool shows, Widget? button) =>
@@ -142,7 +240,7 @@ class _ComponentPageState extends State<ComponentPage> {
                       builder: (BuildContext context) => SingleChildScrollView(
                         primary: false,
                         padding: const EdgeInsets.all(Gap.m),
-                        child: ControlsPanel(_controller),
+                        child: ControlsPanel(_controller, look: _tried),
                       ),
                     ),
                   ),
@@ -156,134 +254,174 @@ class _ComponentPageState extends State<ComponentPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                info.category.title.toUpperCase(),
+                sectionOf(component).title.toUpperCase(),
                 style: Type.over(shade.accent),
               ),
               const SizedBox(height: Gap.xs),
               Semantics(
                 header: true,
-                child: Text(info.name, style: Type.h1(screen, shade.ink)),
+                // A long name becomes smaller instead of breaking inside.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(info.name, style: Type.h1(screen, shade.ink)),
+                ),
               ),
               const SizedBox(height: Gap.s),
               Text(info.summary, style: Type.body(shade.dim)),
-              const SizedBox(height: Gap.s),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Gap.s,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(Round.pill),
-                  border: Border.all(color: shade.line),
-                ),
-                child: Text.rich(
-                  TextSpan(
-                    children: <TextSpan>[
-                      TextSpan(
-                        text: 'Apple  ',
-                        style: TextStyle(color: shade.faint),
-                      ),
-                      TextSpan(text: info.apple),
-                    ],
-                  ),
-                  style: Type.ui(shade.ink),
-                ),
+              const SizedBox(height: Gap.l),
+              GlassSegmentedControl<ComponentView>(
+                children: <ComponentView, Widget>{
+                  for (final ComponentView v in ComponentView.values)
+                    v: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(v.label, maxLines: 1),
+                    ),
+                },
+                groupValue: _view,
+                onValueChanged: _show,
               ),
             ],
           ),
         ),
-        box(
-          Stage(
-            key: _stage,
-            natural: spec == null,
-            heroTag: 'stage-${info.slug}',
-            wallpaper: lookOf(component).$1,
-            phase: lookOf(component).$2,
-            height: screen.phone ? Measure.phoneStage : Measure.stage,
-            size:
-                spec?.size ?? Size(component.demo.width, component.demo.height),
-            child: live,
-          ),
-          top: Gap.l,
-          order: 1,
-        ),
-        if (component.demo.open != null)
-          box(
-            Center(
-              child: GlassButton(
-                variant: GlassButtonVariant.prominent,
-                onPressed: () => component.demo.open!(context),
-                child: const Text('Open it'),
+        ...switch (_view) {
+          ComponentView.examples => <Widget>[
+            box(
+              Stage(
+                key: _stage,
+                natural: true,
+                heroTag: 'stage-${info.slug}',
+                wallpaper: lookOf(component).$1,
+                phase: lookOf(component).$2,
+                height: height,
+                size: Size(component.demo.width, component.demo.height),
+                child: Center(child: Builder(builder: component.demo.demo)),
               ),
+              top: Gap.l,
+              order: 1,
             ),
-            top: Gap.m,
-          ),
-        if (spec != null && spec.variants.isNotEmpty)
-          box(
-            ValueListenableBuilder<Values>(
-              valueListenable: _controller!,
-              builder: (BuildContext context, Values values, _) => Wrap(
-                spacing: Gap.xs,
-                runSpacing: Gap.xs,
-                children: <Widget>[
-                  for (final Variant v in spec.variants)
-                    GlassChip(
-                      label: v.name,
-                      selected: values == spec.valuesOf(v),
-                      onPressed: () => _controller.apply(v),
-                    ),
-                ],
+            if (component.demo.open != null)
+              box(
+                Center(
+                  child: GlassButton(
+                    variant: GlassButtonVariant.prominent,
+                    onPressed: () => component.demo.open!(context),
+                    child: const Text('Open it'),
+                  ),
+                ),
+                top: Gap.m,
               ),
+            if (component.demo.states.isNotEmpty) ...<Widget>[
+              box(const SectionHeading('States'), top: Gap.xxl),
+              for (final (String name, WidgetBuilder builder)
+                  in component.demo.states)
+                box(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(name, style: Type.ui(shade.dim)),
+                      const SizedBox(height: Gap.xs),
+                      Stage(
+                        wallpaper: lookOf(component).$1,
+                        phase: lookOf(component).$2,
+                        height: 240,
+                        toolbar: false,
+                        playOnHover: true,
+                        natural: true,
+                        size: Size(
+                          component.demo.width,
+                          component.demo.stateHeight ?? component.demo.height,
+                        ),
+                        child: Center(child: Builder(builder: builder)),
+                      ),
+                    ],
+                  ),
+                  top: Gap.m,
+                ),
+            ],
+            if (spec != null && spec.variants.isNotEmpty) ...<Widget>[
+              box(const SectionHeading('Variations'), top: Gap.xxl),
+              box(
+                Specimens(spec: spec, variants: spec.variants, most: 2),
+                top: Gap.m,
+              ),
+            ],
+          ],
+          ComponentView.playground => <Widget>[
+            box(
+              ValueListenableBuilder<String>(
+                valueListenable: _tried,
+                builder: (BuildContext context, _, _) => Stage(
+                  key: _stage,
+                  natural: spec == null,
+                  look: _preset,
+                  wallpaper: lookOf(component).$1,
+                  phase: lookOf(component).$2,
+                  height: height,
+                  size:
+                      spec?.size ??
+                      Size(component.demo.width, component.demo.height),
+                  child: spec == null
+                      ? Center(child: Builder(builder: component.demo.demo))
+                      : ValueListenableBuilder<Values>(
+                          valueListenable: _controller!,
+                          builder: (BuildContext context, Values values, _) =>
+                              SmoothValues(
+                                values: values,
+                                builder: (BuildContext context, Values shown) =>
+                                    spec.build(context, shown, _controller.set),
+                              ),
+                        ),
+                ),
+              ),
+              top: Gap.l,
             ),
-            top: Gap.m,
-            order: 2,
-          ),
-        if (_controller != null && !screen.side && !screen.phone)
-          box(Pane(child: ControlsPanel(_controller)), top: Gap.l),
-        box(
-          spec == null
-              ? CodeBlock(info.code)
-              : ValueListenableBuilder<Values>(
+            if (_controller != null && !screen.side && !screen.phone)
+              box(
+                Pane(child: ControlsPanel(_controller, look: _tried)),
+                top: Gap.l,
+              ),
+          ],
+          ComponentView.code => <Widget>[
+            if (spec != null) ...<Widget>[
+              box(
+                ValueListenableBuilder<Values>(
                   valueListenable: _controller!,
                   builder: (BuildContext context, Values values, _) =>
-                      CodeBlock(spec.code(values)),
+                      CodeBlock(
+                        _code(context, spec, values),
+                        title: 'As set in the playground',
+                      ),
                 ),
-          top: Gap.l,
-          order: 3,
-        ),
-        if (component.demo.states.isNotEmpty) ...<Widget>[
-          box(const SectionHeading('States'), top: Gap.xxl),
-          for (final (String name, WidgetBuilder builder)
-              in component.demo.states)
-            box(
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(name, style: Type.ui(shade.dim)),
-                  const SizedBox(height: Gap.xs),
-                  Stage(
-                    wallpaper: lookOf(component).$1,
-                    phase: lookOf(component).$2,
-                    height: 240,
-                    toolbar: false,
-                    playOnHover: true,
-                    natural: true,
-                    size: Size(component.demo.width, component.demo.height),
-                    child: Center(child: Builder(builder: builder)),
-                  ),
-                ],
+                top: Gap.l,
               ),
-              top: Gap.m,
+            ],
+            box(CodeBlock(info.code, title: 'Example'), top: Gap.l),
+          ],
+          ComponentView.guidelines => <Widget>[
+            box(
+              Pane(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text('Apple counterpart', style: Type.over(shade.dim)),
+                    const SizedBox(height: Gap.xxs),
+                    Text(info.apple, style: Type.h3(shade.ink)),
+                  ],
+                ),
+              ),
+              top: Gap.l,
             ),
-        ],
-        if (info.dos.isNotEmpty) ...<Widget>[
-          box(const SectionHeading('Do and don’t'), top: Gap.xxl),
-          box(_DoDont(info), top: Gap.m),
-        ],
-        if (info.properties.isNotEmpty) ...<Widget>[
-          box(const SectionHeading('Properties'), top: Gap.xxl),
-          box(_Table(info.properties), top: Gap.m),
-        ],
+            if (info.dos.isNotEmpty) ...<Widget>[
+              box(const SectionHeading('Do and don’t'), top: Gap.xxl),
+              box(_DoDont(info), top: Gap.m),
+            ],
+            if (info.properties.isNotEmpty) ...<Widget>[
+              box(const SectionHeading('Properties'), top: Gap.xxl),
+              box(_Table(info.properties), top: Gap.m),
+            ],
+          ],
+        },
         box(
           Row(
             children: <Widget>[

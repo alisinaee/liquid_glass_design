@@ -377,6 +377,9 @@ class _PlaygroundBanner extends StatelessWidget {
               final Color ink = AppleTheme.of(context).colors.label;
               return Center(
                 child: GlassSurface(
+                  tilt: MediaQuery.disableAnimationsOf(context)
+                      ? null
+                      : GlassTilt.subtle,
                   borderRadius: Round.stage,
                   draggable: true,
                   interactive: true,

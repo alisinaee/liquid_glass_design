@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
+import '../catalog/look.dart';
 import '../controls/controls.dart';
 import '../entry.dart';
 import 'common.dart';
@@ -223,6 +224,7 @@ const ComponentSpec textFieldSpec = ComponentSpec(
 // Card
 
 String _cardCode(Values v) => dartCall('GlassCard', <(String, String?)>[
+  ('tilt', v.flag('tilt3d') ? 'GlassTilt.card' : null),
   ('padding', 'const EdgeInsets.all(${n(v.number('padding'))})'),
   ('borderRadius', n(v.number('radius'))),
   ('onPressed', v.flag('pressable') ? 'openAlbum' : null),
@@ -235,7 +237,10 @@ Widget _card(BuildContext context, Values v, SetValue set) => _column(<Widget>[
     false,
     (BuildContext context, bool playing, ValueChanged<bool> change) =>
         GlassCard(
-          spec: GlassOpticalSpec.iosClear,
+          tilt: v.flag('tilt3d') ? tiltOf(context, GlassTilt.card) : null,
+          spec: LookScope.of(context) == null
+              ? GlassOpticalSpec.iosClear
+              : null,
           padding: EdgeInsets.all(v.number('padding')),
           borderRadius: v.number('radius'),
           onPressed: v.flag('pressable') ? () => change(!playing) : null,
@@ -245,26 +250,32 @@ Widget _card(BuildContext context, Values v, SetValue set) => _column(<Widget>[
             mainAxisSize: MainAxisSize.min,
             spacing: 12,
             children: <Widget>[
-              Container(
-                height: 96,
-                decoration: const ShapeDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: <Color>[Color(0xFF1E3A8A), Color(0xFFF97316)],
+              GlassDepth(
+                z: 14,
+                child: Container(
+                  height: 96,
+                  decoration: const ShapeDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: <Color>[Color(0xFF1E3A8A), Color(0xFFF97316)],
+                    ),
+                    shape: SuperellipseBorder(radius: 16),
                   ),
-                  shape: SuperellipseBorder(radius: 16),
-                ),
-                child: Icon(
-                  playing ? Icons.graphic_eq_rounded : Icons.album_rounded,
-                  size: 48,
-                  color: Colors.white,
+                  child: Icon(
+                    playing ? Icons.graphic_eq_rounded : Icons.album_rounded,
+                    size: 48,
+                    color: Colors.white,
+                  ),
                 ),
               ),
-              titled(
-                context,
-                'Slow Harbour',
-                playing ? 'Playing, 11 songs' : 'The Quiet Engines, 11 songs',
+              GlassDepth(
+                z: 28,
+                child: titled(
+                  context,
+                  'Slow Harbour',
+                  playing ? 'Playing, 11 songs' : 'The Quiet Engines, 11 songs',
+                ),
               ),
             ],
           ),
@@ -295,11 +306,16 @@ const ComponentSpec cardSpec = ComponentSpec(
       unit: ' px',
     ),
     FlagControl('pressable', 'Can be pressed', initial: true),
+    FlagControl('tilt3d', '3D'),
   ],
   variants: <Variant>[
-    Variant('Album', <String, Object>{}),
-    Variant('Tight', <String, Object>{'padding': 8.0, 'radius': 16.0}),
-    Variant('Still', <String, Object>{'pressable': false}),
+    Variant('Album', <String, Object>{'tilt3d': true}),
+    Variant('Tight', <String, Object>{
+      'padding': 8.0,
+      'radius': 16.0,
+      'tilt3d': true,
+    }),
+    Variant('Still', <String, Object>{'pressable': false, 'tilt3d': true}),
   ],
 );
 

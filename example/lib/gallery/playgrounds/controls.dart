@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
+import '../catalog/look.dart';
 import '../controls/controls.dart';
 import '../entry.dart';
 import 'common.dart';
@@ -558,7 +559,7 @@ Widget _progress(BuildContext context, Values v, SetValue set) {
       : v.number('value').clamp(0, 1).toDouble();
   return Center(
     child: GlassCard(
-      spec: GlassOpticalSpec.iosClear,
+      spec: LookScope.of(context) == null ? GlassOpticalSpec.iosClear : null,
       padding: const EdgeInsets.all(20),
       child: SizedBox(
         width: 240,

@@ -3,15 +3,18 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../geometry/glass_shape.dart';
 import '../geometry/superellipse.dart';
 import '../motion/glass_body.dart';
 import '../tokens/apple_colors.dart';
 import '../tokens/apple_spacing.dart';
 import '../tokens/apple_theme.dart';
+import 'glass_glow.dart';
 import 'glass_layer_group.dart';
 import 'glass_light.dart';
 import 'glass_merge.dart';
@@ -21,6 +24,7 @@ import 'glass_render.dart';
 import 'glass_renderer_tier.dart';
 import 'glass_scene.dart';
 import 'glass_shader_registry.dart';
+import 'glass_tilt.dart';
 
 /// A piece of Liquid Glass with [child] on it.
 ///
@@ -40,6 +44,7 @@ class GlassSurface extends StatefulWidget {
     this.cornerExponent = 5.0,
     this.padding = EdgeInsets.zero,
     this.interactive = false,
+    this.reactsToTouch = false,
     this.draggable = false,
     this.hoverShift = 0.0,
     this.hoverScale = 0.0,
@@ -55,6 +60,7 @@ class GlassSurface extends StatefulWidget {
     this.semanticsLabel,
     this.focusNode,
     this.tint,
+    this.tilt,
     this.glassId,
     this.glassUnion,
     this.glassTransition = GlassTransition.matchedGeometry,
@@ -65,6 +71,14 @@ class GlassSurface extends StatefulWidget {
   /// it is. What lies behind still shows through, light and dark. With more than a light tint,
   /// text and icons in [child] that name no colour become white or black, whichever reads better.
   final Color? tint;
+
+  /// Turns the glass in space towards the pointer or finger, like a real object, see
+  /// [GlassTilt]. Off if `null`. Inside a `GlassMerge` the glass stays flat.
+  ///
+  /// The lifted glass keeps its place in the paint order and its box for hover and layout. It
+  /// grows by a few percent: where it may reach over a neighbour, paint it after that one, for
+  /// example last in a `Stack`. Use `GlassDepth` for content that floats above its face.
+  final GlassTilt? tilt;
 
   /// Who this glass is inside a `GlassMerge`, the counterpart of `glassEffectID`. A surface with
   /// the same id elsewhere is the same glass, which flows there. Ids are unique in a
@@ -99,6 +113,10 @@ class GlassSurface extends StatefulWidget {
   /// Enables hover, focus ring, and activation feedback even when [onPressed]
   /// is null.
   final bool interactive;
+
+  /// Gives way and glows under a finger, without taking the tap or the focus from what lies on
+  /// it. [onPressed] does so by itself.
+  final bool reactsToTouch;
 
   /// Lets it be pulled like jelly. It swings back when let go.
   final bool draggable;
@@ -162,6 +180,8 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
   bool _calm = false;
   bool _waves = false;
   bool _asked = false;
+  GlassTilt? _tilt;
+  ValueListenable<Offset>? _device;
   Offset _from = Offset.zero;
   GlassRendererTier _tier = GlassRendererTier.fastFallback;
 
@@ -171,17 +191,41 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
       widget.hoverShift != 0 ||
       widget.hoverScale != 0 ||
       widget.hoverGlow != 0 ||
-      widget.hoverLens != 0;
+      widget.hoverLens != 0 ||
+      widget.tilt != null;
   FocusNode get _node => widget.focusNode ?? (_ownNode ??= FocusNode());
 
   @override
   void initState() {
     super.initState();
     _ticker = createTicker(_tick);
+    _follow();
+  }
+
+  @override
+  void didUpdateWidget(GlassSurface oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.tilt == null && oldWidget.tilt != null) _body.lieFlat();
+    _follow();
+  }
+
+  // The tilt that the app gets from its sensors.
+  void _follow() {
+    final ValueListenable<Offset>? device = widget.tilt?.device;
+    if (device == _device) return;
+    _device?.removeListener(_lean);
+    _device = device?..addListener(_lean);
+    if (device != null || _body.turn != Offset.zero) _lean();
+  }
+
+  void _lean() {
+    _body.lean(_device?.value ?? Offset.zero);
+    _wake();
   }
 
   @override
   void dispose() {
+    _device?.removeListener(_lean);
     _ticker.dispose();
     _body.dispose();
     _ownNode?.dispose();
@@ -215,6 +259,30 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     _wake();
   }
 
+  // The pointer at [at] on the glass, from (-1, -1) to (1, 1).
+  void _turn(Offset at, {bool pushed = false}) {
+    final Size size = _body.size;
+    if (_tilt == null || size.isEmpty) return;
+    _body.turnTo(
+      Offset(
+        (at.dx / size.width * 2 - 1).clamp(-1.0, 1.0),
+        (at.dy / size.height * 2 - 1).clamp(-1.0, 1.0),
+      ),
+      pushed: pushed,
+    );
+    _wake();
+  }
+
+  // A finger that lifts leaves nothing pointing at it. A mouse stays.
+  void _letGo(PointerEvent e) {
+    if (e.kind == PointerDeviceKind.mouse && _hovered) {
+      _turn(e.localPosition);
+    } else {
+      _body.turnBack();
+      _wake();
+    }
+  }
+
   void _press(Offset at) {
     _body.press(at);
     if (!_calm && !widget.draggable) _body.nudge();
@@ -243,6 +311,7 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     final GlassLayerGroupData? group = GlassLayerGroup.maybeOf(context);
     final GlassBackdrop? scene = GlassScene.maybeOf(context);
     final GlassMergeHost? merge = GlassMergeScope.maybeOf(context);
+    final GlassGlowField? field = GlassGlowScope.maybeOf(context);
     final MediaQueryData? media = MediaQuery.maybeOf(context);
     final AppleColorScheme colors = theme?.colors ?? AppleColorScheme.resWeb;
     final GlassOpticalSpec spec = widget.spec ?? theme?.glass ?? GlassOpticalSpec.resWebDefault;
@@ -251,6 +320,10 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     final double pixelRatio = media?.devicePixelRatio ?? 1;
     _calm = media?.disableAnimations ?? false;
     _waves = spec.waveHeight > 0;
+    _tilt = merge == null ? widget.tilt : null;
+    if (_tilt case final GlassTilt tilt) {
+      _body.turnWith(frequency: tilt.frequency, dampingRatio: tilt.dampingRatio);
+    }
     _loadShader(policy);
 
     final bool live = ui.ImageFilter.isShaderFilterSupported;
@@ -277,7 +350,10 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     }
     if (_endless) _wake();
 
-    Widget content = Padding(padding: widget.padding, child: widget.child);
+    Widget content = GlassContainerShape(
+      radius: widget.borderRadius,
+      child: Padding(padding: widget.padding, child: widget.child),
+    );
     final Color? tint = widget.tint;
     if (tint != null && tint.a >= 0.4) {
       final Color ink = glassInk(tint);
@@ -292,14 +368,15 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     // Glass that lies on merged glass does not flow into it.
     if (merge != null) content = GlassMergeScope(host: null, child: content);
     if (widget.clipBehavior != Clip.none) {
+      final CustomClipper<Path> outline = ShapeBorderClipper(
+        shape: SuperellipseBorder(
+          radius: widget.borderRadius,
+          cornerExponent: widget.cornerExponent,
+        ),
+      );
       content = ClipPath(
         clipBehavior: widget.clipBehavior,
-        clipper: ShapeBorderClipper(
-          shape: SuperellipseBorder(
-            radius: widget.borderRadius,
-            cornerExponent: widget.cornerExponent,
-          ),
-        ),
+        clipper: _tilt == null ? outline : _RaisedClipper(outline, _body),
         child: content,
       );
     }
@@ -320,6 +397,9 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
         borderWidth: AppleSpacing.hairline(pixelRatio),
         focus: _focused ? colors.sky.line : null,
         tint: tint,
+        tilt: _tilt,
+        glow: field,
+        calm: _calm,
         glassId: widget.glassId,
         glassUnion: widget.glassUnion,
         glassTransition: widget.glassTransition,
@@ -331,6 +411,15 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
       child: RepaintBoundary(child: content),
     );
 
+    if (widget.reactsToTouch && widget.onPressed == null) {
+      content = Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (PointerDownEvent e) => _press(e.localPosition),
+        onPointerUp: (_) => _release(),
+        onPointerCancel: (_) => _release(),
+        child: content,
+      );
+    }
     if (widget.draggable) {
       content = GestureDetector(
         behavior: HitTestBehavior.translucent,
@@ -345,14 +434,32 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
         child: content,
       );
     }
+    if (_tilt != null) {
+      // Not a gesture: a list under it still scrolls.
+      content = Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (PointerDownEvent e) => _turn(e.localPosition, pushed: true),
+        onPointerMove: (PointerMoveEvent e) => _turn(e.localPosition, pushed: true),
+        onPointerUp: _letGo,
+        onPointerCancel: _letGo,
+        child: content,
+      );
+    }
     if (_feelsPointer) {
       content = MouseRegion(
         cursor: widget.onPressed != null ? SystemMouseCursors.click : MouseCursor.defer,
-        onEnter: (PointerEnterEvent e) => _hover(e.localPosition),
-        onHover: (PointerHoverEvent e) => _hover(e.localPosition),
+        onEnter: (PointerEnterEvent e) {
+          _hover(e.localPosition);
+          _turn(e.localPosition, pushed: e.down);
+        },
+        onHover: (PointerHoverEvent e) {
+          _hover(e.localPosition);
+          _turn(e.localPosition);
+        },
         onExit: (_) {
           _hovered = false;
           _body.leave();
+          if (_tilt != null) _body.turnBack();
           _wake();
         },
         child: content,
@@ -409,6 +516,34 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
       ..add(FlagProperty('hovered', value: _hovered, ifTrue: 'hovered'))
       ..add(FlagProperty('focused', value: _focused, ifTrue: 'focused'));
   }
+}
+
+// The outline of turned glass, which leaves out what floats above its face.
+class _RaisedClipper extends CustomClipper<Path> {
+  _RaisedClipper(this.outline, this.body) : super(reclip: body.recut);
+
+  final CustomClipper<Path> outline;
+  final GlassBody body;
+
+  @override
+  Path getClip(Size size) {
+    Path path = outline.getClip(size);
+    for (final RenderGlassDepth layer in body.floating.whereType<RenderGlassDepth>()) {
+      RenderObject? up = layer.parent;
+      while (up != null && !(up is RenderGlass && up.body == body)) {
+        up = up.parent;
+      }
+      final RenderBox? face = (up as RenderGlass?)?.child;
+      final Rect? raised = face == null ? null : layer.raisedOn(face);
+      if (raised != null) {
+        path = Path.combine(PathOperation.union, path, Path()..addRect(raised));
+      }
+    }
+    return path;
+  }
+
+  @override
+  bool shouldReclip(_RaisedClipper old) => old.outline != outline || old.body != body;
 }
 
 class _Glass extends SingleChildRenderObjectWidget {

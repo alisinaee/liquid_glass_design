@@ -147,7 +147,7 @@ const ComponentSpec variantsSpec = ComponentSpec(
   controls: <Control<Object>>[
     ChoiceControl(
       'look',
-      'Look',
+      'Variant',
       initial: 'iosRegular',
       options: <String, String>{
         'iosRegular': 'Regular',

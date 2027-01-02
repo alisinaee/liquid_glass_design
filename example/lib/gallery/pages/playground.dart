@@ -34,7 +34,7 @@ class _PlaygroundPageState extends State<PlaygroundPage>
     vsync: this,
   );
   final ValueNotifier<StudioTab> _tab = ValueNotifier<StudioTab>(
-    StudioTab.optics,
+    StudioTab.looks,
   );
   final ValueNotifier<EdgeInsets> _insets = ValueNotifier<EdgeInsets>(
     EdgeInsets.zero,
@@ -45,8 +45,8 @@ class _PlaygroundPageState extends State<PlaygroundPage>
   late final AnimationController _sheet = AnimationController.unbounded(
     vsync: this,
   );
-  List<double> _detents = const <double>[164, 320, 460];
-  int _detent = 1;
+  List<double> _detents = const <double>[284, 380, 460];
+  int _detent = 0;
 
   Timer? _writing;
   String? _written;
@@ -217,7 +217,7 @@ class _PlaygroundPageState extends State<PlaygroundPage>
     final double top = screen.wide ? Gap.xs : safe.top + 68;
     final double bottom = screen.wide ? Gap.xs : safe.bottom + 88;
     final double inspector = (size.width * 0.32).clamp(300.0, 400.0);
-    _insets.value = const EdgeInsets.fromLTRB(16, 16, 16, 72);
+    _insets.value = const EdgeInsets.fromLTRB(16, 16, 16, 108);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -308,15 +308,16 @@ class _PlaygroundPageState extends State<PlaygroundPage>
   Widget _stacked(BuildContext context, Size size) {
     final EdgeInsets safe = MediaQuery.paddingOf(context);
     final double toolbarTop = safe.top + 64;
-    // The toolbar takes a second row on the narrowest phones.
-    final double under = toolbarTop + (size.width < 380 ? 96 : 52);
+    // The toolbar has two rows.
+    final double under = toolbarTop + 92;
     final double bottom = safe.bottom + 84;
-    const double peek = 168;
+    // Room for the tabs, a strip of looks and the actions; less on a short screen.
+    final double peek = math.max(168, math.min(284, size.height * 0.36));
     final double large = math.max(
       peek,
-      math.min(size.height * 0.58, size.height - bottom - under - 110),
+      math.min(size.height * 0.64, size.height - bottom - under - 60),
     );
-    final double mid = math.max(peek, math.min(size.height * 0.4, large));
+    final double mid = (peek + large) / 2;
     final List<double> detents = <double>[peek, mid, large];
     if (_sheet.value == 0 || detents.toString() != _detents.toString()) {
       _detents = detents;

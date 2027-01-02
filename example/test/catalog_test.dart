@@ -71,6 +71,8 @@ abstract class Snippets extends State<StatefulWidget> {
   late Set<String> chosen;
   late bool open, wifi, music, scrollingDown, hidden, valid;
   late double volume, guests;
+  late DateTime due;
+  late Color colour;
   late int view, page, index;
   late String query;
   late Object current;
@@ -114,16 +116,17 @@ String _snippetFile() {
 /// The parameters of the constructors or of the function called [name] in the package.
 Map<String, (String?, String)> _parameters(String name) {
   final String source = <String>[
+    // A disk lists files in an order of its own.
     for (final FileSystemEntity f in Directory(
       '../lib/src',
-    ).listSync(recursive: true))
+    ).listSync(recursive: true)..sort((a, b) => a.path.compareTo(b.path)))
       if (f is File && f.path.endsWith('.dart')) f.readAsStringSync(),
   ].join('\n').replaceAll(RegExp(r'//[^\n]*'), '');
   final Map<String, (String?, String)> found = <String, (String?, String)>{};
   final RegExp start = RegExp(
     name.startsWith('show')
-        ? '\\b$name(?:<\\w+>)?\\(\\{'
-        : '^\\s*(?:const )?$name(?:\\.\\w+)?\\(\\{',
+        ? '\\b$name(?:<\\w+>)?\\(()\\{'
+        : '^\\s*(?:const )?$name(?:\\.\\w+)?\\(((?:\\s*this\\.\\w+,)*)\\s*\\{',
     multiLine: true,
   );
   for (final RegExpMatch m in start.allMatches(source)) {
@@ -139,6 +142,11 @@ Map<String, (String?, String)> _parameters(String name) {
         from = i + 1;
       }
     }
+    // The ones given by place come first and are always asked for.
+    parts.insertAll(0, <String>[
+      for (final RegExpMatch p in RegExp(r'this\.\w+').allMatches(m[1]!))
+        'required ${p[0]}',
+    ]);
     for (final String part in parts.where((String p) => p.isNotEmpty)) {
       final List<String> sides = part.split(' = ');
       final bool required = sides.first.startsWith('required ');
@@ -152,17 +160,27 @@ Map<String, (String?, String)> _parameters(String name) {
           RegExp('class $name\\b'),
           source.length,
         );
+        // Only in the class itself: another one may have a field of that name.
+        final int end = at < 0 ? -1 : source.indexOf('\n}', at);
         type = RegExp(
-          '^  (?:final )?([A-Z\\w][^=;(]*?) $id(?:;| =)',
+          '^  (?:final )?([A-Z\\w](?:[^=;(]|Function\\([^)]*\\))*?) $id(?:;| =|,)',
           multiLine: true,
-        ).firstMatch(source.substring(at < 0 ? 0 : at))?[1];
+        ).firstMatch(source.substring(at < 0 ? 0 : at, end < 0 ? null : end))?[1];
+        // `double lift, press;` declares two.
+        type = type?.replaceFirst(RegExp(r' \w+,.*$'), '');
       }
       final String value = required
           ? 'required'
           : sides.length > 1
           ? sides[1].replaceFirst('const ', '').trim()
           : 'null';
-      found.putIfAbsent(id, () => (type, value));
+      // A private constant is shown as what it stands for.
+      final String? meant = value.startsWith('_')
+          ? RegExp(
+              'const \\w+ $value = (?:const )?([^;]+);',
+            ).firstMatch(source)?.group(1)
+          : null;
+      found.putIfAbsent(id, () => (type, meant ?? value));
     }
   }
   return found;
@@ -175,6 +193,8 @@ const Map<String, String> _sources = <String, String>{
   'corners': 'SuperellipseBorder',
   'morph': 'GlassSurface',
   'popover': 'showGlassPopover',
+  'tilt': 'GlassTilt',
+  'neon': 'NeonPath',
 };
 
 void main() {
@@ -199,19 +219,21 @@ void main() {
     for (final Component c in components) {
       final ComponentInfo info = c.info;
       expect(c.spec, isNotNull, reason: c.slug);
-      expect(c.spec!.controls.length, inInclusiveRange(3, 7), reason: c.slug);
+      expect(c.spec!.controls.length, inInclusiveRange(3, 9), reason: c.slug);
       expect(c.spec!.variants.length, inInclusiveRange(3, 5), reason: c.slug);
       expect(info.summary.length, lessThanOrEqualTo(40), reason: c.slug);
       expect(info.properties, isNotEmpty, reason: c.slug);
       expect(info.dos, isNotEmpty, reason: c.slug);
       expect(info.donts, isNotEmpty, reason: c.slug);
-      final Map<String, (String?, String)> real = _parameters(
-        _sources[c.slug] ?? info.name,
-      );
       for (final ComponentProperty p in info.properties) {
+        // `Other.name` is a value of another class of the same page.
+        final List<String> name = p.name.split('.');
+        final Map<String, (String?, String)> real = _parameters(
+          name.length > 1 ? name.first : _sources[c.slug] ?? info.name,
+        );
         final String at = '${c.slug}.${p.name}';
-        expect(real, contains(p.name), reason: at);
-        final (String? type, String value) = real[p.name]!;
+        expect(real, contains(name.last), reason: at);
+        final (String? type, String value) = real[name.last]!;
         if (type != null) expect(p.type, type, reason: at);
         // An enum may be named without its type.
         expect(
@@ -233,15 +255,16 @@ void main() {
     WidgetTester tester,
     String slug,
     Size size,
-    Brightness brightness,
-  ) async {
+    Brightness brightness, [
+    String view = 'playground',
+  ]) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       GalleryApp(
         key: UniqueKey(),
-        initialRoute: '/$slug?theme=${brightness.name}',
+        initialRoute: '/$slug?theme=${brightness.name}&view=$view',
       ),
     );
     await wait(tester, 4);
@@ -338,6 +361,14 @@ void main() {
     );
     await wait(tester);
     expect(controller().value.number('angle'), isNot(325));
+
+    await open(tester, 'neon', const Size(1440, 900), Brightness.dark);
+    await tester.drag(
+      find.bySemanticsLabel('Drag the light round the glass'),
+      const Offset(60, 40),
+    );
+    await wait(tester);
+    expect(controller().value.number('angle'), isNot(250));
 
     await open(tester, 'morph', const Size(1440, 900), Brightness.dark);
     await tester.tap(find.bySemanticsLabel('Close the tools'));

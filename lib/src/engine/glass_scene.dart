@@ -28,6 +28,12 @@ class GlassShot {
   Offset get origin => area == Rect.largest ? Offset.zero : area.topLeft;
 }
 
+/// Glass that can be seen outside of its own box, turned in space. Internal.
+abstract interface class GlassReach {
+  /// Where it is seen, in its own coordinates.
+  Rect get reachBounds;
+}
+
 /// Takes the pictures of a [GlassScene] that the glass in it asks for.
 class GlassBackdrop {
   static const List<double> _steps = <double>[
@@ -64,7 +70,10 @@ class GlassBackdrop {
   Rect? _place(Object glass) {
     final RenderBox? target = scene;
     if (glass is! RenderBox || target == null || !glass.attached || !glass.hasSize) return null;
-    return MatrixUtils.transformRect(glass.getTransformTo(target), Offset.zero & glass.size);
+    return MatrixUtils.transformRect(
+      glass.getTransformTo(target),
+      glass is GlassReach ? (glass as GlassReach).reachBounds : Offset.zero & glass.size,
+    );
   }
 
   // The part of [whole] that the glass wanting [blur] looks at. Drawing and blurring only that

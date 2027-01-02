@@ -5,6 +5,10 @@ import 'package:flutter/painting.dart';
 
 import 'spring_value.dart';
 
+class _Recut extends ChangeNotifier {
+  void now() => notifyListeners();
+}
+
 /// How a piece of glass moves: it leans towards the pointer, can be pulled like jelly, and floats.
 ///
 /// Holds no widgets and no layers, so the motion can be tested without a screen.
@@ -23,9 +27,15 @@ class GlassBody extends ChangeNotifier {
   final SpringValue _mx = SpringValue(0, frequency: 2.2, dampingRatio: 0.82);
   final SpringValue _my = SpringValue(0, frequency: 2.2, dampingRatio: 0.82);
   final SpringValue _ms = SpringValue(1, dampingRatio: 0.85);
+  final SpringValue _tx = SpringValue(0);
+  final SpringValue _ty = SpringValue(0);
+  final SpringValue _lift = SpringValue(0, frequency: 2, dampingRatio: 0.65);
+  final SpringValue _push = SpringValue(0, frequency: 3.4, dampingRatio: 0.6);
   late final List<SpringValue> _all = <SpringValue>[
-    _x, _y, _sx, _sy, _glow, _hover, _hx, _hy, _mx, _my, _ms, //
+    _x, _y, _sx, _sy, _glow, _hover, _hx, _hy, _mx, _my, _ms, _tx, _ty, _lift, _push, //
   ];
+  Offset _pointer = Offset.zero;
+  Offset _device = Offset.zero;
 
   Offset _press = Offset.zero;
   bool _dragging = false;
@@ -62,6 +72,83 @@ class GlassBody extends ChangeNotifier {
 
   /// Where it was pressed, from the top left corner at rest.
   Offset get pressedAt => _press;
+
+  /// Where it turns to, each about -1 to 1: towards the right and towards the bottom.
+  Offset get turn => Offset(_tx.value, _ty.value);
+
+  /// How far it is lifted off and pushed down, from 0 to about 1.
+  double get lift => _lift.value;
+
+  /// See [lift].
+  double get push => _push.value;
+
+  /// The spring it turns with.
+  void turnWith({required double frequency, required double dampingRatio}) {
+    _tx
+      ..frequency = frequency
+      ..dampingRatio = dampingRatio;
+    _ty
+      ..frequency = frequency
+      ..dampingRatio = dampingRatio;
+  }
+
+  /// It turns to the pointer or finger at [to], from (-1, -1) in the top left corner to (1, 1),
+  /// lifted while it hovers and [pushed] down while it is pressed.
+  void turnTo(Offset to, {bool pushed = false}) {
+    _pointer = to;
+    _lift.target = pushed ? 0 : 1;
+    _push.target = pushed ? 1 : 0;
+    _aim();
+  }
+
+  /// Nothing points at it any more: it swings back.
+  void turnBack() {
+    _pointer = Offset.zero;
+    _lift.target = 0;
+    _push.target = 0;
+    _aim();
+  }
+
+  /// How the device is held, which turns it too.
+  void lean(Offset by) {
+    _device = by;
+    _aim();
+  }
+
+  /// Lies flat at once.
+  void lieFlat() {
+    _pointer = _device = Offset.zero;
+    for (final SpringValue s in <SpringValue>[_tx, _ty, _lift, _push]) {
+      s.snapTo(0);
+    }
+  }
+
+  /// Draws again without moving.
+  void touch() => notifyListeners();
+
+  /// What floats above the face and so may reach over the outline.
+  final Set<Object> floating = <Object>{};
+
+  /// Tells when the cut of the content may have changed: only while something floats.
+  Listenable get recut => _recut;
+  final _Recut _recut = _Recut();
+
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    if (floating.isNotEmpty) _recut.now();
+  }
+
+  @override
+  void dispose() {
+    _recut.dispose();
+    super.dispose();
+  }
+
+  void _aim() {
+    _tx.target = (_pointer.dx + _device.dx).clamp(-1.0, 1.0);
+    _ty.target = (_pointer.dy + _device.dy).clamp(-1.0, 1.0);
+  }
 
   /// Whether nothing moves.
   bool get isSettled => _rise == 0 && _sway == 0 && _all.every((SpringValue s) => s.isSettled);

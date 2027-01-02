@@ -24,6 +24,7 @@ class GlassMenuButton extends StatelessWidget {
     this.spec,
     this.focusNode,
     this.enableHaptics = true,
+    this.showsBackground = true,
   });
 
   /// Menu entries; the menu closes before an entry's callback runs.
@@ -52,6 +53,9 @@ class GlassMenuButton extends StatelessWidget {
 
   /// Whether to emit a selection haptic.
   final bool enableHaptics;
+
+  /// Whether it brings glass of its own, or stands bare.
+  final bool showsBackground;
 
   void _open(BuildContext context) {
     final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
@@ -84,15 +88,7 @@ class GlassMenuButton extends StatelessWidget {
                   spec: spec,
                   items: <GlassMenuItem>[
                     for (final GlassMenuItem item in items)
-                      GlassMenuItem(
-                        label: item.label,
-                        icon: item.icon,
-                        destructive: item.destructive,
-                        onSelected: () {
-                          Navigator.of(menuContext).pop();
-                          item.onSelected();
-                        },
-                      ),
+                      glassMenuItemClosing(item, () => Navigator.of(menuContext).pop()),
                   ],
                 ),
               ),
@@ -106,30 +102,27 @@ class GlassMenuButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
-    return GlassPlate(
-      radius: theme.radii.pill,
-      tierPolicy: tierPolicy,
-      spec: spec,
-      // The builder gives the render box of this button to anchor the menu to.
-      child: Builder(
-        builder: (BuildContext anchor) => GlassPressable(
-          onPressed: enabled ? () => _open(anchor) : null,
-          semanticsLabel: semanticsLabel,
-          focusNode: focusNode,
-          enableHaptics: enableHaptics,
-          padding: const EdgeInsets.symmetric(horizontal: 10.0),
-          child: IconTheme.merge(
-            data: IconThemeData(color: theme.colors.label, size: 19.0),
-            child: DefaultTextStyle.merge(
-              style: theme.typography.subheadline.copyWith(
-                color: theme.colors.label,
-                fontWeight: FontWeight.w600,
-              ),
-              child: child,
+    final Widget button = Builder(
+      builder: (BuildContext anchor) => GlassPressable(
+        onPressed: enabled ? () => _open(anchor) : null,
+        semanticsLabel: semanticsLabel,
+        focusNode: focusNode,
+        enableHaptics: enableHaptics,
+        padding: const EdgeInsets.symmetric(horizontal: 10.0),
+        child: IconTheme.merge(
+          data: IconThemeData(color: theme.colors.label, size: 19.0),
+          child: DefaultTextStyle.merge(
+            style: theme.typography.subheadline.copyWith(
+              color: theme.colors.label,
+              fontWeight: FontWeight.w600,
             ),
+            child: child,
           ),
         ),
       ),
     );
+    // The builder above gives the render box of this button to anchor the menu to.
+    if (!showsBackground) return button;
+    return GlassPlate(radius: theme.radii.pill, tierPolicy: tierPolicy, spec: spec, child: button);
   }
 }

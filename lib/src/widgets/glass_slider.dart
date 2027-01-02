@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -22,7 +24,14 @@ class GlassSlider extends StatefulWidget {
     this.activeColor,
     this.semanticsLabel,
     this.focusNode,
-  }) : assert(max > min, 'max must be greater than min');
+    this.neutralValue,
+    this.showTicks = false,
+    this.ticks,
+    this.minimumLabel,
+    this.maximumLabel,
+    this.showThumb = true,
+  }) : assert(max > min, 'max must be greater than min'),
+       assert(neutralValue == null || (neutralValue >= min && neutralValue <= max));
 
   /// Current slider value within `[min, max]`.
   final double value;
@@ -47,6 +56,25 @@ class GlassSlider extends StatefulWidget {
 
   /// Optional external [FocusNode].
   final FocusNode? focusNode;
+
+  /// Where the fill starts, SwiftUI's `neutralValue`. The start of the track if `null`.
+  final double? neutralValue;
+
+  /// Whether a mark is drawn at every one of the [divisions].
+  final bool showTicks;
+
+  /// Values that get a mark, instead of those of [showTicks].
+  final List<double>? ticks;
+
+  /// Text or icon before the track, SwiftUI's `minimumValueLabel`.
+  final Widget? minimumLabel;
+
+  /// Text or icon after the track, SwiftUI's `maximumValueLabel`.
+  final Widget? maximumLabel;
+
+  /// Whether there is a thumb, SwiftUI's `sliderThumbVisibility`. Without it the track is
+  /// thicker and is dragged itself.
+  final bool showThumb;
 
   @override
   State<GlassSlider> createState() => _GlassSliderState();
@@ -112,9 +140,18 @@ class _GlassSliderState extends State<GlassSlider> {
         ? const Color(0x36FFFFFF)
         : const Color(0x22000000);
 
-    const double thumbSize = 24.0;
-    const double trackHeight = 6.0;
+    final double thumbSize = widget.showThumb ? 24.0 : 0.0;
+    final double trackHeight = widget.showThumb ? 6.0 : 12.0;
     const double ringSize = 32.0;
+    final double? neutral = widget.neutralValue;
+    final int? divisions = widget.divisions;
+    final List<double> ticks =
+        widget.ticks ??
+        <double>[
+          if (widget.showTicks && divisions != null && divisions > 0)
+            for (int i = 0; i <= divisions; i++)
+              widget.min + (widget.max - widget.min) * i / divisions,
+        ];
     final bool rtl = Directionality.maybeOf(context) == TextDirection.rtl;
 
     final Widget sliderBody = LayoutBuilder(
@@ -123,6 +160,8 @@ class _GlassSliderState extends State<GlassSlider> {
         final double usable = (width - thumbSize).clamp(0.0, double.infinity);
         // How far the thumb is from the start of the track.
         final double thumbStart = usable * fraction;
+        double place(double value) => thumbSize / 2 + usable * _normalize(value);
+        final bool below = neutral != null && widget.value < neutral;
         double fromStart(double dx) => (rtl ? width - dx : dx) - thumbSize / 2;
 
         final Widget visual = SizedBox(
@@ -139,15 +178,59 @@ class _GlassSliderState extends State<GlassSlider> {
                   borderRadius: BorderRadius.circular(trackHeight / 2),
                 ),
               ),
-              Container(
-                width: (thumbStart + thumbSize / 2).clamp(0.0, width),
-                height: trackHeight,
-                decoration: BoxDecoration(
-                  color: active,
-                  borderRadius: BorderRadius.circular(trackHeight / 2),
+              if (neutral == null)
+                Container(
+                  width: (thumbStart + thumbSize / 2).clamp(0.0, width),
+                  height: trackHeight,
+                  decoration: BoxDecoration(
+                    color: active,
+                    borderRadius: BorderRadius.circular(trackHeight / 2),
+                  ),
+                )
+              else ...<Widget>[
+                PositionedDirectional(
+                  start: math.min(place(neutral), place(widget.value)),
+                  top: 18.0 - trackHeight / 2,
+                  width: (place(widget.value) - place(neutral)).abs(),
+                  height: trackHeight,
+                  child: ColoredBox(color: active),
                 ),
-              ),
-              if (_ring && enabled)
+                PositionedDirectional(
+                  start: place(neutral) - 1.0,
+                  top: 18.0 - trackHeight,
+                  width: 2.0,
+                  height: trackHeight * 2,
+                  child: ColoredBox(color: theme.colors.secondaryLabel),
+                ),
+              ],
+              for (final double tick in ticks)
+                PositionedDirectional(
+                  start: (place(tick) - 1.5).clamp(0.0, math.max(0.0, width - 3.0)),
+                  top: 31.0,
+                  width: 3.0,
+                  height: 3.0,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: theme.colors.secondaryLabel,
+                    ),
+                  ),
+                ),
+              if (_ring && enabled && !widget.showThumb)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 18.0 - trackHeight / 2 - 3.0,
+                  height: trackHeight + 6.0,
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      shape: StadiumBorder(
+                        side: BorderSide(color: theme.colors.sky.line, width: 2.0),
+                      ),
+                    ),
+                  ),
+                ),
+              if (_ring && enabled && widget.showThumb)
                 Positioned(
                   left: rtl ? null : thumbStart - (ringSize - thumbSize) / 2,
                   right: rtl ? thumbStart - (ringSize - thumbSize) / 2 : null,
@@ -160,19 +243,20 @@ class _GlassSliderState extends State<GlassSlider> {
                     ),
                   ),
                 ),
-              Positioned(
-                left: rtl ? null : thumbStart,
-                right: rtl ? thumbStart : null,
-                child: GlassKnob(
-                  size: thumbSize,
-                  touched: _dragging,
-                  before: active,
-                  after: trackBg,
-                  band: 0.42,
-                  grow: 1.45,
-                  reduceMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+              if (widget.showThumb)
+                Positioned(
+                  left: rtl ? null : thumbStart,
+                  right: rtl ? thumbStart : null,
+                  child: GlassKnob(
+                    size: thumbSize,
+                    touched: _dragging,
+                    before: below ? trackBg : active,
+                    after: below ? active : trackBg,
+                    band: 0.42,
+                    grow: 1.45,
+                    reduceMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+                  ),
                 ),
-              ),
             ],
           ),
         );
@@ -245,6 +329,23 @@ class _GlassSliderState extends State<GlassSlider> {
       },
     );
 
-    return sliderBody;
+    final Widget? low = widget.minimumLabel;
+    final Widget? high = widget.maximumLabel;
+    if (low == null && high == null) return sliderBody;
+    Widget label(Widget child) => IconTheme.merge(
+      data: IconThemeData(color: theme.colors.secondaryLabel, size: 18.0),
+      child: DefaultTextStyle.merge(
+        style: theme.typography.footnote.copyWith(color: theme.colors.secondaryLabel),
+        child: child,
+      ),
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (low != null) ...<Widget>[label(low), const SizedBox(width: 8.0)],
+        Flexible(child: sliderBody),
+        if (high != null) ...<Widget>[const SizedBox(width: 8.0), label(high)],
+      ],
+    );
   }
 }

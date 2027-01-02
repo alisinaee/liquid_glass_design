@@ -12,3 +12,7 @@ PRODUCT_BUNDLE_IDENTIFIER = dev.alisinaee.liquidGlassDesignExample
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2027 dev.alisinaee. All rights reserved.
+
+// The name shown for the app. lib/calendar.dart is built with its own:
+// FLUTTER_XCODE_APP_DISPLAY_NAME="Glass Calendar"
+APP_DISPLAY_NAME = $(PRODUCT_NAME)

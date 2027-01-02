@@ -1,32 +1,32 @@
-/// The inspector of the studio, made of the kit's own controls on a solid surface: the tabs,
-/// their values, the code, and the bar with what to do with it all.
+/// The inspector of the studio, made of the kit's own controls on a solid surface: the looks,
+/// the values to adjust, the code, and the bar with what to do with it all.
 library;
 
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
-import '../backgrounds/backgrounds.dart';
-import '../backgrounds/player.dart';
 import '../controls/code_block.dart';
+import '../controls/look_picker.dart';
+import '../controls/rows.dart';
 import '../design/scroll.dart';
 import '../design/tokens.dart';
-import '../stage/stage.dart';
+import 'feel.dart';
 import 'model.dart';
 import 'state.dart';
 
 /// The colours that can be put into the glass.
 const Map<int, String> tintColours = <int, String>{
   0: 'None',
-  0x3B82F6: 'Blue',
-  0x8B5CF6: 'Violet',
-  0x10B981: 'Green',
   0xF59E0B: 'Amber',
   0xF43F5E: 'Rose',
+  0x8B5CF6: 'Violet',
+  0x3B82F6: 'Blue',
+  0x0EA5E9: 'Ocean',
+  0x10B981: 'Green',
 };
 
 /// The link that shows the studio as it is at [address].
@@ -53,7 +53,7 @@ class Inspector extends StatefulWidget {
   /// The address of what is shown, for the link.
   final String Function() address;
 
-  /// In a sheet: the code comes after the values, and there is no room to spare.
+  /// In a sheet: the looks are one strip while there is little room.
   final bool phone;
 
   /// Wraps the tabs, so that the sheet can be dragged there too.
@@ -67,8 +67,10 @@ class _InspectorState extends State<Inspector> {
   final SmoothScrollController _scroll = SmoothScrollController(
     debugLabel: 'studio inspector',
   );
-  // Open from the start where there is height for the values too.
-  bool? _code;
+
+  // Which folds are open, and which group of looks is shown; kept while tabs change.
+  final Set<String> _open = <String>{};
+  PresetGroup? _filter;
 
   StudioModel get model => widget.model;
 
@@ -80,19 +82,14 @@ class _InspectorState extends State<Inspector> {
 
   @override
   Widget build(BuildContext context) {
-    final Shade shade = Shade.of(context);
-    final double height = MediaQuery.sizeOf(context).height;
-    final bool tall = height >= 700;
-    final bool code = _code ?? height >= 820;
     Widget tabs = ValueListenableBuilder<StudioTab>(
       valueListenable: widget.tab,
       builder: (BuildContext context, StudioTab tab, _) =>
           GlassSegmentedControl<StudioTab>(
             children: const <StudioTab, Widget>{
-              StudioTab.optics: Text('Optics', maxLines: 1),
-              StudioTab.shape: Text('Shape', maxLines: 1),
-              StudioTab.light: Text('Light', maxLines: 1),
-              StudioTab.presets: Text('Looks', maxLines: 1),
+              StudioTab.looks: Text('Looks', maxLines: 1),
+              StudioTab.adjust: Text('Adjust', maxLines: 1),
+              StudioTab.code: Text('Code', maxLines: 1),
             },
             groupValue: tab,
             onValueChanged: (StudioTab to) {
@@ -110,131 +107,336 @@ class _InspectorState extends State<Inspector> {
         Expanded(
           child: ValueListenableBuilder<StudioTab>(
             valueListenable: widget.tab,
-            builder: (BuildContext context, StudioTab tab, _) => ListView(
-              key: ValueKey<StudioTab>(tab),
-              controller: _scroll,
-              padding: const EdgeInsets.only(bottom: Gap.m),
-              children: <Widget>[
-                ..._rows(context, tab),
-                if (widget.phone) ...<Widget>[
-                  const SizedBox(height: Gap.m),
-                  _Code(model: model),
-                ],
-              ],
-            ),
+            builder: (BuildContext context, StudioTab tab, _) => switch (tab) {
+              StudioTab.looks => _looks(context),
+              StudioTab.adjust => _list(tab, <Widget>[
+                _Feels(model: model),
+                _Shape(model: model),
+                _all(context),
+              ]),
+              StudioTab.code => _list(tab, <Widget>[_Code(model: model)]),
+            },
           ),
         ),
-        if (!widget.phone && tall) ...<Widget>[
-          Container(height: 1, color: shade.line),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: GlassPressable(
-              onPressed: () => setState(() => _code = !code),
-              semanticsLabel: code ? 'Hide the code' : 'Show the code',
-              padding: const EdgeInsets.symmetric(horizontal: Gap.xs),
-              minSize: 36,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text('Code', style: Type.ui(shade.ink)),
-                  Icon(
-                    code
-                        ? Icons.expand_more_rounded
-                        : Icons.chevron_right_rounded,
-                    size: 18,
-                    color: shade.ink,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (code)
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.sizeOf(context).height * 0.24,
-              ),
-              child: SingleChildScrollView(child: _Code(model: model)),
-            ),
-          const SizedBox(height: Gap.xs),
-        ],
+        const SizedBox(height: Gap.xs),
         _Actions(model: model, address: widget.address),
       ],
     );
   }
 
-  List<Widget> _rows(BuildContext context, StudioTab tab) {
-    if (tab == StudioTab.presets) return <Widget>[_Looks(model: model)];
-    final List<Widget> rows = <Widget>[];
-    String group = '';
-    void heading(String name) {
-      group = name;
-      rows.add(_Heading(name));
-    }
+  Widget _list(StudioTab tab, List<Widget> children) => ListView(
+    key: ValueKey<StudioTab>(tab),
+    controller: _scroll,
+    padding: const EdgeInsets.only(bottom: Gap.m),
+    children: children,
+  );
 
-    if (tab == StudioTab.shape) rows.addAll(_shapeRows(context));
+  Widget _looks(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints room) {
+      if (widget.phone && room.maxHeight < 300) {
+        return ListView(
+          key: const ValueKey<String>('strip'),
+          controller: _scroll,
+          padding: EdgeInsets.zero,
+          children: <Widget>[
+            Select<String>(
+              model: model,
+              select: () => model.state.preset,
+              builder: (BuildContext context, String preset) => LookPicker(
+                compact: room.maxHeight < 126,
+                selected: preset,
+                onChanged: model.apply,
+              ),
+            ),
+          ],
+        );
+      }
+      return _Grid(
+        model: model,
+        scroll: _scroll,
+        width: room.maxWidth,
+        filter: _filter,
+        onFilter: (PresetGroup? g) {
+          setState(() => _filter = g);
+          if (_scroll.hasClients) _scroll.jumpTo(0);
+        },
+      );
+    },
+  );
+
+  // Every value of the spec, folded away.
+  Widget _all(BuildContext context) {
+    final bool open = _open.contains('All values');
+    void toggle(String name) => setState(
+      () => _open.contains(name) ? _open.remove(name) : _open.add(name),
+    );
+    final Map<String, List<SpecParam>> groups = <String, List<SpecParam>>{};
     for (final SpecParam p in specParams) {
-      if (p.tab != tab) continue;
-      if (p.group != group) heading(p.group);
+      (groups[p.group] ??= <SpecParam>[]).add(p);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: Gap.m),
+      child: Fold(
+        title: 'All values',
+        open: open,
+        onToggle: () => toggle('All values'),
+        children: <Widget>[
+          for (final MapEntry<String, List<SpecParam>> g in groups.entries)
+            Select<bool>(
+              model: model,
+              select: () {
+                final GlassOpticalSpec base = presetOf(model.state.preset).spec;
+                return g.value.any(
+                  (SpecParam p) =>
+                      !p.same(p.get(model.state.spec), p.get(base)),
+                );
+              },
+              builder: (BuildContext context, bool changed) => Fold(
+                title: g.key,
+                changed: changed,
+                open: _open.contains(g.key),
+                onToggle: () => toggle(g.key),
+                children: <Widget>[
+                  for (final SpecParam p in g.value)
+                    _Number(
+                      key: ValueKey<String>(p.name),
+                      model: model,
+                      label: p.label,
+                      help: p.help,
+                      min: p.min,
+                      max: p.max,
+                      initial: () => p.get(presetOf(model.state.preset).spec),
+                      get: () => p.get(model.state.spec),
+                      text: p.text,
+                      same: p.same,
+                      set: (double v) => model.change(
+                        model.state.copyWith(
+                          spec: p.put(model.state.spec, p.round(v)),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The looks by group, two to a row, each over the background of its scene. Only the rows
+/// on the screen are built.
+class _Grid extends StatelessWidget {
+  const _Grid({
+    required this.model,
+    required this.scroll,
+    required this.width,
+    required this.filter,
+    required this.onFilter,
+  });
+
+  final StudioModel model;
+  final ScrollController scroll;
+  final double width;
+  final PresetGroup? filter;
+  final ValueChanged<PresetGroup?> onFilter;
+
+  @override
+  Widget build(BuildContext context) {
+    final Shade shade = Shade.of(context);
+    final int across = width >= 560 ? 3 : 2;
+    final double card = (width - (across - 1) * Gap.xs) / across;
+    final double height = ((card - 6) * 0.72).roundToDouble();
+    final List<Widget Function()> rows = <Widget Function()>[
+      () => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Row(
+          children: <Widget>[
+            for (final PresetGroup? g in <PresetGroup?>[
+              null,
+              ...PresetGroup.values,
+            ])
+              GlassPressable(
+                onPressed: () => onFilter(g),
+                semanticsLabel: 'Show ${g?.label ?? 'All'}',
+                selected: filter == g,
+                fill: filter == g ? shade.raised : null,
+                padding: const EdgeInsets.symmetric(horizontal: Gap.s),
+                child: Text(
+                  g?.label ?? 'All',
+                  style: Type.ui(
+                    filter == g ? shade.ink : shade.dim,
+                    weight: filter == g ? 700 : 500,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ];
+    for (final PresetGroup g in PresetGroup.values) {
+      if (filter != null && filter != g) continue;
+      final List<Preset> of = presets
+          .where((Preset p) => p.group == g)
+          .toList();
       rows.add(
-        _Number(
-          key: ValueKey<String>(p.name),
-          model: model,
-          label: p.label,
-          help: p.help,
-          min: p.min,
-          max: p.max,
-          initial: p.initial,
-          get: () => p.get(model.state.spec),
-          text: p.text,
-          same: p.same,
-          set: (double v) => model.change(
-            model.state.copyWith(spec: p.put(model.state.spec, p.round(v))),
+        () => Padding(
+          padding: const EdgeInsets.fromLTRB(Gap.xxs, Gap.m, 0, Gap.xs),
+          child: Semantics(
+            header: true,
+            child: Text(g.label, style: Type.h3(shade.ink)),
           ),
         ),
       );
-    }
-    return rows;
-  }
-
-  List<Widget> _shapeRows(BuildContext context) {
-    final Shade shade = Shade.of(context);
-    final Piece start = StudioState.startPieces.first;
-    Widget size(
-      String label,
-      String help,
-      double initial,
-      double Function(Piece p) get,
-      Piece Function(Piece p, double v) put,
-    ) => _Number(
-      key: ValueKey<String>(label),
-      model: model,
-      label: label,
-      help: help,
-      min: Piece.minSide,
-      max: Piece.maxSide,
-      initial: initial,
-      get: () => get(model.piece),
-      text: (double v) => '${v.round()} px',
-      same: (double a, double b) => a.round() == b.round(),
-      set: (double v) => model.setPiece(put(model.piece, v)),
-    );
-    return <Widget>[
-      const _Heading('Glasses'),
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: Gap.xs),
-        child: Select<int>(
-          model: model,
-          select: () => model.state.pieces.length,
-          builder: (BuildContext context, int count) => Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  'Number of glasses: $count',
-                  style: Type.ui(shade.ink),
-                ),
+      for (int i = 0; i < of.length; i += across) {
+        rows.add(
+          () => Padding(
+            padding: const EdgeInsets.only(bottom: Gap.xs),
+            child: Select<String>(
+              model: model,
+              select: () => presetOf(model.state.preset).id,
+              builder: (BuildContext context, String chosen) => Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  for (int j = 0; j < across; j++) ...<Widget>[
+                    if (j > 0) const SizedBox(width: Gap.xs),
+                    Expanded(
+                      child: i + j < of.length
+                          ? LookCard(
+                              preset: of[i + j],
+                              height: height,
+                              selected: chosen == of[i + j].id,
+                              onPressed: () => model.apply(of[i + j]),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
               ),
-              GlassStepper(
-                value: count.toDouble(),
+            ),
+          ),
+        );
+      }
+    }
+    return ListView.builder(
+      key: const ValueKey<StudioTab>(StudioTab.looks),
+      controller: scroll,
+      padding: const EdgeInsets.only(bottom: Gap.m),
+      itemCount: rows.length,
+      itemBuilder: (BuildContext context, int i) => rows[i](),
+    );
+  }
+}
+
+/// The five big sliders.
+class _Feels extends StatelessWidget {
+  const _Feels({required this.model});
+
+  final StudioModel model;
+
+  @override
+  Widget build(BuildContext context) => RowGroup(
+    title: 'Feel',
+    children: <Widget>[
+      for (final Feel f in feels)
+        Select<(double, bool)>(
+          model: model,
+          select: () => (
+            f.of(model.state.spec),
+            f.changed(model.state.spec, presetOf(model.state.preset).spec),
+          ),
+          builder: (BuildContext context, (double, bool) now) {
+            void set(GlassOpticalSpec spec) =>
+                model.change(model.state.copyWith(spec: spec));
+            return PropertyRow(
+              label: f.label,
+              help: f.help,
+              value: '${now.$1.round()}',
+              onReset: now.$2
+                  ? () {
+                      set(
+                        f.restore(
+                          model.state.spec,
+                          presetOf(model.state.preset).spec,
+                        ),
+                      );
+                      model.commit();
+                    }
+                  : null,
+              below: GlassSlider(
+                value: now.$1,
+                max: 100,
+                divisions: 100,
+                semanticsLabel: f.label,
+                onChanged: (double v) => set(f.apply(model.state.spec, v)),
+              ),
+            );
+          },
+        ),
+    ],
+  );
+}
+
+/// Corners, colour and the glasses themselves.
+class _Shape extends StatelessWidget {
+  const _Shape({required this.model});
+
+  final StudioModel model;
+
+  @override
+  Widget build(BuildContext context) => Select<(StudioSubject, int)>(
+    model: model,
+    select: () => (model.state.subject, model.state.pieces.length),
+    builder: (BuildContext context, (StudioSubject, int) now) {
+      final bool shapes = now.$1 == StudioSubject.shapes;
+      Widget size(
+        String label,
+        String help,
+        double Function(Piece p) get,
+        Piece Function(Piece p, double v) put,
+      ) => _Number(
+        key: ValueKey<String>(label),
+        model: model,
+        label: label,
+        help: help,
+        min: Piece.minSide,
+        max: Piece.maxSide,
+        initial: () => get(
+          presetOf(model.state.preset).pieces[model.selected.clamp(
+            0,
+            presetOf(model.state.preset).pieces.length - 1,
+          )],
+        ),
+        get: () => get(model.piece),
+        text: (double v) => '${v.round()} px',
+        same: (double a, double b) => a.round() == b.round(),
+        set: (double v) => model.setPiece(put(model.piece, v)),
+      );
+      return RowGroup(
+        title: 'Shape',
+        children: <Widget>[
+          _Number(
+            key: const ValueKey<String>('radius'),
+            model: model,
+            label: 'Corner radius',
+            help: 'At most half the shorter side shows.',
+            min: 0,
+            max: StudioState.maxRadius,
+            initial: () => presetOf(model.state.preset).radius,
+            get: () => model.state.radius,
+            text: (double v) => '${v.round()} px',
+            same: (double a, double b) => a.round() == b.round(),
+            set: (double v) =>
+                model.change(model.state.copyWith(radius: v.roundToDouble())),
+          ),
+          _Tint(model: model),
+          if (shapes) ...<Widget>[
+            PropertyRow(
+              label: 'Glasses',
+              value: '${now.$2}',
+              control: GlassStepper(
+                value: now.$2.toDouble(),
                 min: 1,
                 max: StudioState.spare.length.toDouble(),
                 semanticsLabel: 'Number of glasses',
@@ -245,113 +447,42 @@ class _InspectorState extends State<Inspector> {
                     ..commit();
                 },
               ),
-            ],
-          ),
-        ),
-      ),
-      _Number(
-        key: const ValueKey<String>('spacing'),
-        model: model,
-        label: 'Merge distance',
-        help: 'Glasses closer than this flow into one.',
-        min: 0,
-        max: StudioState.maxSpacing,
-        initial: StudioState.initial().spacing,
-        get: () => model.state.spacing,
-        text: (double v) => '${v.round()} px',
-        same: (double a, double b) => a.round() == b.round(),
-        set: (double v) =>
-            model.change(model.state.copyWith(spacing: v.roundToDouble())),
-      ),
-      const _Heading('Size of the chosen glass'),
-      size(
-        'Width',
-        'Or drag a corner of the glass.',
-        start.width,
-        (Piece p) => p.width,
-        (Piece p, double v) => p.copyWith(width: v),
-      ),
-      size(
-        'Height',
-        'Arrow keys move a focused glass.',
-        start.height,
-        (Piece p) => p.height,
-        (Piece p, double v) => p.copyWith(height: v),
-      ),
-      _Number(
-        key: const ValueKey<String>('radius'),
-        model: model,
-        label: 'Corner radius',
-        help: 'At most half the shorter side shows.',
-        min: 0,
-        max: StudioState.maxRadius,
-        initial: presetOf(model.state.preset).radius,
-        get: () => model.state.radius,
-        text: (double v) => '${v.round()} px',
-        same: (double a, double b) => a.round() == b.round(),
-        set: (double v) =>
-            model.change(model.state.copyWith(radius: v.roundToDouble())),
-      ),
-      const _Heading('Colour in the glass'),
-      _Tint(model: model),
-    ];
-  }
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading(this.name);
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(Gap.xxs, Gap.m, Gap.xxs, 0),
-    child: Semantics(
-      header: true,
-      child: Text(name, style: Type.h3(Shade.of(context).ink)),
-    ),
+            ),
+            _Number(
+              key: const ValueKey<String>('spacing'),
+              model: model,
+              label: 'Merge distance',
+              help: 'Glasses closer than this flow into one.',
+              min: 0,
+              max: StudioState.maxSpacing,
+              initial: () => presetOf(model.state.preset).spacing,
+              get: () => model.state.spacing,
+              text: (double v) => '${v.round()} px',
+              same: (double a, double b) => a.round() == b.round(),
+              set: (double v) => model.change(
+                model.state.copyWith(spacing: v.roundToDouble()),
+              ),
+            ),
+            size(
+              'Width',
+              'Of the chosen glass. Or drag one of its corners.',
+              (Piece p) => p.width,
+              (Piece p, double v) => p.copyWith(width: v),
+            ),
+            size(
+              'Height',
+              'Arrow keys move a focused glass.',
+              (Piece p) => p.height,
+              (Piece p, double v) => p.copyWith(height: v),
+            ),
+          ],
+        ],
+      );
+    },
   );
 }
 
-/// Two clicks close to each other, without holding up the first one.
-class _DoubleClick extends StatefulWidget {
-  const _DoubleClick({required this.onDoubleClick, required this.child});
-
-  final VoidCallback onDoubleClick;
-  final Widget child;
-
-  @override
-  State<_DoubleClick> createState() => _DoubleClickState();
-}
-
-class _DoubleClickState extends State<_DoubleClick> {
-  Duration? _first;
-  Offset _at = Offset.zero;
-  bool _second = false;
-
-  @override
-  Widget build(BuildContext context) => Listener(
-    onPointerDown: (PointerDownEvent e) {
-      final Duration? first = _first;
-      _second =
-          first != null &&
-          e.timeStamp - first < kDoubleTapTimeout &&
-          (e.position - _at).distance < 24;
-      _first = _second ? null : e.timeStamp;
-      _at = e.position;
-    },
-    onPointerUp: (PointerUpEvent e) {
-      if (!_second || (e.position - _at).distance >= 24) return;
-      // After the control below has taken the click.
-      Timer.run(() {
-        if (mounted) widget.onDoubleClick();
-      });
-    },
-    child: widget.child,
-  );
-}
-
-/// One number: its name, its value, a slider and a line that says what it does.
+/// One number of the state: a line with its name and value, and a slider.
 class _Number extends StatelessWidget {
   const _Number({
     super.key,
@@ -372,72 +503,37 @@ class _Number extends StatelessWidget {
   final String help;
   final double min;
   final double max;
-  final double initial;
+
+  /// What the chosen look has.
+  final double Function() initial;
   final double Function() get;
   final ValueChanged<double> set;
   final String Function(double v) text;
   final bool Function(double a, double b) same;
 
-  void _reset() {
-    set(initial);
-    model.commit();
-  }
-
   @override
-  Widget build(BuildContext context) => Select<double>(
+  Widget build(BuildContext context) => Select<(double, double)>(
     model: model,
-    select: get,
-    builder: (BuildContext context, double value) {
-      final Shade shade = Shade.of(context);
-      final bool changed = !same(value, initial);
-      return _DoubleClick(
-        onDoubleClick: _reset,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.xxs, Gap.xs, Gap.xxs, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              SizedBox(
-                height: 28,
-                child: Row(
-                  children: <Widget>[
-                    Expanded(child: Text(label, style: Type.ui(shade.ink))),
-                    if (changed)
-                      GlassPressable(
-                        onPressed: _reset,
-                        semanticsLabel: 'Reset $label to ${text(initial)}',
-                        minSize: 28,
-                        child: Icon(
-                          Icons.restart_alt_rounded,
-                          size: 16,
-                          color: shade.dim,
-                        ),
-                      ),
-                    const SizedBox(width: Gap.xxs),
-                    Text(
-                      text(value),
-                      style: Type.ui(changed ? shade.ink : shade.dim).copyWith(
-                        fontFeatures: const <FontFeature>[
-                          FontFeature.tabularFigures(),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              GlassSlider(
-                value: value.clamp(min, max),
-                min: min,
-                max: max,
-                semanticsLabel: label,
-                onChanged: set,
-              ),
-              Text(
-                '$help Default ${text(initial)}.',
-                style: type(12, color: shade.dim, height: 1.35),
-              ),
-            ],
-          ),
+    select: () => (get(), initial()),
+    builder: (BuildContext context, (double, double) now) {
+      final (double value, double from) = now;
+      return PropertyRow(
+        label: label,
+        help: help,
+        value: text(value),
+        resetLabel: 'Reset $label to ${text(from)}',
+        onReset: same(value, from)
+            ? null
+            : () {
+                set(from);
+                model.commit();
+              },
+        below: GlassSlider(
+          value: value.clamp(min, max),
+          min: min,
+          max: max,
+          semanticsLabel: label,
+          onChanged: set,
         ),
       );
     },
@@ -454,7 +550,6 @@ class _Tint extends StatelessWidget {
     model: model,
     select: () => model.state.tint,
     builder: (BuildContext context, int tint) {
-      final Shade shade = Shade.of(context);
       final int colour = tint & 0xFFFFFF;
       final double strength = tint == 0 ? 0.5 : (tint >>> 24) / 255;
       void set(int rgb, double alpha) => model.change(
@@ -463,188 +558,39 @@ class _Tint extends StatelessWidget {
         ),
       );
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const SizedBox(height: Gap.xs),
-          Wrap(
-            spacing: Gap.xxs,
-            children: <Widget>[
-              for (final MapEntry<int, String> c in tintColours.entries)
-                GlassPressable(
-                  onPressed: () {
-                    set(c.key, strength);
-                    model.commit();
-                  },
-                  semanticsLabel: 'Tint: ${c.value}',
-                  selected: colour == c.key,
-                  minSize: 40,
-                  child: Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: c.key == 0 ? null : Color(0xFF000000 | c.key),
-                      border: Border.all(
-                        color: colour == c.key
-                            ? shade.ink
-                            : shade.ink.withValues(alpha: 0.3),
-                        width: colour == c.key ? 2.5 : 1,
-                      ),
-                    ),
-                    child: c.key == 0
-                        ? Icon(Icons.block_rounded, size: 14, color: shade.ink)
-                        : null,
-                  ),
-                ),
-            ],
+          PropertyRow(
+            label: 'Tint',
+            value: tintColours[colour] ?? 'Custom',
+            below: Swatches(
+              options: <int, String>{
+                for (final MapEntry<int, String> c in tintColours.entries)
+                  c.key == 0 ? 0 : 0xFF000000 | c.key: c.value,
+              },
+              selected: colour == 0 ? 0 : 0xFF000000 | colour,
+              prefix: 'Tint',
+              onChanged: (int v) {
+                set(v & 0xFFFFFF, strength);
+                model.commit();
+              },
+            ),
           ),
-          if (tint != 0) ...<Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(child: Text('Strength', style: Type.ui(shade.ink))),
-                Text(
-                  '${(strength * 100).round()} %',
-                  style: Type.ui(shade.ink),
-                ),
-              ],
+          if (tint != 0)
+            PropertyRow(
+              label: 'Strength',
+              value: '${(strength * 100).round()} %',
+              below: GlassSlider(
+                value: strength,
+                min: 0.05,
+                semanticsLabel: 'Strength of the tint',
+                onChanged: (double v) => set(colour, v),
+              ),
             ),
-            GlassSlider(
-              value: strength,
-              min: 0.05,
-              semanticsLabel: 'Strength of the tint',
-              onChanged: (double v) => set(colour, v),
-            ),
-          ],
         ],
       );
     },
   );
-}
-
-/// The looks, each as a small piece of live glass.
-class _Looks extends StatelessWidget {
-  const _Looks({required this.model});
-
-  final StudioModel model;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext context, BoxConstraints room) {
-      final int across = room.maxWidth >= 460 ? 3 : 2;
-      final double width = (room.maxWidth - (across - 1) * Gap.xs) / across;
-      return Select<(String, String)>(
-        model: model,
-        select: () => (model.state.preset, model.state.wallpaper),
-        builder: (BuildContext context, (String, String) now) => Padding(
-          padding: const EdgeInsets.only(top: Gap.xs),
-          child: Wrap(
-            spacing: Gap.xs,
-            runSpacing: Gap.xs,
-            children: <Widget>[
-              for (final Preset p in presets)
-                SizedBox(
-                  width: width,
-                  child: _Look(
-                    preset: p,
-                    wallpaper: wallpaperOf(now.$2),
-                    selected: p.id == now.$1,
-                    onPressed: () => model.apply(p),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
-}
-
-class _Look extends StatefulWidget {
-  const _Look({
-    required this.preset,
-    required this.wallpaper,
-    required this.selected,
-    required this.onPressed,
-  });
-
-  final Preset preset;
-  final Wallpaper wallpaper;
-  final bool selected;
-  final VoidCallback onPressed;
-
-  @override
-  State<_Look> createState() => _LookState();
-}
-
-class _LookState extends State<_Look> {
-  bool _over = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final Shade shade = Shade.of(context);
-    final Preset p = widget.preset;
-    return MouseRegion(
-      onEnter: (_) => setState(() => _over = true),
-      onExit: (_) => setState(() => _over = false),
-      child: GlassPressable(
-        onPressed: widget.onPressed,
-        semanticsLabel: 'Look: ${p.name}',
-        selected: widget.selected,
-        radius: Round.card,
-        padding: const EdgeInsets.all(Gap.xxs),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Container(
-              height: 84,
-              clipBehavior: Clip.antiAlias,
-              foregroundDecoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: widget.selected ? shade.accent : shade.line,
-                  width: widget.selected ? 2 : 1,
-                ),
-              ),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: AppleTheme(
-                data: stageTheme(
-                  widget.wallpaper,
-                  Theme.of(context).brightness,
-                ),
-                child: GlassScene(
-                  // It moves while the pointer is over it.
-                  background: MovingWallpaper(
-                    wallpaper: widget.wallpaper,
-                    playing: _over,
-                    priority: 16,
-                  ),
-                  child: Center(
-                    child: GlassSurface(
-                      // Thick enough that the looks differ at this size.
-                      thickness: 300,
-                      spec: p.spec.copyWith(
-                        blurSigma: p.spec.blurSigma * 0.4,
-                        rimBlurSigma: p.spec.rimBlurSigma * 0.4,
-                        shadowOpacity: p.spec.shadowOpacity * 0.5,
-                      ),
-                      borderRadius: p.radius * 0.4,
-                      cornerExponent: p.spec.cornerExponent,
-                      tint: p.tint == 0 ? null : Color(p.tint),
-                      child: const SizedBox(width: 104, height: 60),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: Gap.xxs),
-            Text(p.name, style: Type.ui(shade.ink)),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// The code of what is shown. While something is dragged it follows a few times a second,
@@ -712,6 +658,8 @@ class _Actions extends StatelessWidget {
     // The narrowest sheets have room for one word.
     final bool narrow = MediaQuery.sizeOf(context).width < 430;
     final bool tiny = MediaQuery.sizeOf(context).width < 360;
+    // A short screen has room for one line of icons only.
+    final bool short = MediaQuery.sizeOf(context).height < 500;
     Widget words(
       String text,
       IconData icon,
@@ -719,12 +667,24 @@ class _Actions extends StatelessWidget {
       bool primary = false,
     }) {
       final Color ink = primary ? Colors.white : shade.ink;
+      if (short) {
+        return Hint(
+          text,
+          above: true,
+          child: GlassPressable(
+            onPressed: onPressed,
+            semanticsLabel: text,
+            fill: primary ? const Color(0xFF1D5FD6) : shade.raised,
+            minSize: 36,
+            child: Icon(icon, size: 18, color: ink),
+          ),
+        );
+      }
       return GlassPressable(
         onPressed: onPressed,
         semanticsLabel: text,
         fill: primary ? const Color(0xFF1D5FD6) : shade.raised,
-        minSize: 40,
-        padding: EdgeInsets.symmetric(horizontal: narrow ? Gap.xs : Gap.s),
+        padding: EdgeInsets.symmetric(horizontal: narrow ? Gap.xs : 10),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
@@ -741,17 +701,20 @@ class _Actions extends StatelessWidget {
       );
     }
 
-    Widget icon(String label, IconData data, VoidCallback? onPressed) =>
-        GlassPressable(
-          onPressed: onPressed,
-          semanticsLabel: label,
-          minSize: tiny ? 36 : 40,
-          child: Icon(data, size: 20, color: shade.ink),
-        );
+    Widget icon(String label, IconData data, VoidCallback? onPressed) => Hint(
+      label,
+      above: true,
+      child: GlassPressable(
+        onPressed: onPressed,
+        semanticsLabel: label,
+        minSize: 36,
+        child: Icon(data, size: 20, color: shade.ink),
+      ),
+    );
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: Gap.xs,
+      spacing: Gap.xxs,
       runSpacing: Gap.xxs,
       children: <Widget>[
         Wrap(
