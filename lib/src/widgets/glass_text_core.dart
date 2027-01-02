@@ -122,7 +122,14 @@ class _GlassTextCoreState extends State<GlassTextCore>
   @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
-    final TextStyle style = theme.typography.body.copyWith(color: theme.colors.label);
+    // `EditableText` takes its style as it is, while a `Text` also takes what is around it:
+    // without this, typed text left the family of the app that the placeholder has.
+    final TextStyle around = DefaultTextStyle.of(context).style;
+    final TextStyle style = theme.typography.body.copyWith(
+      color: theme.colors.label,
+      fontFamily: theme.typography.body.fontFamily ?? around.fontFamily,
+      fontFamilyFallback: theme.typography.body.fontFamilyFallback ?? around.fontFamilyFallback,
+    );
     final bool single = widget.maxLines == 1;
 
     final Widget editable = EditableText(

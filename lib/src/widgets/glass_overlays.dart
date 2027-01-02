@@ -453,6 +453,9 @@ class GlassPopover extends StatelessWidget {
 /// popped with.
 ///
 /// [context] is that of the anchor, such as a button: take it from a `Builder` around it.
+///
+/// With [useRootNavigator] false it goes into the nearest [Navigator] instead of the app's,
+/// so that a navigator inside a [GlassScene] or a framed part of the screen keeps it there.
 Future<T?> showGlassPopover<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -461,8 +464,9 @@ Future<T?> showGlassPopover<T>({
   bool barrierDismissible = true,
   GlassTierPolicy? tierPolicy,
   GlassOpticalSpec? spec,
+  bool useRootNavigator = true,
 }) {
-  final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
+  final NavigatorState navigator = Navigator.of(context, rootNavigator: useRootNavigator);
   final RenderBox box = context.findRenderObject()! as RenderBox;
   final RenderBox overlay = navigator.overlay!.context.findRenderObject()! as RenderBox;
   final Rect anchor = MatrixUtils.transformRect(
@@ -472,6 +476,7 @@ Future<T?> showGlassPopover<T>({
   final bool below = anchor.center.dy < overlay.size.height / 2;
   return showGlassRoute<T>(
     context: context,
+    useRootNavigator: useRootNavigator,
     barrierLabel: 'Dismiss',
     barrierDismissible: barrierDismissible,
     barrierColor: const Color(0x00000000),
@@ -514,6 +519,10 @@ Future<T?> showGlassPopover<T>({
 /// or focus its grabber and use the up and down arrows. Its content then gets a set height, so
 /// let long content scroll; a scroll view keeps its own drags. The centered dialog of wide
 /// windows has no detents.
+///
+/// With [useRootNavigator] false it goes into the nearest [Navigator] instead of the app's,
+/// so that a navigator inside a [GlassScene] or a framed part of the screen keeps it there.
+/// The width of that navigator then decides between the sheet and the dialog.
 Future<T?> showGlassSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -523,14 +532,22 @@ Future<T?> showGlassSheet<T>({
   GlassTierPolicy? tierPolicy,
   List<GlassSheetDetent>? detents,
   GlassSheetDetent? initialDetent,
+  bool useRootNavigator = true,
 }) {
   assert(detents == null || detents.isNotEmpty);
   assert(initialDetent == null || (detents?.contains(initialDetent) ?? false));
   final AppleThemeData theme = AppleTheme.of(context);
-  final bool isCompact = MediaQuery.sizeOf(context).width < 720.0;
+  final RenderObject? frame = useRootNavigator
+      ? null
+      : Navigator.of(context).overlay?.context.findRenderObject();
+  final double width = frame is RenderBox && frame.hasSize
+      ? frame.size.width
+      : MediaQuery.sizeOf(context).width;
+  final bool isCompact = width < 720.0;
 
   return showGeneralDialog<T>(
     context: context,
+    useRootNavigator: useRootNavigator,
     barrierDismissible: barrierDismissible,
     barrierLabel: 'Dismiss',
     barrierColor: barrierColor,

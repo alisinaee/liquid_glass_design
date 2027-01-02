@@ -35,6 +35,9 @@ final Expando<GlassToastHandle> _current = Expando<GlassToastHandle>();
 /// Shows a short message on glass near the top of the screen. A new toast
 /// replaces the one before. Escape closes it, and it leaves by itself after
 /// [duration], except while a screen reader is on and it has an action.
+///
+/// With [useRootNavigator] false it goes into the nearest [Overlay], such as that of a nested
+/// [Navigator], instead of the app's.
 GlassToastHandle showGlassToast({
   required BuildContext context,
   required String message,
@@ -44,8 +47,9 @@ GlassToastHandle showGlassToast({
   Duration duration = const Duration(seconds: 3),
   GlassTierPolicy? tierPolicy,
   GlassOpticalSpec? spec,
+  bool useRootNavigator = true,
 }) {
-  final OverlayState overlay = Overlay.of(context, rootOverlay: true);
+  final OverlayState overlay = Overlay.of(context, rootOverlay: useRootNavigator);
   final AppleThemeData theme = AppleTheme.of(context);
   final TextDirection direction = Directionality.of(context);
   _current[overlay]?.dismiss();

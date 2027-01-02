@@ -2,7 +2,14 @@
 
 ## Unreleased
 
+- Glass that turns in 3D: `GlassTilt` on `GlassSurface`, `GlassCard`, `GlassButton` and `GlassEffect` makes it follow the pointer with real perspective, and `GlassDepth` lets content float above it. Off unless asked for.
+- Neon that lights the glass: `NeonText`, `NeonIcon`, `NeonPath` and `GlassGlow` in a `GlassGlowScope` colour the rim and face of glass near them.
+- A design guide in `doc/design-guide.md`.
 - Merged glass: its shadow has the exact outline of the glass, so it no longer looks like a second layer around drops, necks and holes, and its rim runs evenly all round.
+- `showGlassAlert`, `showGlassActionSheet`, `showGlassPopover`, `showGlassSheet` and `showGlassToast` take `useRootNavigator` (default `true`), so that a nested navigator can keep them inside its `GlassScene`.
+- `GlassTextField` and `GlassSearchBar` write typed text in the font family around them, as the placeholder already did.
+- `GlassSearchBar` lets Escape through when there is nothing to clear.
+- Example: Glass Calendar, a full calendar with a Mac and an iPhone layout; run it with `flutter run -t lib/calendar.dart` in `example/`.
 - SwiftUI's names for the glass: `Glass`, `GlassEffect` and `.glassEffect()`, with concentric corners by `GlassContainerShape` and `GlassConcentricRectangle`.
 - New: `GlassPicker`, `GlassDatePicker`, `GlassColorPicker`, `GlassDisclosureGroup`, `GlassGauge`, `GlassTextEditor`, `GlassSecureField`, `GlassContentUnavailable`, `GlassInspector`, `GlassSwipeActions` and `GlassBackgroundExtension`.
 - `GlassButton` has sizes, shapes and a destructive role. `GlassSlider` has ticks, end labels and a neutral value, and can go without its thumb.
