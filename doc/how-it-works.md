@@ -66,6 +66,8 @@ Per pixel, each lamp is a box. The rim that faces it is lit, by a falloff that e
 
 The blur-only fallback draws a plain coloured edge. The solid surface of high contrast and low power has no coloured light.
 
+A neon tube itself is drawn into two pictures, unlit and alight, when its look or size changes. A frame of warming up only shows them more or less strongly. Letters of variable fonts are made of overlapping parts, so a tube is only ever a line under the fill of its glyph, or one with the fill taken away again: it follows the outline of the joined letter.
+
 Refraction is another matter: with Impeller the glass sees neon behind it anyway. With a `GlassScene` it sees the `background` only, so put neon that should be bent there; neon in `child` lights the glass all the same. The scope belongs around the scene.
 
 ## Movement

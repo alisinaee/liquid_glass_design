@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -360,6 +361,7 @@ class _NeonState extends State<_Neon> with SingleTickerProviderStateMixin {
         glow: widget.glow,
         reach: widget.reach,
         light: ground == Brightness.light,
+        pixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
       ),
       level: _level,
       field: GlassGlowScope.maybeOf(context),
@@ -377,7 +379,10 @@ class _Look {
     required this.glow,
     required this.reach,
     required this.light,
+    required this.pixelRatio,
   });
+
+  final double pixelRatio;
 
   final _Shape shape;
   final Color color;
@@ -393,10 +398,11 @@ class _Look {
       other.tube == tube &&
       other.glow == glow &&
       other.reach == reach &&
-      other.light == light;
+      other.light == light &&
+      other.pixelRatio == pixelRatio;
 
   @override
-  int get hashCode => Object.hash(shape, color, intensity, tube, glow, reach, light);
+  int get hashCode => Object.hash(shape, color, intensity, tube, glow, reach, light, pixelRatio);
 }
 
 // What the tube is bent into.
@@ -476,6 +482,11 @@ class _RenderNeon extends RenderBox implements GlassGlowSource {
   GlassGlowField? _field;
   TextPainter? _text;
 
+  // The unlit and the lit tube as pictures. They are drawn once: warming up only changes how
+  // strongly the lit one shows.
+  ui.Image? _unlit, _lit;
+  Size _baked = Size.zero;
+
   void update(_Look look, GlassGlowField? field) {
     if (field != _field) {
       _field?.remove(this);
@@ -490,7 +501,15 @@ class _RenderNeon extends RenderBox implements GlassGlowSource {
       markNeedsLayout();
     }
     _look = look;
+    _drop();
     markNeedsPaint();
+  }
+
+  void _drop() {
+    _unlit?.dispose();
+    _lit?.dispose();
+    _unlit = null;
+    _lit = null;
   }
 
   @override
@@ -526,6 +545,7 @@ class _RenderNeon extends RenderBox implements GlassGlowSource {
   @override
   void dispose() {
     _text?.dispose();
+    _drop();
     super.dispose();
   }
 
@@ -560,11 +580,11 @@ class _RenderNeon extends RenderBox implements GlassGlowSource {
   @override
   bool hitTestSelf(Offset position) => true;
 
-  // Draws the shape once: filled, or as a line of [width], softened by [blur].
-  void _draw(Canvas canvas, Offset offset, Color color, {double? width, double blur = 0}) {
-    if (color.a <= 0.002) return;
+  // Draws the shape once: filled, or as a line of [width].
+  void _draw(Canvas canvas, Color color, {double? width, BlendMode blend = BlendMode.srcOver}) {
     final Paint paint = Paint()
       ..color = color
+      ..blendMode = blend
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     if (width != null) {
@@ -572,7 +592,6 @@ class _RenderNeon extends RenderBox implements GlassGlowSource {
         ..style = PaintingStyle.stroke
         ..strokeWidth = width;
     }
-    if (blur > 0) paint.maskFilter = MaskFilter.blur(BlurStyle.normal, blur);
     switch (_look.shape) {
       case final _Glyphs g:
         final TextPainter p = _painter(g)
@@ -585,78 +604,187 @@ class _RenderNeon extends RenderBox implements GlassGlowSource {
         if (g.mirror) {
           canvas
             ..save()
-            ..translate(offset.dx * 2 + size.width, 0)
+            ..translate(size.width, 0)
             ..scale(-1, 1);
-          p.paint(canvas, offset);
+          p.paint(canvas, Offset.zero);
           canvas.restore();
         } else {
-          p.paint(canvas, offset);
+          p.paint(canvas, Offset.zero);
         }
       case _Tube(:final Path Function(Size) path):
         paint
           ..style = PaintingStyle.stroke
           ..strokeWidth = width ?? _look.tube * 0.5;
-        canvas.drawPath(path(size).shift(offset), paint);
+        canvas.drawPath(path(size), paint);
     }
   }
 
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    final Canvas canvas = context.canvas;
+  // What [draw] draws, shown as one: at [alpha], and through [filter].
+  static void _as(Canvas canvas, double alpha, ui.ImageFilter? filter, VoidCallback draw) {
+    if (alpha <= 0.002) return;
+    canvas.saveLayer(
+      null,
+      Paint()
+        ..color = Color.fromRGBO(0, 0, 0, alpha.clamp(0.0, 1.0))
+        ..imageFilter = filter,
+    );
+    draw();
+    canvas.restore();
+  }
+
+  static ui.ImageFilter _soft(double sigma) =>
+      ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma, tileMode: ui.TileMode.decal);
+
+  // Letters of some fonts are made of parts that overlap, and a line around them would show
+  // every part. So glyphs are only ever lines *under* their own fill, or lines with the fill
+  // taken away again: what is seen follows the outline of the joined letter. Counters stay.
+
+  // The joined letters, grown by half of [width].
+  void _grown(Canvas canvas, Color color, double width) {
+    _draw(canvas, color, width: width);
+    _draw(canvas, color);
+  }
+
+  // A band outside the joined letters, from [from] to [to] away from them.
+  void _band(Canvas canvas, Color color, double from, double to) {
+    canvas.saveLayer(null, Paint());
+    _draw(canvas, color, width: to * 2);
+    if (from > 0) _draw(canvas, const Color(0xFF000000), width: from * 2, blend: BlendMode.dstOut);
+    _draw(canvas, const Color(0xFF000000), blend: BlendMode.dstOut);
+    canvas.restore();
+  }
+
+  // The unlit glass tube.
+  void _drawUnlit(Canvas canvas) {
     final _Look look = _look;
-    final double level = _level.value.clamp(0.0, 1.0);
-    final bool tube = look.shape is _Tube;
-    final bool hollow = look.shape is _Glyphs && (look.shape as _Glyphs).hollow;
+    final double w = look.tube;
+    final Color glass = Color.lerp(
+      look.light ? const Color(0xFF50566A) : const Color(0xFFA6AEC2),
+      look.color,
+      0.22,
+    )!;
+    switch (look.shape) {
+      case _Tube():
+        _draw(canvas, glass.withValues(alpha: 0.42), width: w);
+        _draw(canvas, glass.withValues(alpha: 0.16), width: w * 0.35);
+      case _Glyphs(hollow: true):
+        _as(canvas, 0.07, null, () => _draw(canvas, glass));
+        _as(canvas, 0.45, null, () => _band(canvas, glass, 0, w * 1.1));
+      case _Glyphs():
+        _as(canvas, 0.44, null, () {
+          _grown(canvas, glass, w * 0.9);
+          // Thinner inside than at the wall.
+          canvas.saveLayer(
+            null,
+            Paint()
+              ..blendMode = BlendMode.dstOut
+              ..color = const Color(0x99000000)
+              ..imageFilter = ui.ImageFilter.erode(radiusX: w * 0.45, radiusY: w * 0.45),
+          );
+          _draw(canvas, glass);
+          canvas.restore();
+        });
+    }
+  }
+
+  // The tube alight, at full.
+  void _drawLit(Canvas canvas) {
+    final _Look look = _look;
     final double w = look.tube;
     final double g = look.glow;
     final Color c = look.color;
     const Color white = Color(0xFFFFFFFF);
-
-    // The unlit glass tube, which the light covers as it comes.
-    final Color glass = Color.lerp(
-      look.light ? const Color(0xFF50566A) : const Color(0xFFA6AEC2),
-      c,
-      0.22,
-    )!;
-    if (level < 1) {
-      _draw(canvas, offset, glass.withValues(alpha: 0.42), width: tube ? w : w * 0.9);
-      _draw(
-        canvas,
-        offset,
-        glass.withValues(alpha: hollow ? 0.07 : 0.16),
-        width: tube ? w * 0.35 : null,
-      );
-    }
-    if (level <= 0 || look.intensity <= 0) return;
-
-    final double k = level * math.min(look.intensity, 2);
+    final double k = math.min(look.intensity, 2);
+    final double lit = math.min(look.intensity, 1);
     // On a light ground the glow is a tint, and a thin one.
     final double soft = look.light ? 0.6 : 1;
-    Color at(Color colour, double a) =>
-        colour.withValues(alpha: (a * k * colour.a).clamp(0.0, 1.0));
-    // The faint glow of the gas inside an outlined glyph.
-    if (hollow) _draw(canvas, offset, at(c, 0.16 * soft), blur: w * 0.6);
-    _draw(canvas, offset, at(c, 0.38 * soft), width: w + g * 0.6, blur: g * 0.8);
-    _draw(canvas, offset, at(c, 0.55 * soft), width: w + g * 0.22, blur: g * 0.3);
-    _draw(canvas, offset, at(c, 0.85 * soft), width: w * 2.4, blur: w * 0.9 + 0.5);
     final Color body = look.light ? Color.lerp(c, const Color(0xFF000000), 0.22)! : c;
     final Color core = Color.lerp(c, white, look.light ? 0.4 : 0.86)!;
-    final double lit = level * math.min(look.intensity, 1);
-    Color shown(Color colour) => colour.withValues(alpha: lit);
-    if (tube || hollow) {
-      _draw(canvas, offset, shown(body), width: tube ? w : w * 1.25);
-      _draw(canvas, offset, shown(core), width: w * 0.46, blur: w * 0.08);
-    } else {
-      _draw(canvas, offset, shown(body), width: w * 1.5);
-      _draw(canvas, offset, shown(core));
-      // The glass wall of the tube: colour around the white core.
-      _draw(
-        canvas,
-        offset,
-        shown(c).withValues(alpha: lit * 0.75),
-        width: w * 0.55,
-        blur: w * 0.22,
-      );
+    // The glow, in three falloffs: how strong, how wide the line and how soft.
+    final List<(double, double, double)> halos = <(double, double, double)>[
+      (0.38, w + g * 0.6, g * 0.8),
+      (0.55, w + g * 0.22, g * 0.3),
+      (0.85, w * 2.4, w * 0.9 + 0.5),
+    ];
+    switch (look.shape) {
+      case _Tube():
+        for (final (double a, double width, double sigma) in halos) {
+          _as(canvas, a * k * soft, _soft(sigma), () => _draw(canvas, c, width: width));
+        }
+        _draw(canvas, body.withValues(alpha: lit), width: w);
+        _as(canvas, lit, _soft(w * 0.08), () => _draw(canvas, core, width: w * 0.46));
+      case _Glyphs(hollow: true):
+        // The faint glow of the gas inside.
+        _as(canvas, 0.16 * k * soft, _soft(w * 0.6), () => _draw(canvas, c));
+        for (final (double a, double width, double sigma) in halos) {
+          // A band holds about half of what a line on the outline would, so it is stronger.
+          _as(canvas, a * k * soft * 1.5, _soft(sigma), () => _band(canvas, c, 0, width / 2));
+        }
+        _as(canvas, lit, null, () => _band(canvas, body, 0, w * 1.25));
+        _as(canvas, lit, _soft(w * 0.08), () => _band(canvas, core, w * 0.38, w * 0.86));
+      case _Glyphs():
+        for (final (double a, double width, double sigma) in halos) {
+          _as(canvas, a * k * soft, _soft(sigma), () => _grown(canvas, c, width));
+        }
+        _as(canvas, lit, null, () => _grown(canvas, body, w * 1.5));
+        // The white gas, a little inside the glass wall.
+        _as(
+          canvas,
+          lit,
+          ui.ImageFilter.compose(
+            outer: _soft(w * 0.12),
+            inner: ui.ImageFilter.erode(radiusX: w * 0.24, radiusY: w * 0.24),
+          ),
+          () => _draw(canvas, core),
+        );
     }
+  }
+
+  // How far the glow reaches around the box.
+  double get _room => _look.glow * 2.8 + _look.tube * 2.5 + 2;
+
+  ui.Image _bake(void Function(Canvas) draw) {
+    final ui.PictureRecorder recorder = ui.PictureRecorder();
+    final double ratio = _look.pixelRatio;
+    final double room = _room;
+    draw(
+      Canvas(recorder)
+        ..scale(ratio)
+        ..translate(room, room),
+    );
+    final ui.Picture picture = recorder.endRecording();
+    final ui.Image image = picture.toImageSync(
+      math.max(1, ((size.width + room * 2) * ratio).ceil()),
+      math.max(1, ((size.height + room * 2) * ratio).ceil()),
+    );
+    picture.dispose();
+    return image;
+  }
+
+  void _show(Canvas canvas, Offset offset, ui.Image image, double alpha) {
+    final double ratio = _look.pixelRatio;
+    final double room = _room;
+    canvas.drawImageRect(
+      image,
+      Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+      (offset - Offset(room, room)) & Size(image.width / ratio, image.height / ratio),
+      Paint()
+        ..color = Color.fromRGBO(0, 0, 0, alpha)
+        ..filterQuality = FilterQuality.medium,
+    );
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (size.isEmpty) return;
+    if (size != _baked) {
+      _drop();
+      _baked = size;
+    }
+    final double level = _level.value.clamp(0.0, 1.0);
+    // The unlit glass tube, which the light covers as it comes.
+    if (level < 1) _show(context.canvas, offset, _unlit ??= _bake(_drawUnlit), 1);
+    if (level <= 0 || _look.intensity <= 0) return;
+    _show(context.canvas, offset, _lit ??= _bake(_drawLit), level);
   }
 }
