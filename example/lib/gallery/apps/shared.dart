@@ -1,6 +1,8 @@
 /// What the example apps have in common: the way back on a phone, their look and their springs.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
@@ -35,6 +37,42 @@ AppleThemeData appTheme(Brightness brightness) {
   );
 }
 
+/// A look that was chosen for the example apps, instead of their own.
+class AppLook extends InheritedWidget {
+  const AppLook({
+    super.key,
+    this.spec,
+    this.tint,
+    this.picker,
+    required super.child,
+  });
+
+  /// The glass to use; `null` leaves the look of the app.
+  final GlassOpticalSpec? spec;
+
+  /// The colour in the glass of that look, for an app that can take one.
+  final Color? tint;
+
+  /// The switcher, for an app that offers it from within.
+  final WidgetBuilder? picker;
+
+  static AppLook? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppLook>();
+
+  @override
+  bool updateShouldNotify(AppLook old) =>
+      old.spec != spec || old.tint != tint || old.picker != picker;
+}
+
+/// [look] with its body dark or light enough for the ink of [brightness].
+GlassOpticalSpec readableLook(GlassOpticalSpec look, Brightness brightness) {
+  final bool dark = brightness == Brightness.dark;
+  return look.copyWith(
+    tint: dark ? math.min(look.tint, -0.3) : math.max(look.tint, 0.5),
+    blurSigma: math.max(look.blurSigma, 4),
+  );
+}
+
 /// The frame of an app: its theme and its text style.
 class AppSurface extends StatelessWidget {
   const AppSurface({super.key, required this.brightness, required this.child});
@@ -44,7 +82,11 @@ class AppSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppleThemeData theme = appTheme(brightness);
+    final AppleThemeData own = appTheme(brightness);
+    final GlassOpticalSpec? look = AppLook.of(context)?.spec;
+    final AppleThemeData theme = look == null
+        ? own
+        : own.copyWith(glass: readableLook(look, brightness));
     return AppleTheme(
       data: theme,
       child: DefaultTextStyle(

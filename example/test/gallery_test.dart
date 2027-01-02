@@ -8,9 +8,13 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 import 'package:liquid_glass_design_example/gallery/app.dart';
 import 'package:liquid_glass_design_example/gallery/backgrounds/backgrounds.dart';
 import 'package:liquid_glass_design_example/gallery/catalog/registry.dart';
+import 'package:liquid_glass_design_example/gallery/catalog/sections.dart';
 import 'package:liquid_glass_design_example/gallery/controls/code_block.dart';
+import 'package:liquid_glass_design_example/gallery/controls/panel.dart';
 import 'package:liquid_glass_design_example/gallery/design/later.dart';
 import 'package:liquid_glass_design_example/gallery/design/scroll.dart';
+import 'package:liquid_glass_design_example/gallery/pages/component.dart';
+import 'package:liquid_glass_design_example/gallery/shell/nav.dart';
 
 void main() {
   // A font or a shader that arrives while a test ends leaves a frame callback behind.
@@ -50,6 +54,12 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   }
+
+  // The switch of the views on the page of a component.
+  Finder viewButton(String label) => find.descendant(
+    of: find.byType(GlassSegmentedControl<ComponentView>),
+    matching: find.text(label),
+  );
 
   test('every address is used once', () {
     final Set<String> slugs = <String>{
@@ -147,7 +157,12 @@ GlassButton(
             '/examples',
             '/examples/music',
             '/playground',
-            for (final Component c in components) '/${c.slug}',
+            for (final Component c in components) ...<String>[
+              '/${c.slug}',
+              '/${c.slug}?view=playground&theme=${brightness.name}',
+            ],
+            '/button?view=code&theme=${brightness.name}',
+            '/button?view=guidelines&theme=${brightness.name}',
           ]) {
             await open(tester, route, size, brightness);
             expect(tester.takeException(), isNull, reason: route);
@@ -180,9 +195,14 @@ GlassButton(
     WidgetTester tester,
   ) async {
     await open(tester, '/components', const Size(1440, 900));
-    expect(find.text('Buttons and controls'), findsWidgets);
+    expect(find.text('Foundations'), findsWidgets);
+    expect(find.text('Menus and actions'), findsWidgets);
     await tester.tap(find.widgetWithText(GlassPressable, 'GlassMerge').first);
     for (int i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    await tester.tap(viewButton('Playground'));
+    for (int i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(find.text('Properties'), findsWidgets);
@@ -197,24 +217,36 @@ GlassButton(
   testWidgets('a control changes the component and its code', (
     WidgetTester tester,
   ) async {
-    await open(tester, '/button', const Size(1440, 900));
-    final Finder variant = find.textContaining(
-      'GlassButtonVariant',
-      findRichText: true,
+    await open(
+      tester,
+      '/button?view=playground&theme=dark',
+      const Size(1440, 900),
     );
-    expect(variant, findsNothing);
-    await tester.tap(find.widgetWithText(GlassChip, 'Prominent').first);
-    for (int i = 0; i < 3; i++) {
-      await tester.pump(const Duration(milliseconds: 200));
+    Future<void> wait() async {
+      for (int i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
     }
-    expect(variant, findsWidgets);
+
+    await tester.tap(find.bySemanticsLabel('Preset: Prominent'));
+    await wait();
+    await tester.tap(find.text('Code').last);
+    await wait();
+    expect(
+      find.textContaining('GlassButtonVariant', findRichText: true),
+      findsWidgets,
+    );
     await leave(tester);
   });
 
   testWidgets('on a phone the controls are in a sheet, and tabs navigate', (
     WidgetTester tester,
   ) async {
-    await open(tester, '/slider', const Size(390, 844));
+    await open(
+      tester,
+      '/slider?view=playground&theme=dark',
+      const Size(390, 844),
+    );
     expect(find.text('Divisions'), findsNothing);
     await tester.tap(find.bySemanticsLabel('Inspect the properties'));
     for (int i = 0; i < 3; i++) {
@@ -231,6 +263,53 @@ GlassButton(
     }
     expect(find.text('Playground'), findsWidgets);
     await leave(tester);
+  });
+
+  testWidgets('the view of a component is in its address', (
+    WidgetTester tester,
+  ) async {
+    Future<void> wait() async {
+      // The page builds on below the screen while nothing moves.
+      for (int i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Uri address() =>
+        SiteNav.of(tester.element(find.byType(ComponentPage))).location;
+
+    // An old address opens the examples.
+    await open(tester, '/button', const Size(1440, 900));
+    await wait();
+    expect(find.text('Variations', skipOffstage: false), findsOneWidget);
+    expect(find.byType(ControlsPanel), findsNothing);
+    for (final ComponentView view in <ComponentView>[
+      ComponentView.playground,
+      ComponentView.code,
+      ComponentView.guidelines,
+    ]) {
+      await tester.tap(viewButton(view.label));
+      await wait();
+      expect(address().queryParameters['view'], view.name);
+    }
+    expect(find.text('Apple counterpart'), findsOneWidget);
+    await tester.tap(viewButton('Examples'));
+    await wait();
+    await leave(tester);
+  });
+
+  test('every component stands in exactly one part of the catalog', () {
+    final List<String> placed = <String>[
+      for (final CatalogSection s in CatalogSection.values)
+        for (final Component c in s.components) c.slug,
+    ];
+    expect(placed.toSet().length, placed.length);
+    expect(placed.length, components.length);
+    for (final CatalogSection s in CatalogSection.values) {
+      for (final String slug in s.slugs) {
+        expect(componentOf(slug), isNotNull, reason: slug);
+      }
+    }
   });
 
   testWidgets('Ctrl K searches and Enter opens', (WidgetTester tester) async {

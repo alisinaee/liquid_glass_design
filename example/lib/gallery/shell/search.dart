@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import '../catalog/registry.dart';
+import '../catalog/sections.dart';
 import '../design/tokens.dart';
 import 'nav.dart';
 
@@ -63,14 +64,14 @@ class _SearchState extends State<_Search> {
           (
             '/$slug',
             componentOf(slug)!.info.name,
-            componentOf(slug)!.info.category.title,
+            sectionOf(componentOf(slug)!).title,
           ),
       ];
     }
     return <(String, String, String)>[
       ..._places,
       for (final Component c in components)
-        ('/${c.slug}', c.info.name, c.info.category.title),
+        ('/${c.slug}', c.info.name, sectionOf(c).title),
     ].where(((String, String, String) p) {
       return '${p.$2} ${p.$3} ${p.$1}'.toLowerCase().contains(q);
     }).toList();

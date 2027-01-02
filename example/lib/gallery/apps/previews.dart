@@ -8,7 +8,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../design/tokens.dart';
+import 'package:liquid_glass_design/liquid_glass_design.dart';
+
+import '../design/tokens.dart' hide Type;
 import 'art.dart';
 import 'city.dart';
 import 'pictures.dart';
@@ -167,4 +169,69 @@ class PhotosPreview extends CustomPainter {
 
   @override
   bool shouldRepaint(PhotosPreview old) => false;
+}
+
+/// Drops of real glass that meet and part, for the featured card of Liquid.
+class LiquidDrops extends StatelessWidget {
+  const LiquidDrops(this.time, {super.key});
+
+  final ValueListenable<double> time;
+
+  // Place as a share of the card, size, how far it swings and how fast.
+  static const List<(double, double, double, double, double)> _drops =
+      <(double, double, double, double, double)>[
+        (0.70, 0.36, 132, 14, 0.5),
+        (0.82, 0.42, 82, 58, 0.8),
+        (0.58, 0.27, 66, 46, -0.65),
+        (0.88, 0.18, 52, 22, 0.9),
+        (0.52, 0.48, 46, 30, 0.75),
+      ];
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints room) {
+      final double w = room.maxWidth, h = room.maxHeight;
+      final double k = (w / 900).clamp(0.6, 1.1);
+      return GlassMerge(
+        spacing: 24,
+        spec: AppleTheme.of(context).glass.copyWith(
+          blurSigma: 2,
+          rimBlurSigma: 0.5,
+          edgeWidth: 52,
+          edgeBend: 104,
+          prism: 0.6,
+          tint: -0.06,
+          rimStrength: 1.35,
+          shadowOpacity: 0.3,
+          shadowSize: 50,
+          shadowOffsetY: 22,
+        ),
+        child: ValueListenableBuilder<double>(
+          valueListenable: time,
+          builder: (BuildContext context, double t, _) => Stack(
+            children: <Widget>[
+              for (final (
+                    int i,
+                    (double x, double y, double d, double far, double speed),
+                  )
+                  in _drops.indexed)
+                Positioned(
+                  left: w * x - d * k / 2 + math.cos(t * speed + i) * far * k,
+                  top:
+                      h * y -
+                      d * k / 2 +
+                      math.sin(t * speed * 1.3 + i) * far * k * 0.7,
+                  child: GlassSurface(
+                    glassId: i,
+                    borderRadius: d,
+                    cornerExponent: 2,
+                    child: SizedBox.square(dimension: d * k),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }

@@ -233,15 +233,16 @@ void main() {
     WidgetTester tester,
     String slug,
     Size size,
-    Brightness brightness,
-  ) async {
+    Brightness brightness, [
+    String view = 'playground',
+  ]) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       GalleryApp(
         key: UniqueKey(),
-        initialRoute: '/$slug?theme=${brightness.name}',
+        initialRoute: '/$slug?theme=${brightness.name}&view=$view',
       ),
     );
     await wait(tester, 4);

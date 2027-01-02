@@ -30,6 +30,8 @@ flutter:
 
   # The moving backgrounds of the catalog's stages.
   shaders:
+    - shaders/mesh.frag
+    - shaders/type.frag
     - shaders/ribbon.frag
     - shaders/orbits.frag
     - shaders/grid.frag

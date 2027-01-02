@@ -45,6 +45,23 @@ class Wallpaper {
 /// Every background, in the order of the switch.
 const List<Wallpaper> wallpapers = <Wallpaper>[
   Wallpaper(
+    'mesh',
+    'Aurora Mesh',
+    <Color>[Color(0xFFEC2178), Color(0xFF05B3D1)],
+    4,
+    tint: -0.54,
+    // The white rings and bars are the brightest it draws.
+    peak: Color(0xFFFFF5EB),
+  ),
+  Wallpaper(
+    'type',
+    'Bold Type',
+    <Color>[Color(0xFFFDC421), Color(0xFF1C58ED)],
+    6,
+    tint: -0.54,
+    peak: Color(0xFFF4ECDA),
+  ),
+  Wallpaper(
     'ribbon',
     'Obsidian Ribbon',
     <Color>[Color(0xFF38BDF8), Color(0xFF2563EB)],
