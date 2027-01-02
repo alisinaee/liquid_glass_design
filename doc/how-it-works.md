@@ -56,7 +56,9 @@ At rest there is no pose, and the glass is drawn exactly as without a tilt. With
 
 ## Neon and lamp light
 
-`NeonText`, `NeonIcon`, `NeonPath` and `GlassGlow` put themselves on the list of the `GlassGlowScope` around them. Nothing tells the glass: while a frame is composed, every piece asks where the lights are right then, from the render tree. So a light that scrolls or moves takes its colour along the rim in the same frame, without a rebuild, and at rest nothing asks for frames. A light that a list has scrolled away is gone, one that is half cut or faded counts less.
+`NeonText`, `NeonIcon`, `NeonPath` and `GlassGlow` put themselves on the list of the `GlassGlowScope` around them. Nothing tells the glass: while a frame is composed, every piece asks where the lights are right then, from the render tree. So a light that scrolls or moves takes its colour along the rim in the same frame, without a rebuild, and at rest nothing asks for frames. A light that a list has scrolled away is gone, one that is half cut or faded counts less. One that is removed from the tree leaves its last place and colour behind, which die down in 200 ms.
+
+Lights ignore what lies between them and the glass. There are no shadows and no paint order: a light behind a wall, a card or a covering sheet still lights the glass, as long as it is painted and the clips around it leave it in view. A scope around one part of the screen keeps its lights there.
 
 The light is a pass of its own, drawn over the glass and under its content: `shaders/liquid_glass_design_glow.frag`, and `..._merged_glow.frag` for merged glass. Both light with `..._glow.glsl`. It reads no picture, so it is the same on Impeller and on a `GlassScene`, and the lens shaders and their values are as they were. Glass with no light near adds no layer and costs nothing; lit glass costs one more draw over its box. It has the outline of the glass exactly. Turned glass draws it through its perspective, with the lights mapped back onto the flat glass.
 

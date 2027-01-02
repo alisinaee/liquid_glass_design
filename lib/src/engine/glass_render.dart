@@ -270,7 +270,7 @@ class RenderGlass extends RenderProxyBox implements GlassReach {
   @visibleForTesting
   List<GlassLit> get lit {
     final GlassGlowField? field = _paint.glow;
-    if (field == null || field.sources.isEmpty || _paint.tier == GlassRendererTier.accessible) {
+    if (field == null || field.isDark || _paint.tier == GlassRendererTier.accessible) {
       return const <GlassLit>[];
     }
     final List<GlassLamp> lamps = field.lamps();
