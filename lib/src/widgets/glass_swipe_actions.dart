@@ -79,9 +79,9 @@ class GlassSwipeActions extends StatefulWidget {
 
 // Towards the leading side (-1) or the trailing side (1).
 class _SwipeIntent extends Intent {
-  const _SwipeIntent(this.side);
+  const _SwipeIntent(this.towards);
 
-  final int side;
+  final int towards;
 }
 
 class _DeleteIntent extends Intent {
@@ -273,7 +273,7 @@ class _GlassSwipeActionsState extends State<GlassSwipeActions> with SingleTicker
           actions: <Type, Action<Intent>>{
             _SwipeIntent: CallbackAction<_SwipeIntent>(
               onInvoke: (_SwipeIntent intent) {
-                _swipe(intent.side);
+                _swipe(intent.towards);
                 return null;
               },
             ),

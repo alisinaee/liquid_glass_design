@@ -211,13 +211,18 @@ class _SwatchPainter extends CustomPainter {
 }
 
 void _chequer(Canvas canvas, Rect rect) {
-  const double side = 6.0;
+  const double square = 6.0;
   canvas.drawRect(rect, Paint()..color = const Color(0xFFFFFFFF));
   final Paint dark = Paint()..color = const Color(0xFFBDBDC2);
-  for (int y = 0; y * side < rect.height; y++) {
-    for (int x = y % 2; x * side < rect.width; x += 2) {
+  for (int y = 0; y * square < rect.height; y++) {
+    for (int x = y % 2; x * square < rect.width; x += 2) {
       canvas.drawRect(
-        Rect.fromLTWH(rect.left + x * side, rect.top + y * side, side, side).intersect(rect),
+        Rect.fromLTWH(
+          rect.left + x * square,
+          rect.top + y * square,
+          square,
+          square,
+        ).intersect(rect),
         dark,
       );
     }
