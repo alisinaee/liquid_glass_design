@@ -54,6 +54,19 @@ class CalendarController extends ChangeNotifier {
   /// The event in the inspector or sheet.
   Draft? draft;
 
+  /// What was searched for and found, newest first.
+  List<String> recent = <String>[];
+
+  void remember(String query) {
+    final String text = query.trim();
+    if (text.isEmpty) return;
+    recent = <String>[
+      text,
+      ...recent.where((String r) => r.toLowerCase() != text.toLowerCase()),
+    ].take(4).toList();
+    _changed();
+  }
+
   int firstWeekday = DateTime.monday;
   bool use24h = true;
   bool tinted = true;
@@ -102,6 +115,7 @@ class CalendarController extends ChangeNotifier {
       firstWeekday = (json['firstWeekday'] as int?) ?? firstWeekday;
       use24h = (json['use24h'] as bool?) ?? use24h;
       tinted = (json['tinted'] as bool?) ?? tinted;
+      recent = <String>[...?(json['recent'] as List<Object?>?)?.cast<String>()];
     } on Object catch (error) {
       // What was saved cannot be read: start over rather than not at all.
       debugPrint('Calendar: saved data ignored, $error');
@@ -114,6 +128,7 @@ class CalendarController extends ChangeNotifier {
     'firstWeekday': firstWeekday,
     'use24h': use24h,
     'tinted': tinted,
+    if (recent.isNotEmpty) 'recent': recent,
   });
 
   void _changed() {

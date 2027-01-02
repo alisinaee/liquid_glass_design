@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `showGlassAlert`, `showGlassActionSheet`, `showGlassPopover`, `showGlassSheet` and `showGlassToast` take `useRootNavigator` (default `true`), so that a nested navigator can keep them inside its `GlassScene`.
+- `GlassTextField` and `GlassSearchBar` write typed text in the font family around them, as the placeholder already did.
+- `GlassSearchBar` lets Escape through when there is nothing to clear.
 - Example: Glass Calendar, a full calendar with a Mac and an iPhone layout; run it with `flutter run -t lib/calendar.dart` in `example/`.
 - SwiftUI's names for the glass: `Glass`, `GlassEffect` and `.glassEffect()`, with concentric corners by `GlassContainerShape` and `GlassConcentricRectangle`.
 - New: `GlassPicker`, `GlassDatePicker`, `GlassColorPicker`, `GlassDisclosureGroup`, `GlassGauge`, `GlassTextEditor`, `GlassSecureField`, `GlassContentUnavailable`, `GlassInspector`, `GlassSwipeActions` and `GlassBackgroundExtension`.

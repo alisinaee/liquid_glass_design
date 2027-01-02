@@ -507,6 +507,7 @@ class SearchResults extends StatelessWidget {
     required this.controller,
     required this.query,
     required this.onChoose,
+    required this.onQuery,
     this.padding = EdgeInsets.zero,
     this.shrink = false,
   });
@@ -514,18 +515,84 @@ class SearchResults extends StatelessWidget {
   final CalendarController controller;
   final String query;
   final void Function(Occurrence occurrence, Rect from) onChoose;
+
+  /// A recent search or a suggestion was taken.
+  final ValueChanged<String> onQuery;
   final EdgeInsets padding;
   final bool shrink;
+
+  // Places of what comes next, then the calendars.
+  List<String> get _suggestions {
+    final int today = controller.today;
+    final Set<String> places = <String>{
+      for (final Occurrence o in controller.book.between(today, today + 14))
+        if (o.event.location.isNotEmpty) o.event.location,
+    };
+    return <String>[
+      ...places.take(3),
+      for (final CalendarInfo c in controller.book.calendars.take(3)) c.name,
+    ];
+  }
+
+  Widget _start(Style style) {
+    Widget head(String text) => Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: style.text(12, weight: FontWeight.w700, color: style.dim),
+        ),
+      ),
+    );
+    Widget row(IconData icon, String text) => Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => onQuery(text),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 38),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Row(
+              children: <Widget>[
+                Icon(icon, size: 17, color: style.dim),
+                const SizedBox(width: 10),
+                Expanded(child: Text(text, style: style.text(15))),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return SingleChildScrollView(
+      padding: padding,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (controller.recent.isNotEmpty) ...<Widget>[
+            head('Recent'),
+            for (final String text in controller.recent)
+              row(Icons.history_rounded, text),
+          ],
+          head('Suggestions'),
+          for (final String text in _suggestions)
+            row(Icons.search_rounded, text),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final Style style = Style.of(context);
+    if (query.trim().isEmpty) return _start(style);
     final List<Occurrence> found = controller.book.search(
       query,
       controller.today,
     );
     if (found.isEmpty) {
-      final bool blank = query.trim().isEmpty;
       return Padding(
         padding: padding,
         child: Column(
@@ -535,15 +602,13 @@ class SearchResults extends StatelessWidget {
             Icon(Icons.search_rounded, size: 36, color: style.faint),
             const SizedBox(height: 10),
             Text(
-              blank ? 'Search your events' : 'No results',
+              'No results',
               textAlign: TextAlign.center,
               style: style.text(16, weight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
             Text(
-              blank
-                  ? 'Titles, places, notes and calendars.'
-                  : 'Nothing matches “${query.trim()}”.',
+              'Nothing matches “${query.trim()}”.',
               textAlign: TextAlign.center,
               style: style.text(13, color: style.dim),
             ),

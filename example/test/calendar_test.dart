@@ -12,6 +12,7 @@ import 'package:liquid_glass_design_example/gallery/apps/calendar/model/layout.d
 import 'package:liquid_glass_design_example/gallery/apps/calendar/model/parser.dart';
 import 'package:liquid_glass_design_example/gallery/apps/calendar/model/seed.dart';
 import 'package:liquid_glass_design_example/gallery/apps/calendar/store/platform_io.dart';
+import 'package:liquid_glass_design_example/gallery/apps/calendar/ui/common.dart';
 import 'package:liquid_glass_design_example/gallery/apps/calendar/ui/host.dart';
 
 // A Wednesday.
@@ -310,6 +311,55 @@ void main() {
     });
   });
 
+  test('the file store brings a calendar back', () {
+    final Directory dir = Directory.systemTemp.createTempSync('calendar');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final String path = '${dir.path}/GlassCalendar/calendar.json';
+    final CalendarController first = CalendarController(
+      store: FileStore(path),
+      now: clockNow,
+    );
+    first.compose(title: 'Kept');
+    first.save();
+    first.remember('kept');
+    first.dispose();
+    final CalendarController second = CalendarController(
+      store: FileStore(path),
+      now: clockNow,
+    );
+    expect(second.book.search('Kept', today).single.event.title, 'Kept');
+    expect(second.recent, <String>['kept']);
+    expect(second.store.where, 'Saved on this device');
+    second.dispose();
+  });
+
+  test('text reads at 4.5:1 on the wallpaper tint', () {
+    for (final bool dark in <bool>[false, true]) {
+      // The colours of Style, which needs a widget to be asked.
+      final Color page = Color(dark ? 0xFF101014 : 0xFFFDFDFE);
+      final Color ink = Color(dark ? 0xFFF4F4F7 : 0xFF141417);
+      final List<Color> texts = <Color>[
+        ink,
+        Color(dark ? 0xFFC0C0CA : 0xFF474750),
+        Color(dark ? 0xFFA5A5B1 : 0xFF5B5B66),
+        Color.lerp(const Color(0xFFD93A34), ink, dark ? 0.4 : 0.24)!,
+      ];
+      for (final (Color glow, double share) in tintGlows) {
+        final Color under = Color.alphaBlend(
+          glow.withValues(alpha: tintStrength(dark) * share),
+          page,
+        );
+        for (final Color text in texts) {
+          final double a = text.computeLuminance();
+          final double b = under.computeLuminance();
+          final double ratio =
+              (a > b ? a + 0.05 : b + 0.05) / (a > b ? b + 0.05 : a + 0.05);
+          expect(ratio, greaterThanOrEqualTo(4.5), reason: '$dark $glow $text');
+        }
+      }
+    }
+  });
+
   Future<CalendarAppState> open(
     WidgetTester tester,
     Size size, {
@@ -493,6 +543,71 @@ void main() {
     expect(app.controller.draft, isNotNull);
     await key(tester, LogicalKeyboardKey.escape);
     expect(app.controller.draft, isNull);
+    await done(tester);
+  });
+
+  testWidgets('an empty search suggests, and remembers', (
+    WidgetTester tester,
+  ) async {
+    final CalendarAppState app = await open(tester, mac);
+    await key(tester, LogicalKeyboardKey.keyF, command: true);
+    expect(find.text('Suggestions'), findsOneWidget);
+    expect(find.text('Recent'), findsNothing);
+    await tester.enterText(find.byType(EditableText).first, 'team');
+    await settle(tester);
+    await tester.tap(find.text('Team lunch').last);
+    await settle(tester);
+    expect(app.controller.recent, <String>['team']);
+    await key(tester, LogicalKeyboardKey.escape);
+    await key(tester, LogicalKeyboardKey.keyF, command: true);
+    expect(find.text('Recent'), findsOneWidget);
+    await done(tester);
+  });
+
+  testWidgets('the year fits a window, or shows that it scrolls', (
+    WidgetTester tester,
+  ) async {
+    await open(tester, mac, view: CalView.year);
+    expect(
+      tester
+          .getRect(find.bySemanticsLabel(RegExp(r', 31 December 2027')))
+          .bottom,
+      lessThan(mac.height),
+    );
+    expect(
+      tester.widget<Scrollbar>(find.byType(Scrollbar)).thumbVisibility,
+      isFalse,
+    );
+    await done(tester);
+    await open(tester, const Size(1000, 520), view: CalView.year);
+    expect(
+      tester.widget<Scrollbar>(find.byType(Scrollbar)).thumbVisibility,
+      isTrue,
+    );
+    await done(tester);
+  });
+
+  testWidgets('a narrow window keeps the views in a menu', (
+    WidgetTester tester,
+  ) async {
+    final CalendarAppState app = await open(tester, const Size(1000, 700));
+    expect(find.text('Month'), findsNothing);
+    await tester.tap(find.text('Week'));
+    await settle(tester);
+    await tester.tap(find.text('Month'));
+    await settle(tester);
+    expect(app.controller.view, CalView.month);
+    await done(tester);
+  });
+
+  testWidgets('the sheet is as tall as the facts of an event', (
+    WidgetTester tester,
+  ) async {
+    await open(tester, phone);
+    await tester.tap(find.text('Lunch with Sara').first);
+    await settle(tester);
+    final double gap = phone.height - tester.getRect(find.text('Edit')).bottom;
+    expect(gap, inInclusiveRange(12, 60));
     await done(tester);
   });
 

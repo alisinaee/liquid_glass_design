@@ -9,7 +9,8 @@ import 'glass_pressable.dart';
 import 'glass_text_core.dart';
 
 /// Apple HIG Liquid Glass search field: a capsule with a magnifying glass and
-/// a clear button. Escape clears the text, then gives up focus.
+/// a clear button. Escape clears the text, then gives up focus; with nothing to clear it
+/// also goes on to what is around, such as a dialog that it closes.
 class GlassSearchBar extends StatefulWidget {
   /// Creates a [GlassSearchBar].
   const GlassSearchBar({
@@ -84,21 +85,26 @@ class _GlassSearchBarState extends State<GlassSearchBar> {
     widget.onChanged?.call('');
   }
 
-  void _escape() {
+  KeyEventResult _escape(FocusNode node, KeyEvent event) {
+    if (event is KeyUpEvent || event.logicalKey != LogicalKeyboardKey.escape) {
+      return KeyEventResult.ignored;
+    }
     if (_controller.text.isEmpty) {
       _node.unfocus();
-    } else {
-      _clear();
+      return KeyEventResult.ignored;
     }
+    _clear();
+    return KeyEventResult.handled;
   }
 
   @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
-    return CallbackShortcuts(
-      bindings: <ShortcutActivator, VoidCallback>{
-        const SingleActivator(LogicalKeyboardKey.escape): _escape,
-      },
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onKeyEvent: _escape,
       child: TextFieldTapRegion(
         child: GlassPlate(
           radius: theme.radii.pill,

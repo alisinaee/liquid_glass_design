@@ -351,6 +351,7 @@ class Host extends ChangeNotifier implements CalendarActions {
 
   /// Goes to a search result and shows it.
   void reveal(Occurrence o, Rect where) {
+    controller.remember(query);
     searching = false;
     query = '';
     if (controller.view == CalView.year) controller.view = CalView.month;

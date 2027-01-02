@@ -58,24 +58,6 @@ class CalendarAppState extends State<CalendarApp> {
   final FocusNode _searchFocus = FocusNode(debugLabel: 'calendar search');
   final FocusNode _node = FocusNode(debugLabel: 'calendar');
 
-  bool _wide = true;
-
-  @override
-  void initState() {
-    super.initState();
-    // The search bar keeps Escape to itself: it empties, then lets go. A Mac's empty
-    // search closes once let go.
-    _searchFocus.addListener(() {
-      if (_wide &&
-          !_searchFocus.hasFocus &&
-          host.searching &&
-          _search.text.isEmpty) {
-        host.search(false);
-        _node.requestFocus();
-      }
-    });
-  }
-
   @override
   void dispose() {
     host.dispose();
@@ -223,7 +205,7 @@ class CalendarAppState extends State<CalendarApp> {
                       ListenableBuilder(
                         listenable: _all,
                         builder: (BuildContext context, _) =>
-                            !(_wide = room.maxWidth >= phoneWidth)
+                            room.maxWidth < phoneWidth
                             ? PhoneLayout(
                                 host: host,
                                 searchField: _search,

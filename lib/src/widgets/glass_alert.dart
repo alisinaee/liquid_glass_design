@@ -50,6 +50,9 @@ class GlassAlertAction<T> {
 
 /// Shows a Liquid Glass alert in the middle of the screen. Tapping outside
 /// does not close it; Escape chooses the cancel action, if any.
+///
+/// With [useRootNavigator] false it goes into the nearest [Navigator] instead of the app's,
+/// so that a navigator inside a [GlassScene] or a framed part of the screen keeps it there.
 Future<T?> showGlassAlert<T>({
   required BuildContext context,
   required String title,
@@ -57,8 +60,10 @@ Future<T?> showGlassAlert<T>({
   required List<GlassAlertAction<T>> actions,
   GlassTierPolicy? tierPolicy,
   GlassOpticalSpec? spec,
+  bool useRootNavigator = true,
 }) => showGlassRoute<T>(
   context: context,
+  useRootNavigator: useRootNavigator,
   barrierLabel: 'Dismiss',
   barrierDismissible: false,
   builder: (BuildContext context) => _AlertRoute<T>(
@@ -77,6 +82,7 @@ Future<T?> showGlassAlert<T>({
 
 /// Shows a Liquid Glass action sheet at the bottom of the screen. A cancel
 /// action titled [cancelLabel] is added when [actions] has none.
+/// [useRootNavigator] is as for [showGlassAlert].
 Future<T?> showGlassActionSheet<T>({
   required BuildContext context,
   String? title,
@@ -85,10 +91,12 @@ Future<T?> showGlassActionSheet<T>({
   String cancelLabel = 'Cancel',
   GlassTierPolicy? tierPolicy,
   GlassOpticalSpec? spec,
+  bool useRootNavigator = true,
 }) {
   final bool hasCancel = actions.any((GlassAlertAction<T> a) => a.role == GlassActionRole.cancel);
   return showGlassRoute<T>(
     context: context,
+    useRootNavigator: useRootNavigator,
     barrierLabel: 'Dismiss',
     scaleAlignment: Alignment.bottomCenter,
     builder: (BuildContext context) => _AlertRoute<T>(

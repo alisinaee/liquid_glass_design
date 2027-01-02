@@ -133,7 +133,22 @@ class _MacLayoutState extends State<MacLayout> {
                 bottom: 0,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: style.page.withValues(alpha: _c.tinted ? 0.86 : 1),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: <double>[
+                        0,
+                        (_bar * 1.6 / math.max(1, room.maxHeight)).clamp(0, 1),
+                      ],
+                      colors: <Color>[
+                        style.page.withValues(
+                          alpha: _c.tinted ? barOverTint : 1,
+                        ),
+                        style.page.withValues(
+                          alpha: _c.tinted ? pageOverTint : 1,
+                        ),
+                      ],
+                    ),
                     border: left > 0
                         ? Border(left: BorderSide(color: style.faintLine))
                         : null,
@@ -209,7 +224,7 @@ class _MacLayoutState extends State<MacLayout> {
                       ),
                     ),
                   ),
-                if (_host.searching && _host.query.isNotEmpty)
+                if (_host.searching)
                   Positioned(
                     right: right + 12,
                     top: _bar,
@@ -231,6 +246,7 @@ class _MacLayoutState extends State<MacLayout> {
                           controller: _c,
                           query: _host.query,
                           onChoose: _host.reveal,
+                          onQuery: _query,
                           shrink: true,
                         ),
                       ),
@@ -391,7 +407,7 @@ class _MacLayoutState extends State<MacLayout> {
         final double start = side ? 18 : (lights ? 128 : 64);
         // What the buttons on the right leave.
         final double free = room.maxWidth - start - _tools(room.maxWidth) - 24;
-        if (free < 60) return const SizedBox(height: _bar);
+        if (free < 50) return const SizedBox(height: _bar);
         return SizedBox(
           height: _bar,
           child: Padding(
@@ -412,12 +428,12 @@ class _MacLayoutState extends State<MacLayout> {
                       TextSpan(
                         children: <InlineSpan>[
                           TextSpan(
-                            text: free < 150 && big.length > 4
+                            text: free < 170 && big.length > 4
                                 ? big.substring(0, 3)
                                 : big,
                             style: style.text(24, weight: FontWeight.w700),
                           ),
-                          if (small.isNotEmpty && free >= 110)
+                          if (small.isNotEmpty && free >= 80)
                             TextSpan(
                               text: ' $small',
                               style: style.text(24, color: style.dim),
@@ -442,9 +458,8 @@ class _MacLayoutState extends State<MacLayout> {
   // The width of the buttons on the right of the toolbar.
   double _tools(double width) {
     if (width < 560) return 300;
-    return (_compact(width) ? 184 : 280) +
-        (_host.searching ? 190 : 50) +
-        (width < 820 ? 264 : (_compact(width) ? 290 : 320));
+    if (_compact(width)) return _host.searching ? 570 : 430;
+    return 280 + (_host.searching ? 190 : 50) + 320;
   }
 
   Widget _toolbar(BuildContext context, double width, bool side) {
@@ -504,25 +519,39 @@ class _MacLayoutState extends State<MacLayout> {
             ),
             const SizedBox(width: 8),
             if (!tiny || !_host.searching) ...<Widget>[
-              SizedBox(
-                width: compact ? 176 : 272,
-                child: GlassSegmentedControl<CalView>(
-                  groupValue: _c.view,
-                  onValueChanged: (CalView v) => _host.zoom(_c.focus, v),
-                  children: <CalView, Widget>{
-                    for (final CalView v in CalView.values)
-                      v: Semantics(
-                        label: _viewName(v),
-                        excludeSemantics: true,
-                        child: Text(
-                          compact ? _viewName(v).substring(0, 1) : _viewName(v),
-                          maxLines: 1,
-                          softWrap: false,
-                        ),
+              if (compact)
+                KeyedSubtree(
+                  key: _viewsAt,
+                  child: GlassButtonGroup(
+                    items: <GlassToolbarItem>[
+                      GlassToolbarItem(
+                        label: _viewName(_c.view),
+                        semanticsLabel: 'View, ${_viewName(_c.view)}',
+                        onPressed: _views,
                       ),
-                  },
+                    ],
+                  ),
+                )
+              else
+                SizedBox(
+                  width: 272,
+                  child: GlassSegmentedControl<CalView>(
+                    groupValue: _c.view,
+                    onValueChanged: (CalView v) => _host.zoom(_c.focus, v),
+                    children: <CalView, Widget>{
+                      for (final CalView v in CalView.values)
+                        v: Semantics(
+                          label: _viewName(v),
+                          excludeSemantics: true,
+                          child: Text(
+                            _viewName(v),
+                            maxLines: 1,
+                            softWrap: false,
+                          ),
+                        ),
+                    },
+                  ),
                 ),
-              ),
               const SizedBox(width: 8),
             ],
             if (_host.searching)
@@ -572,6 +601,25 @@ class _MacLayoutState extends State<MacLayout> {
         ),
       ),
     );
+  }
+
+  void _query(String text) {
+    widget.searchField.text = text;
+    _host.type(text);
+  }
+
+  final GlobalKey _viewsAt = GlobalKey();
+
+  void _views() {
+    final Rect at = globalRect(_viewsAt.currentContext!);
+    _host.showMenu(<GlassMenuItem>[
+      for (final CalView v in CalView.values)
+        GlassMenuItem(
+          label: _viewName(v),
+          selected: v == _c.view,
+          onSelected: () => _host.zoom(_c.focus, v),
+        ),
+    ], at.bottomLeft + const Offset(0, 6));
   }
 
   String _viewName(CalView v) => switch (v) {

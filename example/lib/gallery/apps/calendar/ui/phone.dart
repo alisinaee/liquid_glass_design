@@ -118,6 +118,7 @@ class _PhoneLayoutState extends State<PhoneLayout> {
             ),
             PhoneSheet(
               label: 'Event sheet',
+              fit: _c.draft == null && (_host.quick || _host.detail != null),
               onClose: () {
                 _c.cancel();
                 _host.dismiss();
@@ -143,23 +144,22 @@ class _PhoneLayoutState extends State<PhoneLayout> {
       );
     }
     if (_host.quick) {
-      return SingleChildScrollView(
+      return QuickAdd(
         key: const ValueKey<String>('quick'),
-        child: QuickAdd(controller: _c, onDone: _host.closeQuick),
+        controller: _c,
+        onDone: _host.closeQuick,
       );
     }
     final Occurrence? o = _host.detail == null
         ? null
         : _c.book.occurrence(_host.detail!);
     if (o != null) {
-      return SingleChildScrollView(
+      return EventSummary(
         key: ValueKey<String>('facts ${o.key}'),
-        child: EventSummary(
-          controller: _c,
-          actions: _host,
-          occurrence: o,
-          onClose: _host.dismiss,
-        ),
+        controller: _c,
+        actions: _host,
+        occurrence: o,
+        onClose: _host.dismiss,
       );
     }
     if (_host.calendars) {
@@ -337,6 +337,10 @@ class _PhoneLayoutState extends State<PhoneLayout> {
             child: SearchResults(
               controller: _c,
               query: _host.query,
+              onQuery: (String text) {
+                widget.searchField.text = text;
+                _host.type(text);
+              },
               onChoose: (Occurrence o, Rect from) {
                 widget.searchField.clear();
                 widget.searchFocus.unfocus();
@@ -366,8 +370,19 @@ class _PhoneLayoutState extends State<PhoneLayout> {
       };
     }
     // Opaque enough to hide what leaves while views cross.
-    return ColoredBox(
-      color: style.page.withValues(alpha: _c.tinted ? 0.86 : 1),
+    final Color body = style.page.withValues(
+      alpha: _c.tinted ? pageOverTint : 1,
+    );
+    final Color bar = style.page.withValues(alpha: _c.tinted ? barOverTint : 1);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const <double>[0, 0.14, 0.86, 1],
+          colors: <Color>[bar, body, body, bar],
+        ),
+      ),
       child: content,
     );
   }
@@ -1141,6 +1156,7 @@ class PhoneSheet extends StatefulWidget {
     required this.onClose,
     required this.label,
     this.large = false,
+    this.fit = false,
   });
 
   /// Null closes it.
@@ -1150,6 +1166,9 @@ class PhoneSheet extends StatefulWidget {
 
   /// Starts at the taller height.
   final bool large;
+
+  /// The lower height is that of the child, which the sheet then scrolls itself.
+  final bool fit;
 
   @override
   State<PhoneSheet> createState() => _PhoneSheetState();
@@ -1164,7 +1183,22 @@ class _PhoneSheetState extends State<PhoneSheet>
   bool _tall = false;
   double _room = 0;
 
-  double get _half => _room * 0.56;
+  bool _fit = false;
+  double? _need;
+  double _foot = 16;
+
+  double get _half {
+    final double most = _room * 0.56;
+    final double? need = _need;
+    return !_fit || need == null ? most : math.min(most, need + 28 + _foot);
+  }
+
+  void _measured(double height) {
+    if (!mounted || height == _need) return;
+    setState(() => _need = height);
+    if (!_tall && widget.child != null) _settle();
+  }
+
   double get _goal => widget.child == null ? 0 : (_tall ? _room : _half);
 
   @override
@@ -1172,13 +1206,18 @@ class _PhoneSheetState extends State<PhoneSheet>
     super.initState();
     _shown = widget.child;
     _tall = widget.large;
+    _fit = widget.fit;
   }
 
   @override
   void didUpdateWidget(PhoneSheet old) {
     super.didUpdateWidget(old);
     final bool came = widget.child != null;
-    if (came) _shown = widget.child;
+    // What leaves keeps its height while it goes.
+    if (came) {
+      _shown = widget.child;
+      _fit = widget.fit;
+    }
     final bool changed =
         came != (old.child != null) ||
         (came && widget.child!.key != old.child!.key);
@@ -1252,8 +1291,15 @@ class _PhoneSheetState extends State<PhoneSheet>
             if (mounted) _settle();
           });
         }
-        final Widget? shown = _shown;
-        if (shown == null) return const SizedBox.shrink();
+        _foot = math.max(16, keyboard > 0 ? 12 : media.padding.bottom);
+        final Widget? content = _shown;
+        if (content == null) return const SizedBox.shrink();
+        final Widget shown = _fit
+            ? SingleChildScrollView(
+                key: content.key,
+                child: _Measure(onHeight: _measured, child: content),
+              )
+            : content;
         return AnimatedBuilder(
           animation: _height,
           builder: (BuildContext context, _) {
@@ -1283,8 +1329,8 @@ class _PhoneSheetState extends State<PhoneSheet>
                   key: const ValueKey<String>('sheet'),
                   left: 6,
                   right: 6,
-                  bottom: keyboard + 6 - (_room * 0.56 - h).clamp(0.0, _room),
-                  height: math.max(h, _room * 0.56),
+                  bottom: keyboard + 6 - (_half - h).clamp(0.0, _room),
+                  height: math.max(h, _half),
                   child: IgnorePointer(
                     ignoring: widget.child == null,
                     child: GlassSurface(
@@ -1309,10 +1355,7 @@ class _PhoneSheetState extends State<PhoneSheet>
                                     18,
                                     0,
                                     18,
-                                    math.max(
-                                      16,
-                                      keyboard > 0 ? 12 : media.padding.bottom,
-                                    ),
+                                    _foot,
                                   ),
                                   child: FocusScope(child: shown),
                                 ),
@@ -1372,4 +1415,35 @@ class _PhoneSheetState extends State<PhoneSheet>
       ),
     ),
   );
+}
+
+// Says how tall its child came out.
+class _Measure extends SingleChildRenderObjectWidget {
+  const _Measure({required this.onHeight, required super.child});
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMeasure(onHeight);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderMeasure renderObject) =>
+      renderObject.onHeight = onHeight;
+}
+
+class _RenderMeasure extends RenderProxyBox {
+  _RenderMeasure(this.onHeight);
+
+  ValueChanged<double> onHeight;
+  double? _told;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final double height = size.height;
+    if (height == _told) return;
+    _told = height;
+    WidgetsBinding.instance.addPostFrameCallback((_) => onHeight(height));
+  }
 }

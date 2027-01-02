@@ -398,7 +398,7 @@ class _MonthViewState extends State<MonthView> {
   }
 }
 
-class YearView extends StatelessWidget {
+class YearView extends StatefulWidget {
   const YearView({
     super.key,
     required this.controller,
@@ -413,6 +413,24 @@ class YearView extends StatelessWidget {
   final double bottomInset;
 
   @override
+  State<YearView> createState() => _YearViewState();
+}
+
+class _YearViewState extends State<YearView> {
+  final ScrollController _scroll = ScrollController();
+
+  CalendarController get controller => widget.controller;
+  CalendarActions get actions => widget.actions;
+  double get topInset => widget.topInset;
+  double get bottomInset => widget.bottomInset;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final Style style = Style.of(context);
     final int year = dateOf(controller.focus).year;
@@ -423,87 +441,111 @@ class YearView extends StatelessWidget {
     };
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints room) {
-        final int columns = room.maxWidth >= 860
+        final int columns = room.maxWidth >= 640
             ? 4
-            : room.maxWidth >= 560
+            : room.maxWidth >= 480
             ? 3
             : 2;
         final double width = (room.maxWidth - 24) / columns;
-        final double cell = math.min(30, (width - 24) / 7);
+        final double across = math.min(30, (width - 20) / 7);
+        // The cell that lets all twelve months stand in the window, if it is not too small
+        // to read; else the months scroll.
+        final int rows = 12 ~/ columns;
+        final double title =
+            MediaQuery.textScalerOf(context).scale(17) * 1.25 + 14;
+        final double high =
+            room.maxHeight - topInset - bottomInset - 16 - (rows - 1) * 8;
+        final double down = (high / rows - title) / 6.5;
+        final bool fits = rows <= 3 && down >= 19;
+        final double cell = fits ? math.min(across, down) : across;
         return GestureDetector(
           onHorizontalDragEnd: (DragEndDetails d) {
             final double v = d.primaryVelocity ?? 0;
             if (v.abs() > 300) controller.step(v < 0 ? 1 : -1);
           },
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(
-              12,
-              topInset + 8,
-              12,
-              bottomInset + 16,
+          child: MediaQuery(
+            // The bar of the scroll starts below the toolbar.
+            data: MediaQuery.of(context).copyWith(
+              padding: EdgeInsets.only(top: topInset, bottom: bottomInset),
             ),
-            child: Wrap(
-              runSpacing: 18,
-              children: <Widget>[
-                for (int m = 1; m <= 12; m++)
-                  SizedBox(
-                    width: width,
-                    child: Center(
-                      child: SizedBox(
-                        width: cell * 7,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Semantics(
-                              button: true,
-                              label: '${monthNames[m - 1]} $year',
-                              excludeSemantics: true,
-                              onTap: () =>
-                                  actions.zoom(dayOf(year, m), CalView.month),
-                              child: Builder(
-                                builder: (BuildContext context) => InkWell(
+            child: Scrollbar(
+              controller: _scroll,
+              thumbVisibility: !fits,
+              child: SingleChildScrollView(
+                controller: _scroll,
+                padding: EdgeInsets.fromLTRB(
+                  12,
+                  topInset + 8,
+                  12,
+                  fits ? bottomInset + 8 : bottomInset + 16,
+                ),
+                child: Wrap(
+                  runSpacing: fits ? 8 : 18,
+                  children: <Widget>[
+                    for (int m = 1; m <= 12; m++)
+                      SizedBox(
+                        width: width,
+                        child: Center(
+                          child: SizedBox(
+                            width: cell * 7,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Semantics(
+                                  button: true,
+                                  label: '${monthNames[m - 1]} $year',
+                                  excludeSemantics: true,
                                   onTap: () => actions.zoom(
                                     dayOf(year, m),
                                     CalView.month,
-                                    globalRect(context),
                                   ),
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 4,
-                                    ),
-                                    child: Text(
-                                      monthNames[m - 1],
-                                      style: style.text(
-                                        17,
-                                        weight: FontWeight.w700,
-                                        color:
-                                            monthIndex(controller.today) ==
-                                                year * 12 + m - 1
-                                            ? style.accentInk
-                                            : style.ink,
+                                  child: Builder(
+                                    builder: (BuildContext context) => InkWell(
+                                      onTap: () => actions.zoom(
+                                        dayOf(year, m),
+                                        CalView.month,
+                                        globalRect(context),
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 4,
+                                        ),
+                                        child: Text(
+                                          monthNames[m - 1],
+                                          style: style.text(
+                                            17,
+                                            weight: FontWeight.w700,
+                                            color:
+                                                monthIndex(controller.today) ==
+                                                    year * 12 + m - 1
+                                                ? style.accentInk
+                                                : style.ink,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
+                                const SizedBox(height: 4),
+                                MiniMonth(
+                                  month: dayOf(year, m),
+                                  today: controller.today,
+                                  firstWeekday: controller.firstWeekday,
+                                  cell: cell,
+                                  busy: busy,
+                                  onDay: (int d) =>
+                                      actions.zoom(d, CalView.day),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 4),
-                            MiniMonth(
-                              month: dayOf(year, m),
-                              today: controller.today,
-                              firstWeekday: controller.firstWeekday,
-                              cell: cell,
-                              busy: busy,
-                              onDay: (int d) => actions.zoom(d, CalView.day),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
         );

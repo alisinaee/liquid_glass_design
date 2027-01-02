@@ -306,6 +306,23 @@ class Veil extends StatelessWidget {
 }
 
 /// A quiet wallpaper of light in the colours of the calendar, under everything.
+/// The glows of the wallpaper tint, each with its share of [tintStrength].
+const List<(Color, double)> tintGlows = <(Color, double)>[
+  (Color(0xFF5E5CE6), 1),
+  (Color(0xFFE5484D), 1),
+  // A light colour: it needs less to show, and text on it less to read.
+  (Color(0xFF0FA8A0), 0.7),
+  (Color(0xFF0A84FF), 0.9),
+];
+
+/// How strong a glow is at its heart.
+double tintStrength(bool dark) => dark ? 0.30 : 0.24;
+
+/// How much of the page lies over the tint: less under the bars, which then have
+/// something to bend.
+const double pageOverTint = 0.86;
+const double barOverTint = 0.62;
+
 class Tint extends StatelessWidget {
   const Tint({super.key, required this.on});
 
@@ -334,14 +351,15 @@ class _TintPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = page);
     if (!on) return;
-    void glow(Offset at, Color color, double radius) {
+    void glow(Offset at, (Color, double) tint, double radius) {
+      final (Color color, double share) = tint;
       final Rect box = Rect.fromCircle(center: at, radius: radius);
       canvas.drawRect(
         Offset.zero & size,
         Paint()
           ..shader = RadialGradient(
             colors: <Color>[
-              color.withValues(alpha: dark ? 0.22 : 0.16),
+              color.withValues(alpha: tintStrength(dark) * share),
               color.withValues(alpha: 0),
             ],
           ).createShader(box),
@@ -349,10 +367,10 @@ class _TintPainter extends CustomPainter {
     }
 
     final double long = size.longestSide;
-    glow(Offset.zero, const Color(0xFF5E5CE6), long * 0.55);
-    glow(Offset(0, size.height), const Color(0xFFE5484D), long * 0.5);
-    glow(Offset(size.width, 0), const Color(0xFF0FA8A0), long * 0.4);
-    glow(Offset(size.width, size.height), const Color(0xFF0A84FF), long * 0.45);
+    glow(Offset.zero, tintGlows[0], long * 0.55);
+    glow(Offset(0, size.height), tintGlows[1], long * 0.5);
+    glow(Offset(size.width, 0), tintGlows[2], long * 0.4);
+    glow(Offset(size.width, size.height), tintGlows[3], long * 0.45);
   }
 
   @override

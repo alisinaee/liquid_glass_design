@@ -53,8 +53,8 @@ class Style {
           : Color(contrast ? 0x66000000 : 0x17000000),
       faintLine: dark ? const Color(0x0FFFFFFF) : const Color(0x0C000000),
       ink: dark ? const Color(0xFFF4F4F7) : const Color(0xFF141417),
-      dim: dark ? const Color(0xFFABABB6) : const Color(0xFF55555F),
-      faint: dark ? const Color(0xFF8B8B98) : const Color(0xFF6E6E7A),
+      dim: dark ? const Color(0xFFC0C0CA) : const Color(0xFF474750),
+      faint: dark ? const Color(0xFFA5A5B1) : const Color(0xFF5B5B66),
       accent: accent,
       onAccent: accent.computeLuminance() > 0.45
           ? const Color(0xFF000000)
@@ -71,13 +71,13 @@ class Style {
   final Color ink;
   final Color dim;
 
-  /// Third text, still 4.5:1 on [page].
+  /// Third text, still 4.5:1 on [page] and on the tint.
   final Color faint;
   final Color accent;
   final Color onAccent;
 
   /// Text in the accent colour on the page.
-  Color get accentInk => Color.lerp(accent, ink, dark ? 0.28 : 0.08)!;
+  Color get accentInk => Color.lerp(accent, ink, dark ? 0.4 : 0.24)!;
 
   Color base(int color) => calendarColors[color % calendarColors.length].$2;
 
