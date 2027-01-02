@@ -227,7 +227,7 @@ class Host extends ChangeNotifier implements CalendarActions {
   }
 
   void editCalendar(CalendarInfo? calendar) {
-    dialog = (BuildContext context) => _Card(
+    dialog = (BuildContext context) => _DialogPanel(
       width: 300,
       child: CalendarForm(
         controller: controller,
@@ -418,8 +418,8 @@ class Host extends ChangeNotifier implements CalendarActions {
   ];
 }
 
-class _Card extends StatelessWidget {
-  const _Card({required this.child, required this.width});
+class _DialogPanel extends StatelessWidget {
+  const _DialogPanel({required this.child, required this.width});
 
   final Widget child;
   final double width;

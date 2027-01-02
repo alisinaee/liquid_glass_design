@@ -509,12 +509,12 @@ class _WeekStripState extends State<_WeekStrip> {
                   label: longDate(day),
                   excludeSemantics: true,
                   onTap: () => _c.goTo(day),
-                  child: InkResponse(
+                  child: PressArea(
+                    radius: 14,
                     onTap: () {
                       HapticFeedback.selectionClick();
                       _c.goTo(day);
                     },
-                    radius: 30,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
@@ -676,7 +676,10 @@ class _MonthTabState extends State<_MonthTab> {
                                 style: style.text(15, color: style.dim),
                               ),
                             ),
-                            TextButton(
+                            GlassPressable(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
                               onPressed: () => _host.compose(
                                 start: day * minutesPerDay + 9 * 60,
                               ),

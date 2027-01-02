@@ -232,7 +232,8 @@ class _EventEditorState extends State<EventEditor> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
                 if (repeat.until == null)
-                  TextButton(
+                  GlassPressable(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                     onPressed: () => _set(
                       e.copyWith(
                         repeat: () => repeat.copyWith(
@@ -434,19 +435,28 @@ class _EventEditorState extends State<EventEditor> {
               ),
               if (draft.of case final Occurrence of) ...<Widget>[
                 const SizedBox(height: 8),
-                TextButton.icon(
-                  onPressed: () => widget.onDelete(of),
-                  icon: Icon(
-                    Icons.delete_outline_rounded,
-                    size: 18,
-                    color: style.accentInk,
-                  ),
-                  label: Text(
-                    'Delete event',
-                    style: style.text(
-                      14,
-                      weight: FontWeight.w600,
-                      color: style.accentInk,
+                Center(
+                  child: GlassPressable(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    onPressed: () => widget.onDelete(of),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Icon(
+                          Icons.delete_outline_rounded,
+                          size: 18,
+                          color: style.accentInk,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Delete event',
+                          style: style.text(
+                            14,
+                            weight: FontWeight.w600,
+                            color: style.accentInk,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
