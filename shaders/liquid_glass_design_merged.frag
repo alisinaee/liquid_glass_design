@@ -20,12 +20,11 @@ uniform vec4 uLight;     // direction, how tight it is, far side
 uniform vec4 uRim;       // strength, width, gloss, dark inner edge
 uniform vec4 uGlow;      // x, y, radius, strength
 uniform vec4 uPrism;     // how far colours part, how clear the thin edge is, blur of the picture, 0
+#include "liquid_glass_design_common.glsl"
 #include "liquid_glass_design_field.glsl"
 uniform sampler2D uPicture;
 
 out vec4 fragColor;
-
-#include "liquid_glass_design_common.glsl"
 
 vec3 behind(vec2 p) {
   vec2 uv = (uOrigin + uToPicture.xy * p.x + uToPicture.zw * p.y) / uSize;
@@ -48,15 +47,15 @@ void main() {
 
   // The outline: a smooth union. Beside it, a softer field for the lens and the look of the
   // shapes, which must have no creases where shapes meet inside.
+  vec4 outer = joined(p, false);
+  float d = outer.x;
+  float seen = outer.y;
+  vec2 slope = outer.zw;
   float soft = max(uMerge.y, max(uEdge.x * 1.5, 24.0));
-  float d = 1e5;
   float deepD = 1e5;
-  vec2 face = vec2(0.0, 1.0);
-  vec2 slope = vec2(0.0); // of d: shorter than 1 where shapes pull from opposite sides
   vec2 inner = vec2(0.0);
   vec4 box = vec4(0.0);
   vec4 tint = vec4(0.0);
-  float seen = 0.0;
   float corner = 1.0;
   for (int i = 0; i < GLASS_SHAPES; i++) {
     if (float(i) >= uMerge.x) {
@@ -70,15 +69,7 @@ void main() {
       continue;
     }
     vec4 form = uForm[i];
-    vec3 a = outline(q, s.zw, form.x, form.y);
     vec3 b = outline(q, s.zw, clamp(uMerge.z, form.x, min(s.z, s.w)), 2.0);
-
-    vec2 way = facing(q, s.zw);
-    float k = reaching(face, way);
-    float h = clamp(0.5 + 0.5 * (d - a.x) / k, 0.0, 1.0);
-    d = mix(d, a.x, h) - k * h * (1.0 - h);
-    face = mix(face, way, h);
-    slope = mix(slope, a.yz, h);
 
     // The first shape takes over at once.
     float m = clamp(0.5 + 0.5 * (deepD - b.x) / soft, 0.0, 1.0);
@@ -87,13 +78,19 @@ void main() {
     box = mix(box, s, m);
     vec4 c = uColours[i];
     tint = mix(tint, vec4(c.rgb * c.a, c.a), m);
-    seen = mix(seen, form.z, m);
     corner = mix(corner, form.x, m);
   }
   // Where the slope is flat, d says less than the real distance to the outline.
-  float steep = clamp(length(slope), 0.3, 1.0);
-  float inside = -d / steep;
-  float body = clamp(0.5 + inside / px, 0.0, 1.0);
+  float inside = -d / clamp(length(slope), 0.3, 1.0);
+  // By the outline the rim and its soft edge need the true distance, or the rim gets thin and
+  // breaks where shapes join: how fast d really changes there, from two more looks.
+  float edge = inside;
+  if (abs(d) < 8.0) {
+    float e = max(px, 0.5);
+    vec2 rise = vec2(joined(p + vec2(e, 0.0), false).x, joined(p + vec2(0.0, e), false).x) - d;
+    edge = -d / clamp(length(rise) / e, 0.3, 2.0);
+  }
+  float body = clamp(0.5 + edge / px, 0.0, 1.0);
   if (body <= 0.0 || seen <= 0.0) {
     fragColor = vec4(0.0);
     return;
@@ -156,12 +153,12 @@ void main() {
   // The rim stays bright along a neck, where the slope is flat.
   float facingLight = dot(n / max(length(n), 0.35), uLight.xy);
   float lit = pow(max(facingLight, 0.0), uLight.z) + uLight.w * pow(max(-facingLight, 0.0), uLight.z);
-  float line = smoothstep(0.0, px, inside) *
-               (1.0 - smoothstep(uRim.y * 0.5, uRim.y * 0.5 + max(uRim.y * 0.6, px), inside));
+  // All along the outline, strongest towards the light. The soft edge of the body smooths it.
+  float line = 1.0 - smoothstep(uRim.y * 0.5, uRim.y * 0.5 + max(uRim.y * 0.6, px), edge);
   float bevel = t * t * t;
   float dark = uRim.w * (1.0 - min(lit, 1.0));
-  col *= 1.0 - dark * (line * 0.9 + bevel * 0.45);
-  float bright = uRim.x * line * (0.12 + lit) + uRim.z * bevel * lit * 0.6;
+  col *= 1.0 - dark * (line * 0.4 + bevel * 0.45);
+  float bright = uRim.x * line * (0.3 + 0.82 * lit) + uRim.z * bevel * lit * 0.6;
 
   // 5. Touch.
   vec2 g = (p - uGlow.xy) / max(uGlow.z, 1.0);

@@ -59,7 +59,7 @@ const List<(double, double, double, int)> _drops =
     ];
 
 /// The glass of the cards is darker, so that white text reads.
-const int cardTint = 0x700B0A22;
+const int cardTint = 0xA60B0A22;
 
 /// The height of the pill that switches the scenes.
 const double pillHeight = 56;
@@ -88,7 +88,7 @@ Layout layoutScene(
     pill,
     Content.tabs,
     radius: pillHeight / 2,
-    tint: 0x660B0A22,
+    tint: 0x800B0A22,
   );
   final Rect room = Rect.fromLTRB(0, top, size.width, pill.top - 12);
   if (scene == Scene.drops) {

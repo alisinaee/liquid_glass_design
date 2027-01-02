@@ -481,6 +481,35 @@ GlassSurface(
     await leave(tester);
   });
 
+  testWidgets('a glass is marked for the keyboard, never outlined', (
+    WidgetTester tester,
+  ) async {
+    await open(tester);
+    double marks(Finder grip) => tester
+        .widget<AnimatedOpacity>(
+          find.descendant(
+            of: grip,
+            matching: find.byKey(const ValueKey<String>('marks')),
+          ),
+        )
+        .opacity;
+    final Finder first = find.bySemanticsLabel(RegExp('^Glass 1,'));
+    await tester.tap(first);
+    await frames(tester, 2);
+    expect(marks(first), 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await frames(tester, 2);
+    expect(marks(first), 1);
+    await tester.timedDrag(
+      first,
+      const Offset(-40, 0),
+      const Duration(milliseconds: 600),
+    );
+    await rest(tester);
+    expect(marks(first), 0);
+    await leave(tester);
+  });
+
   testWidgets('undo, redo, reset and the keys for them', (
     WidgetTester tester,
   ) async {

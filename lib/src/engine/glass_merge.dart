@@ -421,14 +421,20 @@ class RenderGlassMerge extends RenderProxyBox {
     final GlassLens lens = _lens(_settings.thickness ?? thick / weight);
     final List<double> shapes = _pack(blobs, lens);
 
-    _drawShadow(builder, lens, shapes, bounds);
-    final bool apart = _apart();
+    // Faded or filtered from outside, and before the first picture of a scene, there is only a
+    // plain blur of the shapes, with a shadow that has the same outline as that.
     final bool shaded = switch (_settings.tier) {
-      GlassRendererTier.impellerShader =>
-        !apart && _live(builder, layer, lens, shapes, bounds, glow),
-      _ => _fromScene(builder, lens, shapes, bounds, glow),
+      GlassRendererTier.impellerShader => !_apart() && ui.ImageFilter.isShaderFilterSupported,
+      _ => _settings.scene?.shotFor(lens.preBlur) != null && _settings.scene?.scene != null,
     };
-    if (!shaded) _blurred(builder, layer, lens, blobs);
+    if (shaded && (_shader ??= GlassShaderRegistry.createMergedShader()) != null) {
+      _drawShadow(builder, lens, shapes, bounds);
+      _settings.tier == GlassRendererTier.impellerShader
+          ? _live(builder, layer, lens, shapes, bounds, glow)
+          : _fromScene(builder, lens, shapes, bounds, glow);
+    } else {
+      _blurred(builder, layer, lens, blobs);
+    }
   }
 
   // `uMerge`, `uShape`, `uForm` and `uColours` of the shaders.
@@ -504,7 +510,7 @@ class RenderGlassMerge extends RenderProxyBox {
     );
   }
 
-  bool _live(
+  void _live(
     ui.SceneBuilder builder,
     _MergeLayer layer,
     GlassLens lens,
@@ -512,8 +518,7 @@ class RenderGlassMerge extends RenderProxyBox {
     Rect bounds,
     ({Offset at, double radius, double strength}) glow,
   ) {
-    final ui.FragmentShader? shader = _shader ??= GlassShaderRegistry.createMergedShader();
-    if (shader == null || !ui.ImageFilter.isShaderFilterSupported) return false;
+    final ui.FragmentShader shader = _shader!;
     // A backdrop filter counts fragments in device pixels of the whole screen.
     final GlassPlacement screen = GlassPlacement.of(getTransformTo(null), _settings.pixelRatio);
     final double inner = lens.preBlur;
@@ -541,20 +546,18 @@ class RenderGlassMerge extends RenderProxyBox {
     builder
       ..pop()
       ..pop();
-    return true;
   }
 
-  bool _fromScene(
+  void _fromScene(
     ui.SceneBuilder builder,
     GlassLens lens,
     List<double> shapes,
     Rect bounds,
     ({Offset at, double radius, double strength}) glow,
   ) {
-    final GlassShot? shot = _settings.scene?.shotFor(lens.preBlur);
-    final RenderBox? scene = _settings.scene?.scene;
-    final ui.FragmentShader? shader = _shader ??= GlassShaderRegistry.createMergedShader();
-    if (shot == null || scene == null || shader == null) return false;
+    final GlassShot shot = _settings.scene!.shotFor(lens.preBlur)!;
+    final RenderBox scene = _settings.scene!.scene!;
+    final ui.FragmentShader shader = _shader!;
     final List<double> values = <double>[
       ..._uniforms(
         lens,
@@ -574,11 +577,9 @@ class RenderGlassMerge extends RenderProxyBox {
       builder,
       (Canvas canvas) => canvas.drawRect(bounds.inflate(1.5), Paint()..shader = shader),
     );
-    return true;
   }
 
-  // Faded or filtered from outside, and before the first picture of a scene: the shapes as a
-  // plain blur.
+  // The shapes as a plain blur.
   void _blurred(ui.SceneBuilder builder, _MergeLayer layer, GlassLens lens, List<GlassBlob> blobs) {
     Path path = Path();
     for (final GlassBlob b in blobs) {
@@ -587,6 +588,27 @@ class RenderGlassMerge extends RenderProxyBox {
         path,
         SuperellipsePath.build(b.rect, radius: b.radius, cornerExponent: b.exponent),
       );
+    }
+    if (lens.shadowReach > 0) {
+      final [double drop, double soft, double strength, double contact] = lens.shadowValues.sublist(
+        6,
+      );
+      Paint shade(double alpha, double sigma) => Paint()
+        ..color = const Color(0xFF000000).withValues(alpha: alpha.clamp(0.0, 1.0))
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma);
+      _picture(builder, (Canvas canvas) {
+        canvas
+          // Nothing under the glass itself.
+          ..clipPath(
+            Path.combine(
+              PathOperation.difference,
+              Path()..addRect(path.getBounds().inflate(lens.shadowReach)),
+              path,
+            ),
+          )
+          ..drawPath(path.shift(Offset(0, drop)), shade(strength, soft / 2))
+          ..drawPath(path, shade(contact, 1.5));
+      });
     }
     final double sigma = math.max(lens.blur, 0.01);
     layer.keep(builder.pushClipPath(path));

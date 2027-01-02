@@ -17,6 +17,7 @@ import 'content.dart';
 import 'scenes.dart';
 import 'simulation.dart';
 import 'tilt.dart';
+import 'warm.dart';
 
 /// How long the tour stays in a scene, in seconds.
 const double tourStay = 4.6;
@@ -40,6 +41,9 @@ GlassOpticalSpec liquidGlass(GlassOpticalSpec base) => base.copyWith(
   shadowSize: 60,
   shadowOffsetY: 26,
 );
+
+/// The blur behind the cards of a screen, enough for text over the large letters behind.
+const double cardBlur = 8;
 
 // Without a touch and with the tour stopped, the water comes to rest after this long.
 const double _restAfter = 45;
@@ -75,6 +79,9 @@ class LiquidAppState extends State<LiquidApp>
   final List<_PieceState> _pieces = <_PieceState>[
     for (int i = 0; i < pieceCount; i++) _PieceState(),
   ];
+
+  // Kept, so that a change of scene does not lay out its letters anew.
+  LiquidBackground? _background;
 
   Duration _last = Duration.zero;
   double _toured = 0;
@@ -127,6 +134,7 @@ class LiquidAppState extends State<LiquidApp>
     _frame.dispose();
     _time.dispose();
     _node.dispose();
+    _background?.dispose();
     model.dispose();
     for (final _PieceState p in _pieces) {
       p.dispose();
@@ -424,6 +432,11 @@ class LiquidAppState extends State<LiquidApp>
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints room) {
           final EdgeInsets safe = MediaQuery.paddingOf(context);
+          final double ratio = MediaQuery.devicePixelRatioOf(context);
+          if (_background?.pixelRatio != ratio) {
+            _background?.dispose();
+            _background = LiquidBackground(_time, pixelRatio: ratio);
+          }
           _fit(
             room.biggest,
             safe.top + 66,
@@ -431,52 +444,57 @@ class LiquidAppState extends State<LiquidApp>
             MediaQuery.disableAnimationsOf(context),
           );
           return ClipRect(
-            child: GlassLayerGroup(
-              light: _light,
-              shareBackdrop: false,
-              child: GlassScene(
-                background: RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size.infinite,
-                    painter: LiquidBackground(_time),
+            child: WarmLiquid(
+              blur: cardBlur,
+              child: GlassLayerGroup(
+                light: _light,
+                shareBackdrop: false,
+                child: GlassScene(
+                  background: RepaintBoundary(
+                    child: CustomPaint(
+                      size: Size.infinite,
+                      painter: _background,
+                    ),
                   ),
-                ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: <Widget>[
-                    _water(context),
-                    if (_looking)
-                      if (AppLook.of(context)?.picker
-                          case final WidgetBuilder picker)
-                        Positioned(
-                          left: 12,
-                          right: 12,
-                          top: safe.top + 64,
-                          child: Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 520),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: const Color(0xF2121216),
-                                  borderRadius: BorderRadius.circular(
-                                    Round.stage,
-                                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      _water(context),
+                      if (_looking)
+                        if (AppLook.of(context)?.picker
+                            case final WidgetBuilder picker)
+                          Positioned(
+                            left: 12,
+                            right: 12,
+                            top: safe.top + 64,
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 520,
                                 ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(Gap.xs),
-                                  child: picker(context),
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xF2121216),
+                                    borderRadius: BorderRadius.circular(
+                                      Round.stage,
+                                    ),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(Gap.xs),
+                                    child: picker(context),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                    Positioned(
-                      top: safe.top + 10,
-                      left: 12,
-                      right: 12,
-                      child: _bar(context),
-                    ),
-                  ],
+                      Positioned(
+                        top: safe.top + 10,
+                        left: 12,
+                        right: 12,
+                        child: _bar(context),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -510,12 +528,25 @@ class LiquidAppState extends State<LiquidApp>
                 ..onCancel = _panEnd,
             ),
       },
-      child: GlassMerge(
-        // Drops reach further for each other than the shapes of a screen.
-        spacing: scene == Scene.drops ? 24 : 16,
-        spec: _spec(context),
-        tint: AppLook.of(context)?.tint,
-        thickness: 150,
+      child: TweenAnimationBuilder<double>(
+        // Soft behind the cards, clear in the drops.
+        tween: Tween<double>(end: scene == Scene.drops ? 0 : 1),
+        duration: _calm ? Duration.zero : Motion.page,
+        builder: (BuildContext context, double soft, Widget? child) {
+          final GlassOpticalSpec spec = _spec(context);
+          return GlassMerge(
+            // Drops reach further for each other than the shapes of a screen.
+            spacing: scene == Scene.drops ? 24 : 16,
+            spec: spec.copyWith(
+              blurSigma:
+                  spec.blurSigma +
+                  math.max(0, cardBlur - spec.blurSigma) * soft,
+            ),
+            tint: AppLook.of(context)?.tint,
+            thickness: 150,
+            child: child!,
+          );
+        },
         child: CustomMultiChildLayout(
           delegate: _Water(this),
           children: <Widget>[

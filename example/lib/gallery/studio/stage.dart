@@ -314,7 +314,6 @@ class _StudioStageState extends State<StudioStage>
                       node: _nodes[i],
                       piece: state.pieces[i],
                       selected: i == chosen && state.pieces.length > 1,
-                      radius: state.radius * map.scale,
                       onGrab: () => _grab(i),
                       onKey: (KeyEvent e) => _key(i, e),
                       onDrag: (Offset by) {
@@ -530,7 +529,6 @@ class _Grip extends StatefulWidget {
     required this.node,
     required this.piece,
     required this.selected,
-    required this.radius,
     required this.onGrab,
     required this.onKey,
     required this.onDrag,
@@ -541,7 +539,6 @@ class _Grip extends StatefulWidget {
   final FocusNode node;
   final Piece piece;
   final bool selected;
-  final double radius;
   final VoidCallback onGrab;
   final KeyEventResult Function(KeyEvent event) onKey;
   final ValueChanged<Offset> onDrag;
@@ -552,9 +549,14 @@ class _Grip extends StatefulWidget {
 }
 
 class _GripState extends State<_Grip> {
-  // A ring only for the keyboard: a pointer shows where it is by itself.
-  bool _ring = false;
+  // Marked clearly for the keyboard, and quietly under a mouse. Never with an outline: the
+  // glasses may have flowed into one shape, and a line around one of them looks like another
+  // layer of glass.
+  bool _keys = false;
+  bool _over = false;
   bool _down = false;
+  // The focus that a press gives is not the keyboard's.
+  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
@@ -569,22 +571,26 @@ class _GripState extends State<_Grip> {
       child: Focus(
         focusNode: widget.node,
         onFocusChange: (bool focused) {
-          if (focused && !_down) widget.onGrab();
-          setState(() => _ring = focused && !_down);
+          if (focused && !_pressed) widget.onGrab();
+          setState(() => _keys = focused && !_pressed);
+          if (!focused) _pressed = false;
         },
         onKeyEvent: (_, KeyEvent e) {
-          if (!_ring) setState(() => _ring = true);
+          if (!_keys) setState(() => _keys = true);
           return widget.onKey(e);
         },
         child: MouseRegion(
           cursor: _down ? SystemMouseCursors.grabbing : SystemMouseCursors.grab,
+          onEnter: (_) => setState(() => _over = true),
+          onExit: (_) => setState(() => _over = false),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
             onPanDown: (_) {
               setState(() {
                 _down = true;
-                _ring = false;
+                _pressed = true;
+                _keys = false;
               });
               widget.onGrab();
             },
@@ -594,22 +600,62 @@ class _GripState extends State<_Grip> {
               widget.onRelease(d.velocity.pixelsPerSecond);
             },
             onPanCancel: () => setState(() => _down = false),
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                shape: SuperellipseBorder(
-                  radius: widget.radius,
-                  side: _ring
-                      ? const BorderSide(color: Colors.white, width: 2)
-                      : BorderSide.none,
-                ),
+            child: AnimatedOpacity(
+              key: const ValueKey<String>('marks'),
+              opacity: _keys
+                  ? 1
+                  : _over && !_down && widget.selected
+                  ? 0.6
+                  : 0,
+              duration: Motion.calm(context) ? Duration.zero : Motion.base,
+              child: CustomPaint(
+                painter: _Marks(strong: _keys),
+                child: const SizedBox.expand(),
               ),
-              child: const SizedBox.expand(),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Four short marks in the middle of the sides of a glass.
+class _Marks extends CustomPainter {
+  const _Marks({required this.strong});
+
+  final bool strong;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double long = strong ? 22 : 14, thick = strong ? 5 : 3;
+    final double w = size.width, h = size.height;
+    for (final (Offset at, bool flat) in <(Offset, bool)>[
+      (Offset(w / 2, thick), true),
+      (Offset(w / 2, h - thick), true),
+      (Offset(thick, h / 2), false),
+      (Offset(w - thick, h / 2), false),
+    ]) {
+      final RRect mark = RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: at,
+          width: flat ? long : thick,
+          height: flat ? thick : long,
+        ),
+        Radius.circular(thick),
+      );
+      // Dark around light, to show on any wallpaper.
+      canvas
+        ..drawRRect(
+          mark.inflate(strong ? 1.5 : 1),
+          Paint()..color = const Color(0x99000000),
+        )
+        ..drawRRect(mark, Paint()..color = Colors.white);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Marks old) => old.strong != strong;
 }
 
 /// The light as a handle on an orbit around the stage.

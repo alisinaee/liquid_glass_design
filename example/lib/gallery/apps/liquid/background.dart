@@ -3,6 +3,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -10,12 +11,17 @@ import 'package:flutter/material.dart';
 import '../../design/tokens.dart';
 
 class LiquidBackground extends CustomPainter {
-  LiquidBackground(this.time, {this.word = 'LIQUID'}) : super(repaint: time);
+  LiquidBackground(this.time, {this.word = 'LIQUID', this.pixelRatio = 1})
+    : super(repaint: time);
 
   final ValueListenable<double> time;
   final String word;
 
-  TextPainter? _solid, _hollow;
+  /// Device pixels per logical pixel, for the picture of the outlined word.
+  final double pixelRatio;
+
+  TextPainter? _solid;
+  ui.Image? _hollow;
   double _for = 0;
 
   final Paint _fill = Paint();
@@ -37,6 +43,52 @@ class LiquidBackground extends CustomPainter {
     ),
     textDirection: TextDirection.ltr,
   )..layout();
+
+  // The word in outline. A variable font draws its letters from parts that overlap, and a
+  // stroke shows every one of them: the fill takes away what lies inside the letters.
+  ui.Image _outline(double size) {
+    final TextPainter line = _word(
+      size,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = 4
+        ..color = const Color(0x99F7F2FF),
+      const Color(0x00000000),
+    );
+    final TextPainter inside = _word(size, null, const Color(0xFF000000));
+    final ui.PictureRecorder recorder = ui.PictureRecorder();
+    final Canvas canvas = Canvas(recorder)
+      ..scale(pixelRatio)
+      ..translate(_edge, _edge)
+      ..saveLayer(null, Paint());
+    line.paint(canvas, Offset.zero);
+    canvas.saveLayer(null, Paint()..blendMode = BlendMode.dstOut);
+    inside.paint(canvas, Offset.zero);
+    canvas
+      ..restore()
+      ..restore();
+    final ui.Picture picture = recorder.endRecording();
+    final ui.Image image = picture.toImageSync(
+      ((line.width + 2 * _edge) * pixelRatio).ceil(),
+      ((line.height + 2 * _edge) * pixelRatio).ceil(),
+    );
+    picture.dispose();
+    line.dispose();
+    inside.dispose();
+    return image;
+  }
+
+  // Room for the outline around the box of the word.
+  static const double _edge = 8;
+
+  /// Frees what it keeps between frames.
+  void dispose() {
+    _solid?.dispose();
+    _hollow?.dispose();
+    _solid = null;
+    _hollow = null;
+  }
 
   void _disc(Canvas canvas, Offset at, double r, Color a, Color b) {
     final Rect box = Rect.fromCircle(center: at, radius: r);
@@ -131,27 +183,32 @@ class LiquidBackground extends CustomPainter {
     // Large type in two rows that pass each other.
     final double big = math.min(w * 0.34, h * 0.2);
     if (_for != big || _solid == null) {
+      dispose();
       _for = big;
       _solid = _word(big, null, const Color(0xE6F7F2FF));
-      _hollow = _word(
-        big,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = const Color(0x99F7F2FF),
-        const Color(0x00000000),
-      );
+      _hollow = _outline(big);
     }
     final double span = _solid!.width + big * 0.4;
-    for (final (TextPainter text, double y, double speed)
-        in <(TextPainter, double, double)>[
-          (_solid!, h * 0.34, -9),
-          (_hollow!, h * 0.34 + big * 1.02, 11),
-          (_hollow!, h * 0.34 - big * 1.02, 7),
-        ]) {
+    final Paint smooth = Paint()..filterQuality = FilterQuality.low;
+    for (final (bool solid, double y, double speed) in <(bool, double, double)>[
+      (true, h * 0.34, -9),
+      (false, h * 0.34 + big * 1.02, 11),
+      (false, h * 0.34 - big * 1.02, 7),
+    ]) {
       double x = (t * speed) % span - span;
       while (x < w) {
-        text.paint(canvas, Offset(x, y));
+        if (solid) {
+          _solid!.paint(canvas, Offset(x, y));
+        } else {
+          final ui.Image image = _hollow!;
+          canvas.drawImageRect(
+            image,
+            Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+            Offset(x - _edge, y - _edge) &
+                Size(image.width / pixelRatio, image.height / pixelRatio),
+            smooth,
+          );
+        }
         x += span;
       }
     }
@@ -169,5 +226,5 @@ class LiquidBackground extends CustomPainter {
 
   @override
   bool shouldRepaint(LiquidBackground old) =>
-      old.time != time || old.word != word;
+      old.time != time || old.word != word || old.pixelRatio != pixelRatio;
 }
