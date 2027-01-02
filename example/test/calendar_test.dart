@@ -611,6 +611,20 @@ void main() {
     await done(tester);
   });
 
+  testWidgets('what can be pressed takes Enter and Space', (
+    WidgetTester tester,
+  ) async {
+    final CalendarAppState app = await open(tester, mac);
+    bool shown() => app.controller.book.calendar('home').visible;
+    Focus.of(tester.element(find.text('Personal'))).requestFocus();
+    await settle(tester);
+    await key(tester, LogicalKeyboardKey.space);
+    expect(shown(), isFalse);
+    await key(tester, LogicalKeyboardKey.enter);
+    expect(shown(), isTrue);
+    await done(tester);
+  });
+
   testWidgets('the phone: tabs, an event and quick add', (
     WidgetTester tester,
   ) async {

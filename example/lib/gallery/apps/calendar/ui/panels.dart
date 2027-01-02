@@ -160,9 +160,9 @@ class CalendarList extends StatelessWidget {
           _row(context, style, c),
         Semantics(
           button: true,
-          child: InkWell(
+          child: PressArea(
             onTap: () => onEdit(null),
-            borderRadius: BorderRadius.circular(9),
+            radius: 9,
             child: SizedBox(
               height: row,
               child: Row(
@@ -210,10 +210,10 @@ class CalendarList extends StatelessWidget {
         onLongPress: () => menu(globalRect(context).center),
         child: GestureDetector(
           onSecondaryTapUp: (TapUpDetails d) => menu(d.globalPosition),
-          child: InkWell(
+          child: PressArea(
             onTap: () => controller.toggleCalendar(c.id),
             onLongPress: () => menu(globalRect(context).center),
-            borderRadius: BorderRadius.circular(9),
+            radius: 9,
             child: SizedBox(
               height: row,
               child: Row(
@@ -547,8 +547,8 @@ class SearchResults extends StatelessWidget {
     );
     Widget row(IconData icon, String text) => Semantics(
       button: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+      child: PressArea(
+        radius: 12,
         onTap: () => onQuery(text),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 38),

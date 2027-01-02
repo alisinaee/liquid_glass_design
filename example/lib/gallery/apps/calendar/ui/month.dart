@@ -220,7 +220,8 @@ class _MonthViewState extends State<MonthView> {
                       excludeSemantics: true,
                       onTap: () => widget.actions.zoom(first + i, CalView.day),
                       child: Builder(
-                        builder: (BuildContext context) => InkWell(
+                        builder: (BuildContext context) => PressArea(
+                          radius: 5,
                           onTap: () => widget.actions.zoom(
                             first + i,
                             CalView.day,
@@ -319,11 +320,11 @@ class _MonthViewState extends State<MonthView> {
         onTap: () => _c.goTo(day),
         onLongPress: () =>
             widget.actions.compose(start: day * minutesPerDay, allDay: true),
-        child: InkWell(
-          canRequestFocus: !outside,
-          hoverColor: style.ink.withValues(alpha: 0.03),
-          splashFactory: NoSplash.splashFactory,
-          highlightColor: Colors.transparent,
+        child: PressArea(
+          focusable: !outside,
+          radius: 0,
+          hover: 0.03,
+          press: 0.03,
           onTap: () {
             _c.select(null);
             _c.goTo(day);
@@ -371,8 +372,8 @@ class _MonthViewState extends State<MonthView> {
                     ),
                   ),
                 Builder(
-                  builder: (BuildContext context) => InkResponse(
-                    canRequestFocus: false,
+                  builder: (BuildContext context) => PressArea(
+                    focusable: false,
                     radius: 16,
                     onTap: () => widget.actions.zoom(
                       day,
@@ -500,32 +501,34 @@ class _YearViewState extends State<YearView> {
                                     CalView.month,
                                   ),
                                   child: Builder(
-                                    builder: (BuildContext context) => InkWell(
-                                      onTap: () => actions.zoom(
-                                        dayOf(year, m),
-                                        CalView.month,
-                                        globalRect(context),
-                                      ),
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 6,
-                                          vertical: 4,
-                                        ),
-                                        child: Text(
-                                          monthNames[m - 1],
-                                          style: style.text(
-                                            17,
-                                            weight: FontWeight.w700,
-                                            color:
-                                                monthIndex(controller.today) ==
-                                                    year * 12 + m - 1
-                                                ? style.accentInk
-                                                : style.ink,
+                                    builder: (BuildContext context) =>
+                                        PressArea(
+                                          onTap: () => actions.zoom(
+                                            dayOf(year, m),
+                                            CalView.month,
+                                            globalRect(context),
+                                          ),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 4,
+                                            ),
+                                            child: Text(
+                                              monthNames[m - 1],
+                                              style: style.text(
+                                                17,
+                                                weight: FontWeight.w700,
+                                                color:
+                                                    monthIndex(
+                                                          controller.today,
+                                                        ) ==
+                                                        year * 12 + m - 1
+                                                    ? style.accentInk
+                                                    : style.ink,
+                                              ),
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 4),

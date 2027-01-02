@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import '../controller.dart';
@@ -56,6 +57,101 @@ class Dot extends StatelessWidget {
   );
 }
 
+/// A place to press that has no look of its own until the pointer or the keys are on it:
+/// a wash while hovered or held, a ring for keyboard focus, and Enter or Space to press it.
+class PressArea extends StatefulWidget {
+  const PressArea({
+    super.key,
+    required this.onTap,
+    required this.child,
+    this.onDoubleTap,
+    this.onSecondaryTapUp,
+    this.onLongPress,
+    this.radius = 8,
+    this.hover = 0.06,
+    this.press = 0.12,
+    this.focusable = true,
+  });
+
+  /// Null leaves it inert.
+  final VoidCallback? onTap;
+  final VoidCallback? onDoubleTap;
+  final GestureTapUpCallback? onSecondaryTapUp;
+  final VoidCallback? onLongPress;
+  final double radius;
+
+  /// How strong the wash is, as a share of the ink.
+  final double hover;
+  final double press;
+  final bool focusable;
+  final Widget child;
+
+  @override
+  State<PressArea> createState() => _PressAreaState();
+}
+
+class _PressAreaState extends State<PressArea> {
+  bool _hover = false;
+  bool _down = false;
+  bool _ring = false;
+
+  void _hold(bool down) {
+    if (mounted && _down != down) setState(() => _down = down);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Style style = Style.of(context);
+    final bool enabled = widget.onTap != null;
+    final double wash = !enabled
+        ? 0
+        : _down
+        ? widget.press
+        : _hover || _ring
+        ? widget.hover
+        : 0;
+    return FocusableActionDetector(
+      enabled: enabled && widget.focusable,
+      mouseCursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+      onShowHoverHighlight: (bool v) => setState(() => _hover = v),
+      onShowFocusHighlight: (bool v) => setState(() => _ring = v),
+      shortcuts: const <ShortcutActivator, Intent>{
+        SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+        SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+      },
+      actions: <Type, Action<Intent>>{
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            widget.onTap?.call();
+            return null;
+          },
+        ),
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: enabled ? (_) => _hold(true) : null,
+        onTapUp: enabled ? (_) => _hold(false) : null,
+        onTapCancel: enabled ? () => _hold(false) : null,
+        onTap: widget.onTap,
+        onDoubleTap: widget.onDoubleTap,
+        onSecondaryTapUp: widget.onSecondaryTapUp,
+        onLongPress: widget.onLongPress,
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(widget.radius),
+            color: style.ink.withValues(alpha: wash),
+            border: _ring
+                ? Border.all(color: style.theme.colors.sky.line, width: 2)
+                : null,
+          ),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
 /// An icon to press that has no glass of its own: it lies on glass or on the page.
 class IconTap extends StatelessWidget {
   const IconTap({
@@ -80,18 +176,13 @@ class IconTap extends StatelessWidget {
   final FocusNode? focusNode;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: label,
-    excludeFromSemantics: true,
-    waitDuration: const Duration(milliseconds: 600),
-    child: GlassPressable(
-      onPressed: onPressed,
-      semanticsLabel: label,
-      minSize: size,
-      selected: selected,
-      focusNode: focusNode,
-      child: Icon(icon, size: iconSize, color: color ?? Style.of(context).ink),
-    ),
+  Widget build(BuildContext context) => GlassPressable(
+    onPressed: onPressed,
+    semanticsLabel: label,
+    minSize: size,
+    selected: selected,
+    focusNode: focusNode,
+    child: Icon(icon, size: iconSize, color: color ?? Style.of(context).ink),
   );
 }
 
@@ -241,9 +332,9 @@ class MiniMonth extends StatelessWidget {
           '${day == today ? ', today' : ''}${busy.contains(day) ? ', has events' : ''}',
       excludeSemantics: true,
       onTap: () => onDay(day),
-      child: InkResponse(
+      child: PressArea(
         onTap: () => onDay(day),
-        radius: cell * 0.6,
+        radius: cell,
         child: SizedBox(
           height: cell,
           child: Stack(
@@ -439,9 +530,9 @@ class EventRow extends StatelessWidget {
         onSecondaryTapUp: onMenu == null
             ? null
             : (TapUpDetails d) => onMenu!(d.globalPosition),
-        child: InkWell(
+        child: PressArea(
           onTap: tap,
-          borderRadius: BorderRadius.circular(12),
+          radius: 12,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
             child: IntrinsicHeight(

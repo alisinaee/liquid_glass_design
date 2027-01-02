@@ -544,11 +544,11 @@ class TimelineState extends State<Timeline> {
       excludeSemantics: true,
       onTap: _days == 7 ? () => widget.actions.zoom(day, CalView.day) : null,
       child: Builder(
-        builder: (BuildContext context) => InkWell(
+        builder: (BuildContext context) => PressArea(
           onTap: _days == 7
               ? () => widget.actions.zoom(day, CalView.day, globalRect(context))
               : null,
-          borderRadius: BorderRadius.circular(12),
+          radius: 12,
           child: _days == 1
               ? Row(
                   children: <Widget>[
@@ -613,7 +613,7 @@ class TimelineState extends State<Timeline> {
                 width: math.max(8, slot.width * (col - 6) - 2),
                 top: top + 1,
                 height: tall - 2,
-                child: _Card(
+                child: _EventCard(
                   timeline: this,
                   occurrence: o,
                   faded:
@@ -951,8 +951,8 @@ class EventBody extends StatelessWidget {
 }
 
 // An event in the hours, with all that can be done with it.
-class _Card extends StatefulWidget {
-  const _Card({
+class _EventCard extends StatefulWidget {
+  const _EventCard({
     required this.timeline,
     required this.occurrence,
     required this.faded,
@@ -963,10 +963,10 @@ class _Card extends StatefulWidget {
   final bool faded;
 
   @override
-  State<_Card> createState() => _CardState();
+  State<_EventCard> createState() => _EventCardState();
 }
 
-class _CardState extends State<_Card> {
+class _EventCardState extends State<_EventCard> {
   bool _hover = false;
   bool _ring = false;
 
@@ -1211,7 +1211,8 @@ class EventChip extends StatelessWidget {
             ),
           ),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
+          child: PressArea(
+            radius: 6,
             onTap: open,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 5),
