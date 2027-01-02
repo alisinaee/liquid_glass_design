@@ -165,6 +165,14 @@ class GlassTabBar extends StatelessWidget {
   static const double _accessoryHeight = 48.0;
   static const double _slot = 50.0;
 
+  // With an accessory the bar shrinks in steps, so that no glass ever lies on glass: first the
+  // tabs close, then the accessory moves beside what is left of them, then it comes down.
+  static const double _closed = 0.45;
+  static const double _aside = 0.2;
+
+  static double _part(double t, double from, double to) =>
+      ((t - from) / (to - from)).clamp(0.0, 1.0);
+
   void _handleTap(int index) {
     if (enableHaptics && index != currentIndex) {
       HapticFeedback.selectionClick();
@@ -209,6 +217,8 @@ class GlassTabBar extends StatelessWidget {
     final AppleThemeData theme = AppleTheme.of(context);
     final bool reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     final int safeIndex = items.isEmpty ? 0 : currentIndex.clamp(0, items.length - 1);
+    // How far the tabs themselves have closed.
+    final double u = accessory == null || s > 0 ? t : _part(t, 0, _closed);
 
     final Color activePillColor = theme.brightness == Brightness.dark
         ? const Color(0x2EFFFFFF)
@@ -235,18 +245,18 @@ class GlassTabBar extends StatelessWidget {
                   ? constraints.maxWidth
                   : count * 76.0;
               final double itemWidth = width / count;
-              final double currentWidth = lerpDouble(itemWidth, _slot, t)!;
-              final double otherWidth = itemWidth * (1.0 - t);
+              final double currentWidth = lerpDouble(itemWidth, _slot, u)!;
+              final double otherWidth = itemWidth * (1.0 - u);
 
               return SizedBox(
-                width: lerpDouble(width, _slot, t),
+                width: lerpDouble(width, _slot, u),
                 height: 50.0,
                 child: Stack(
                   alignment: Alignment.centerLeft,
                   children: <Widget>[
                     if (items.isNotEmpty)
                       AnimatedPositionedDirectional(
-                        duration: reduceMotion || t > 0
+                        duration: reduceMotion || u > 0
                             ? Duration.zero
                             : const Duration(milliseconds: 260),
                         curve: Curves.easeOutCubic,
@@ -273,12 +283,12 @@ class GlassTabBar extends StatelessWidget {
                             _collapsible(
                               width: i == safeIndex ? currentWidth : otherWidth,
                               fullWidth: i == safeIndex ? currentWidth : itemWidth,
-                              hidden: t > 0.5 && i != safeIndex,
-                              opacity: i == safeIndex ? 1.0 : 1.0 - t,
+                              hidden: u > 0.5 && i != safeIndex,
+                              opacity: i == safeIndex ? 1.0 : 1.0 - u,
                               child: _TabSlot(
                                 item: items[i],
                                 selected: i == safeIndex,
-                                labelFactor: 1.0 - t,
+                                labelFactor: 1.0 - u,
                                 onTap: () => _handleTap(i),
                               ),
                             ),
@@ -391,30 +401,40 @@ class GlassTabBar extends StatelessWidget {
 
   Widget _withAccessory(AppleThemeData theme, Widget row, double t, bool hasSearch) {
     final double trailing = hasSearch ? _barHeight + 10.0 : 0.0;
+    final double beside = _part(t, _aside, _closed);
+    final double down = _part(t, _closed, 1);
+    final Widget glass = GlassSurface(
+      spec: spec ?? theme.glass,
+      tierPolicy: tierPolicy,
+      borderRadius: theme.radii.pill,
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.35,
+        child: Center(child: accessory),
+      ),
+    );
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth + trailing),
-      child: SizedBox(
-        height: lerpDouble(_barHeight + 8.0 + _accessoryHeight, _barHeight, t),
-        child: Stack(
-          children: <Widget>[
-            Positioned(left: 0, right: 0, bottom: 0, child: row),
-            PositionedDirectional(
-              start: (_barHeight + 10.0) * t,
-              end: trailing * t,
-              bottom: lerpDouble(_barHeight + 8.0, (_barHeight - _accessoryHeight) / 2, t),
-              height: _accessoryHeight,
-              child: GlassSurface(
-                spec: spec ?? theme.glass,
-                tierPolicy: tierPolicy,
-                borderRadius: theme.radii.pill,
-                child: MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: 1.35,
-                  child: Center(child: accessory),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          // The width of the tabs' pill right now.
+          final double open = math.min(constraints.maxWidth - trailing, maxWidth);
+          final double pill = lerpDouble(open, _barHeight, _part(t, 0, _closed))!;
+          return SizedBox(
+            height: lerpDouble(_barHeight + 8.0 + _accessoryHeight, _barHeight, down),
+            child: Stack(
+              children: <Widget>[
+                Positioned(left: 0, right: 0, bottom: 0, child: row),
+                PositionedDirectional(
+                  start: (pill + 10.0) * beside,
+                  end: trailing * beside,
+                  bottom: lerpDouble(_barHeight + 8.0, (_barHeight - _accessoryHeight) / 2, down),
+                  height: _accessoryHeight,
+                  child: glass,
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -508,13 +528,18 @@ class _TabSlot extends StatelessWidget {
                 ClipRect(
                   child: Align(
                     heightFactor: labelFactor,
-                    child: Text(
-                      item.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.typography.caption2.copyWith(
-                        color: ink,
-                        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    // Gone before it is cut in half.
+                    child: Opacity(
+                      opacity: ((labelFactor - 0.5) * 2).clamp(0.0, 1.0),
+                      alwaysIncludeSemantics: true,
+                      child: Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.typography.caption2.copyWith(
+                          color: ink,
+                          fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                        ),
                       ),
                     ),
                   ),
