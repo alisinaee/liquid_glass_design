@@ -7,6 +7,7 @@ import 'package:liquid_glass_design_example/gallery/apps/frame.dart';
 import 'package:liquid_glass_design_example/gallery/apps/liquid/app.dart';
 import 'package:liquid_glass_design_example/gallery/apps/pictures.dart';
 import 'package:liquid_glass_design_example/gallery/apps/shared.dart';
+import 'package:liquid_glass_design_example/gallery/apps/studio/app.dart';
 import 'package:liquid_glass_design_example/gallery/backgrounds/backgrounds.dart';
 import 'package:liquid_glass_design_example/gallery/controls/code_block.dart';
 import 'package:liquid_glass_design_example/gallery/pages/examples.dart';
@@ -191,23 +192,29 @@ void main() {
     });
   }
 
-  testWidgets('the examples lead with Liquid, then the apps', (
+  testWidgets('the examples lead with the two films, then the apps', (
     WidgetTester tester,
   ) async {
     final SemanticsHandle semantics = tester.ensureSemantics();
+    expect(
+      <String>[for (final ExampleApp a in exampleApps.take(2)) a.slug],
+      <String>['studio', 'liquid'],
+    );
+    expect(exampleApps.where((ExampleApp a) => a.wide), exampleApps.take(2));
     for (final Size size in const <Size>[Size(320, 700), Size(1440, 900)]) {
       await open(tester, '/examples', size);
-      expect(find.text('Apps'), findsOneWidget);
-      expect(find.bySemanticsLabel('Open Liquid'), findsOneWidget);
-      expect(
-        tester.getTopLeft(find.text('Liquid').first).dy,
-        lessThan(tester.getTopLeft(find.text('Apps')).dy),
-      );
+      expect(find.bySemanticsLabel('Open Studio'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
+    await tester.ensureVisible(find.bySemanticsLabel('Open Liquid'));
+    await pass(tester);
     await tester.tap(find.bySemanticsLabel('Open Liquid'));
     await pass(tester);
     expect(find.byType(LiquidApp), findsOneWidget);
+    await open(tester, '/examples', const Size(1440, 900));
+    await tester.tap(find.bySemanticsLabel('Open Studio'));
+    await pass(tester);
+    expect(find.byType(StudioApp), findsOneWidget);
     await leave(tester);
     semantics.dispose();
   });

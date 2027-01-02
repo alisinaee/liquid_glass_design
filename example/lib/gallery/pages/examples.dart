@@ -16,6 +16,7 @@ import '../apps/maps.dart';
 import '../apps/photos.dart';
 import '../apps/previews.dart';
 import '../apps/shared.dart';
+import '../apps/studio/app.dart';
 import '../backgrounds/backgrounds.dart';
 import '../controls/look_picker.dart';
 import '../design/tokens.dart';
@@ -35,6 +36,7 @@ class ExampleApp {
     this.about = '',
     this.build,
     this.preview,
+    this.overlay,
     this.uses = const <String>[],
     this.code = '',
     this.wide = false,
@@ -56,6 +58,9 @@ class ExampleApp {
   /// The moving ground of its card.
   final CustomPainter Function(ValueListenable<double> time)? preview;
 
+  /// The moving glass of its card, if it is one of the featured films.
+  final Widget Function(ValueListenable<double> time)? overlay;
+
   /// The components it uses, and how a part of it is written.
   final List<String> uses;
   final String code;
@@ -67,6 +72,11 @@ class ExampleApp {
   final GlassOpticalSpec Function(GlassOpticalSpec base)? glass;
 }
 
+Widget _studio(BuildContext context) => const StudioApp();
+CustomPainter _studioPreview(ValueListenable<double> time) =>
+    StudioPreview(time);
+Widget _studioShapes(ValueListenable<double> time) => StudioShapes(time);
+Widget _liquidDrops(ValueListenable<double> time) => LiquidDrops(time);
 Widget _liquid(BuildContext context) => const LiquidApp();
 CustomPainter _liquidPreview(ValueListenable<double> time) =>
     LiquidBackground(time);
@@ -83,6 +93,48 @@ CustomPainter _photosPreview(ValueListenable<double> time) =>
 
 const List<ExampleApp> exampleApps = <ExampleApp>[
   ExampleApp(
+    'studio',
+    'Studio',
+    'A short film in black and white, lit like a product shoot.',
+    Icons.lightbulb_rounded,
+    'mercury',
+    about:
+        'Forty-five seconds, one take: a drop of glass falls in a black studio, '
+        'becomes a form, divides into parts, and joins into a title. Every frame '
+        'is worked out from its second, so it can be scrubbed. Touch it and the '
+        'studio is yours: drag the lamps along their rail, throw the glass, '
+        'change between Noir, Gallery and Neon. A phone moves the light as it '
+        'leans. Space plays and pauses, the arrows change chapter.',
+    build: _studio,
+    preview: _studioPreview,
+    overlay: _studioShapes,
+    uses: <String>['merge', 'surface', 'scene', 'springs'],
+    wide: true,
+    code: '''
+// The film is a plain function of the second: where every piece is, the lamps,
+// the light. The same six glassIds all the way through.
+final FilmFrame now = filmAt(seconds, wide: false);
+
+GlassMerge(
+  spacing: now.spacing,
+  child: CustomMultiChildLayout(
+    delegate: Places(now, relayout: frame), // no rebuild per frame
+    children: [
+      for (var i = 0; i < pieceCount; i++)
+        LayoutId(
+          id: i,
+          child: GlassSurface(
+            glassId: i,
+            // Where the film says, with no spring behind it.
+            glassTransition: GlassTransition.identity,
+            child: contentOf(now.parts[i]),
+          ),
+        ),
+    ],
+  ),
+)''',
+  ),
+  ExampleApp(
     'liquid',
     'Liquid',
     'Drops of glass that flow together into a working screen.',
@@ -95,6 +147,7 @@ const List<ExampleApp> exampleApps = <ExampleApp>[
         'tears off and flows home. Tilt a phone to pour them.',
     build: _liquid,
     preview: _liquidPreview,
+    overlay: _liquidDrops,
     uses: <String>['merge', 'surface', 'scene', 'slider', 'springs'],
     wide: true,
     glass: liquidGlass,
@@ -246,7 +299,7 @@ GlassMerge(
   ),
 ];
 
-/// The apps as a gallery of their own: the featured one across the page, then the others in
+/// The apps as a gallery of their own: the featured films across the page, then the others in
 /// a calm grid, and the portfolio that is built with the kit.
 class ExampleCards extends StatefulWidget {
   const ExampleCards({super.key});
@@ -263,9 +316,6 @@ class _ExampleCardsState extends State<ExampleCards> {
   Widget build(BuildContext context) {
     final SiteRouting routing = SiteNav.of(context);
     final Shade shade = Shade.of(context);
-    final ExampleApp featured = exampleApps.firstWhere(
-      (ExampleApp a) => a.wide,
-    );
     final List<ExampleApp> others = <ExampleApp>[
       for (final ExampleApp a in exampleApps)
         if (!a.wide) a,
@@ -273,11 +323,15 @@ class _ExampleCardsState extends State<ExampleCards> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _Featured(
-          app: featured,
-          open: () => routing.go('/examples/${featured.slug}'),
-        ),
-        const SizedBox(height: Gap.xxl),
+        for (final ExampleApp film in exampleApps)
+          if (film.wide) ...<Widget>[
+            _Featured(
+              app: film,
+              open: () => routing.go('/examples/${film.slug}'),
+            ),
+            const SizedBox(height: Gap.l),
+          ],
+        const SizedBox(height: Gap.xl),
         Semantics(header: true, child: Text('Apps', style: Type.h2(shade.ink))),
         const SizedBox(height: Gap.m),
         LayoutBuilder(
@@ -402,7 +456,7 @@ class _ExampleCardsState extends State<ExampleCards> {
   }
 }
 
-// The one across the page: its ground moves, and real drops meet on it.
+// One across the page: its ground moves, and real glass lies on it.
 class _Featured extends StatelessWidget {
   const _Featured({required this.app, required this.open});
 
@@ -432,7 +486,7 @@ class _Featured extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: <Widget>[
-                      ExcludeSemantics(child: LiquidDrops(time)),
+                      ExcludeSemantics(child: app.overlay!(time)),
                       Positioned(
                         left: Gap.m,
                         bottom: Gap.m,
@@ -453,7 +507,7 @@ class _Featured extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
-                                      'FEATURED',
+                                      'FEATURED FILM',
                                       style: Type.over(const Color(0xCCFFFFFF)),
                                     ),
                                     const SizedBox(height: Gap.xs),
