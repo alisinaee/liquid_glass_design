@@ -54,6 +54,18 @@ At rest there is no pose, and the glass is drawn exactly as without a tilt. With
 
 `GlassDepth` lets content float above the face. Seen from the eye, a point at height `z` lies where a scaled and moved copy of the face would put it, so it is only a transform on the face: a layer is moved and nothing is painted again. While the glass is turned, the outline that cuts the content leaves out what floats above the face, which paints that content again.
 
+## Neon and lamp light
+
+`NeonText`, `NeonIcon`, `NeonPath` and `GlassGlow` put themselves on the list of the `GlassGlowScope` around them. Nothing tells the glass: while a frame is composed, every piece asks where the lights are right then, from the render tree. So a light that scrolls or moves takes its colour along the rim in the same frame, without a rebuild, and at rest nothing asks for frames. A light that a list has scrolled away is gone, one that is half cut or faded counts less.
+
+The light is a pass of its own, drawn over the glass and under its content: `shaders/liquid_glass_design_glow.frag`, and `..._merged_glow.frag` for merged glass. Both light with `..._glow.glsl`. It reads no picture, so it is the same on Impeller and on a `GlassScene`, and the lens shaders and their values are as they were. Glass with no light near adds no layer and costs nothing; lit glass costs one more draw over its box. It has the outline of the glass exactly. Turned glass draws it through its perspective, with the lights mapped back onto the flat glass.
+
+Per pixel, each lamp is a box. The rim that faces it is lit, by a falloff that ends smoothly at its reach; a lamp under or on the glass shines into the bevel from inside. Colours are added and rolled off, never clipped. Glass takes the six strongest; the seventh and the sixth cross over at no brightness, so none pops. The values are uploaded in `lib/src/engine/glass_glow.dart`.
+
+The blur-only fallback draws a plain coloured edge. The solid surface of high contrast and low power has no coloured light.
+
+Refraction is another matter: with Impeller the glass sees neon behind it anyway. With a `GlassScene` it sees the `background` only, so put neon that should be bent there; neon in `child` lights the glass all the same. The scope belongs around the scene.
+
 ## Movement
 
 Pulling, hovering and light use springs. `GlassLight` is read in every frame, so light moves without rebuilding widgets.

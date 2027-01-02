@@ -7,6 +7,7 @@
 /// geometry, analytical damped springs, and Apple HIG design tokens.
 library;
 
+export 'src/engine/glass_glow.dart' show GlassGlowScope;
 export 'src/engine/glass_layer_group.dart' hide glassGroupOf;
 export 'src/engine/glass_light.dart';
 export 'src/engine/glass_merge.dart' show GlassMerge;
@@ -38,10 +39,12 @@ export 'src/widgets/glass_depth.dart';
 export 'src/widgets/glass_disclosure_group.dart';
 export 'src/widgets/glass_effect.dart';
 export 'src/widgets/glass_gauge.dart';
+export 'src/widgets/glass_glow_light.dart';
 export 'src/widgets/glass_inspector.dart';
 export 'src/widgets/glass_list.dart';
 export 'src/widgets/glass_menu_button.dart';
 export 'src/widgets/glass_navigation_bar.dart';
+export 'src/widgets/glass_neon.dart';
 export 'src/widgets/glass_overlays.dart' hide glassMenuItemClosing;
 export 'src/widgets/glass_page_control.dart';
 export 'src/widgets/glass_picker.dart';

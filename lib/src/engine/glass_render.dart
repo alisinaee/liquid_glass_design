@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 
 import '../motion/glass_body.dart';
+import 'glass_glow.dart';
 import 'glass_homography.dart';
 import 'glass_lens.dart';
 import 'glass_light.dart';
@@ -39,6 +40,7 @@ class GlassPaint {
     required this.focus,
     this.tint,
     this.tilt,
+    this.glow,
     this.calm = false,
     this.glassId,
     this.glassUnion,
@@ -47,6 +49,9 @@ class GlassPaint {
 
   /// The colour of the glass.
   final Color? tint;
+
+  /// The lights that shine on it, or `null` without a `GlassGlowScope`.
+  final GlassGlowField? glow;
 
   /// How it turns in space, or `null` if it stays flat.
   final GlassTilt? tilt;
@@ -245,6 +250,7 @@ class RenderGlass extends RenderProxyBox implements GlassReach {
   ui.FragmentShader? _shader;
   ui.FragmentShader? _shadow;
   ui.FragmentShader? _tiltShader;
+  ui.FragmentShader? _glowShader;
   ui.ImageFilter? _filter;
   List<double>? _filterValues;
   final _Kept _shadowPicture = _Kept();
@@ -256,6 +262,28 @@ class RenderGlass extends RenderProxyBox implements GlassReach {
 
   /// What moves it.
   GlassBody get body => _body;
+
+  /// How far the `GlassMerge` around it has moved its content right now.
+  Offset get mergeShift => _merge?.follow(this)?.shift ?? Offset.zero;
+
+  /// The lights that it takes in this frame, where its face is flat.
+  @visibleForTesting
+  List<GlassLit> get lit {
+    final GlassGlowField? field = _paint.glow;
+    if (field == null || field.sources.isEmpty || _paint.tier == GlassRendererTier.accessible) {
+      return const <GlassLit>[];
+    }
+    final List<GlassLamp> lamps = field.lamps();
+    if (lamps.isEmpty) return const <GlassLit>[];
+    final GlassPose? p = pose;
+    final Matrix4 to = getTransformTo(null);
+    return glassLit(
+      lamps,
+      toLocal: GlassHomography.of(p == null ? to : to.multiplied(p.matrix)).inverse.at,
+      shapes: <Rect>[_lens.bounds],
+      toward: p?.normal ?? Offset.zero,
+    );
+  }
 
   /// Where it is in space, or `null` while it lies flat.
   GlassPose? get pose {
@@ -349,6 +377,7 @@ class RenderGlass extends RenderProxyBox implements GlassReach {
     _shader?.dispose();
     _shadow?.dispose();
     _tiltShader?.dispose();
+    _glowShader?.dispose();
     super.dispose();
   }
 
@@ -555,18 +584,67 @@ class RenderGlass extends RenderProxyBox implements GlassReach {
         _drawShadow(canvas, lens, scale, pose);
       });
     }
+    bool shaded = false;
     switch (_paint.tier) {
       case GlassRendererTier.impellerShader:
         // The shader would read that picture alone, which starts at another place than the
         // screen, and draw all of it shifted. So a plain blur stands in.
-        if (_apart() || !_live(builder, layer, lens, pose)) _blurred(builder, layer, lens, pose);
+        shaded = !_apart() && _live(builder, layer, lens, pose);
+        if (!shaded) _blurred(builder, layer, lens, pose);
       case GlassRendererTier.sceneShader:
-        if (!_fromScene(builder, lens, pose)) _blurred(builder, layer, lens, pose);
+        shaded = _fromScene(builder, lens, pose);
+        if (!shaded) _blurred(builder, layer, lens, pose);
       case GlassRendererTier.fastFallback:
         _blurred(builder, layer, lens, pose);
       case GlassRendererTier.accessible:
         _picture(builder, (Canvas canvas) => _turned(canvas, pose, () => _drawSolid(canvas, lens)));
     }
+    _drawGlow(builder, lens, pose, shaded);
+  }
+
+  // The coloured light on the glass, under its content. Nothing at all without a light near.
+  void _drawGlow(ui.SceneBuilder builder, GlassLens lens, GlassPose? pose, bool shaded) {
+    final List<GlassLit> lamps = lit;
+    if (lamps.isEmpty) return;
+    final ui.FragmentShader? shader = shaded
+        ? _glowShader ??= GlassShaderRegistry.createGlowShader()
+        : null;
+    if (shader == null) {
+      _picture(builder, (Canvas canvas) {
+        _turned(canvas, pose, () => glassGlowEdge(canvas, lens.path, lamps, lens.alpha));
+      });
+      return;
+    }
+    final double scale = pose == null
+        ? _screenScale
+        : GlassHomography.of(
+            getTransformTo(null).multiplied(pose.matrix),
+          ).into(_paint.pixelRatio).scaleAt(lens.center);
+    final List<double> values = <double>[
+      lens.center.dx,
+      lens.center.dy,
+      math.min(lens.half.shortestSide, math.max(lens.corner.size, lens.edgeWidth)),
+      0,
+      lens.half.width,
+      lens.half.height,
+      lens.corner.size,
+      lens.corner.exponent,
+      ...glassLampValues(
+        lamps,
+        edge: lens.edgeWidth,
+        pixel: 1 / math.max(scale, 0.01),
+        alpha: lens.alpha * glassGlowStrength(lens.tint),
+        origin: lens.center,
+      ),
+    ];
+    for (int i = 0; i < values.length; i++) {
+      shader.setFloat(i, values[i]);
+    }
+    _picture(builder, (Canvas canvas) {
+      _turned(canvas, pose, () {
+        canvas.drawRect(lens.bounds.inflate(1.5), Paint()..shader = shader);
+      });
+    });
   }
 
   double get _screenScale => GlassPlacement.of(getTransformTo(null), _paint.pixelRatio).scale;
