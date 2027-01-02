@@ -36,12 +36,49 @@ at += len('_flutter.loader.load({')
 open(p, 'w').write(s[:at] + '\n  config: { forceSingleThreadedSkwasm: true },' + s[at:])
 PY
 
-# While it loads it says who it is about, as the site does, and does not only spin.
+# While it loads it says who it is about, as the site does, and does not only spin. Its name and
+# roles are set as in the first box of the site, with the rules of its stylesheet and its look.
 python3 - <<'PY'
+import html, json
+who = json.load(open('assets/content.json'))['profile']
+name, role, role2 = (html.escape(who[k]) for k in ('name', 'role', 'role2'))
 p = 'build/portfolio/index.html'
 s = open(p).read()
-s = s.replace('<div class="spinner"></div>', '<p style="font:600 20px/1.5 system-ui,sans-serif;text-align:center;margin:24px">Ali Sinaee<br>'
-    '<span style="font-weight:400;font-size:16px">Senior Flutter Developer and AI-Agent Engineer<br>Loading…</span></p>')
+s = s.replace('<div class="spinner"></div>',
+    f'<div class="hero"><div class="in"><h1>{name}</h1><p>{role}<br>{role2}</p></div></div>')
+s = s.replace('</style>', """
+    @font-face { font-family: 'Site Geist'; src: url('assets/assets/fonts/Geist.ttf'); font-weight: 100 900; }
+    @font-face { font-family: 'Site SN Pro'; src: url('assets/assets/fonts/SNPro.ttf'); font-weight: 200 900; }
+    #loading .hero {
+      --rem: calc(clamp(16px, 9.9px + 0.42vw, 20.8px) * 0.9);
+      width: min(100vw - 24px, max(42vw, var(--rem) * 34));
+      container-type: inline-size;
+      color: #fff;
+      text-shadow: 0 0 1px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.42), 0 0 14px rgb(0 0 0 / 0.5);
+    }
+    #loading .in { padding: clamp(16px, min(36px, 5vw), 64px); }
+    #loading h1 {
+      margin: 0;
+      font: 800 calc(clamp(var(--rem) * 2, 10.2cqi, var(--rem) * 5) * 1.058) / 0.98 'Site Geist', system-ui, sans-serif;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+    #loading p {
+      margin: 0.55em 0 0;
+      font: 380 clamp(var(--rem) * 1.0625, 2.9cqi, var(--rem) * 1.5) / 1.28 'Site SN Pro', system-ui, sans-serif;
+      letter-spacing: -0.015em;
+    }
+    @container (min-width: 720px) {
+      #loading h1 { font-size: calc(clamp(var(--rem) * 3, 9.4cqi, var(--rem) * 7) * 1.058); }
+      #loading p { font-size: clamp(var(--rem) * 1.125, 2.35cqi, var(--rem) * 1.75); }
+    }
+    @media (max-width: 819.98px) {
+      #loading .hero { width: min(100vw - 24px, max(83vw, 280px)); }
+    }
+    @media (max-width: 480px) {
+      #loading .in { padding: 22px; }
+    }
+  </style>""")
 open(p, 'w').write(s)
 PY
 

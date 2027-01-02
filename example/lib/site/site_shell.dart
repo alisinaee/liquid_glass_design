@@ -137,7 +137,9 @@ class _Place extends StatelessWidget {
       // Reduced motion fades it too, and only does not shrink it. The engine
       // runs an animation twenty times as fast then, so it is given as long.
       reverseDuration: Duration(
-        milliseconds: SemanticsBinding.instance.disableAnimations ? 10400 : 520,
+        milliseconds: SemanticsBinding.instance.disableAnimations
+            ? _gone * 20
+            : _gone,
       ),
       layoutBuilder: _layered,
       transitionBuilder: (child, animation) => AnimatedBuilder(
@@ -146,7 +148,7 @@ class _Place extends StatelessWidget {
         builder: (context, child) {
           // `hide()`: the glass goes by a spring of 2.6 Hz, and gets smaller by
           // one of 2.3 Hz that swings a little, as `boxIn: zoom` does.
-          final t = (1 - animation.value) * .52;
+          final t = (1 - animation.value) * _gone / 1000;
           final left = animation.value == 1
               ? 1.0
               : clampD(1 - _spring(t, 2.6, 1), 0, 1);
@@ -162,6 +164,10 @@ class _Place extends StatelessWidget {
       child: KeyedSubtree(key: ValueKey(scene), child: boxes),
     );
   }
+
+  /// Milliseconds until the site draws no glass of a leaving box any more: its
+  /// alpha, a smoothstep of the 2.6 Hz spring, falls to .002 (`gl/stage.ts`).
+  static const _gone = 340;
 
   static double _spring(double t, double hz, double ratio) {
     if (t <= 0) return 0;

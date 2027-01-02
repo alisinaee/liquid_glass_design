@@ -926,7 +926,7 @@ class Pill extends StatelessWidget {
   final String label;
   final String? url;
   final VoidCallback? onTap;
-  final Widget Function(double size)? lead;
+  final Widget Function(double size, bool hovered)? lead;
   final bool out, center;
   final double? fontSize, minHeight, padding;
 
@@ -970,7 +970,7 @@ class Pill extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (lead != null) ...[
-                    lead!(f * 1.1),
+                    lead!(f * 1.1, s.hovered),
                     SizedBox(width: f * .4),
                   ],
                   Flexible(
@@ -1046,7 +1046,7 @@ class _CopyButtonState extends State<CopyButton> {
       fontSize: widget.fontSize,
       minHeight: widget.minHeight,
       padding: widget.padding,
-      lead: (s) => SiteIcon('copy', size: s * .9, opacity: .86),
+      lead: (s, _) => SiteIcon('copy', size: s * .9, opacity: .86),
     ),
   );
 }
