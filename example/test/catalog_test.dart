@@ -71,6 +71,8 @@ abstract class Snippets extends State<StatefulWidget> {
   late Set<String> chosen;
   late bool open, wifi, music, scrollingDown, hidden, valid;
   late double volume, guests;
+  late DateTime due;
+  late Color colour;
   late int view, page, index;
   late String query;
   late Object current;
@@ -199,7 +201,7 @@ void main() {
     for (final Component c in components) {
       final ComponentInfo info = c.info;
       expect(c.spec, isNotNull, reason: c.slug);
-      expect(c.spec!.controls.length, inInclusiveRange(3, 7), reason: c.slug);
+      expect(c.spec!.controls.length, inInclusiveRange(3, 9), reason: c.slug);
       expect(c.spec!.variants.length, inInclusiveRange(3, 5), reason: c.slug);
       expect(info.summary.length, lessThanOrEqualTo(40), reason: c.slug);
       expect(info.properties, isNotEmpty, reason: c.slug);

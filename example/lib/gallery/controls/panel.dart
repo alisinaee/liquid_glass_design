@@ -3,14 +3,27 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import '../design/tokens.dart';
 import 'controls.dart';
+import 'look_picker.dart';
 import 'rows.dart';
 
 /// The presets and properties of a component, made of the kit's own controls. It lies on a
 /// solid surface or in a sheet of glass, so it draws no ground of its own.
 class ControlsPanel extends StatelessWidget {
-  const ControlsPanel(this.controller, {super.key});
+  const ControlsPanel(this.controller, {super.key, this.look});
 
   final PlaygroundController controller;
+
+  /// The id of the look that is tried on the component, empty for the stage's own; without
+  /// it there is no Look group.
+  final ValueNotifier<String>? look;
+
+  // Presets that are named as the options of one choice say nothing that its row does not.
+  bool get _repeats => controller.spec.controls.whereType<ChoiceControl>().any(
+    (ChoiceControl c) => controller.spec.variants.every(
+      (Variant v) =>
+          c.options[controller.spec.valuesOf(v).choice(c.id)] == v.name,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<Values>(
@@ -22,7 +35,32 @@ class ControlsPanel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (spec.variants.isNotEmpty) ...<Widget>[
+          if (look case final ValueNotifier<String> chosen) ...<Widget>[
+            ValueListenableBuilder<String>(
+              valueListenable: chosen,
+              builder: (BuildContext context, String id, _) => RowGroup(
+                title: 'Look',
+                trailing: GlassPressable(
+                  onPressed: id.isEmpty ? null : () => chosen.value = '',
+                  semanticsLabel: 'The stage’s own look',
+                  padding: const EdgeInsets.symmetric(horizontal: Gap.s),
+                  child: Text('Default', style: Type.ui(ink)),
+                ),
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Gap.xxs),
+                    child: LookPicker(
+                      selected: id,
+                      compact: true,
+                      onChanged: (p) => chosen.value = p.id,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: Gap.xs),
+          ],
+          if (spec.variants.isNotEmpty && !_repeats) ...<Widget>[
             RowGroup(
               title: 'Presets',
               children: <Widget>[

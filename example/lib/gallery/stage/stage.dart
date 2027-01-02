@@ -6,9 +6,11 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 
 import '../backgrounds/backgrounds.dart';
 import '../backgrounds/player.dart';
+import '../catalog/look.dart';
 import '../catalog/registry.dart';
 import '../design/tokens.dart';
 import '../shell/nav.dart';
+import '../studio/state.dart';
 
 /// The look of text and glass on [wallpaper], on a page of [page].
 AppleThemeData stageTheme(Wallpaper wallpaper, Brightness page) {
@@ -173,7 +175,11 @@ class Stage extends StatefulWidget {
     this.playOnHover = false,
     this.natural = false,
     this.phase = 0,
+    this.look,
   });
+
+  /// A look that is tried on the [child], instead of the stage's own glass.
+  final Preset? look;
 
   /// The id of the background it starts with.
   final String wallpaper;
@@ -247,6 +253,18 @@ class _StageState extends State<Stage> {
     super.dispose();
   }
 
+  Widget _looked(Widget child) {
+    final Preset? look = widget.look;
+    final Widget layer = GlassLayerGroup(child: child);
+    if (look == null) return layer;
+    return Builder(
+      builder: (BuildContext context) => AppleTheme(
+        data: lookTheme(AppleTheme.of(context), look),
+        child: LookScope(look: look, child: layer),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final Wallpaper wallpaper = wallpaperOf(_wallpaper);
@@ -304,12 +322,12 @@ class _StageState extends State<Stage> {
                                   width: widget.size.width,
                                   child: Center(
                                     heightFactor: 1,
-                                    child: GlassLayerGroup(child: widget.child),
+                                    child: _looked(widget.child),
                                   ),
                                 )
                               : SizedBox.fromSize(
                                   size: widget.size,
-                                  child: GlassLayerGroup(child: widget.child),
+                                  child: _looked(widget.child),
                                 ),
                         ),
                       ),

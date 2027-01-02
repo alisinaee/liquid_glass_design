@@ -66,7 +66,7 @@ void main() {
       for (final Component c in components) c.slug,
     };
     expect(slugs.length, components.length);
-    expect(slugs.length, 38);
+    expect(slugs.length, 51);
     for (final String taken in <String>[
       'hero',
       'components',
@@ -310,6 +310,45 @@ GlassButton(
         expect(componentOf(slug), isNotNull, reason: slug);
       }
     }
+  });
+
+  testWidgets('a look is kept in the address and said in the code', (
+    WidgetTester tester,
+  ) async {
+    Future<void> wait() async {
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    Uri address() =>
+        SiteNav.of(tester.element(find.byType(ComponentPage))).location;
+
+    await open(
+      tester,
+      '/button?view=playground&look=frost',
+      const Size(1440, 900),
+    );
+    await wait();
+    expect(find.text('Look'), findsOneWidget);
+    await tester.tap(viewButton('Code'));
+    await wait();
+    expect(
+      find.textContaining('The Frost look', findRichText: true),
+      findsOneWidget,
+    );
+    await tester.tap(viewButton('Playground'));
+    await wait();
+    await tester.tap(find.bySemanticsLabel('The stage’s own look'));
+    await wait();
+    expect(address().queryParameters, isNot(contains('look')));
+
+    // Presets that only step through one choice are left to its row.
+    await open(tester, '/variants?view=playground', const Size(1440, 900));
+    await wait();
+    expect(find.text('Presets'), findsNothing);
+    expect(find.text('Properties'), findsOneWidget);
+    await leave(tester);
   });
 
   testWidgets('Ctrl K searches and Enter opens', (WidgetTester tester) async {

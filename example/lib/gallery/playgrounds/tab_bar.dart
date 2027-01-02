@@ -15,15 +15,26 @@ String _code(Values v) {
   final int count = v.number('count').round();
   final String items = <String>[
     for (int i = 0; i < count; i++)
-      "    GlassTabItem(label: '${_tabs[i].$1}', icon: Icon(Icons.circle)),",
+      "    GlassTabItem(label: '${_tabs[i].$1}', icon: Icon(Icons.circle)"
+          "${v.flag('badges') && i == 1 ? ', badge: 3' : ''}"
+          "${v.flag('badges') && i == 2 ? ", badgeLabel: 'New'" : ''}),",
   ].join('\n');
   return dartCall('GlassTabBar', <(String, String?)>[
     ('items', 'const [\n$items\n  ]'),
     ('currentIndex', 'index'),
     ('onTap', '(i) => setState(() => index = i)'),
     ('minimized', v.flag('minimized') ? 'true' : null),
-    ('searchIcon', v.flag('search') ? 'const Icon(Icons.search)' : null),
-    ('onSearchTap', v.flag('search') ? 'openSearch' : null),
+    (
+      'searchIcon',
+      v.choice('search') == 'button' ? 'const Icon(Icons.search)' : null,
+    ),
+    ('onSearchTap', v.choice('search') == 'button' ? 'openSearch' : null),
+    (
+      'search',
+      v.choice('search') == 'tab'
+          ? 'GlassTabSearch(active: open, onActiveChanged: (v) => setState(() => open = v))'
+          : null,
+    ),
     (
       'accessory',
       v.flag('accessory') ? "const Text('Slow Tide, Mira Vale')" : null,
@@ -43,13 +54,27 @@ Widget _build(BuildContext context, Values v, SetValue set) {
         for (final (String label, IconData icon, IconData on) in _tabs.take(
           count,
         ))
-          GlassTabItem(label: label, icon: Icon(icon), activeIcon: Icon(on)),
+          GlassTabItem(
+            label: label,
+            icon: Icon(icon),
+            activeIcon: Icon(on),
+            badge: v.flag('badges') && label == 'Browse' ? 3 : null,
+            badgeLabel: v.flag('badges') && label == 'Radio' ? 'New' : null,
+          ),
       ],
       currentIndex: index,
       onTap: (int i) => set('index', i.toDouble()),
       minimized: v.flag('minimized'),
-      searchIcon: v.flag('search') ? const Icon(Icons.search_rounded) : null,
-      onSearchTap: v.flag('search') ? () {} : null,
+      searchIcon: v.choice('search') == 'button'
+          ? const Icon(Icons.search_rounded)
+          : null,
+      onSearchTap: v.choice('search') == 'button' ? () {} : null,
+      search: v.choice('search') == 'tab'
+          ? GlassTabSearch(
+              active: v.flag('searching'),
+              onActiveChanged: (bool to) => set('searching', to),
+            )
+          : null,
       accessory: v.flag('accessory')
           ? Padding(
               padding: const EdgeInsets.only(left: 18, right: 4),
@@ -87,17 +112,29 @@ const ComponentSpec tabBarSpec = ComponentSpec(
   controls: <Control<Object>>[
     CountControl('count', 'Tabs', initial: 3, min: 2, max: 5),
     CountControl('index', 'Current tab', initial: 0, min: 0, max: 4),
-    FlagControl('search', 'Search button', initial: true),
+    ChoiceControl(
+      'search',
+      'Search',
+      initial: 'button',
+      options: <String, String>{
+        'none': 'None',
+        'button': 'Button',
+        'tab': 'Tab',
+      },
+    ),
+    FlagControl('searching', 'Searching, with a search tab'),
+    FlagControl('badges', 'Badges'),
     FlagControl('accessory', 'Accessory'),
     FlagControl('minimized', 'Minimized'),
   ],
   variants: <Variant>[
     Variant('Tabs and search', <String, Object>{}),
-    Variant('With a mini player', <String, Object>{'accessory': true}),
+    Variant('Badges', <String, Object>{'badges': true}),
+    Variant('Searching', <String, Object>{'search': 'tab', 'searching': true}),
+    Variant('Mini player', <String, Object>{'accessory': true}),
     Variant('Minimized', <String, Object>{
       'minimized': true,
       'accessory': true,
     }),
-    Variant('Five tabs', <String, Object>{'count': 5.0, 'search': false}),
   ],
 );

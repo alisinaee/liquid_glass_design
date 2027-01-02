@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
+import '../catalog/look.dart';
 import '../controls/controls.dart';
 import '../entry.dart';
 import 'common.dart';
@@ -235,7 +236,9 @@ Widget _card(BuildContext context, Values v, SetValue set) => _column(<Widget>[
     false,
     (BuildContext context, bool playing, ValueChanged<bool> change) =>
         GlassCard(
-          spec: GlassOpticalSpec.iosClear,
+          spec: LookScope.of(context) == null
+              ? GlassOpticalSpec.iosClear
+              : null,
           padding: EdgeInsets.all(v.number('padding')),
           borderRadius: v.number('radius'),
           onPressed: v.flag('pressable') ? () => change(!playing) : null,

@@ -107,3 +107,41 @@ class _Eager extends PanGestureRecognizer {
     resolve(GestureDisposition.accepted);
   }
 }
+
+/// Shows the actions of the [GlassSwipeActions] around it, as a swipe of [by] pixels
+/// would, so that a still stage and a picture show them.
+class SwipeOpen extends StatefulWidget {
+  const SwipeOpen({super.key, required this.by, required this.child});
+
+  /// Towards the end if positive; 0 leaves the row closed.
+  final double by;
+  final Widget child;
+
+  @override
+  State<SwipeOpen> createState() => _SwipeOpenState();
+}
+
+class _SwipeOpenState extends State<SwipeOpen> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.by == 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // The row's own drag handlers, so that nothing takes the focus.
+      final GestureDetector? drag = context
+          .findAncestorWidgetOfExactType<GestureDetector>();
+      drag?.onHorizontalDragUpdate?.call(
+        DragUpdateDetails(
+          delta: Offset(widget.by, 0),
+          primaryDelta: widget.by,
+          globalPosition: Offset.zero,
+        ),
+      );
+      drag?.onHorizontalDragEnd?.call(DragEndDetails());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

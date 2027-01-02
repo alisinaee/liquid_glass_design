@@ -4,10 +4,18 @@ library;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
+import '../catalog/look.dart';
 import '../shell/shell.dart';
 import '../controls/controls.dart';
 import '../entry.dart';
 import 'common.dart';
+
+/// The glass of what comes over the screen, with the look that is tried.
+AppleThemeData _overlay(BuildContext context) {
+  final AppleThemeData theme = overlayTheme(AppleTheme.of(context).brightness);
+  final look = LookScope.of(context);
+  return look == null ? theme : lookTheme(theme, look);
+}
 
 /// The button on a stage that brings the real thing up.
 Widget _opener(String label, void Function(BuildContext context) open) =>
@@ -39,45 +47,116 @@ const List<(String, String, IconData)> _commands = <(String, String, IconData)>[
   ('Rename', 'edit', Icons.edit_rounded),
 ];
 
-List<GlassMenuItem> _items(
-  Values v,
-  ValueChanged<String> chosen,
-) => <GlassMenuItem>[
-  for (final (String name, _, IconData icon) in _commands)
-    GlassMenuItem(
-      label: name,
-      icon: v.flag('icons') ? Icon(icon) : null,
-      onSelected: () => chosen(name),
-    ),
-  if (v.flag('destructive'))
-    GlassMenuItem(
-      label: 'Delete',
-      icon: v.flag('icons') ? const Icon(Icons.delete_outline_rounded) : null,
-      destructive: true,
-      onSelected: () => chosen('Delete'),
-    ),
-];
+List<GlassMenuItem> _items(Values v, ValueChanged<String> chosen) {
+  final bool icons = v.flag('icons');
+  final List<GlassMenuItem> first = <GlassMenuItem>[
+    for (final (String name, _, IconData icon) in _commands)
+      GlassMenuItem(
+        label: name,
+        icon: icons ? Icon(icon) : null,
+        subtitle: v.flag('subtitles') && name == 'Share'
+            ? 'A link anyone can open'
+            : null,
+        onSelected: () => chosen(name),
+      ),
+    if (v.flag('submenu'))
+      GlassMenuItem.submenu(
+        label: 'Move to',
+        icon: icons ? const Icon(Icons.folder_outlined) : null,
+        items: <GlassMenuItem>[
+          for (final String folder in const <String>['Albums', 'Archive'])
+            GlassMenuItem(label: folder, onSelected: () => chosen(folder)),
+        ],
+      ),
+  ];
+  final List<GlassMenuItem> second = <GlassMenuItem>[
+    if (v.flag('checks'))
+      for (final String view in const <String>['As a grid', 'As a list'])
+        GlassMenuItem(
+          label: view,
+          selected: view == 'As a grid',
+          onSelected: () => chosen(view),
+        ),
+    if (v.flag('destructive'))
+      GlassMenuItem(
+        label: 'Delete',
+        icon: icons ? const Icon(Icons.delete_outline_rounded) : null,
+        destructive: true,
+        onSelected: () => chosen('Delete'),
+      ),
+  ];
+  if (!v.flag('sections') || second.isEmpty) {
+    return <GlassMenuItem>[...first, ...second];
+  }
+  return <GlassMenuItem>[
+    GlassMenuItem.section(title: 'Photo', items: first),
+    GlassMenuItem.section(items: second),
+  ];
+}
 
 String _itemsCode(Values v) {
   String item(
     String name,
-    String icon,
+    String? icon,
     String call, {
-    bool destructive = false,
+    List<(String, String?)> more = const <(String, String?)>[],
   }) => dartCall('GlassMenuItem', <(String, String?)>[
     ('label', "'$name'"),
-    ('icon', v.flag('icons') ? 'const Icon(Icons.$icon)' : null),
-    ('destructive', destructive ? 'true' : null),
+    (
+      'icon',
+      v.flag('icons') && icon != null ? 'const Icon(Icons.$icon)' : null,
+    ),
+    ...more,
     ('onSelected', call),
   ]);
-  final String all = <String>[
+  String list(List<String> items) =>
+      '[\n  ${items.join(',\n').replaceAll('\n', '\n  ')},\n]';
+  final List<String> first = <String>[
     item('Copy', 'copy', 'copy'),
-    item('Share', 'ios_share', 'share'),
+    item(
+      'Share',
+      'ios_share',
+      'share',
+      more: <(String, String?)>[
+        ('subtitle', v.flag('subtitles') ? "'A link anyone can open'" : null),
+      ],
+    ),
     item('Rename', 'edit', 'rename'),
+    if (v.flag('submenu'))
+      dartCall('GlassMenuItem.submenu', <(String, String?)>[
+        ('label', "'Move to'"),
+        ('icon', v.flag('icons') ? 'const Icon(Icons.folder_outlined)' : null),
+        ('items', list(<String>[item('Albums', null, 'done')])),
+      ]),
+  ];
+  final List<String> second = <String>[
+    if (v.flag('checks'))
+      item(
+        'As a grid',
+        null,
+        'done',
+        more: <(String, String?)>[('selected', 'true')],
+      ),
     if (v.flag('destructive'))
-      item('Delete', 'delete_outline', 'delete', destructive: true),
-  ].join(',\n').replaceAll('\n', '\n  ');
-  return '[\n  $all,\n]';
+      item(
+        'Delete',
+        'delete_outline',
+        'delete',
+        more: <(String, String?)>[('destructive', 'true')],
+      ),
+  ];
+  if (!v.flag('sections') || second.isEmpty) {
+    return list(<String>[...first, ...second]);
+  }
+  return list(<String>[
+    dartCall('GlassMenuItem.section', <(String, String?)>[
+      ('title', "'Photo'"),
+      ('items', list(first)),
+    ]),
+    dartCall('GlassMenuItem.section', <(String, String?)>[
+      ('items', list(second)),
+    ]),
+  ]);
 }
 
 String _menuCode(Values v) => dartCall('GlassMenuButton', <(String, String?)>[
@@ -151,6 +230,10 @@ const List<Control<Object>> _menuControls = <Control<Object>>[
   ),
   FlagControl('icons', 'Icons', initial: true),
   FlagControl('destructive', 'Destructive item', initial: true),
+  FlagControl('sections', 'Sections'),
+  FlagControl('submenu', 'Submenu'),
+  FlagControl('checks', 'Check marks'),
+  FlagControl('subtitles', 'Subtitles'),
 ];
 
 const ComponentSpec menuButtonSpec = ComponentSpec(
@@ -164,8 +247,12 @@ const ComponentSpec menuButtonSpec = ComponentSpec(
   ],
   variants: <Variant>[
     Variant('File menu', <String, Object>{}),
+    Variant('Sections and checks', <String, Object>{
+      'sections': true,
+      'checks': true,
+    }),
+    Variant('Submenu', <String, Object>{'submenu': true, 'subtitles': true}),
     Variant('Words only', <String, Object>{'icons': false}),
-    Variant('Safe', <String, Object>{'destructive': false}),
     Variant('Disabled', <String, Object>{'enabled': false}),
   ],
 );
@@ -291,7 +378,11 @@ const ComponentSpec contextMenuSpec = ComponentSpec(
   ],
   variants: <Variant>[
     Variant('With icons', <String, Object>{}),
-    Variant('Words only', <String, Object>{'icons': false}),
+    Variant('Sections and checks', <String, Object>{
+      'sections': true,
+      'checks': true,
+    }),
+    Variant('Submenu', <String, Object>{'submenu': true, 'subtitles': true}),
     Variant('Round and wide', <String, Object>{'radius': 32.0, 'width': 280.0}),
   ],
 );
@@ -394,6 +485,14 @@ String _sheetCode(Values v) {
     ),
     ('barrierDismissible', unless(v.flag('dismissible'), true, 'false')),
     ('barrierColor', 'const $colour'),
+    (
+      'detents',
+      switch (v.choice('detents')) {
+        'two' => 'const [GlassSheetDetent.medium, GlassSheetDetent.large]',
+        'height' => 'const [GlassSheetDetent.height(360)]',
+        _ => null,
+      },
+    ),
     ('builder', '(context) => const PlaylistPicker()'),
   ]);
   return 'await $show;';
@@ -482,6 +581,16 @@ Widget _sheet(BuildContext context, Values v, SetValue set) => Center(
                 desktopMaxWidth: v.number('width'),
                 barrierDismissible: v.flag('dismissible'),
                 barrierColor: Color.fromRGBO(0, 0, 0, v.number('dim')),
+                detents: switch (v.choice('detents')) {
+                  'two' => const <GlassSheetDetent>[
+                    GlassSheetDetent.medium,
+                    GlassSheetDetent.large,
+                  ],
+                  'height' => const <GlassSheetDetent>[
+                    GlassSheetDetent.height(360),
+                  ],
+                  _ => null,
+                },
                 builder: (BuildContext sheet) =>
                     _Playlists(done: () => Navigator.of(sheet).pop()),
               ),
@@ -490,7 +599,7 @@ Widget _sheet(BuildContext context, Values v, SetValue set) => Center(
               // The same share of the frame as the sheet has of a wide screen.
               width: 220 + (v.number('width') - 320) / 320 * 104,
               child: AppleTheme(
-                data: overlayTheme(AppleTheme.of(context).brightness),
+                data: _overlay(context),
                 child: GlassSheet(child: _Playlists(done: () {})),
               ),
             ),
@@ -517,9 +626,20 @@ const ComponentSpec sheetSpec = ComponentSpec(
     ),
     NumberControl('dim', 'Dimming', initial: 0.45, min: 0, max: 0.7, digits: 2),
     FlagControl('dismissible', 'A tap outside closes', initial: true),
+    ChoiceControl(
+      'detents',
+      'Heights it rests at',
+      initial: 'fit',
+      options: <String, String>{
+        'fit': 'Its content',
+        'two': 'Half and full',
+        'height': '360 px',
+      },
+    ),
   ],
   variants: <Variant>[
     Variant('Standard', <String, Object>{}),
+    Variant('Half and full', <String, Object>{'detents': 'two'}),
     Variant('Narrow', <String, Object>{'width': 360.0}),
     Variant('No dimming', <String, Object>{'dim': 0.0}),
     Variant('Must answer', <String, Object>{'dismissible': false, 'dim': 0.6}),

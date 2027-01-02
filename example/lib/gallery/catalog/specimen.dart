@@ -10,46 +10,83 @@ import 'package:liquid_glass_design/liquid_glass_design.dart';
 import '../controls/controls.dart';
 import '../design/tokens.dart';
 
-/// The ground under specimens: nearly flat, with a few soft shapes, so that glass has
-/// something to show without asking for the eye.
-class _Ground extends CustomPainter {
-  const _Ground(this.dark);
+/// The colours of the ground under specimens, which the contrast test reads: the ground
+/// itself, then the shapes on it.
+List<Color> specimenColours(Brightness page) => page == Brightness.dark
+    ? const <Color>[
+        Color(0xFF1B1B25),
+        Color(0xFF3553D8),
+        Color(0xFF7C3AED),
+        Color(0xFF0C8577),
+        Color(0xFFC2416B),
+      ]
+    : const <Color>[
+        Color(0xFFECECF3),
+        Color(0xFF6E96FF),
+        Color(0xFFB693FF),
+        Color(0xFF55CDB4),
+        Color(0xFFFF9DB4),
+      ];
 
-  final bool dark;
+/// The ground under specimens: large soft shapes with a few crisp discs, rings and lines,
+/// the same in every stretch of it, so that every specimen has something for its glass to
+/// bend without asking for the eye.
+class _Ground extends CustomPainter {
+  const _Ground(this.page);
+
+  final Brightness page;
+
+  // One stretch of the pattern.
+  static const double _across = 292, _down = 228;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawColor(
-      dark ? const Color(0xFF15151B) : const Color(0xFFE9E9EF),
-      BlendMode.src,
-    );
-    void soft(double x, double y, double r, Color c) {
-      final Offset at = Offset(size.width * x, size.height * y);
-      canvas.drawCircle(
-        at,
-        r,
-        Paint()
-          ..shader = RadialGradient(
-            colors: <Color>[c, c.withValues(alpha: 0)],
-          ).createShader(Rect.fromCircle(center: at, radius: r)),
-      );
-    }
-
-    final double r = math.max(160, size.height);
-    soft(0.16, 0.35, r, Color(dark ? 0x662563EB : 0x667AA7FF));
-    soft(0.55, 0.80, r, Color(dark ? 0x557C3AED : 0x55C4A5FF));
-    soft(0.88, 0.25, r, Color(dark ? 0x550E9F8A : 0x558FE3CF));
-    // A few hairlines, which the rim of glass bends.
-    final Paint line = Paint()
-      ..color = dark ? const Color(0x14FFFFFF) : const Color(0x14000000)
-      ..strokeWidth = 1;
-    for (double y = 24; y < size.height; y += 32) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
+    final List<Color> c = specimenColours(page);
+    final bool dark = page == Brightness.dark;
+    canvas.drawColor(c[0], BlendMode.src);
+    for (int row = 0; row * _down < size.height; row++) {
+      for (int col = 0; col * _across < size.width; col++) {
+        final int turn = row * 2 + col;
+        Color of(int i) => c[1 + (turn + i) % (c.length - 1)];
+        final Offset o = Offset(col * _across, row * _down);
+        void soft(Offset at, double r, Color colour) => canvas.drawCircle(
+          o + at,
+          r,
+          Paint()
+            ..shader = RadialGradient(
+              colors: <Color>[colour, colour.withValues(alpha: 0)],
+              stops: const <double>[0.2, 1],
+            ).createShader(Rect.fromCircle(center: o + at, radius: r)),
+        );
+        soft(const Offset(64, 74), 130, of(0).withValues(alpha: 0.6));
+        soft(const Offset(236, 160), 120, of(1).withValues(alpha: 0.5));
+        canvas.drawCircle(o + const Offset(82, 66), 34, Paint()..color = of(0));
+        canvas.drawCircle(
+          o + const Offset(214, 132),
+          20,
+          Paint()..color = of(2),
+        );
+        final Paint line = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 2
+          ..color = dark ? const Color(0x55FFFFFF) : const Color(0x59151530);
+        canvas.drawCircle(o + const Offset(206, 66), 38, line);
+        for (int i = 0; i < 3; i++) {
+          final Offset from = o + Offset(20 + i * 14, 178);
+          canvas.drawLine(from, from + const Offset(52, -52), line);
+        }
+        canvas.drawLine(
+          o + const Offset(126, 110),
+          o + const Offset(292, 110),
+          line..strokeWidth = 1,
+        );
+      }
     }
   }
 
   @override
-  bool shouldRepaint(_Ground old) => old.dark != dark;
+  bool shouldRepaint(_Ground old) => old.page != page;
 }
 
 /// The theme of glass and text on that ground.
@@ -86,10 +123,7 @@ class Specimens extends StatelessWidget {
             data: IconThemeData(color: theme.colors.label),
             child: GlassScene(
               background: RepaintBoundary(
-                child: CustomPaint(
-                  size: Size.infinite,
-                  painter: _Ground(page == Brightness.dark),
-                ),
+                child: CustomPaint(size: Size.infinite, painter: _Ground(page)),
               ),
               child: LayoutBuilder(
                 builder: (BuildContext context, BoxConstraints room) {
@@ -109,7 +143,8 @@ class Specimens extends StatelessWidget {
                             key: ValueKey<String>(v.name),
                             spec: spec,
                             variant: v,
-                            ink: shade.dim,
+                            ink: shade.ink,
+                            plate: shade.surface,
                           ),
                         ),
                     ],
@@ -130,11 +165,15 @@ class _Specimen extends StatefulWidget {
     required this.spec,
     required this.variant,
     required this.ink,
+    required this.plate,
   });
 
   final ComponentSpec spec;
   final Variant variant;
   final Color ink;
+
+  /// Under the name, which lies on the ground.
+  final Color plate;
 
   @override
   State<_Specimen> createState() => _SpecimenState();
@@ -144,13 +183,20 @@ class _SpecimenState extends State<_Specimen> {
   late Values _values = widget.spec.valuesOf(widget.variant);
 
   @override
-  Widget build(BuildContext context) => Padding(
+  // Clipped, so that what dims the screen in one cell does not dim its neighbours.
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(Round.card),
+    child: _cell(context),
+  );
+
+  Widget _cell(BuildContext context) => Padding(
     padding: const EdgeInsets.all(Gap.m),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         SizedBox(
-          height: 180,
+          // A tall component needs the room to be read.
+          height: widget.spec.size.height > 230 ? 300 : 180,
           child: Center(
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -169,8 +215,28 @@ class _SpecimenState extends State<_Specimen> {
           ),
         ),
         const SizedBox(height: Gap.xs),
-        Text(widget.variant.name, style: Type.ui(widget.ink)),
+        _Name(
+          colour: widget.plate,
+          child: Text(widget.variant.name, style: Type.ui(widget.ink)),
+        ),
       ],
+    ),
+  );
+}
+
+/// A small solid pill, so that a name reads on whatever shape lies under it.
+class _Name extends StatelessWidget {
+  const _Name({required this.colour, required this.child});
+
+  final Color colour;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: ShapeDecoration(color: colour, shape: const StadiumBorder()),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      child: child,
     ),
   );
 }

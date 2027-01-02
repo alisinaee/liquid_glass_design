@@ -89,16 +89,18 @@ Every picture opens the live page of the component.
 
 | | | | |
 | --- | --- | --- | --- |
-| [![GlassSurface](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/surface.webp)](https://alisinaee.github.io/liquid_glass_design/#/surface)<br>GlassSurface | [![GlassOpticalSpec](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/variants.webp)](https://alisinaee.github.io/liquid_glass_design/#/variants)<br>GlassOpticalSpec | [![Tint](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/tint.webp)](https://alisinaee.github.io/liquid_glass_design/#/tint)<br>Tint | [![SuperellipseBorder](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/corners.webp)](https://alisinaee.github.io/liquid_glass_design/#/corners)<br>SuperellipseBorder |
-| [![GlassSpring](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/springs.webp)](https://alisinaee.github.io/liquid_glass_design/#/springs)<br>GlassSpring | [![GlassLayerGroup](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/layer-group.webp)](https://alisinaee.github.io/liquid_glass_design/#/layer-group)<br>GlassLayerGroup | [![GlassMerge](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/merge.webp)](https://alisinaee.github.io/liquid_glass_design/#/merge)<br>GlassMerge | [![Morphing](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/morph.webp)](https://alisinaee.github.io/liquid_glass_design/#/morph)<br>Morphing |
-| [![GlassLight](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/light.webp)](https://alisinaee.github.io/liquid_glass_design/#/light)<br>GlassLight | [![GlassScene](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/scene.webp)](https://alisinaee.github.io/liquid_glass_design/#/scene)<br>GlassScene |  |  |
+| [![GlassSurface](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/surface.webp)](https://alisinaee.github.io/liquid_glass_design/#/surface)<br>GlassSurface | [![GlassEffect](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/glass-effect.webp)](https://alisinaee.github.io/liquid_glass_design/#/glass-effect)<br>GlassEffect | [![GlassOpticalSpec](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/variants.webp)](https://alisinaee.github.io/liquid_glass_design/#/variants)<br>GlassOpticalSpec | [![Tint](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/tint.webp)](https://alisinaee.github.io/liquid_glass_design/#/tint)<br>Tint |
+| [![SuperellipseBorder](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/corners.webp)](https://alisinaee.github.io/liquid_glass_design/#/corners)<br>SuperellipseBorder | [![GlassConcentricRectangle](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/concentric.webp)](https://alisinaee.github.io/liquid_glass_design/#/concentric)<br>GlassConcentricRectangle | [![GlassSpring](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/springs.webp)](https://alisinaee.github.io/liquid_glass_design/#/springs)<br>GlassSpring | [![GlassLayerGroup](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/layer-group.webp)](https://alisinaee.github.io/liquid_glass_design/#/layer-group)<br>GlassLayerGroup |
+| [![GlassMerge](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/merge.webp)](https://alisinaee.github.io/liquid_glass_design/#/merge)<br>GlassMerge | [![Morphing](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/morph.webp)](https://alisinaee.github.io/liquid_glass_design/#/morph)<br>Morphing | [![GlassLight](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/light.webp)](https://alisinaee.github.io/liquid_glass_design/#/light)<br>GlassLight | [![GlassScene](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/scene.webp)](https://alisinaee.github.io/liquid_glass_design/#/scene)<br>GlassScene |
+| [![GlassBackgroundExtension](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/background-extension.webp)](https://alisinaee.github.io/liquid_glass_design/#/background-extension)<br>GlassBackgroundExtension |  |  |  |
 
 **Bars**
 
 | | | | |
 | --- | --- | --- | --- |
 | [![GlassNavigationBar](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/navigation-bar.webp)](https://alisinaee.github.io/liquid_glass_design/#/navigation-bar)<br>GlassNavigationBar | [![SliverGlassNavigationBar](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/sliver-navigation-bar.webp)](https://alisinaee.github.io/liquid_glass_design/#/sliver-navigation-bar)<br>SliverGlassNavigationBar | [![GlassTabBar](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/tab-bar.webp)](https://alisinaee.github.io/liquid_glass_design/#/tab-bar)<br>GlassTabBar | [![GlassToolbar](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/toolbar.webp)](https://alisinaee.github.io/liquid_glass_design/#/toolbar)<br>GlassToolbar |
-| [![GlassButtonGroup](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/button-group.webp)](https://alisinaee.github.io/liquid_glass_design/#/button-group)<br>GlassButtonGroup | [![GlassSidebar](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/sidebar.webp)](https://alisinaee.github.io/liquid_glass_design/#/sidebar)<br>GlassSidebar | [![GlassSplitView](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/split-view.webp)](https://alisinaee.github.io/liquid_glass_design/#/split-view)<br>GlassSplitView | [![GlassScrollEdge](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/scroll-edge.webp)](https://alisinaee.github.io/liquid_glass_design/#/scroll-edge)<br>GlassScrollEdge |
+| [![GlassButtonGroup](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/button-group.webp)](https://alisinaee.github.io/liquid_glass_design/#/button-group)<br>GlassButtonGroup | [![GlassSidebar](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/sidebar.webp)](https://alisinaee.github.io/liquid_glass_design/#/sidebar)<br>GlassSidebar | [![GlassSplitView](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/split-view.webp)](https://alisinaee.github.io/liquid_glass_design/#/split-view)<br>GlassSplitView | [![GlassInspector](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/inspector.webp)](https://alisinaee.github.io/liquid_glass_design/#/inspector)<br>GlassInspector |
+| [![GlassScrollEdge](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/scroll-edge.webp)](https://alisinaee.github.io/liquid_glass_design/#/scroll-edge)<br>GlassScrollEdge |  |  |  |
 
 **Buttons and controls**
 
@@ -106,7 +108,8 @@ Every picture opens the live page of the component.
 | --- | --- | --- | --- |
 | [![GlassButton](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/button.webp)](https://alisinaee.github.io/liquid_glass_design/#/button)<br>GlassButton | [![GlassChip](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/chip.webp)](https://alisinaee.github.io/liquid_glass_design/#/chip)<br>GlassChip | [![GlassSegmentedControl](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/segmented-control.webp)](https://alisinaee.github.io/liquid_glass_design/#/segmented-control)<br>GlassSegmentedControl | [![GlassSlider](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/slider.webp)](https://alisinaee.github.io/liquid_glass_design/#/slider)<br>GlassSlider |
 | [![GlassSwitch](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/switch.webp)](https://alisinaee.github.io/liquid_glass_design/#/switch)<br>GlassSwitch | [![GlassStepper](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/stepper.webp)](https://alisinaee.github.io/liquid_glass_design/#/stepper)<br>GlassStepper | [![GlassPageControl](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/page-control.webp)](https://alisinaee.github.io/liquid_glass_design/#/page-control)<br>GlassPageControl | [![GlassProgress](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/progress.webp)](https://alisinaee.github.io/liquid_glass_design/#/progress)<br>GlassProgress |
-| [![GlassBadge](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/badge.webp)](https://alisinaee.github.io/liquid_glass_design/#/badge)<br>GlassBadge |  |  |  |
+| [![GlassGauge](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/gauge.webp)](https://alisinaee.github.io/liquid_glass_design/#/gauge)<br>GlassGauge | [![GlassBadge](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/badge.webp)](https://alisinaee.github.io/liquid_glass_design/#/badge)<br>GlassBadge | [![GlassPicker](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/picker.webp)](https://alisinaee.github.io/liquid_glass_design/#/picker)<br>GlassPicker | [![GlassDatePicker](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/date-picker.webp)](https://alisinaee.github.io/liquid_glass_design/#/date-picker)<br>GlassDatePicker |
+| [![GlassColorPicker](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/color-picker.webp)](https://alisinaee.github.io/liquid_glass_design/#/color-picker)<br>GlassColorPicker |  |  |  |
 
 **Menus and overlays**
 
@@ -119,7 +122,9 @@ Every picture opens the live page of the component.
 
 | | | | |
 | --- | --- | --- | --- |
-| [![GlassSearchBar](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/search-bar.webp)](https://alisinaee.github.io/liquid_glass_design/#/search-bar)<br>GlassSearchBar | [![GlassTextField](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/text-field.webp)](https://alisinaee.github.io/liquid_glass_design/#/text-field)<br>GlassTextField | [![GlassCard](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/card.webp)](https://alisinaee.github.io/liquid_glass_design/#/card)<br>GlassCard | [![GlassListSection](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/list.webp)](https://alisinaee.github.io/liquid_glass_design/#/list)<br>GlassListSection |
+| [![GlassSearchBar](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/search-bar.webp)](https://alisinaee.github.io/liquid_glass_design/#/search-bar)<br>GlassSearchBar | [![GlassTextField](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/text-field.webp)](https://alisinaee.github.io/liquid_glass_design/#/text-field)<br>GlassTextField | [![GlassSecureField](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/secure-field.webp)](https://alisinaee.github.io/liquid_glass_design/#/secure-field)<br>GlassSecureField | [![GlassTextEditor](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/text-editor.webp)](https://alisinaee.github.io/liquid_glass_design/#/text-editor)<br>GlassTextEditor |
+| [![GlassCard](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/card.webp)](https://alisinaee.github.io/liquid_glass_design/#/card)<br>GlassCard | [![GlassListSection](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/list.webp)](https://alisinaee.github.io/liquid_glass_design/#/list)<br>GlassListSection | [![GlassDisclosureGroup](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/disclosure-group.webp)](https://alisinaee.github.io/liquid_glass_design/#/disclosure-group)<br>GlassDisclosureGroup | [![GlassSwipeActions](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/swipe-actions.webp)](https://alisinaee.github.io/liquid_glass_design/#/swipe-actions)<br>GlassSwipeActions |
+| [![GlassContentUnavailable](https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/content-unavailable.webp)](https://alisinaee.github.io/liquid_glass_design/#/content-unavailable)<br>GlassContentUnavailable |  |  |  |
 
 ## Components
 
@@ -130,21 +135,29 @@ The snippets use your own values and callbacks, such as `index` or `save`. All p
 | Component | What it is | Main properties | Apple | |
 | --- | --- | --- | --- | --- |
 | **GlassSurface** | Glass that bends what lies behind it. | `child`, `borderRadius`, `padding`, `tint` | glassEffect(_:in:) | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/surface) |
+| **GlassEffect** | SwiftUI’s glassEffect, by name. | `child`, `glass`, `shape`, `padding` | glassEffect(_:in:), Glass | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/glass-effect) |
 | **GlassOpticalSpec** | Regular, clear, frosted and droplet. | `blurSigma`, `edgeBend`, `tint`, `rimStrength` | Glass.regular, Glass.clear | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/variants) |
 | **Tint** | Colour in the glass, still see-through. | `tint`, `spec`, `borderRadius`, `child` | Glass.tint(_:) | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/tint) |
 | **SuperellipseBorder** | Continuous corners that never kink. | `radius`, `cornerExponent`, `side` | RoundedRectangle(style: .continuous) | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/corners) |
+| **GlassConcentricRectangle** | Corners that share one centre. | `inset`, `minimum`, `color`, `child` | ConcentricRectangle, containerShape | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/concentric) |
 | **GlassSpring** | Damped springs for all movement. | `start`, `end`, `velocity`, `frequency` | Spring, .spring(response:dampingFraction:) | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/springs) |
 | **GlassLayerGroup** | One light and one shadow pass for many. | `child`, `light`, `shareBackdrop`, `tierPolicy` | GlassEffectContainer | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/layer-group) |
 | **GlassMerge** | Close pieces flow into one shape. | `spacing`, `spec`, `tint`, `thickness` | GlassEffectContainer, glassEffectUnion | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/merge) |
 | **Morphing** | Glass grows out of its neighbour. | `glassId`, `glassTransition`, `glassUnion`, `child` | glassEffectID, GlassEffectTransition | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/morph) |
 | **GlassLight** | Rim light from any side, or going round. | `angleDegrees`, `spin` | None: the system lights its glass itself | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/light) |
 | **GlassScene** | Gives glass a background to bend. | `background`, `child` | None: Apple platforms read the live screen | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/scene) |
+| **GlassBackgroundExtension** | A picture that runs on under the bars. | `child`, `extent`, `blurSigma` | backgroundExtensionEffect() | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/background-extension) |
 
 <details>
 <summary>Code: Material</summary>
 
 ```dart
 GlassSurface(borderRadius: 40, padding: const EdgeInsets.all(24), child: const Text('Glass'))
+// GlassEffect
+const Text('Liquid Glass').glassEffect(
+  glass: Glass.regular.tint(const Color(0x660A84FF)).interactive(),
+  shape: const GlassShape.roundedRectangle(20), padding: const EdgeInsets.all(16),
+)
 // GlassOpticalSpec
 GlassSurface(
   spec: GlassOpticalSpec.iosClear, // or iosRegular, frosted, droplet
@@ -156,6 +169,12 @@ GlassSurface(tint: const Color(0xFF007AFF).withValues(alpha: 0.75), child: const
 Container(
   decoration: const ShapeDecoration(
     color: Color(0x14FFFFFF), shape: SuperellipseBorder(radius: 36),
+  ))
+// GlassConcentricRectangle
+const GlassSurface(
+  borderRadius: 44,
+  child: SizedBox(
+    width: 240, height: 160, child: GlassConcentricRectangle(inset: 10, color: Color(0x330A84FF)),
   ))
 // GlassSpring
 // Glass that can be pulled:
@@ -194,6 +213,10 @@ GlassScene(
   background: Image.asset('assets/sea.webp', fit: BoxFit.cover),
   child: const Center(child: GlassSurface(child: Text('Hello'))),
 )
+GlassBackgroundExtension(
+  extent: const EdgeInsetsDirectional.only(start: 88),
+  child: const ColoredBox(color: Color(0xFF2563EB)),
+)
 ```
 
 </details>
@@ -209,6 +232,7 @@ GlassScene(
 | **GlassButtonGroup** | Related actions on one capsule. | `items`, `axis`, `spec`, `enableHaptics` | ControlGroup | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/button-group) |
 | **GlassSidebar** | Navigation at the side, easy to hide. | `child`, `width`, `collapsed`, `padding` | NavigationSplitView sidebar | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/sidebar) |
 | **GlassSplitView** | A glass sidebar beside its content. | `sidebar`, `detail`, `sidebarWidth`, `sidebarCollapsed` | NavigationSplitView | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/split-view) |
+| **GlassInspector** | Details beside, or as a sheet. | `isPresented`, `onDismiss`, `child`, `inspector` | inspector(isPresented:content:) | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/inspector) |
 | **GlassScrollEdge** | Content fades out under floating bars. | `child`, `top`, `bottom`, `color` | scrollEdgeEffectStyle(_:for:) | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/scroll-edge) |
 
 <details>
@@ -256,6 +280,10 @@ GlassSidebar(width: 220, collapsed: hidden, child: Column(children: rows))
 GlassSplitView(
   sidebar: Column(children: rows), detail: NoteView(note: current), sidebarCollapsed: hidden,
 )
+GlassInspector(
+  isPresented: open, onDismiss: () => setState(() => open = false),
+  inspector: const Text('Details'), child: const Text('Document'),
+)
 GlassScrollEdge(top: 80, bottom: 96, child: ListView(children: rows))
 ```
 
@@ -273,7 +301,11 @@ GlassScrollEdge(top: 80, bottom: 96, child: ListView(children: rows))
 | **GlassStepper** | One step down or up. | `value`, `onChanged`, `semanticsLabel`, `min` | Stepper | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/stepper) |
 | **GlassPageControl** | Which of a few pages is shown. | `count`, `currentIndex`, `onChanged`, `semanticsLabel` | UIPageControl | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/page-control) |
 | **GlassProgress** | A bar or a ring for work that runs. | `value`, `color`, `thickness`, `size` | ProgressView | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/progress) |
+| **GlassGauge** | A value in a range, as a ring or bar. | `value`, `label`, `min`, `max` | Gauge | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/gauge) |
 | **GlassBadge** | A count, word or dot on a corner. | `child`, `count`, `label`, `color` | .badge(_:) | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/badge) |
+| **GlassPicker** | One of several, as a menu or a wheel. | `options`, `value`, `onChanged`, `semanticsLabel` | Picker, pickerStyle | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/picker) |
+| **GlassDatePicker** | A day, a time or both. | `value`, `onChanged`, `mode`, `style` | DatePicker | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/date-picker) |
+| **GlassColorPicker** | A colour by swatch, spectrum or sliders. | `color`, `onChanged`, `semanticsLabel`, `style` | ColorPicker | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/color-picker) |
 
 <details>
 <summary>Code: Buttons and controls</summary>
@@ -297,12 +329,23 @@ const Column(
     GlassProgress.linear(value: 0.65),
     GlassProgress.circular(), // unknown wait
   ])
+const GlassGauge.circular(value: 0.72, label: 'Battery')
 GlassBadge(
   count: 3,
   child: GlassButton(
     variant: GlassButtonVariant.icon, semanticsLabel: 'Mail', onPressed: openMail,
     child: const Icon(Icons.mail_outline),
   ))
+GlassPicker<int>(
+  options: const {0: 'Daily', 1: 'Weekly', 2: 'Monthly'}, value: view,
+  onChanged: (v) => setState(() => view = v), semanticsLabel: 'Repeat',
+)
+GlassDatePicker(
+  value: due, onChanged: (v) => setState(() => due = v), style: GlassDatePickerStyle.graphical,
+)
+GlassColorPicker(
+  color: colour, onChanged: (v) => setState(() => colour = v), semanticsLabel: 'Accent colour',
+)
 ```
 
 </details>
@@ -371,8 +414,13 @@ showGlassToast(
 | --- | --- | --- | --- | --- |
 | **GlassSearchBar** | A capsule to search in. | `placeholder`, `controller`, `onChanged`, `onSubmitted` | .searchable | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/search-bar) |
 | **GlassTextField** | A line of text with hint and error. | `placeholder`, `errorText`, `prefix`, `keyboardType` | TextField | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/text-field) |
+| **GlassSecureField** | A password with a button to see it. | `controller`, `placeholder`, `errorText`, `onChanged` | SecureField | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/secure-field) |
+| **GlassTextEditor** | Several lines that grow as you write. | `controller`, `placeholder`, `errorText`, `onChanged` | TextEditor | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/text-editor) |
 | **GlassCard** | A floating, pressable pane of content. | `child`, `padding`, `borderRadius`, `onPressed` | GroupBox on a glassEffect | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/card) |
 | **GlassListSection** | Rows on one pane of glass. | `children`, `header`, `footer`, `spec` | List with .listStyle(.insetGrouped) | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/list) |
+| **GlassDisclosureGroup** | A row that unfolds its contents. | `title`, `children`, `leading`, `initiallyExpanded` | DisclosureGroup | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/disclosure-group) |
+| **GlassSwipeActions** | Actions that a swipe brings out. | `child`, `leading`, `trailing`, `allowsFullSwipe` | swipeActions(edge:allowsFullSwipe:content:) | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/swipe-actions) |
+| **GlassContentUnavailable** | What to show where nothing is. | `title`, `icon`, `description`, `actions` | ContentUnavailableView | [Try it live](https://alisinaee.github.io/liquid_glass_design/#/content-unavailable) |
 
 <details>
 <summary>Code: Input and content</summary>
@@ -385,6 +433,8 @@ GlassTextField(
   placeholder: 'Email', keyboardType: TextInputType.emailAddress,
   errorText: valid ? null : 'Enter an email address.',
 )
+const GlassSecureField(placeholder: 'Password')
+const GlassTextEditor(placeholder: 'Write a note', minLines: 3)
 GlassCard(onPressed: openAlbum, child: const Text('Sunset'))
 GlassListSection(
   header: 'Network',
@@ -393,6 +443,16 @@ GlassListSection(
       title: 'Bluetooth', leading: const Icon(Icons.bluetooth), trailing: const Text('On'),
       showChevron: true, onTap: openBluetooth,
     )])
+const GlassDisclosureGroup(title: 'Advanced', children: [Text('Proxy'), Text('DNS')])
+GlassSwipeActions(
+  trailing: [GlassSwipeAction(label: 'Delete', destructive: true, onPressed: delete)],
+  child: const GlassListTile(title: 'Harbour at dusk'),
+)
+GlassContentUnavailable(
+  title: 'No results', icon: const Icon(Icons.search),
+  description: 'Check the spelling or try another word.',
+  actions: [GlassButton(onPressed: undo, child: const Text('Clear search'))],
+)
 ```
 
 </details>

@@ -2,12 +2,14 @@
 
 ## Unreleased
 
+- Merged glass: its shadow has the exact outline of the glass, so it no longer looks like a second layer around drops, necks and holes, and its rim runs evenly all round.
 - SwiftUI's names for the glass: `Glass`, `GlassEffect` and `.glassEffect()`, with concentric corners by `GlassContainerShape` and `GlassConcentricRectangle`.
 - New: `GlassPicker`, `GlassDatePicker`, `GlassColorPicker`, `GlassDisclosureGroup`, `GlassGauge`, `GlassTextEditor`, `GlassSecureField`, `GlassContentUnavailable`, `GlassInspector`, `GlassSwipeActions` and `GlassBackgroundExtension`.
 - `GlassButton` has sizes, shapes and a destructive role. `GlassSlider` has ticks, end labels and a neutral value, and can go without its thumb.
 - `GlassTabBar` has badges and a search tab that opens in place. Toolbar items have badges, a tint and can leave the shared background.
 - Menus have sections, submenus, checkmarks, subtitles and disabled items. `showGlassSheet` takes `detents`. `GlassScrollEdge` has a hard style.
 - Example: Liquid, where drops become a home screen, a player and controls; 18 looks to choose from, in the example apps too; a new playground and catalog.
+- Example: the catalog shows all 51 components and the new options, with the 18 looks to try on each.
 - A comparison with similar packages and SwiftUI in `doc/comparison.md`.
 
 ## 0.1.0

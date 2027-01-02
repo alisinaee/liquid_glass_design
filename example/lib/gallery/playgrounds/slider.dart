@@ -9,6 +9,11 @@ String _code(Values v) {
   return dartCall('GlassSlider', <(String, String?)>[
     ('value', 'volume'),
     ('divisions', steps == 0 ? null : '$steps'),
+    ('showTicks', v.flag('ticks') ? 'true' : null),
+    ('neutralValue', v.flag('neutral') ? '0.5' : null),
+    ('minimumLabel', v.flag('labels') ? 'const Icon(Icons.volume_mute)' : null),
+    ('maximumLabel', v.flag('labels') ? 'const Icon(Icons.volume_up)' : null),
+    ('showThumb', v.flag('thumb') ? null : 'false'),
     ('activeColor', colour == null ? null : 'const ${dartColour(colour)}'),
     ('semanticsLabel', "'Volume'"),
     (
@@ -60,6 +65,15 @@ Widget _build(BuildContext context, Values v, SetValue set) {
           GlassSlider(
             value: value,
             divisions: steps == 0 ? null : steps,
+            showTicks: v.flag('ticks'),
+            neutralValue: v.flag('neutral') ? 0.5 : null,
+            minimumLabel: v.flag('labels')
+                ? const Icon(Icons.volume_mute_rounded)
+                : null,
+            maximumLabel: v.flag('labels')
+                ? const Icon(Icons.volume_up_rounded)
+                : null,
+            showThumb: v.flag('thumb'),
             activeColor: v.colour('colour'),
             semanticsLabel: 'Volume',
             onChanged: v.flag('enabled')
@@ -80,6 +94,10 @@ const ComponentSpec sliderSpec = ComponentSpec(
   controls: <Control<Object>>[
     NumberControl('value', 'Value', initial: 0.6, min: 0, max: 1, digits: 2),
     CountControl('steps', 'Divisions', initial: 0, min: 0, max: 10),
+    FlagControl('ticks', 'Ticks at the divisions'),
+    FlagControl('labels', 'End labels'),
+    FlagControl('neutral', 'Fills from the middle'),
+    FlagControl('thumb', 'Thumb', initial: true),
     FlagControl('enabled', 'Enabled', initial: true),
     ColourControl(
       'colour',
@@ -95,8 +113,21 @@ const ComponentSpec sliderSpec = ComponentSpec(
   ],
   variants: <Variant>[
     Variant('Smooth', <String, Object>{}),
-    Variant('Steps', <String, Object>{'steps': 5.0, 'value': 0.4}),
-    Variant('Tinted', <String, Object>{'colour': 0xFFFF9F0A, 'value': 0.8}),
+    Variant('Ticks and labels', <String, Object>{
+      'steps': 5.0,
+      'value': 0.4,
+      'ticks': true,
+      'labels': true,
+    }),
+    Variant('From the middle', <String, Object>{
+      'neutral': true,
+      'value': 0.25,
+    }),
+    Variant('No thumb', <String, Object>{
+      'thumb': false,
+      'value': 0.8,
+      'colour': 0xFFFF9F0A,
+    }),
     Variant('Disabled', <String, Object>{'enabled': false}),
   ],
 );

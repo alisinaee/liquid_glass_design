@@ -8,16 +8,20 @@ import '../demos/controls.dart';
 import '../demos/input.dart';
 import '../demos/material.dart';
 import '../demos/merge.dart';
+import '../demos/newer.dart';
 import '../demos/overlays.dart';
 import '../entry.dart';
 import '../playgrounds/bars.dart';
 import '../playgrounds/button.dart';
+import '../playgrounds/content.dart';
 import '../playgrounds/controls.dart';
+import '../playgrounds/effects.dart';
 import '../playgrounds/input.dart';
 import '../playgrounds/material.dart';
 import '../playgrounds/merge.dart';
 import '../playgrounds/motion.dart';
 import '../playgrounds/overlays.dart';
+import '../playgrounds/pickers.dart';
 import '../playgrounds/slider.dart';
 import '../playgrounds/tab_bar.dart';
 import 'info.dart';
@@ -27,6 +31,19 @@ export 'info.dart';
 /// The live stage and the controls of every component, by its address.
 final Map<String, ComponentSpec> componentSpecs = <String, ComponentSpec>{
   'surface': surfaceSpec,
+  'glass-effect': glassEffectSpec,
+  'concentric': concentricSpec,
+  'background-extension': backgroundExtensionSpec,
+  'inspector': inspectorSpec,
+  'picker': pickerSpec,
+  'date-picker': datePickerSpec,
+  'color-picker': colorPickerSpec,
+  'gauge': gaugeSpec,
+  'disclosure-group': disclosureSpec,
+  'text-editor': textEditorSpec,
+  'secure-field': secureFieldSpec,
+  'content-unavailable': contentUnavailableSpec,
+  'swipe-actions': swipeActionsSpec,
   'variants': variantsSpec,
   'tint': tintSpec,
   'corners': cornersSpec,
@@ -74,6 +91,7 @@ final Map<String, Demo> _demos = <String, Demo>{
     ...controlEntries,
     ...overlayEntries,
     ...inputEntries,
+    ...newerEntries,
   ])
     d.slug: d,
 };

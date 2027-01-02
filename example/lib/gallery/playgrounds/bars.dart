@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:liquid_glass_design/liquid_glass_design.dart';
 
+import '../catalog/look.dart';
 import '../controls/controls.dart';
 import '../entry.dart';
 import 'common.dart';
@@ -272,6 +273,8 @@ String _toolbarCode(Values v) {
         ('onPressed', call),
         ('icon', 'const Icon(Icons.$icon)'),
         ('semanticsLabel', "'$name'"),
+        ('badge', v.flag('badge') && name == 'Share' ? '3' : null),
+        ('sharedBackground', v.flag('bare') && name == 'Back' ? 'false' : null),
       ]).replaceAll('\n', '\n    ');
   const List<(String, String, String)> all = <(String, String, String)>[
     ('ios_share', 'Share', 'share'),
@@ -290,7 +293,8 @@ String _toolbarCode(Values v) {
         : 'const GlassToolbarSpacer.fixed()',
     'GlassToolbarGroup([\n    $middle,\n  ])',
     if (v.flag('done'))
-      "const GlassToolbarSpacer.fixed(),\n  GlassToolbarGroup([GlassToolbarItem(onPressed: done, label: 'Done')])",
+      "const GlassToolbarSpacer.fixed(),\n  GlassToolbarGroup([GlassToolbarItem(onPressed: done, label: 'Done'"
+          "${v.flag('prominent') ? ', prominent: true' : ''})])",
   ];
   return 'GlassToolbar(\n  children: [\n  ${children.join(',\n  ')},\n  ],\n)';
 }
@@ -310,6 +314,8 @@ Widget _toolbar(BuildContext context, Values v, SetValue set) {
               onPressed: () => tell(then),
               icon: Icon(icon),
               semanticsLabel: name,
+              badge: v.flag('badge') && name == 'Share' ? 3 : null,
+              sharedBackground: !(v.flag('bare') && name == 'Back'),
             );
         final List<GlassToolbarItem> all = <GlassToolbarItem>[
           item(Icons.ios_share_rounded, 'Share', 'Link copied'),
@@ -341,6 +347,7 @@ Widget _toolbar(BuildContext context, Values v, SetValue set) {
                     GlassToolbarItem(
                       onPressed: () => tell('Saved'),
                       label: 'Done',
+                      prominent: v.flag('prominent'),
                     ),
                   ]),
                 ],
@@ -362,6 +369,9 @@ const ComponentSpec toolbarSpec = ComponentSpec(
     FlagControl('back', 'Back group', initial: true),
     CountControl('count', 'Actions', initial: 2, min: 1, max: 3),
     FlagControl('done', 'Done button', initial: true),
+    FlagControl('prominent', 'Done is prominent'),
+    FlagControl('badge', 'Badge on Share'),
+    FlagControl('bare', 'Back without glass'),
     ChoiceControl(
       'spacer',
       'Space after Back',
@@ -371,6 +381,11 @@ const ComponentSpec toolbarSpec = ComponentSpec(
   ],
   variants: <Variant>[
     Variant('Photo', <String, Object>{}),
+    Variant('Badge and prominent', <String, Object>{
+      'badge': true,
+      'prominent': true,
+    }),
+    Variant('Bare way back', <String, Object>{'bare': true}),
     Variant('Actions only', <String, Object>{
       'back': false,
       'done': false,
@@ -742,6 +757,7 @@ String _edgeCode(Values v) => dartCall('GlassScrollEdge', <(String, String?)>[
   ('top', unless(n(v.number('top')), '0', n(v.number('top')))),
   ('bottom', unless(n(v.number('bottom')), '0', n(v.number('bottom')))),
   ('color', v.flag('wash') ? 'const Color(0xFF16161C)' : null),
+  ('style', v.choice('style') == 'hard' ? 'GlassScrollEdgeStyle.hard' : null),
   ('child', 'ListView(children: rows)'),
 ]);
 
@@ -749,7 +765,7 @@ Widget _edge(BuildContext context, Values v, SetValue set) {
   final bool bars = v.flag('bars');
   final Color ground = AppleTheme.of(context).colors.elevatedBackground;
   Widget bar(Widget child) => GlassSurface(
-    spec: GlassOpticalSpec.iosClear,
+    spec: LookScope.of(context) == null ? GlassOpticalSpec.iosClear : null,
     borderRadius: 22,
     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
     child: child,
@@ -764,6 +780,7 @@ Widget _edge(BuildContext context, Values v, SetValue set) {
             top: v.number('top'),
             bottom: v.number('bottom'),
             color: v.flag('wash') ? ground : null,
+            style: GlassScrollEdgeStyle.values.byName(v.choice('style')),
             child: ListView.builder(
               primary: false,
               padding: const EdgeInsets.symmetric(vertical: 48),
@@ -815,13 +832,19 @@ const ComponentSpec scrollEdgeSpec = ComponentSpec(
       max: 100,
       unit: ' px',
     ),
+    ChoiceControl(
+      'style',
+      'Style',
+      initial: 'soft',
+      options: <String, String>{'soft': 'Soft', 'hard': 'Hard'},
+    ),
     FlagControl('wash', 'Fade to a colour'),
     FlagControl('bars', 'Floating bars', initial: true),
   ],
   variants: <Variant>[
     Variant('Both edges', <String, Object>{}),
     Variant('Top only', <String, Object>{'bottom': 0.0}),
-    Variant('Hard edge', <String, Object>{'top': 0.0, 'bottom': 0.0}),
+    Variant('Hard edge', <String, Object>{'style': 'hard'}),
     Variant('To a colour', <String, Object>{'wash': true}),
   ],
 );

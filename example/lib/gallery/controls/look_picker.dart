@@ -157,7 +157,7 @@ class LookPicker extends StatefulWidget {
     this.compact = false,
   });
 
-  /// The id of the chosen look.
+  /// The id of the chosen look; empty for none of them.
   final String selected;
   final ValueChanged<Preset> onChanged;
 
@@ -209,7 +209,9 @@ class _LookPickerState extends State<LookPicker> {
                 alignment: Alignment.topCenter,
                 child: LookCard(
                   preset: presets[i],
-                  selected: presetOf(widget.selected).id == presets[i].id,
+                  selected:
+                      widget.selected.isNotEmpty &&
+                      presetOf(widget.selected).id == presets[i].id,
                   height: height,
                   note: !widget.compact,
                   onPressed: () => widget.onChanged(presets[i]),

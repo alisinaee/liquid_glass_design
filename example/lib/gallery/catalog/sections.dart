@@ -11,9 +11,11 @@ enum CatalogSection {
     'The material itself: tint, shapes, light, motion and how pieces merge.',
     <String>[
       'surface',
+      'glass-effect',
       'variants',
       'tint',
       'corners',
+      'concentric',
       'light',
       'springs',
       'merge',
@@ -25,7 +27,10 @@ enum CatalogSection {
   layout('Layout and organisation', 'What holds content together.', <String>[
     'list',
     'card',
+    'disclosure-group',
     'split-view',
+    'inspector',
+    'background-extension',
   ]),
   actions(
     'Menus and actions',
@@ -36,6 +41,7 @@ enum CatalogSection {
       'menu-button',
       'context-menu',
       'toolbar',
+      'swipe-actions',
     ],
   ),
   navigation(
@@ -67,12 +73,19 @@ enum CatalogSection {
     'slider',
     'stepper',
     'segmented-control',
+    'picker',
+    'date-picker',
+    'color-picker',
     'text-field',
+    'secure-field',
+    'text-editor',
     'chip',
   ]),
   status('Status', 'What is going on, at a glance.', <String>[
     'progress',
+    'gauge',
     'badge',
+    'content-unavailable',
   ]);
 
   const CatalogSection(this.title, this.note, this.slugs);
