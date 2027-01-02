@@ -4,8 +4,10 @@ import 'package:flutter/widgets.dart';
 import '../engine/glass_optical_spec.dart';
 import '../engine/glass_renderer_tier.dart';
 import '../engine/glass_surface.dart';
+import '../geometry/glass_shape.dart';
 import '../tokens/apple_colors.dart';
 import '../tokens/apple_theme.dart';
+import 'glass_alert.dart' show GlassActionRole;
 
 /// Visual treatment variant for [GlassButton].
 enum GlassButtonVariant {
@@ -22,6 +24,39 @@ enum GlassButtonVariant {
   icon,
 }
 
+/// Size of a [GlassButton], SwiftUI's `controlSize`.
+enum GlassControlSize {
+  /// Smallest. Touches count on 44 px around it.
+  mini,
+
+  /// Small. Touches count on 44 px around it.
+  small,
+
+  /// The usual size.
+  regular,
+
+  /// Large, for the main action of a screen.
+  large,
+
+  /// Largest.
+  extraLarge,
+}
+
+/// Outline of a [GlassButton], SwiftUI's `buttonBorderShape`.
+enum GlassButtonShape {
+  /// A rounded rectangle, a capsule for [GlassButtonVariant.icon].
+  automatic,
+
+  /// Round ends.
+  capsule,
+
+  /// Rounded corners.
+  roundedRectangle,
+
+  /// A circle around the content.
+  circle,
+}
+
 /// Apple HIG Liquid Glass button supporting hover, focus, haptics, and
 /// spring-like press feedback across all 3 rendering tiers.
 class GlassButton extends StatefulWidget {
@@ -31,6 +66,9 @@ class GlassButton extends StatefulWidget {
     required this.onPressed,
     required this.child,
     this.variant = GlassButtonVariant.regular,
+    this.controlSize = GlassControlSize.regular,
+    this.shape = GlassButtonShape.automatic,
+    this.role = GlassActionRole.normal,
     this.accentColor,
     this.padding,
     this.borderRadius,
@@ -49,6 +87,15 @@ class GlassButton extends StatefulWidget {
 
   /// Button emphasis style.
   final GlassButtonVariant variant;
+
+  /// How large it is.
+  final GlassControlSize controlSize;
+
+  /// Its outline. [borderRadius] wins over the radius of it.
+  final GlassButtonShape shape;
+
+  /// [GlassActionRole.destructive] draws it in red, SwiftUI's `ButtonRole.destructive`.
+  final GlassActionRole role;
 
   /// Optional override accent color for `prominent` and `tinted` variants.
   final Color? accentColor;
@@ -95,15 +142,57 @@ class _GlassButtonState extends State<GlassButton> {
     final AppleColorScheme colors = theme.colors;
     final bool enabled = widget.onPressed != null;
     // Deep enough for white text on the filled button (4.5:1).
-    final Color accent = widget.accentColor ?? const Color(0xFF0066D6);
+    final bool destructive = widget.role == GlassActionRole.destructive;
+    final Color accent =
+        widget.accentColor ?? (destructive ? const Color(0xFFC4231A) : const Color(0xFF0066D6));
 
     final bool isIcon = widget.variant == GlassButtonVariant.icon;
-    final double radius = widget.borderRadius ?? (isIcon ? theme.radii.pill : theme.radii.tap);
+    final bool circle = widget.shape == GlassButtonShape.circle;
+    final double radius =
+        widget.borderRadius ??
+        switch (widget.shape) {
+          GlassButtonShape.automatic => isIcon ? theme.radii.pill : theme.radii.tap,
+          GlassButtonShape.capsule || GlassButtonShape.circle => theme.radii.pill,
+          GlassButtonShape.roundedRectangle => theme.radii.tap,
+        };
+    final GlassControlSize size = widget.controlSize;
     final EdgeInsetsGeometry resolvedPadding =
         widget.padding ??
         (isIcon
-            ? const EdgeInsets.all(10.0)
-            : const EdgeInsets.symmetric(horizontal: 18.0, vertical: 11.0));
+            ? EdgeInsets.all(switch (size) {
+                GlassControlSize.mini => 4.0,
+                GlassControlSize.small => 7.0,
+                GlassControlSize.regular => 10.0,
+                GlassControlSize.large => 14.0,
+                GlassControlSize.extraLarge => 18.0,
+              })
+            : switch (size) {
+                GlassControlSize.mini => const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                GlassControlSize.small => const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                GlassControlSize.regular => const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 11,
+                ),
+                GlassControlSize.large => const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
+                GlassControlSize.extraLarge => const EdgeInsets.symmetric(
+                  horizontal: 28,
+                  vertical: 19,
+                ),
+              });
+    final TextStyle textStyle = switch (size) {
+      GlassControlSize.mini => theme.typography.caption1,
+      GlassControlSize.small => theme.typography.footnote,
+      GlassControlSize.regular || GlassControlSize.large => theme.typography.subheadline,
+      GlassControlSize.extraLarge => theme.typography.headline,
+    };
+    final double iconSize = switch (size) {
+      GlassControlSize.mini => 13.0,
+      GlassControlSize.small => 15.0,
+      GlassControlSize.regular => isIcon ? 18.0 : 17.0,
+      GlassControlSize.large => 20.0,
+      GlassControlSize.extraLarge => 22.0,
+    };
+    final bool small = size == GlassControlSize.mini || size == GlassControlSize.small;
 
     final GlassOpticalSpec baseSpec = widget.spec ?? theme.glass;
     final GlassOpticalSpec effectiveSpec = switch (widget.variant) {
@@ -121,7 +210,7 @@ class _GlassButtonState extends State<GlassButton> {
       GlassButtonVariant.regular || GlassButtonVariant.icon => const Color(0x00000000),
     };
 
-    final Color foreground = switch (widget.variant) {
+    Color foreground = switch (widget.variant) {
       GlassButtonVariant.prominent => const Color(0xFFFFFFFF),
       GlassButtonVariant.tinted =>
         widget.accentColor == null || colors.brightness == Brightness.light
@@ -131,18 +220,21 @@ class _GlassButtonState extends State<GlassButton> {
             : accent,
       GlassButtonVariant.regular || GlassButtonVariant.icon => colors.label,
     };
+    if (destructive && widget.variant != GlassButtonVariant.prominent) {
+      foreground = colors.coral.line;
+    }
 
-    final Widget styledChild = DefaultTextStyle.merge(
-      style: theme.typography.subheadline.copyWith(fontWeight: FontWeight.w600, color: foreground),
+    Widget styledChild = DefaultTextStyle.merge(
+      style: textStyle.copyWith(fontWeight: FontWeight.w600, color: foreground),
       child: IconTheme.merge(
-        data: IconThemeData(color: foreground, size: isIcon ? 18.0 : 17.0),
+        data: IconThemeData(color: foreground, size: iconSize),
         child: ColoredBox(
           color: overlayFill,
           child: Padding(
             padding: resolvedPadding,
             // With its padding, an icon button is then at least 44 px: a finger's width.
             child: ConstrainedBox(
-              constraints: isIcon && widget.padding == null
+              constraints: isIcon && widget.padding == null && !small
                   ? const BoxConstraints(minWidth: 24.0, minHeight: 24.0)
                   : const BoxConstraints(),
               child: Center(
@@ -160,10 +252,13 @@ class _GlassButtonState extends State<GlassButton> {
       ),
     );
 
-    final Widget surface = GlassSurface(
+    if (circle) styledChild = GlassSquare(child: styledChild);
+
+    Widget surface = GlassSurface(
       spec: effectiveSpec,
       tierPolicy: widget.tierPolicy,
       borderRadius: radius,
+      cornerExponent: circle ? 2.0 : 5.0,
       interactive: enabled,
       hoverScale: enabled ? 0.025 : 0.0,
       hoverGlow: enabled ? 0.16 : 0.0,
@@ -172,6 +267,19 @@ class _GlassButtonState extends State<GlassButton> {
       focusNode: widget.focusNode,
       child: styledChild,
     );
+
+    if (small) {
+      // The glass is small, the room for a finger is not.
+      surface = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: enabled ? _handlePress : null,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 44.0, minHeight: 44.0),
+          child: Center(widthFactor: 1.0, heightFactor: 1.0, child: surface),
+        ),
+      );
+    }
 
     if (!enabled) {
       return Semantics(

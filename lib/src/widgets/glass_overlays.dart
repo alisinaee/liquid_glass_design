@@ -1,11 +1,14 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../engine/glass_optical_spec.dart';
 import '../engine/glass_renderer_tier.dart';
 import '../engine/glass_surface.dart';
 import '../tokens/apple_theme.dart';
+import 'glass_glyph.dart';
 import 'glass_pressable.dart';
 import 'glass_route.dart';
+import 'glass_sheet_detents.dart';
 
 /// Descriptor for an action row inside [GlassContextMenu].
 @immutable
@@ -16,7 +19,38 @@ class GlassMenuItem {
     required this.onSelected,
     this.icon,
     this.destructive = false,
-  });
+    this.subtitle,
+    this.enabled = true,
+    this.selected,
+  }) : submenu = null,
+       section = null;
+
+  /// A row that opens [items] in place of the menu, SwiftUI's `Menu` inside a menu.
+  const GlassMenuItem.submenu({
+    required this.label,
+    required List<GlassMenuItem> items,
+    this.icon,
+    this.subtitle,
+    this.enabled = true,
+  }) : submenu = items,
+       section = null,
+       selected = null,
+       destructive = false,
+       onSelected = _nothing;
+
+  /// [items] set apart by a line, under an optional [title]: SwiftUI's `Section`.
+  const GlassMenuItem.section({String? title, required List<GlassMenuItem> items})
+    : label = title ?? '',
+      section = items,
+      submenu = null,
+      icon = null,
+      subtitle = null,
+      enabled = true,
+      selected = null,
+      destructive = false,
+      onSelected = _nothing;
+
+  static void _nothing() {}
 
   /// Visible action title.
   final String label;
@@ -29,10 +63,59 @@ class GlassMenuItem {
 
   /// Whether to style the item with destructive coral ink.
   final bool destructive;
+
+  /// A second, smaller line.
+  final String? subtitle;
+
+  /// Whether it can be chosen.
+  final bool enabled;
+
+  /// `true` puts a check mark before it. With any item of a list given `true` or `false`, all
+  /// of them keep room for the mark.
+  final bool? selected;
+
+  /// The rows of a [GlassMenuItem.submenu].
+  final List<GlassMenuItem>? submenu;
+
+  /// The rows of a [GlassMenuItem.section].
+  final List<GlassMenuItem>? section;
 }
 
-/// Liquid Glass context menu surface listing interactive [GlassMenuItem] rows.
-class GlassContextMenu extends StatelessWidget {
+/// [item] with [close] called before whatever it, or a row inside it, does. Internal.
+GlassMenuItem glassMenuItemClosing(GlassMenuItem item, VoidCallback close) {
+  List<GlassMenuItem> wrap(List<GlassMenuItem> items) => <GlassMenuItem>[
+    for (final GlassMenuItem i in items) glassMenuItemClosing(i, close),
+  ];
+  if (item.section case final List<GlassMenuItem> rows) {
+    return GlassMenuItem.section(title: item.label, items: wrap(rows));
+  }
+  if (item.submenu case final List<GlassMenuItem> rows) {
+    return GlassMenuItem.submenu(
+      label: item.label,
+      items: wrap(rows),
+      icon: item.icon,
+      subtitle: item.subtitle,
+      enabled: item.enabled,
+    );
+  }
+  return GlassMenuItem(
+    label: item.label,
+    icon: item.icon,
+    destructive: item.destructive,
+    subtitle: item.subtitle,
+    enabled: item.enabled,
+    selected: item.selected,
+    onSelected: () {
+      close();
+      item.onSelected();
+    },
+  );
+}
+
+/// Liquid Glass context menu surface listing interactive [GlassMenuItem] rows, with sections,
+/// check marks and submenus. A submenu takes the place of its menu, under a row that leads
+/// back. The right and left arrow keys open and leave it, mirrored right to left.
+class GlassContextMenu extends StatefulWidget {
   /// Creates a [GlassContextMenu].
   const GlassContextMenu({
     super.key,
@@ -59,69 +142,256 @@ class GlassContextMenu extends StatelessWidget {
   final GlassOpticalSpec? spec;
 
   @override
+  State<GlassContextMenu> createState() => _GlassContextMenuState();
+}
+
+class _GlassContextMenuState extends State<GlassContextMenu> {
+  // The way down into the submenus, by the labels of their rows, so that it holds when the
+  // items are built anew.
+  final List<String> _path = <String>[];
+  // The row that takes the focus after a move: the way back, or the submenu that was left.
+  final FocusNode _landing = FocusNode();
+  String? _left;
+
+  @override
+  void dispose() {
+    _landing.dispose();
+    super.dispose();
+  }
+
+  static Iterable<GlassMenuItem> _flat(List<GlassMenuItem> items) =>
+      items.expand((GlassMenuItem i) => i.section ?? <GlassMenuItem>[i]);
+
+  void _moved() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && _landing.context != null) _landing.requestFocus();
+  });
+
+  void _enter(GlassMenuItem item) {
+    setState(() {
+      _path.add(item.label);
+      _left = null;
+    });
+    _moved();
+  }
+
+  void _back() {
+    if (_path.isEmpty) return;
+    setState(() => _left = _path.removeLast());
+    _moved();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
-    return GlassEntering(
-      builder: (double presence, Widget child) => GlassSurface(
-        spec: spec ?? theme.glass,
-        tierPolicy: tierPolicy,
-        borderRadius: borderRadius ?? theme.radii.row,
-        padding: const EdgeInsets.symmetric(vertical: 6.0),
-        presence: presence,
-        child: child,
+    final bool rtl = Directionality.maybeOf(context) == TextDirection.rtl;
+    List<GlassMenuItem> items = widget.items;
+    String? title;
+    for (final String label in _path) {
+      final GlassMenuItem? into = _flat(
+        items,
+      ).where((GlassMenuItem i) => i.submenu != null && i.label == label).firstOrNull;
+      if (into == null) break;
+      items = into.submenu!;
+      title = into.label;
+    }
+    final bool marks = _flat(items).any((GlassMenuItem i) => i.selected != null);
+
+    Widget line(double height) => Padding(
+      padding: EdgeInsets.symmetric(horizontal: height > 1 ? 0.0 : 12.0),
+      child: ColoredBox(
+        color: theme.colors.separator.withValues(alpha: 0.45),
+        child: SizedBox(height: height),
       ),
-      child: SizedBox(
-        width: width,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            for (int i = 0; i < items.length; i++) ...<Widget>[
-              _ContextMenuRow(item: items[i]),
-              if (i < items.length - 1)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                  child: ColoredBox(
-                    color: theme.colors.separator.withValues(alpha: 0.45),
-                    child: const SizedBox(height: 0.75),
-                  ),
-                ),
+    );
+
+    Widget row(GlassMenuItem item) => _ContextMenuRow(
+      key: ValueKey<String>(item.label),
+      item: item,
+      marks: marks,
+      focusNode: item.submenu != null && item.label == _left ? _landing : null,
+      onPressed: !item.enabled
+          ? null
+          : item.submenu != null
+          ? () => _enter(item)
+          : item.onSelected,
+    );
+
+    final List<Widget> rows = <Widget>[];
+    for (int i = 0; i < items.length; i++) {
+      final GlassMenuItem item = items[i];
+      final List<GlassMenuItem>? section = item.section;
+      if (i > 0) {
+        rows.add(line(section != null || items[i - 1].section != null ? 6.0 : 0.75));
+      }
+      if (section == null) {
+        rows.add(row(item));
+        continue;
+      }
+      if (item.label.isNotEmpty) {
+        rows.add(
+          Semantics(
+            header: true,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14.0, 6.0, 14.0, 2.0),
+              child: Text(
+                item.label,
+                style: theme.typography.caption1.copyWith(color: theme.colors.secondaryLabel),
+              ),
+            ),
+          ),
+        );
+      }
+      for (int j = 0; j < section.length; j++) {
+        if (j > 0) rows.add(line(0.75));
+        rows.add(row(section[j]));
+      }
+    }
+
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        SingleActivator(rtl ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft): _back,
+      },
+      child: GlassEntering(
+        builder: (double presence, Widget child) => GlassSurface(
+          spec: widget.spec ?? theme.glass,
+          tierPolicy: widget.tierPolicy,
+          borderRadius: widget.borderRadius ?? theme.radii.row,
+          padding: const EdgeInsets.symmetric(vertical: 6.0),
+          presence: presence,
+          child: child,
+        ),
+        child: SizedBox(
+          width: widget.width,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (title != null) ...<Widget>[
+                _BackRow(title: title, focusNode: _landing, onPressed: _back),
+                line(0.75),
+              ],
+              ...rows,
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _ContextMenuRow extends StatelessWidget {
-  const _ContextMenuRow({required this.item});
+class _BackRow extends StatelessWidget {
+  const _BackRow({required this.title, required this.focusNode, required this.onPressed});
 
-  final GlassMenuItem item;
+  final String title;
+  final FocusNode focusNode;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
-    final Color ink = item.destructive ? theme.colors.coral.line : theme.colors.label;
-
     return GlassPressable(
-      onPressed: item.onSelected,
-      semanticsLabel: item.label,
+      onPressed: onPressed,
+      focusNode: focusNode,
+      semanticsLabel: 'Back from $title',
       radius: theme.radii.tap,
       enableHaptics: false,
       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
       child: Row(
         children: <Widget>[
+          Transform.flip(
+            flipX: true,
+            child: GlassGlyph(GlassGlyphShape.chevron, size: 14.0, color: theme.colors.label),
+          ),
+          const SizedBox(width: 8.0),
           Expanded(
-            child: Text(item.label, style: theme.typography.subheadline.copyWith(color: ink)),
+            child: Text(
+              title,
+              style: theme.typography.subheadline.copyWith(
+                color: theme.colors.label,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ContextMenuRow extends StatelessWidget {
+  const _ContextMenuRow({
+    super.key,
+    required this.item,
+    required this.marks,
+    required this.onPressed,
+    this.focusNode,
+  });
+
+  final GlassMenuItem item;
+  final bool marks;
+  final VoidCallback? onPressed;
+  final FocusNode? focusNode;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppleThemeData theme = AppleTheme.of(context);
+    final Color ink = item.destructive ? theme.colors.coral.line : theme.colors.label;
+    final bool rtl = Directionality.maybeOf(context) == TextDirection.rtl;
+    final bool more = item.submenu != null;
+
+    final Widget pressable = GlassPressable(
+      onPressed: onPressed,
+      focusNode: focusNode,
+      semanticsLabel: <String>[item.label, ?item.subtitle, if (more) 'submenu'].join(', '),
+      selected: item.selected,
+      radius: theme.radii.tap,
+      enableHaptics: false,
+      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+      child: Row(
+        children: <Widget>[
+          if (marks)
+            SizedBox(
+              width: 22.0,
+              child: item.selected == true
+                  ? Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: GlassGlyph(GlassGlyphShape.check, size: 15.0, color: ink),
+                    )
+                  : null,
+            ),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(item.label, style: theme.typography.subheadline.copyWith(color: ink)),
+                if (item.subtitle case final String subtitle)
+                  Text(
+                    subtitle,
+                    style: theme.typography.caption1.copyWith(color: theme.colors.secondaryLabel),
+                  ),
+              ],
+            ),
           ),
           if (item.icon != null)
             IconTheme.merge(
               data: IconThemeData(color: ink, size: 17.0),
               child: item.icon!,
             ),
+          if (more) ...<Widget>[
+            const SizedBox(width: 8.0),
+            GlassGlyph(GlassGlyphShape.chevron, size: 14.0, color: theme.colors.secondaryLabel),
+          ],
         ],
       ),
+    );
+    if (!more || onPressed == null) return pressable;
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        SingleActivator(rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight):
+            onPressed!,
+      },
+      child: pressable,
     );
   }
 }
@@ -238,6 +508,12 @@ Future<T?> showGlassPopover<T>({
 /// Presents an adaptive Liquid Glass sheet: bottom sheet on compact viewports
 /// (`width < 720`) and centered floating glass dialog on desktop/web. It slides
 /// in while its glass appears; with animations turned off it is just there.
+///
+/// With [detents] the bottom sheet rests at those heights, starting at [initialDetent] or the
+/// lowest: it floats inset from the edges and grows to them at [GlassSheetDetent.large]. Drag it,
+/// or focus its grabber and use the up and down arrows. Its content then gets a set height, so
+/// let long content scroll; a scroll view keeps its own drags. The centered dialog of wide
+/// windows has no detents.
 Future<T?> showGlassSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -245,7 +521,11 @@ Future<T?> showGlassSheet<T>({
   bool barrierDismissible = true,
   Color barrierColor = const Color(0x73000000),
   GlassTierPolicy? tierPolicy,
+  List<GlassSheetDetent>? detents,
+  GlassSheetDetent? initialDetent,
 }) {
+  assert(detents == null || detents.isNotEmpty);
+  assert(initialDetent == null || (detents?.contains(initialDetent) ?? false));
   final AppleThemeData theme = AppleTheme.of(context);
   final bool isCompact = MediaQuery.sizeOf(context).width < 720.0;
 
@@ -260,6 +540,19 @@ Future<T?> showGlassSheet<T>({
         data: theme,
         child: GlassTextDefaults(child: Builder(builder: builder)),
       );
+
+      if (isCompact && detents != null) {
+        return AppleTheme(
+          data: theme,
+          child: GlassDetentSheet(
+            detents: detents,
+            initialDetent: initialDetent,
+            dismissible: barrierDismissible,
+            tierPolicy: tierPolicy,
+            child: body,
+          ),
+        );
+      }
 
       final Widget sheet = GlassSheet(showGrabber: isCompact, tierPolicy: tierPolicy, child: body);
       if (isCompact) {

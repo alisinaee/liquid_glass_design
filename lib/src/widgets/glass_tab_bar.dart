@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/services.dart';
@@ -9,6 +10,9 @@ import '../engine/glass_renderer_tier.dart';
 import '../engine/glass_surface.dart';
 import '../geometry/superellipse.dart';
 import '../tokens/apple_theme.dart';
+import 'glass_badge.dart';
+import 'glass_glyph.dart';
+import 'glass_search_bar.dart';
 
 /// Descriptor for a single tab inside [GlassTabBar].
 @immutable
@@ -19,7 +23,15 @@ class GlassTabItem {
     required this.icon,
     this.activeIcon,
     this.semanticsLabel,
+    this.badge,
+    this.badgeLabel,
   });
+
+  /// A count on the icon, SwiftUI's `badge`. Zero shows none.
+  final int? badge;
+
+  /// Text on the icon instead of a count.
+  final String? badgeLabel;
 
   /// Display text beneath or alongside the icon.
   final String label;
@@ -32,6 +44,52 @@ class GlassTabItem {
 
   /// Optional screen-reader override label.
   final String? semanticsLabel;
+}
+
+/// The search tab of a [GlassTabBar], SwiftUI's `Tab(role: .search)`: a round button beside
+/// the tabs that becomes a search field in place, while the tabs shrink to the current one.
+/// That one, tapped, ends the search. The app owns [active], as it owns the current tab.
+@immutable
+class GlassTabSearch {
+  /// Creates a [GlassTabSearch].
+  const GlassTabSearch({
+    required this.active,
+    required this.onActiveChanged,
+    this.controller,
+    this.focusNode,
+    this.placeholder = 'Search',
+    this.semanticsLabel = 'Search',
+    this.clearSemanticsLabel = 'Clear text',
+    this.onChanged,
+    this.onSubmitted,
+  });
+
+  /// Whether the field is shown.
+  final bool active;
+
+  /// Called to start and to end the search.
+  final ValueChanged<bool> onActiveChanged;
+
+  /// Text of the field. Give one to keep what was typed.
+  final TextEditingController? controller;
+
+  /// Focus of the field.
+  final FocusNode? focusNode;
+
+  /// Hint in the empty field.
+  final String placeholder;
+
+  /// Accessibility label of the button and of the field.
+  final String semanticsLabel;
+
+  /// Accessibility label of the clear button.
+  final String clearSemanticsLabel;
+
+  /// Called on every edit.
+  final ValueChanged<String>? onChanged;
+
+  /// Called on the keyboard's search key.
+  final ValueChanged<String>? onSubmitted;
 }
 
 /// Floating Apple HIG Liquid Glass tab bar with a morphing active pill and an
@@ -53,7 +111,12 @@ class GlassTabBar extends StatelessWidget {
     this.minimized = false,
     this.minimizeProgress,
     this.accessory,
-  });
+    this.search,
+  }) : assert(search == null || onSearchTap == null, 'search takes the place of onSearchTap');
+
+  /// A search tab that turns into a field. [searchIcon] is its icon, a magnifying glass if
+  /// `null`.
+  final GlassTabSearch? search;
 
   /// How far it is minimized, from `0.0` to `1.0`, for a bar that follows a scroll position.
   /// It is drawn at once as it is, and [minimized] is then ignored.
@@ -106,25 +169,43 @@ class GlassTabBar extends StatelessWidget {
     if (enableHaptics && index != currentIndex) {
       HapticFeedback.selectionClick();
     }
+    if (search case final GlassTabSearch search when search.active) {
+      search.onActiveChanged(false);
+      return;
+    }
     onTap(index);
   }
 
   @override
   Widget build(BuildContext context) {
+    final GlassTabSearch? search = this.search;
+    if (search == null) return _buildMinimizing(context, 0);
+    final bool reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: search.active ? 1.0 : 0.0),
+      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+      builder: (BuildContext context, double s, _) => _buildMinimizing(context, s),
+    );
+  }
+
+  Widget _buildMinimizing(BuildContext context, double s) {
     final bool reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     if (minimizeProgress case final double progress) {
-      return _buildBar(context, progress.clamp(0.0, 1.0));
+      return _buildBar(context, progress.clamp(0.0, 1.0), s);
     }
     // Runs a ticker only while it moves between the two states.
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(end: minimized ? 1.0 : 0.0),
       duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 260),
       curve: Curves.easeOutCubic,
-      builder: (BuildContext context, double t, _) => _buildBar(context, t),
+      builder: (BuildContext context, double t, _) => _buildBar(context, t, s),
     );
   }
 
-  Widget _buildBar(BuildContext context, double t) {
+  Widget _buildBar(BuildContext context, double minimizedBy, double s) {
+    // A search shrinks the tabs as scrolling does.
+    final double t = math.max(minimizedBy, s);
     final AppleThemeData theme = AppleTheme.of(context);
     final bool reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     final int safeIndex = items.isEmpty ? 0 : currentIndex.clamp(0, items.length - 1);
@@ -213,8 +294,8 @@ class GlassTabBar extends StatelessWidget {
       ),
     );
 
-    final bool hasSearch = searchIcon != null && onSearchTap != null;
-    final Widget row = hasSearch
+    final bool hasSearch = search != null || (searchIcon != null && onSearchTap != null);
+    Widget row = hasSearch && search == null
         ? Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
@@ -243,10 +324,68 @@ class GlassTabBar extends StatelessWidget {
             ],
           )
         : pill;
+    if (search case final GlassTabSearch search) row = _searchRow(theme, pill, search, s);
 
     return GlassLayerGroup(
       tierPolicy: tierPolicy,
-      child: accessory == null ? row : _withAccessory(theme, row, t, hasSearch),
+      child: accessory == null || s > 0 ? row : _withAccessory(theme, row, t, hasSearch),
+    );
+  }
+
+  Widget _searchRow(AppleThemeData theme, Widget pill, GlassTabSearch search, double s) {
+    final Widget icon =
+        searchIcon ?? GlassGlyph(GlassGlyphShape.search, size: 20.0, color: theme.colors.label);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double room = math.min(constraints.maxWidth, maxWidth + _barHeight + 10.0);
+        final double width = lerpDouble(_barHeight, room - _barHeight - 10.0, s)!;
+        // The field comes when there is room for it.
+        final bool field = search.active && s > 0.5;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Flexible(child: pill),
+            const SizedBox(width: 10.0),
+            SizedBox(
+              width: width,
+              height: _barHeight,
+              child: field
+                  ? MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.35,
+                      child: GlassSearchBar(
+                        controller: search.controller,
+                        focusNode: search.focusNode,
+                        placeholder: search.placeholder,
+                        semanticsLabel: search.semanticsLabel,
+                        clearSemanticsLabel: search.clearSemanticsLabel,
+                        onChanged: search.onChanged,
+                        onSubmitted: search.onSubmitted,
+                        autofocus: true,
+                        tierPolicy: tierPolicy,
+                        spec: spec,
+                        enableHaptics: enableHaptics,
+                      ),
+                    )
+                  : GlassSurface(
+                      spec: spec ?? theme.glass,
+                      tierPolicy: tierPolicy,
+                      borderRadius: theme.radii.pill,
+                      interactive: true,
+                      hoverScale: 0.04,
+                      hoverGlow: 0.16,
+                      onPressed: () => search.onActiveChanged(true),
+                      semanticsLabel: search.semanticsLabel,
+                      child: Center(
+                        child: IconTheme.merge(
+                          data: IconThemeData(color: theme.colors.label, size: 20),
+                          child: icon,
+                        ),
+                      ),
+                    ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -326,8 +465,15 @@ class _TabSlot extends StatelessWidget {
     final AppleThemeData theme = AppleTheme.of(context);
     final Color ink = selected ? theme.colors.label : theme.colors.secondaryLabel;
 
+    final bool marked = item.badgeLabel != null || (item.badge ?? 0) > 0;
+    Widget icon = selected ? (item.activeIcon ?? item.icon) : item.icon;
+    if (marked) {
+      icon = GlassBadge(count: item.badge, label: item.badgeLabel, child: icon);
+    }
+
     return Semantics(
       button: true,
+      value: marked ? item.badgeLabel ?? '${item.badge}' : null,
       selected: selected,
       label: item.semanticsLabel ?? item.label,
       onTap: onTap,
@@ -355,7 +501,8 @@ class _TabSlot extends StatelessWidget {
               children: <Widget>[
                 IconTheme.merge(
                   data: IconThemeData(color: ink, size: 18.0),
-                  child: selected ? (item.activeIcon ?? item.icon) : item.icon,
+                  // Its count is the value of the tab, not a thing of its own.
+                  child: marked ? ExcludeSemantics(child: icon) : icon,
                 ),
                 SizedBox(height: 2.0 * labelFactor),
                 ClipRect(

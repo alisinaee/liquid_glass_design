@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../geometry/glass_shape.dart';
 import '../geometry/superellipse.dart';
 import '../motion/glass_body.dart';
 import '../tokens/apple_colors.dart';
@@ -40,6 +41,7 @@ class GlassSurface extends StatefulWidget {
     this.cornerExponent = 5.0,
     this.padding = EdgeInsets.zero,
     this.interactive = false,
+    this.reactsToTouch = false,
     this.draggable = false,
     this.hoverShift = 0.0,
     this.hoverScale = 0.0,
@@ -99,6 +101,10 @@ class GlassSurface extends StatefulWidget {
   /// Enables hover, focus ring, and activation feedback even when [onPressed]
   /// is null.
   final bool interactive;
+
+  /// Gives way and glows under a finger, without taking the tap or the focus from what lies on
+  /// it. [onPressed] does so by itself.
+  final bool reactsToTouch;
 
   /// Lets it be pulled like jelly. It swings back when let go.
   final bool draggable;
@@ -277,7 +283,10 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     }
     if (_endless) _wake();
 
-    Widget content = Padding(padding: widget.padding, child: widget.child);
+    Widget content = GlassContainerShape(
+      radius: widget.borderRadius,
+      child: Padding(padding: widget.padding, child: widget.child),
+    );
     final Color? tint = widget.tint;
     if (tint != null && tint.a >= 0.4) {
       final Color ink = glassInk(tint);
@@ -331,6 +340,15 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
       child: RepaintBoundary(child: content),
     );
 
+    if (widget.reactsToTouch && widget.onPressed == null) {
+      content = Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (PointerDownEvent e) => _press(e.localPosition),
+        onPointerUp: (_) => _release(),
+        onPointerCancel: (_) => _release(),
+        child: content,
+      );
+    }
     if (widget.draggable) {
       content = GestureDetector(
         behavior: HitTestBehavior.translucent,
