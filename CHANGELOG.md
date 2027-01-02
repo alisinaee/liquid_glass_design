@@ -5,6 +5,7 @@
 - Glass that turns in 3D: `GlassTilt` on `GlassSurface`, `GlassCard`, `GlassButton` and `GlassEffect` makes it follow the pointer with real perspective, and `GlassDepth` lets content float above it. Off unless asked for.
 - Neon that lights the glass: `NeonText`, `NeonIcon`, `NeonPath` and `GlassGlow` in a `GlassGlowScope` colour the rim and face of glass near them.
 - A design guide in `doc/design-guide.md`.
+- README: how fast the glass is on the web, with and without `--wasm`.
 - Merged glass: its shadow has the exact outline of the glass, so it no longer looks like a second layer around drops, necks and holes, and its rim runs evenly all round.
 - `showGlassAlert`, `showGlassActionSheet`, `showGlassPopover`, `showGlassSheet` and `showGlassToast` take `useRootNavigator` (default `true`), so that a nested navigator can keep them inside its `GlassScene`.
 - `GlassTextField` and `GlassSearchBar` write typed text in the font family around them, as the placeholder already did.

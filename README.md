@@ -546,6 +546,17 @@ While nothing moves, no frame is drawn.
 
 A copy of the screen and a blur for every piece is what costs. Put pieces that belong together into a `GlassLayerGroup`. More in [how it works](https://github.com/alisinaee/liquid_glass_design/blob/main/doc/how-it-works.md).
 
+On the web, build with `flutter build web --wasm`. The same pages of the example, in Chrome on the same MacBook, 1440 by 900 at 2x:
+
+| Page | `--wasm` | Plain build |
+| --- | ---: | ---: |
+| Calendar | 60 fps | 60 fps |
+| List of all components | 60 fps | 40 fps |
+| Home, with many live stages | 60 fps | 16 fps |
+| Studio film | 60 fps | 11 fps |
+
+A browser that cannot run the WebAssembly build gets the plain one by itself, so keep pages with a lot of moving glass light.
+
 ## Design guide
 
 The [design guide](https://github.com/alisinaee/liquid_glass_design/blob/main/doc/design-guide.md) shows what a piece of glass is made of, how it behaves and the rules that keep an interface clear. Every picture in it is drawn with this package.
