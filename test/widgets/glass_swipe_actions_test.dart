@@ -90,6 +90,80 @@ void main() {
     }
   });
 
+  // The painted capsule behind the label.
+  Rect capsule(WidgetTester tester, String label) => tester.getRect(
+    find
+        .ancestor(
+          of: find.text(label),
+          matching: find.byWidgetPredicate(
+            (Widget w) =>
+                w is DecoratedBox &&
+                w.decoration is BoxDecoration &&
+                (w.decoration as BoxDecoration).color != null,
+          ),
+        )
+        .first,
+  );
+
+  testWidgets('capsules lie inside the row with a gap and grow as they are revealed', (
+    WidgetTester tester,
+  ) async {
+    for (final TextDirection direction in TextDirection.values) {
+      final double end = direction == TextDirection.ltr ? -1 : 1;
+      await pumpKit(tester, Center(child: row(full: false)), direction: direction);
+      final Rect bounds = tester.getRect(find.byType(GlassSwipeActions));
+      final TestGesture finger = await tester.startGesture(bounds.center);
+      await finger.moveBy(Offset(30 * end, 0));
+      await finger.moveBy(Offset(60 * end, 0));
+      await tester.pump();
+      final double partly = capsule(tester, 'Delete').width;
+      await finger.moveBy(Offset(100 * end, 0));
+      await finger.up();
+      await tester.pumpAndSettle();
+      final Rect delete = capsule(tester, 'Delete');
+      final Rect more = capsule(tester, 'More');
+      expect(partly, lessThan(delete.width));
+      expect(delete.top - bounds.top, 4);
+      expect(bounds.bottom - delete.bottom, 4);
+      expect(
+        direction == TextDirection.ltr ? bounds.right - delete.right : delete.left - bounds.left,
+        6,
+      );
+      expect(
+        direction == TextDirection.ltr ? delete.left - more.right : more.left - delete.right,
+        6,
+      );
+      // The touch target is the whole height of the row.
+      expect(tester.getSize(find.bySemanticsLabel('Delete')).height, greaterThanOrEqualTo(44));
+      expect(tester.getSize(find.bySemanticsLabel('Delete')).width, greaterThanOrEqualTo(44));
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a full swipe stretches the first action over the row, then closes', (
+    WidgetTester tester,
+  ) async {
+    await pumpKit(tester, Center(child: row()));
+    final Rect bounds = tester.getRect(find.byType(GlassSwipeActions));
+    final TestGesture finger = await tester.startGesture(bounds.center);
+    await finger.moveBy(const Offset(-30, 0));
+    await finger.moveBy(const Offset(-230, 0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+    final double stretching = capsule(tester, 'Delete').width;
+    await tester.pump(const Duration(seconds: 1));
+    // It fills what is revealed.
+    expect(capsule(tester, 'Delete').width, greaterThan(stretching));
+    expect(capsule(tester, 'Delete').width, closeTo(260 - 12, 2));
+    await finger.up();
+    expect(log, <String>['delete']);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(capsule(tester, 'Delete').width, greaterThan(300));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete'), findsNothing);
+  });
+
   testWidgets('screen readers get the actions on the row', (WidgetTester tester) async {
     final SemanticsHandle handle = tester.ensureSemantics();
     await pumpKit(tester, Center(child: row(onTap: () {})));

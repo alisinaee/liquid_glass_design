@@ -39,7 +39,9 @@ class GlassSwipeAction {
 /// Actions behind a list row that a swipe brings out, the counterpart of
 /// SwiftUI's `swipeActions`.
 ///
-/// The first action of a side lies at the edge, and a long swipe runs it. With
+/// Each action is a capsule that grows as the row is pulled. The first action
+/// of a side lies at the edge; a long swipe stretches it over the row and runs
+/// it. With
 /// the keyboard, focus the row: the left and right arrows bring out the side
 /// they point away from, Escape closes, and Delete runs a destructive action.
 /// Screen readers get the actions as actions of the row.
@@ -77,6 +79,11 @@ class GlassSwipeActions extends StatefulWidget {
   State<GlassSwipeActions> createState() => _GlassSwipeActionsState();
 }
 
+// The space around a capsule: to the row's edge and between two of them, and
+// above and below, which keeps it off the separators.
+const double _gap = 6.0;
+const double _inset = 4.0;
+
 // Towards the leading side (-1) or the trailing side (1).
 class _SwipeIntent extends Intent {
   const _SwipeIntent(this.towards);
@@ -88,9 +95,11 @@ class _DeleteIntent extends Intent {
   const _DeleteIntent();
 }
 
-class _GlassSwipeActionsState extends State<GlassSwipeActions> with SingleTickerProviderStateMixin {
+class _GlassSwipeActionsState extends State<GlassSwipeActions> with TickerProviderStateMixin {
   // How far the row has moved towards the end: positive shows the leading side.
   late final AnimationController _shift = AnimationController.unbounded(vsync: this);
+  // How far the first action has taken over its side, for a full swipe.
+  late final AnimationController _fill = AnimationController.unbounded(vsync: this);
   final FocusNode _node = FocusNode(debugLabel: 'GlassSwipeActions');
   final FocusNode _first = FocusNode(debugLabel: 'GlassSwipeActions action');
   double _width = 0;
@@ -101,6 +110,40 @@ class _GlassSwipeActionsState extends State<GlassSwipeActions> with SingleTicker
 
   List<GlassSwipeAction> _side(double shift) => shift > 0 ? widget.leading : widget.trailing;
 
+  bool get _calm => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+  // Completes when it has arrived, not when something else takes over.
+  Future<void> _spring(
+    AnimationController controller,
+    double end, {
+    double velocity = 0,
+    double damping = 1.0,
+    double tolerance = 0.3,
+  }) async {
+    if (_calm) {
+      controller.value = end;
+      return;
+    }
+    await controller.animateWith(
+      GlassSpring(
+        start: controller.value,
+        end: end,
+        velocity: velocity,
+        frequency: 3.0,
+        dampingRatio: damping,
+        positionTolerance: tolerance,
+        velocityTolerance: tolerance * 20,
+      ),
+    );
+    controller.value = end;
+  }
+
+  void _setFull(bool full) {
+    if (full == _full) return;
+    _full = full;
+    unawaited(_spring(_fill, full ? 1 : 0, damping: 0.8, tolerance: 0.002));
+  }
+
   void _settle(int rest, {double velocity = 0}) {
     if (_rest != rest) setState(() => _rest = rest);
     final double end = rest == 0
@@ -110,25 +153,25 @@ class _GlassSwipeActionsState extends State<GlassSwipeActions> with SingleTicker
                 _width,
                 widget.actionWidth * (rest > 0 ? widget.leading : widget.trailing).length,
               );
-    _full = false;
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
-      _shift.value = end;
-      return;
-    }
+    _setFull(false);
+    unawaited(_spring(_shift, end, velocity: velocity));
+  }
+
+  // The action stretches over the row, which then closes. It runs at once, so
+  // that it is not lost when the row goes.
+  void _runFull(double shift, double velocity) {
+    final GlassSwipeAction action = _side(shift).first;
+    if (_calm) return _run(action);
+    if (_rest != 0) setState(() => _rest = 0);
     unawaited(
-      _shift
-          .animateWith(
-            GlassSpring(
-              start: _shift.value,
-              end: end,
-              velocity: velocity,
-              frequency: 3.0,
-              positionTolerance: 0.3,
-              velocityTolerance: 5,
-            ),
-          )
-          .then((_) => _shift.value = end),
+      _spring(_shift, shift.sign * _width, velocity: velocity).then((_) async {
+        if (!mounted) return;
+        await _spring(_shift, 0);
+        _full = false;
+        _fill.value = 0;
+      }),
     );
+    action.onPressed();
   }
 
   void _run(GlassSwipeAction action) {
@@ -149,10 +192,8 @@ class _GlassSwipeActionsState extends State<GlassSwipeActions> with SingleTicker
     next = next.clamp(-_width, _width);
     _shift.value = next;
     final bool full = widget.allowsFullSwipe && next.abs() > _width * 0.6;
-    if (full != _full) {
-      setState(() => _full = full);
-      if (full && widget.enableHaptics) HapticFeedback.mediumImpact();
-    }
+    if (full && !_full && widget.enableHaptics) HapticFeedback.mediumImpact();
+    _setFull(full);
   }
 
   void _dragEnd(DragEndDetails details) {
@@ -160,7 +201,7 @@ class _GlassSwipeActionsState extends State<GlassSwipeActions> with SingleTicker
     final double velocity = (details.primaryVelocity ?? 0) * sign;
     final double shift = _shift.value;
     if (shift == 0) return _settle(0);
-    if (_full) return _run(_side(shift).first);
+    if (_full) return _runFull(shift, velocity);
     final double open = widget.actionWidth * _side(shift).length;
     // Where it would coast to decides.
     final double ahead = shift + velocity * 0.15;
@@ -202,6 +243,7 @@ class _GlassSwipeActionsState extends State<GlassSwipeActions> with SingleTicker
   @override
   void dispose() {
     _shift.dispose();
+    _fill.dispose();
     _node.dispose();
     _first.dispose();
     super.dispose();
@@ -211,31 +253,39 @@ class _GlassSwipeActionsState extends State<GlassSwipeActions> with SingleTicker
     final AppleThemeData theme = AppleTheme.of(context);
     final List<GlassSwipeAction> actions = _side(shift);
     final bool leading = shift > 0;
+    final double fill = _fill.value.clamp(0.0, 1.0);
+    // Half a gap at each end of the side and half around each capsule.
+    final double room = math.max(0, shift.abs() - _gap);
+    final double share = room / actions.length;
+    double widthOf(int i) => i == 0 ? share + (room - share) * fill : share * (1 - fill);
     // The first lies at the edge.
-    final List<GlassSwipeAction> shown = _full
-        ? <GlassSwipeAction>[actions.first]
-        : leading
-        ? actions
-        : actions.reversed.toList();
+    final List<int> order = <int>[
+      for (int i = 0; i < actions.length; i++) leading ? i : actions.length - 1 - i,
+    ];
     return PositionedDirectional(
       top: 0,
       bottom: 0,
       start: leading ? 0 : null,
       end: leading ? null : 0,
       width: shift.abs(),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          for (final GlassSwipeAction action in shown)
-            Expanded(
-              child: _ActionButton(
-                action: action,
-                focusNode: action == actions.first ? _first : null,
-                onPressed: () => _run(action),
-                style: theme.typography.footnote,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: _gap / 2),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (final int i in order)
+              SizedBox(
+                key: ValueKey<int>(i),
+                width: widthOf(i),
+                child: _ActionButton(
+                  action: actions[i],
+                  focusNode: i == 0 ? _first : null,
+                  onPressed: () => _run(actions[i]),
+                  style: theme.typography.footnote,
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -311,10 +361,11 @@ class _GlassSwipeActionsState extends State<GlassSwipeActions> with SingleTicker
                     position: DecorationPosition.foreground,
                     decoration: BoxDecoration(
                       border: _ring ? Border.all(color: theme.colors.sky.line, width: 2.0) : null,
+                      borderRadius: BorderRadius.circular(theme.radii.tap),
                     ),
                     child: ClipRect(
                       child: AnimatedBuilder(
-                        animation: _shift,
+                        animation: Listenable.merge(<Listenable>[_shift, _fill]),
                         child: row,
                         builder: (BuildContext context, Widget? content) {
                           final double shift = _shift.value;
@@ -371,6 +422,9 @@ class _ActionButtonState extends State<_ActionButton> {
     final Color ink = fill.computeLuminance() > 0.4
         ? const Color(0xFF000000)
         : const Color(0xFFFFFFFF);
+    final AppleThemeData theme = AppleTheme.of(context);
+    final bool contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
+    const BorderRadius radius = BorderRadius.all(Radius.circular(999.0));
     return Semantics(
       container: true,
       button: true,
@@ -394,31 +448,50 @@ class _ActionButtonState extends State<_ActionButton> {
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
           onTap: widget.onPressed,
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(border: _ring ? Border.all(color: ink, width: 2.0) : null),
-            child: ColoredBox(
-              color: fill,
-              child: Padding(
-                padding: const EdgeInsets.all(4.0),
-                child: Center(
-                  // Large text is made to fit the row, whose height it keeps.
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        if (action.icon != null)
-                          IconTheme.merge(
-                            data: IconThemeData(color: ink, size: 18.0),
-                            child: action.icon!,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _gap / 2, vertical: _inset),
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) => DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  border: _ring
+                      ? Border.all(color: ink, width: 2.0)
+                      : contrast
+                      ? Border.all(color: theme.colors.label, width: 1.5)
+                      : null,
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: fill, borderRadius: radius),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
+                    child: Center(
+                      // Comes in as the capsule gets room for it.
+                      child: Opacity(
+                        opacity: ((constraints.maxWidth - 24.0) / 32.0).clamp(0.0, 1.0),
+                        // Large text is made to fit the row, whose height it keeps.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              if (action.icon != null)
+                                IconTheme.merge(
+                                  data: IconThemeData(color: ink, size: 18.0),
+                                  child: action.icon!,
+                                ),
+                              Text(
+                                action.label,
+                                maxLines: 1,
+                                style: widget.style.copyWith(
+                                  color: ink,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
                           ),
-                        Text(
-                          action.label,
-                          maxLines: 1,
-                          style: widget.style.copyWith(color: ink, fontWeight: FontWeight.w600),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
