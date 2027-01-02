@@ -5,15 +5,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 
 import '../motion/glass_body.dart';
+import 'glass_homography.dart';
 import 'glass_lens.dart';
 import 'glass_light.dart';
 import 'glass_merge.dart';
 import 'glass_merge_model.dart';
 import 'glass_optical_spec.dart';
+import 'glass_pose.dart';
 import 'glass_renderer_tier.dart';
 import 'glass_scene.dart';
 import 'glass_shader_registry.dart';
 import 'glass_shadow_cache.dart';
+import 'glass_tilt.dart';
 
 /// Everything a piece of glass is drawn with.
 @immutable
@@ -35,6 +38,8 @@ class GlassPaint {
     required this.borderWidth,
     required this.focus,
     this.tint,
+    this.tilt,
+    this.calm = false,
     this.glassId,
     this.glassUnion,
     this.glassTransition = GlassTransition.matchedGeometry,
@@ -42,6 +47,12 @@ class GlassPaint {
 
   /// The colour of the glass.
   final Color? tint;
+
+  /// How it turns in space, or `null` if it stays flat.
+  final GlassTilt? tilt;
+
+  /// Reduced motion: it does not turn, only its light answers.
+  final bool calm;
 
   /// Who it is inside a `GlassMerge`, and with whom it is one shape there.
   final Object? glassId, glassUnion;
@@ -179,7 +190,7 @@ class GlassGroup {
 }
 
 /// Draws a piece of glass and its child, both where the springs of its body are.
-class RenderGlass extends RenderProxyBox {
+class RenderGlass extends RenderProxyBox implements GlassReach {
   /// Creates the glass.
   RenderGlass(this._paint, this._body, this._backdrop, this._group, [this._merge]);
 
@@ -233,6 +244,7 @@ class RenderGlass extends RenderProxyBox {
   GlassGroup? _group;
   ui.FragmentShader? _shader;
   ui.FragmentShader? _shadow;
+  ui.FragmentShader? _tiltShader;
   ui.ImageFilter? _filter;
   List<double>? _filterValues;
   final _Kept _shadowPicture = _Kept();
@@ -241,6 +253,39 @@ class RenderGlass extends RenderProxyBox {
 
   /// How it is drawn right now.
   GlassRendererTier get tier => _paint.tier;
+
+  /// What moves it.
+  GlassBody get body => _body;
+
+  /// Where it is in space, or `null` while it lies flat.
+  GlassPose? get pose {
+    final GlassTilt? tilt = _paint.tilt;
+    if (tilt == null || !hasSize || _merge != null) return null;
+    final Offset turn = _body.turn;
+    return GlassPose.of(
+      tilt: tilt,
+      size: size,
+      centre: size.center(_body.shift),
+      x: turn.dx,
+      y: turn.dy,
+      lift: _body.lift,
+      push: _body.push,
+      calm: _paint.calm,
+    );
+  }
+
+  @override
+  Rect get reachBounds {
+    final Rect box = Offset.zero & size;
+    final GlassPose? p = pose;
+    return p == null ? box : MatrixUtils.transformRect(p.matrix, box);
+  }
+
+  // The content lies on the face, wherever that is.
+  Matrix4 get _contentPlace {
+    final GlassPose? p = pose;
+    return p == null ? _place : p.matrix.multiplied(_place);
+  }
 
   /// Takes over new settings.
   void update(
@@ -258,6 +303,7 @@ class RenderGlass extends RenderProxyBox {
     } else if (attached) {
       _leave();
     }
+    final bool turned = paint.tilt != _paint.tilt || paint.calm != _paint.calm;
     _merge = merge;
     _paint = paint;
     _body = body;
@@ -265,6 +311,8 @@ class RenderGlass extends RenderProxyBox {
     _group = group;
     if (attached) _join();
     markNeedsPaint();
+    // What floats above the face moves with it.
+    if (turned) _body.touch();
   }
 
   void _join() {
@@ -300,6 +348,7 @@ class RenderGlass extends RenderProxyBox {
     _shadowPicture.dispose();
     _shader?.dispose();
     _shadow?.dispose();
+    _tiltShader?.dispose();
     super.dispose();
   }
 
@@ -341,12 +390,13 @@ class RenderGlass extends RenderProxyBox {
   }
 
   @override
-  void applyPaintTransform(RenderObject child, Matrix4 transform) => transform.multiply(_place);
+  void applyPaintTransform(RenderObject child, Matrix4 transform) =>
+      transform.multiply(_contentPlace);
 
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
       result.addWithPaintTransform(
-        transform: _place,
+        transform: _contentPlace,
         position: position,
         hitTest: (BoxHitTestResult result, Offset position) =>
             super.hitTestChildren(result, position: position),
@@ -382,11 +432,13 @@ class RenderGlass extends RenderProxyBox {
       }
     }
     // The bounds of its lens, without working out the rest of it.
-    final Rect bounds = Rect.fromCenter(
+    Rect bounds = Rect.fromCenter(
       center: size.center(_body.shift),
       width: size.width * _body.scaleX,
       height: size.height * _body.scaleY,
     );
+    final GlassPose? p = pose;
+    if (p != null) bounds = MatrixUtils.transformRect(p.matrix, bounds);
     return (rect: MatrixUtils.transformRect(getTransformTo(null), bounds), window: window);
   }
 
@@ -406,9 +458,10 @@ class RenderGlass extends RenderProxyBox {
       final GlassLens lens = glass._lens;
       final double sigma = _step(lens.preBlur);
       if (sigma <= 0) continue;
-      layer.keep(
-        builder.pushTransform((back.clone()..multiply(glass.getTransformTo(null))).storage),
-      );
+      final Matrix4 to = back.clone()..multiply(glass.getTransformTo(null));
+      final GlassPose? turned = glass.pose;
+      if (turned != null) to.multiply(turned.matrix);
+      layer.keep(builder.pushTransform(to.storage));
       layer.keep(builder.pushClipPath(lens.path));
       layer.keep(
         builder.pushBackdropFilter(
@@ -460,14 +513,16 @@ class RenderGlass extends RenderProxyBox {
     _content.layer = context.pushTransform(
       true,
       offset,
-      _place,
+      _contentPlace,
       super.paint,
       oldLayer: _content.layer,
     );
     final Color? focus = _paint.focus;
     if (focus != null) {
+      final GlassPose? p = pose;
+      final Path path = _lens.path;
       context.canvas.drawPath(
-        _lens.path,
+        p == null ? path : path.transform(p.matrix.storage),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
@@ -481,6 +536,7 @@ class RenderGlass extends RenderProxyBox {
   void _compose(ui.SceneBuilder builder, _GlassLayer layer) {
     if (!attached || !hasSize || size.isEmpty || _paint.presence <= 0.004) return;
     final GlassLens lens = _lens;
+    final GlassPose? pose = this.pose;
     layer.free();
     // A piece of a group that is faded or filtered has its shadow go with it, so it draws that
     // itself.
@@ -490,27 +546,39 @@ class RenderGlass extends RenderProxyBox {
       // Nothing is drawn before the shader is there.
       final List<double> values = <double>[
         ...lens.shadowValues,
+        if (pose != null) ...<double>[...lens.tiltedShadowValues(pose), ...pose.matrix.storage],
         scale,
         GlassShadowCache.generation.toDouble(),
         GlassShaderRegistry.isLoaded ? 1 : 0,
       ];
-      _shadowPicture.add(builder, values, (Canvas canvas) => _drawShadow(canvas, lens, scale));
+      _shadowPicture.add(builder, values, (Canvas canvas) {
+        _drawShadow(canvas, lens, scale, pose);
+      });
     }
     switch (_paint.tier) {
       case GlassRendererTier.impellerShader:
         // The shader would read that picture alone, which starts at another place than the
         // screen, and draw all of it shifted. So a plain blur stands in.
-        if (_apart() || !_live(builder, layer, lens)) _blurred(builder, layer, lens);
+        if (_apart() || !_live(builder, layer, lens, pose)) _blurred(builder, layer, lens, pose);
       case GlassRendererTier.sceneShader:
-        if (!_fromScene(builder, lens)) _blurred(builder, layer, lens);
+        if (!_fromScene(builder, lens, pose)) _blurred(builder, layer, lens, pose);
       case GlassRendererTier.fastFallback:
-        _blurred(builder, layer, lens);
+        _blurred(builder, layer, lens, pose);
       case GlassRendererTier.accessible:
-        _picture(builder, (Canvas canvas) => _drawSolid(canvas, lens));
+        _picture(builder, (Canvas canvas) => _turned(canvas, pose, () => _drawSolid(canvas, lens)));
     }
   }
 
   double get _screenScale => GlassPlacement.of(getTransformTo(null), _paint.pixelRatio).scale;
+
+  static void _turned(Canvas canvas, GlassPose? pose, VoidCallback draw) {
+    if (pose == null) return draw();
+    canvas
+      ..save()
+      ..transform(pose.matrix.storage);
+    draw();
+    canvas.restore();
+  }
 
   static void _picture(ui.SceneBuilder builder, void Function(Canvas) draw) {
     final ui.PictureRecorder recorder = ui.PictureRecorder();
@@ -520,9 +588,14 @@ class RenderGlass extends RenderProxyBox {
     picture.dispose();
   }
 
-  bool _live(ui.SceneBuilder builder, _GlassLayer layer, GlassLens lens) {
+  bool _live(ui.SceneBuilder builder, _GlassLayer layer, GlassLens lens, GlassPose? pose) {
     if (!ui.ImageFilter.isShaderFilterSupported) return false;
-    final ui.FragmentShader? shader = _shader ??= GlassShaderRegistry.createShader();
+    final Matrix4 to = getTransformTo(null);
+    // Turned, or under a transform with perspective, it takes the other shader.
+    final ui.FragmentShader? tilted = pose != null || GlassHomography.perspectiveIn(to)
+        ? _tiltShader ??= GlassShaderRegistry.createTiltShader()
+        : null;
+    final ui.FragmentShader? shader = tilted ?? (_shader ??= GlassShaderRegistry.createShader());
     if (shader == null) return false;
     _Batch? batch = _group?._batchOf(this);
     if (batch != null && !batch.blurred) _drawBlur(builder, layer, batch);
@@ -530,16 +603,33 @@ class RenderGlass extends RenderProxyBox {
     if (batch != null && !batch.glass.contains(this)) batch = null;
     final bool shared = batch != null;
     // A backdrop filter counts fragments in device pixels of the whole screen.
-    final GlassPlacement screen = GlassPlacement.of(getTransformTo(null), _paint.pixelRatio);
-    final List<double> values = lens.uniforms(
-      toFragments: screen,
-      toPicture: screen,
-      picture: const Size(1, 1), // the engine fills this in
-      pixel: 1 / math.max(screen.scale, 0.01),
-      pictureBlur: lens.preBlur,
-      light: _paint.light.direction,
-      blurredUnderGlassOnly: shared && lens.preBlur > 0.01,
-    );
+    final List<double> values;
+    if (tilted == null) {
+      final GlassPlacement screen = GlassPlacement.of(to, _paint.pixelRatio);
+      values = lens.uniforms(
+        toFragments: screen,
+        toPicture: screen,
+        picture: const Size(1, 1), // the engine fills this in
+        pixel: 1 / math.max(screen.scale, 0.01),
+        pictureBlur: lens.preBlur,
+        light: _paint.light.direction,
+        blurredUnderGlassOnly: shared && lens.preBlur > 0.01,
+      );
+    } else {
+      final GlassHomography screen = GlassHomography.of(
+        pose == null ? to : to.multiplied(pose.matrix),
+      ).into(_paint.pixelRatio);
+      values = lens.tiltUniforms(
+        fragmentOf: screen,
+        pictureOf: screen,
+        picture: const Size(1, 1), // the engine fills this in
+        pixel: 1 / math.max(screen.scaleAt(lens.center), 0.01),
+        pictureBlur: lens.preBlur,
+        light: _paint.light.direction,
+        pose: pose,
+        blurredUnderGlassOnly: shared && lens.preBlur > 0.01,
+      );
+    }
     // The blur in front of the shader goes by two of the values.
     final double inner = shared ? 0 : lens.preBlur;
     values.add(inner);
@@ -559,7 +649,11 @@ class RenderGlass extends RenderProxyBox {
     }
     layer.keep(
       // The picture ends where the clip does, and the rim looks further than the glass is.
-      builder.pushClipRect(lens.bounds.inflate(lens.reach)),
+      builder.pushClipRect(
+        pose == null
+            ? lens.bounds.inflate(lens.reach)
+            : MatrixUtils.transformRect(pose.matrix, lens.bounds.inflate(lens.reach)),
+      ),
     );
     layer.keep(builder.pushBackdropFilter(_filter!, backdropId: batch?.id));
     builder
@@ -568,37 +662,66 @@ class RenderGlass extends RenderProxyBox {
     return true;
   }
 
-  bool _fromScene(ui.SceneBuilder builder, GlassLens lens) {
+  bool _fromScene(ui.SceneBuilder builder, GlassLens lens, GlassPose? pose) {
     final GlassShot? shot = _backdrop?.shotFor(lens.preBlur);
     final RenderBox? scene = _backdrop?.scene;
-    final ui.FragmentShader? shader = _shader ??= GlassShaderRegistry.createShader();
-    if (shot == null || scene == null || shader == null) return false;
+    if (shot == null || scene == null) return false;
+    final Matrix4 to = getTransformTo(scene);
+    final ui.FragmentShader? tilted = pose != null || GlassHomography.perspectiveIn(to)
+        ? _tiltShader ??= GlassShaderRegistry.createTiltShader()
+        : null;
+    final ui.FragmentShader? shader = tilted ?? (_shader ??= GlassShaderRegistry.createShader());
+    if (shader == null) return false;
     _backdrop!.check(this, shot);
     final double screen = GlassPlacement.of(getTransformTo(null), _paint.pixelRatio).scale;
-    lens.upload(
-      shader,
-      toFragments: GlassPlacement.same,
-      toPicture: GlassPlacement.of(
-        getTransformTo(scene),
-        shot.scale,
-      ).from(shot.origin * shot.scale),
-      picture: Size(shot.image.width.toDouble(), shot.image.height.toDouble()),
-      pixel: 1 / math.max(screen, 0.01),
-      pictureBlur: shot.blur,
-      light: _paint.light.direction,
-    );
+    final Size picture = Size(shot.image.width.toDouble(), shot.image.height.toDouble());
+    if (tilted == null) {
+      lens.upload(
+        shader,
+        toFragments: GlassPlacement.same,
+        toPicture: GlassPlacement.of(to, shot.scale).from(shot.origin * shot.scale),
+        picture: picture,
+        pixel: 1 / math.max(screen, 0.01),
+        pictureBlur: shot.blur,
+        light: _paint.light.direction,
+      );
+    } else {
+      // A paint shader counts fragments on the glass, so the canvas turns them.
+      final GlassHomography pictureOf = GlassHomography.of(
+        pose == null ? to : to.multiplied(pose.matrix),
+      ).into(shot.scale, shot.origin * shot.scale);
+      final double seen = pose == null
+          ? screen
+          : GlassHomography.of(
+              getTransformTo(null).multiplied(pose.matrix),
+            ).into(_paint.pixelRatio).scaleAt(lens.center);
+      final List<double> values = lens.tiltUniforms(
+        fragmentOf: GlassHomography.move(Offset.zero),
+        pictureOf: pictureOf,
+        picture: picture,
+        pixel: 1 / math.max(seen, 0.01),
+        pictureBlur: shot.blur,
+        light: _paint.light.direction,
+        pose: pose,
+      );
+      for (int i = 0; i < values.length; i++) {
+        shader.setFloat(i, values[i]);
+      }
+    }
     shader.setImageSampler(0, shot.image, filterQuality: FilterQuality.low);
-    _picture(
-      builder,
-      (Canvas canvas) => canvas.drawRect(lens.bounds.inflate(1.5), Paint()..shader = shader),
-    );
+    _picture(builder, (Canvas canvas) {
+      _turned(canvas, pose, () {
+        canvas.drawRect(lens.bounds.inflate(1.5), Paint()..shader = shader);
+      });
+    });
     return true;
   }
 
-  void _blurred(ui.SceneBuilder builder, _GlassLayer layer, GlassLens lens) {
+  void _blurred(ui.SceneBuilder builder, _GlassLayer layer, GlassLens lens, GlassPose? pose) {
     final double sigma = math.max(lens.blur, 0.01);
     final _Batch? batch = _group?._batchOf(this);
-    layer.keep(builder.pushClipPath(lens.path));
+    final Path path = lens.path;
+    layer.keep(builder.pushClipPath(pose == null ? path : path.transform(pose.matrix.storage)));
     layer.keep(
       builder.pushBackdropFilter(
         ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
@@ -608,7 +731,7 @@ class RenderGlass extends RenderProxyBox {
     builder
       ..pop()
       ..pop();
-    _picture(builder, (Canvas canvas) => _drawBody(canvas, lens));
+    _picture(builder, (Canvas canvas) => _turned(canvas, pose, () => _drawBody(canvas, lens)));
   }
 
   // The shadow as a stretched picture. Only with Impeller, where running the shader in every
@@ -618,17 +741,21 @@ class RenderGlass extends RenderProxyBox {
       ? GlassShadowCache.of(lens, scale)
       : null;
 
-  void _drawShadow(Canvas canvas, GlassLens lens, double scale) {
+  void _drawShadow(Canvas canvas, GlassLens lens, double scale, [GlassPose? pose]) {
     if (lens.shadowReach <= 0 || _paint.tier == GlassRendererTier.accessible) return;
-    final GlassShadowParts? parts = _shadowParts(lens, scale);
+    // The stretched picture cannot slide, so turned glass runs the shader.
+    final GlassShadowParts? parts = pose == null ? _shadowParts(lens, scale) : null;
     if (parts != null) {
       (GlassShadowBatch()..add(parts, GlassShadowBatch.same)).draw(canvas);
       return;
     }
     final ui.FragmentShader? shader = _shadow ??= GlassShaderRegistry.createShadowShader();
     if (shader == null) return;
-    lens.uploadShadow(shader);
-    canvas.drawRect(lens.bounds.inflate(lens.shadowReach), Paint()..shader = shader);
+    lens.uploadShadow(shader, pose);
+    final double reach = pose == null ? lens.shadowReach : lens.tiltedShadowReach(pose);
+    _turned(canvas, pose, () {
+      canvas.drawRect(lens.bounds.inflate(reach), Paint()..shader = shader);
+    });
   }
 
   // What the shader does, as far as plain drawing can follow.
@@ -717,6 +844,102 @@ class RenderGlass extends RenderProxyBox {
       )
       ..restore();
   }
+}
+
+/// Draws its child where something that floats [height] above the face of the glass below it
+/// would be seen. Only the layer moves, the child is not painted again.
+class RenderGlassDepth extends RenderProxyBox {
+  /// Creates the layer.
+  RenderGlassDepth(this._height);
+
+  double _height;
+
+  /// How far above the face it floats.
+  set height(double value) {
+    if (value == _height) return;
+    _height = value;
+    markNeedsCompositedLayerUpdate();
+    for (final RenderGlass glass in _glass) {
+      glass.body.touch();
+    }
+  }
+
+  // All glass below it: the nearest with a tilt is the one it floats on.
+  final List<RenderGlass> _glass = <RenderGlass>[];
+
+  @override
+  bool get isRepaintBoundary => true;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    for (RenderObject? up = parent; up != null; up = up.parent) {
+      if (up is RenderGlass) {
+        _glass.add(up);
+        up.body
+          ..floating.add(this)
+          ..addListener(markNeedsCompositedLayerUpdate);
+      }
+    }
+  }
+
+  @override
+  void detach() {
+    for (final RenderGlass glass in _glass) {
+      glass.body
+        ..floating.remove(this)
+        ..removeListener(markNeedsCompositedLayerUpdate);
+    }
+    _glass.clear();
+    super.detach();
+  }
+
+  /// Where it shows above the face of [glass], in the coordinates of the content, if it is
+  /// raised there right now. The outline of the glass does not cut it there.
+  Rect? raisedOn(RenderBox face) {
+    if (_height <= 0 || !attached || !hasSize) return null;
+    final Matrix4 up = transform;
+    if (up.isIdentity()) return null;
+    return MatrixUtils.transformRect(
+      getTransformTo(face).multiplied(up),
+      Offset.zero & size,
+    ).inflate(3);
+  }
+
+  /// Where the child is drawn, from its own place. The same if there is no turned glass.
+  Matrix4 get transform {
+    for (final RenderGlass glass in _glass) {
+      if (glass._paint.tilt == null) continue;
+      final RenderBox? face = glass.child;
+      final Matrix4? up = glass.pose?.above(_height);
+      if (face == null || up == null) break;
+      // From the flat glass to the content on it, and from there to here.
+      final Matrix4 here = glass._place.multiplied(getTransformTo(face));
+      final Matrix4? back = Matrix4.tryInvert(here);
+      if (back == null) break;
+      return back
+        ..multiply(up)
+        ..multiply(here);
+    }
+    return Matrix4.identity();
+  }
+
+  @override
+  OffsetLayer updateCompositedLayer({required covariant TransformLayer? oldLayer}) =>
+      (oldLayer ?? TransformLayer())..transform = transform;
+
+  @override
+  void applyPaintTransform(RenderObject child, Matrix4 transform) =>
+      transform.multiply(this.transform);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      result.addWithPaintTransform(
+        transform: transform,
+        position: position,
+        hitTest: (BoxHitTestResult result, Offset position) =>
+            super.hitTestChildren(result, position: position),
+      );
 }
 
 // Moves, scales and fades the content of merged glass as its shape does.
@@ -870,7 +1093,11 @@ class _ShadowLayer extends Layer {
         if (back != null) clip = MatrixUtils.transformRect(back, on.window.intersect(reach));
       }
       final double scale = glass._screenScale;
-      thrown.add((glass: glass, lens: lens, place: place, clip: clip, scale: scale));
+      final GlassPose? pose = glass.pose;
+      thrown.add((glass: glass, lens: lens, pose: pose, place: place, clip: clip, scale: scale));
+      if (pose != null) {
+        values.addAll(<double>[...lens.tiltedShadowValues(pose), ...pose.matrix.storage]);
+      }
       values
         ..addAll(place.storage)
         ..addAll(lens.shadowValues)
@@ -883,7 +1110,8 @@ class _ShadowLayer extends Layer {
       final GlassShadowBatch batch = GlassShadowBatch();
       for (final _Thrown t in thrown) {
         // Those that no clip cuts go out together.
-        final GlassShadowParts? parts = t.clip == null
+        final GlassShadowParts? parts =
+            t.clip == null && t.pose == null && !GlassHomography.perspectiveIn(t.place)
             ? t.glass._shadowParts(t.lens, t.scale)
             : null;
         if (parts != null) {
@@ -893,7 +1121,7 @@ class _ShadowLayer extends Layer {
         canvas.save();
         if (t.clip != null) canvas.clipRect(t.clip!);
         canvas.transform(t.place.storage);
-        t.glass._drawShadow(canvas, t.lens, t.scale);
+        t.glass._drawShadow(canvas, t.lens, t.scale, t.pose);
         canvas.restore();
       }
       batch.draw(canvas);
@@ -901,7 +1129,14 @@ class _ShadowLayer extends Layer {
   }
 }
 
-typedef _Thrown = ({RenderGlass glass, GlassLens lens, Matrix4 place, Rect? clip, double scale});
+typedef _Thrown = ({
+  RenderGlass glass,
+  GlassLens lens,
+  GlassPose? pose,
+  Matrix4 place,
+  Rect? clip,
+  double scale,
+});
 
 // A picture that is recorded again only when the values that it is drawn from have changed.
 class _Kept {

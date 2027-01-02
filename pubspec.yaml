@@ -36,6 +36,7 @@ dev_dependencies:
 flutter:
   shaders:
     - shaders/liquid_glass_design_surface.frag
+    - shaders/liquid_glass_design_tilt.frag
     - shaders/liquid_glass_design_shadow.frag
     - shaders/liquid_glass_design_merged.frag
     - shaders/liquid_glass_design_merged_shadow.frag

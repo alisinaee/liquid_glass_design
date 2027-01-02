@@ -5,7 +5,7 @@
 - **Impeller.** The glass is a backdrop filter that runs a fragment shader on the live screen.
 - **Web and Skia.** A filter cannot run a shader there. `GlassScene` takes a blurred picture of its `background`, and the same shader reads that picture. This is why other widgets are not seen.
 
-Both use `shaders/liquid_glass_design_surface.frag`. The glass works out its place on the screen in every painted frame, so it stays right while it is scrolled, scaled or turned. Transforms with perspective are not followed.
+Both use `shaders/liquid_glass_design_surface.frag`. The glass works out its place on the screen in every painted frame, so it stays right while it is scrolled, scaled or turned. A transform with perspective around it is followed too, by the shader of turned glass (see below).
 
 Without either, you get a backdrop blur with a tint and a painted rim. With high contrast or low power mode you get a solid surface.
 
@@ -41,6 +41,18 @@ The pieces below a `GlassMerge` draw no glass of their own. It collects their bo
 `GlassMergeModel` holds a spring for the box of every piece. A piece that goes stays as a shape until it has melted away. The content of each piece is moved with its box by a layer of its own, without painting it again. At rest no frame is asked for.
 
 The values are uploaded in `lib/src/engine/glass_merge.dart` and `GlassLens.mergedUniforms`. Change them together with the shaders.
+
+## Glass turned in space
+
+`GlassSurface.tilt` turns a piece of glass towards the pointer or finger. `GlassPose` makes a 4 by 4 matrix with perspective from the springs of `GlassBody`, about the middle of the glass. The content, hit tests, semantics, clip, focus ring, plain blur and solid surface all go through that matrix.
+
+The lens needs no matrix of its own: it works on the flat glass. `shaders/liquid_glass_design_tilt.frag` is the same lens (`..._lens.glsl`) with two homographies, one from a fragment to the flat glass and one from there to the picture. So the flat face shows exactly what lies behind it, and the rim bends in the turned glass. With Impeller a fragment is a pixel of the screen. With a `GlassScene` the canvas itself is turned, so a fragment already lies on the glass. The values are uploaded in `GlassLens.tiltUniforms`. The shader also widens and brightens the rim on the side that came nearer, bends more there, and moves a soft reflection across the face. The light direction turns as if the lamp stood still.
+
+The shadow is drawn through the same matrix, so its cut-out is the outline of the glass. It drops further, gets softer, slides away from the near side (`uSlide`), and its contact part fades. Turned glass runs the shadow shader and does not use the stretched picture.
+
+At rest there is no pose, and the glass is drawn exactly as without a tilt. With reduced motion it stays flat and only the light moves. With high contrast the solid surface turns without glare. Inside a `GlassMerge` glass stays flat. The lifted glass keeps its place in the paint order, and hover uses its box at rest, so it does not flicker at the edges.
+
+`GlassDepth` lets content float above the face. Seen from the eye, a point at height `z` lies where a scaled and moved copy of the face would put it, so it is only a transform on the face: a layer is moved and nothing is painted again. While the glass is turned, the outline that cuts the content leaves out what floats above the face, which paints that content again.
 
 ## Movement
 
