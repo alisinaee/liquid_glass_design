@@ -28,7 +28,7 @@
 
 It is inspired by Apple's Liquid Glass. It does not claim to match it, and it is not affiliated with Apple.
 
-[Quick start](#quick-start) · [Catalog](#catalog) · [Components](#components) · [Playground](#playground) · [Example apps](#example-apps) · [Material](#the-material) · [Accessibility](#accessibility) · [Platforms and speed](#platforms-and-speed) · [Limits](#limits)
+[Quick start](#quick-start) · [Catalog](#catalog) · [Components](#components) · [Playground](#playground) · [Example apps](#example-apps) · [Material](#the-material) · [Accessibility](#accessibility) · [Platforms and speed](#platforms-and-speed) · [Compare](#how-it-compares) · [Limits](#limits)
 
 ## Quick start
 
@@ -474,6 +474,23 @@ Median raster time on a MacBook with M5 Pro, Impeller, profile build, 1200 by 80
 While nothing moves, no frame is drawn.
 
 A copy of the screen and a blur for every piece is what costs. Put pieces that belong together into a `GlassLayerGroup`. More in [how it works](https://github.com/alisinaee/liquid_glass_design/blob/main/doc/how-it-works.md).
+
+## How it compares
+
+Checked on 2 January 2027 against the README files of the others. The [full comparison](https://github.com/alisinaee/liquid_glass_design/blob/main/doc/comparison.md) has every detail, a list for SwiftUI, and says when another package is the better choice.
+
+| | This package | [liquid_glass_widgets](https://pub.dev/packages/liquid_glass_widgets) | [liquid_glass_renderer](https://pub.dev/packages/liquid_glass_renderer) | [liquid_glass_easy](https://pub.dev/packages/liquid_glass_easy) | SwiftUI |
+|---|---|---|---|---|---|
+| Platforms | all six | all six | Android, iOS, macOS, web | all six | Apple only |
+| Glass on the web | refraction, in a `GlassScene` | a lighter shader | blur only | refraction, in a `LiquidGlassView` | none |
+| Widgets | over 40 | over 65 | the material only | about 12 | the whole system |
+| Shapes that flow together | up to 12 | yes | up to 16 | up to 8 | yes |
+| Morphs by id, as `glassEffectID` | yes | from a trigger | not stated | between contents | yes |
+| Every value of the glass can be changed | yes | yes | yes | yes | no |
+| Adapts to what lies behind | no | yes | not stated | yes | yes |
+| Tuned against iOS | no | yes | yes | not stated | is iOS |
+| Published speed measurements | not on a phone yet | yes | yes | not stated | |
+| Dependencies besides Flutter | none | none | 9 | `meta` | |
 
 ## Limits
 
