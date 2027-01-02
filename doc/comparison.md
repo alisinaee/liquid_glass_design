@@ -31,10 +31,12 @@ Checked on 2 January 2027. What is said about the other packages comes from thei
 | Twist, ripple and zoom of the whole face | yes | n/s | magnifiers | magnification |
 | Tint adapts to what lies behind | no | yes | n/s | yes |
 | Works inside an `Opacity` | no, use `presence` | yes | above a whole layer | n/s |
+| Neon and lamps that colour the rim (`NeonText`, `GlassGlow`) | yes | a `GlassGlow` effect; what lights it is not documented | a touch glow (`GlassGlow`) | not documented |
 | **Motion** | | | | |
 | Grows out of and melts into its neighbour by id, as `glassEffectID` | yes | morphs from a trigger | n/s | morphs between contents |
 | Stretches when pulled | yes | yes | yes | yes |
 | Light that moves | yes, `GlassLight` | n/s | n/s | n/s |
+| 3D tilt towards the pointer, with depth (`GlassTilt`, `GlassDepth`) | yes | not documented | not documented | not documented |
 | **Kit** | | | | |
 | Widgets | over 40 | over 65 | the material only | about 12 |
 | Navigation bar, tab bar, toolbar | yes | yes | no | app bar and tab bar |
@@ -53,6 +55,19 @@ Checked on 2 January 2027. What is said about the other packages comes from thei
 | Live catalog on the web | yes | n/s | n/s | n/s |
 | Reduced motion, high contrast, keyboard, right to left | yes | yes | n/s | n/s |
 
+### What the words mean
+
+Drawn with this package. More on each in the [design guide](design-guide.md).
+
+| In the tables | |
+|---|---|
+| **Refraction**, next to a plain blur | <img src="../screenshots/kit/guide/24-blur-and-refraction.webp" width="420" alt="The same stripes twice: a plain blur leaves them straight, Liquid Glass bends them at its edge"> |
+| **Shapes that flow together** | <img src="../screenshots/kit/guide/07-merge.webp" width="420" alt="Two round pieces of glass come close, join into one shape and part again"> |
+| **Grows out of its neighbour by id** | <img src="../screenshots/kit/guide/06-menu.webp" width="420" alt="A round glass button flows open into a menu and back"> |
+| **Stretches when pulled** | <img src="../screenshots/kit/guide/25-stretch.webp" width="420" alt="A finger pulls a glass capsule, which stretches, and swings back when let go"> |
+| **3D tilt** | <img src="../screenshots/kit/guide/22-tilt.webp" width="420" alt="A flat card beside the same card turned towards the pointer, its title floating above it"> |
+| **Neon** that colours the rim | <img src="../screenshots/kit/guide/27-neon-light.webp" width="420" alt="A pink neon sign and a cyan neon note colour the rims of the glass beside them"> |
+
 ## Packages that show Apple's own views
 
 [cupertino_native](https://pub.dev/packages/cupertino_native) (0.1.1), [cupertino_native_better](https://pub.dev/packages/cupertino_native_better) (2.27.0) and [adaptive_platform_ui](https://pub.dev/packages/adaptive_platform_ui) (1.1.0) take another way: they place UIKit or AppKit controls into the Flutter app.
@@ -66,10 +81,13 @@ Checked on 2 January 2027. What is said about the other packages comes from thei
 | Glass on your own shapes and widgets | yes | mostly the controls they ship |
 | How it is put together | Flutter widgets in one scene | platform views, with their cost and limits when clipped, animated or scrolled |
 | Follows future changes by Apple | with a new version of the package | with the system |
+| 3D tilt and neon light | yes | not documented |
 
 ## SwiftUI
 
 The names on the left are SwiftUI's, of iOS 26.
+
+![A screen drawn with this package, each part named twice: navigation bar, menu, search, glass effect, toggle, prominent button, bottom accessory and tab bar, with the SwiftUI name and the name here](../screenshots/kit/guide/26-swiftui-names.webp)
 
 | SwiftUI | This package | |
 |---|---|---|
@@ -107,5 +125,8 @@ The names on the left are SwiftUI's, of iOS 26.
 | `List`, `Form`, `GroupBox`, `.swipeActions` | `GlassListSection`, `GlassCard`, `GlassSwipeActions` | yes |
 | `DisclosureGroup`, `ContentUnavailableView` | `GlassDisclosureGroup`, `GlassContentUnavailable` | yes |
 | `Gauge`, `ProgressView` | `GlassGauge`, `GlassProgress` | yes |
+| **Also here** | | |
+| | `GlassTilt`, `GlassDepth` | 3D tilt and floating layers |
+| | `NeonText`, `NeonIcon`, `NeonPath`, `GlassGlow`, `GlassGlowScope` | neon that lights the glass |
 | **Not here** | | |
 | `TipKit`, `ShareLink`, `PhotosPicker`, `Map`, `Chart`, `Table`, widgets, Live Activities | | no |

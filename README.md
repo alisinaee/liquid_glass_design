@@ -28,7 +28,7 @@
 
 It is inspired by Apple's Liquid Glass. It does not claim to match it, and it is not affiliated with Apple.
 
-[Quick start](#quick-start) · [Catalog](#catalog) · [Components](#components) · [Playground](#playground) · [Example apps](#example-apps) · [Material](#the-material) · [Accessibility](#accessibility) · [Platforms and speed](#platforms-and-speed) · [Compare](#how-it-compares) · [Limits](#limits)
+[Quick start](#quick-start) · [Catalog](#catalog) · [Components](#components) · [Playground](#playground) · [Example apps](#example-apps) · [Material](#the-material) · [Design guide](#design-guide) · [Accessibility](#accessibility) · [Platforms and speed](#platforms-and-speed) · [Compare](#how-it-compares) · [Limits](#limits)
 
 ## Quick start
 
@@ -534,6 +534,16 @@ Median raster time on a MacBook with M5 Pro, Impeller, profile build, 1200 by 80
 While nothing moves, no frame is drawn.
 
 A copy of the screen and a blur for every piece is what costs. Put pieces that belong together into a `GlassLayerGroup`. More in [how it works](https://github.com/alisinaee/liquid_glass_design/blob/main/doc/how-it-works.md).
+
+## Design guide
+
+The [design guide](https://github.com/alisinaee/liquid_glass_design/blob/main/doc/design-guide.md) shows what a piece of glass is made of, how it behaves and the rules that keep an interface clear. Every picture in it is drawn with this package.
+
+<p align="center"><img src="https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/guide/01-anatomy.webp" alt="The layers of a piece of glass pulled apart: content, shadow, lens, rim and label" width="800"></p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/guide/06-menu.webp" alt="A round glass button flows open into a menu and back" width="800"></p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/alisinaee/liquid_glass_design/main/screenshots/kit/guide/11-where.webp" alt="Do: glass for the tab bar and search button over a plain list. Don’t: a glass card for every row" width="800"></p>
 
 ## How it compares
 
