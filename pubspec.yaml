@@ -3,7 +3,7 @@ description: >-
   A full Liquid Glass kit for Flutter: real refraction on Impeller and web,
   bars, controls, menus, sheets, alerts and fields, with no dependency besides
   Flutter.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/alisinaee/liquid_glass_design
 issue_tracker: https://github.com/alisinaee/liquid_glass_design/issues
 documentation: https://github.com/alisinaee/liquid_glass_design/tree/main/doc

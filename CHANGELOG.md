@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Glass that turns in 3D: `GlassTilt` on `GlassSurface`, `GlassCard`, `GlassButton` and `GlassEffect` makes it follow the pointer with real perspective, and `GlassDepth` lets content float above it. Off unless asked for.
 - Neon that lights the glass: `NeonText`, `NeonIcon`, `NeonPath` and `GlassGlow` in a `GlassGlowScope` colour the rim and face of glass near them.
