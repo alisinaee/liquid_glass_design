@@ -4,6 +4,7 @@ import '../engine/glass_merge_model.dart';
 import '../engine/glass_optical_spec.dart';
 import '../engine/glass_renderer_tier.dart';
 import '../engine/glass_surface.dart';
+import '../engine/glass_tilt.dart';
 import '../geometry/glass_shape.dart';
 import '../tokens/apple_theme.dart';
 
@@ -82,6 +83,7 @@ class GlassEffect extends StatefulWidget {
     this.onPressed,
     this.semanticsLabel,
     this.tierPolicy,
+    this.tilt,
     required this.child,
   });
 
@@ -111,6 +113,9 @@ class GlassEffect extends StatefulWidget {
 
   /// Optional rendering tier policy override.
   final GlassTierPolicy? tierPolicy;
+
+  /// Turns it in space under the pointer, see `GlassSurface.tilt`.
+  final GlassTilt? tilt;
 
   /// Content.
   final Widget child;
@@ -164,6 +169,7 @@ class _GlassEffectState extends State<GlassEffect> {
       clipBehavior: none ? Clip.none : Clip.antiAlias,
       tint: none ? null : glass.tintColor,
       reactsToTouch: touch,
+      tilt: none ? null : widget.tilt,
       hoverScale: touch ? 0.025 : 0,
       hoverGlow: touch ? 0.16 : 0,
       onPressed: none ? null : onPressed,
@@ -190,6 +196,7 @@ extension GlassEffectModifier on Widget {
     Object? union,
     GlassTransition transition = GlassTransition.matchedGeometry,
     EdgeInsetsGeometry padding = EdgeInsets.zero,
+    GlassTilt? tilt,
   }) => GlassEffect(
     key: key,
     glass: glass,
@@ -198,6 +205,7 @@ extension GlassEffectModifier on Widget {
     union: union,
     transition: transition,
     padding: padding,
+    tilt: tilt,
     child: this,
   );
 }

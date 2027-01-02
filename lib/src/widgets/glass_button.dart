@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../engine/glass_optical_spec.dart';
 import '../engine/glass_renderer_tier.dart';
 import '../engine/glass_surface.dart';
+import '../engine/glass_tilt.dart';
 import '../geometry/glass_shape.dart';
 import '../tokens/apple_colors.dart';
 import '../tokens/apple_theme.dart';
@@ -77,6 +78,7 @@ class GlassButton extends StatefulWidget {
     this.semanticsLabel,
     this.focusNode,
     this.enableHaptics = true,
+    this.tilt,
   });
 
   /// Callback invoked when activated; `null` renders the button disabled.
@@ -120,6 +122,9 @@ class GlassButton extends StatefulWidget {
 
   /// Whether to emit a subtle light-impact haptic tick on tap.
   final bool enableHaptics;
+
+  /// Turns it in space under the pointer, see `GlassSurface.tilt`. Not while disabled.
+  final GlassTilt? tilt;
 
   @override
   State<GlassButton> createState() => _GlassButtonState();
@@ -256,6 +261,7 @@ class _GlassButtonState extends State<GlassButton> {
 
     Widget surface = GlassSurface(
       spec: effectiveSpec,
+      tilt: enabled ? widget.tilt : null,
       tierPolicy: widget.tierPolicy,
       borderRadius: radius,
       cornerExponent: circle ? 2.0 : 5.0,

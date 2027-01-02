@@ -10,6 +10,7 @@ precision highp float;
 uniform vec2 uCenter; // middle of the glass
 uniform vec4 uBox;    // half width, half height, corner size, corner exponent
 uniform vec4 uShadow; // drop, softness, strength, contact strength
+uniform float uSlide; // how far the wide shadow has moved sideways, for glass that is turned
 
 out vec4 fragColor;
 
@@ -30,7 +31,7 @@ void main() {
     fragColor = vec4(0.0);
     return;
   }
-  float wide = 1.0 - smoothstep(-uShadow.y, uShadow.y, away(p - vec2(0.0, uShadow.x)));
+  float wide = 1.0 - smoothstep(-uShadow.y, uShadow.y, away(p - vec2(uSlide, uShadow.x)));
   float tight = exp(-max(d, 0.0) / 2.5);
   float noise = fract(52.9829189 * fract(dot(f, vec2(0.06711056, 0.00583715)))) - 0.5;
   fragColor = vec4(0.0, 0.0, 0.0, clamp(wide * wide * uShadow.z + tight * uShadow.w + noise / 255.0, 0.0, 1.0));

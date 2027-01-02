@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../engine/glass_optical_spec.dart';
 import '../engine/glass_renderer_tier.dart';
 import '../engine/glass_surface.dart';
+import '../engine/glass_tilt.dart';
 import '../geometry/superellipse.dart';
 import '../tokens/apple_theme.dart';
 
@@ -175,6 +176,7 @@ class GlassPlate extends StatelessWidget {
     this.padding = EdgeInsets.zero,
     this.tierPolicy,
     this.spec,
+    this.tilt,
   });
 
   /// Content.
@@ -192,6 +194,9 @@ class GlassPlate extends StatelessWidget {
   /// Optional optical glass specification override.
   final GlassOpticalSpec? spec;
 
+  /// See [GlassSurface.tilt].
+  final GlassTilt? tilt;
+
   @override
   Widget build(BuildContext context) {
     final AppleThemeData theme = AppleTheme.of(context);
@@ -201,6 +206,7 @@ class GlassPlate extends StatelessWidget {
         tierPolicy: tierPolicy,
         borderRadius: radius,
         padding: padding,
+        tilt: tilt,
         child: child,
       );
     }

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -22,6 +23,7 @@ import 'glass_render.dart';
 import 'glass_renderer_tier.dart';
 import 'glass_scene.dart';
 import 'glass_shader_registry.dart';
+import 'glass_tilt.dart';
 
 /// A piece of Liquid Glass with [child] on it.
 ///
@@ -57,6 +59,7 @@ class GlassSurface extends StatefulWidget {
     this.semanticsLabel,
     this.focusNode,
     this.tint,
+    this.tilt,
     this.glassId,
     this.glassUnion,
     this.glassTransition = GlassTransition.matchedGeometry,
@@ -67,6 +70,14 @@ class GlassSurface extends StatefulWidget {
   /// it is. What lies behind still shows through, light and dark. With more than a light tint,
   /// text and icons in [child] that name no colour become white or black, whichever reads better.
   final Color? tint;
+
+  /// Turns the glass in space towards the pointer or finger, like a real object, see
+  /// [GlassTilt]. Off if `null`. Inside a `GlassMerge` the glass stays flat.
+  ///
+  /// The lifted glass keeps its place in the paint order and its box for hover and layout. It
+  /// grows by a few percent: where it may reach over a neighbour, paint it after that one, for
+  /// example last in a `Stack`. Use `GlassDepth` for content that floats above its face.
+  final GlassTilt? tilt;
 
   /// Who this glass is inside a `GlassMerge`, the counterpart of `glassEffectID`. A surface with
   /// the same id elsewhere is the same glass, which flows there. Ids are unique in a
@@ -168,6 +179,8 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
   bool _calm = false;
   bool _waves = false;
   bool _asked = false;
+  GlassTilt? _tilt;
+  ValueListenable<Offset>? _device;
   Offset _from = Offset.zero;
   GlassRendererTier _tier = GlassRendererTier.fastFallback;
 
@@ -177,17 +190,41 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
       widget.hoverShift != 0 ||
       widget.hoverScale != 0 ||
       widget.hoverGlow != 0 ||
-      widget.hoverLens != 0;
+      widget.hoverLens != 0 ||
+      widget.tilt != null;
   FocusNode get _node => widget.focusNode ?? (_ownNode ??= FocusNode());
 
   @override
   void initState() {
     super.initState();
     _ticker = createTicker(_tick);
+    _follow();
+  }
+
+  @override
+  void didUpdateWidget(GlassSurface oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.tilt == null && oldWidget.tilt != null) _body.lieFlat();
+    _follow();
+  }
+
+  // The tilt that the app gets from its sensors.
+  void _follow() {
+    final ValueListenable<Offset>? device = widget.tilt?.device;
+    if (device == _device) return;
+    _device?.removeListener(_lean);
+    _device = device?..addListener(_lean);
+    if (device != null || _body.turn != Offset.zero) _lean();
+  }
+
+  void _lean() {
+    _body.lean(_device?.value ?? Offset.zero);
+    _wake();
   }
 
   @override
   void dispose() {
+    _device?.removeListener(_lean);
     _ticker.dispose();
     _body.dispose();
     _ownNode?.dispose();
@@ -219,6 +256,30 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     _hovered = true;
     _body.hoverOver(at, by: _calm ? 0 : widget.hoverShift, grow: _calm ? 0 : widget.hoverScale);
     _wake();
+  }
+
+  // The pointer at [at] on the glass, from (-1, -1) to (1, 1).
+  void _turn(Offset at, {bool pushed = false}) {
+    final Size size = _body.size;
+    if (_tilt == null || size.isEmpty) return;
+    _body.turnTo(
+      Offset(
+        (at.dx / size.width * 2 - 1).clamp(-1.0, 1.0),
+        (at.dy / size.height * 2 - 1).clamp(-1.0, 1.0),
+      ),
+      pushed: pushed,
+    );
+    _wake();
+  }
+
+  // A finger that lifts leaves nothing pointing at it. A mouse stays.
+  void _letGo(PointerEvent e) {
+    if (e.kind == PointerDeviceKind.mouse && _hovered) {
+      _turn(e.localPosition);
+    } else {
+      _body.turnBack();
+      _wake();
+    }
   }
 
   void _press(Offset at) {
@@ -257,6 +318,10 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     final double pixelRatio = media?.devicePixelRatio ?? 1;
     _calm = media?.disableAnimations ?? false;
     _waves = spec.waveHeight > 0;
+    _tilt = merge == null ? widget.tilt : null;
+    if (_tilt case final GlassTilt tilt) {
+      _body.turnWith(frequency: tilt.frequency, dampingRatio: tilt.dampingRatio);
+    }
     _loadShader(policy);
 
     final bool live = ui.ImageFilter.isShaderFilterSupported;
@@ -329,6 +394,8 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
         borderWidth: AppleSpacing.hairline(pixelRatio),
         focus: _focused ? colors.sky.line : null,
         tint: tint,
+        tilt: _tilt,
+        calm: _calm,
         glassId: widget.glassId,
         glassUnion: widget.glassUnion,
         glassTransition: widget.glassTransition,
@@ -363,14 +430,32 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
         child: content,
       );
     }
+    if (_tilt != null) {
+      // Not a gesture: a list under it still scrolls.
+      content = Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (PointerDownEvent e) => _turn(e.localPosition, pushed: true),
+        onPointerMove: (PointerMoveEvent e) => _turn(e.localPosition, pushed: true),
+        onPointerUp: _letGo,
+        onPointerCancel: _letGo,
+        child: content,
+      );
+    }
     if (_feelsPointer) {
       content = MouseRegion(
         cursor: widget.onPressed != null ? SystemMouseCursors.click : MouseCursor.defer,
-        onEnter: (PointerEnterEvent e) => _hover(e.localPosition),
-        onHover: (PointerHoverEvent e) => _hover(e.localPosition),
+        onEnter: (PointerEnterEvent e) {
+          _hover(e.localPosition);
+          _turn(e.localPosition, pushed: e.down);
+        },
+        onHover: (PointerHoverEvent e) {
+          _hover(e.localPosition);
+          _turn(e.localPosition);
+        },
         onExit: (_) {
           _hovered = false;
           _body.leave();
+          if (_tilt != null) _body.turnBack();
           _wake();
         },
         child: content,
