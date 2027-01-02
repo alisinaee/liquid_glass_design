@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Example: Glass Calendar, a full calendar with a Mac and an iPhone layout; run it with `flutter run -t lib/calendar.dart` in `example/`.
 - SwiftUI's names for the glass: `Glass`, `GlassEffect` and `.glassEffect()`, with concentric corners by `GlassContainerShape` and `GlassConcentricRectangle`.
 - New: `GlassPicker`, `GlassDatePicker`, `GlassColorPicker`, `GlassDisclosureGroup`, `GlassGauge`, `GlassTextEditor`, `GlassSecureField`, `GlassContentUnavailable`, `GlassInspector`, `GlassSwipeActions` and `GlassBackgroundExtension`.
 - `GlassButton` has sizes, shapes and a destructive role. `GlassSlider` has ticks, end labels and a neutral value, and can go without its thumb.
