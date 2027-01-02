@@ -45,6 +45,22 @@ vec3 around(vec2 p) {
                  behind(p + vec2(-0.35 * d, d)) + behind(p - vec2(-0.35 * d, d)));
 }
 
+#ifdef GLASS_TILT
+#define TAPS 24
+
+// How many times more glass a device px covers at p along n than in the middle.
+float stretch(vec2 p, vec2 n) {
+  vec3 v = vec3(p, 1.0);
+  float w = dot(uPictureW.xyz, v);
+  vec2 at = vec2(dot(uPictureX.xyz, v), dot(uPictureY.xyz, v)) / w;
+  vec2 along = (vec2(dot(uPictureX.xy, n), dot(uPictureY.xy, n)) - at * dot(uPictureW.xy, n)) / w;
+  vec2 middle = vec2(uPictureX.z, uPictureY.z) / uPictureW.z;
+  vec2 dx = (vec2(uPictureX.x, uPictureY.x) - middle * uPictureW.x) / uPictureW.z;
+  vec2 dy = (vec2(uPictureX.y, uPictureY.y) - middle * uPictureW.y) / uPictureW.z;
+  return sqrt(abs(dx.x * dy.y - dx.y * dy.x)) / max(length(along), 1e-4);
+}
+#endif
+
 // How far the edge has bent the light at this depth, 0 on the flat face and 1 on the outline.
 float bending(float depth) {
   float t = clamp(1.0 - depth / max(uEdge.x, 0.001), 0.0, 1.0);
@@ -117,15 +133,56 @@ void main() {
   // 3. Soft behind the text, clearer on the rim. Where the rim squeezes a lot into one px it
   // needs a matching blur, or it would flicker. The picture is blurred a little already, and
   // eight pairs of samples on a disc do the rest. They also take the colours apart.
+#ifdef GLASS_TILT
+  // How much glass one device px covers along the way of the bend: more where the turned glass
+  // is seen at a slant or from further away.
+  float pxn = uBlur.w * stretch(p, n);
+  float squeeze = max(abs((bent - bending(depth + pxn)) * bend - k * pxn), k * pxn);
+  // Both sides of the px count, the bend is steepest right at the outline.
+  squeeze = max(squeeze, abs((bending(depth - 0.5 * pxn) - bending(depth + 0.5 * pxn)) * bend));
+  px = max(px, pxn);
+#else
   float squeeze = max(abs((bent - bending(depth + px)) * bend - k * px), k * px);
+#endif
   float sigma = mix(uBlur.y, uBlur.x, smoothstep(0.0, 1.0, inside / max(uBlur.z, 0.001)));
   sigma = max(sigma, 0.5 * (squeeze - px));
   float reach = 2.0 * sqrt(max(sigma * sigma - uPrism.z * uPrism.z, 0.0));
   float noise = grain(f);
   vec2 way = (at - p) * uPrism.x;
+#ifdef GLASS_TILT
+  // Where a turned rim squeezes a lot into one px, colours that part would draw it as coloured
+  // dashes. So they part less there, and the blur covers all of the squeeze.
+  float crowd = uTilt.z * smoothstep(1.0, 4.0, squeeze / max(px, 1e-4));
+  way *= 1.0 - 0.75 * crowd;
+  sigma = max(sigma, crowd * (squeeze - px));
+  float reach2 = 2.0 * sqrt(max(sigma * sigma - uPrism.z * uPrism.z, 0.0));
+#endif
   float parted = smoothstep(0.25, 1.5, length(way));
   vec3 sum = vec3(0.0);
   vec3 all = vec3(0.0);
+#ifdef GLASS_TILT
+  // Seen at a slant the squeezed rim would break up into dashes with so few samples. So there
+  // are more, and each also takes its own place within the px along the way of the bend.
+  for (int i = 0; i < TAPS; i++) {
+    float j = float(i);
+    float s = (j + 0.5 + noise * 0.5) / float(TAPS);
+    vec3 w = mix(vec3(1.0), colour(s), parted);
+    float ring = reach2 * sqrt((mod(j * 7.0 + 3.0, float(TAPS)) + 0.5) / float(TAPS));
+    vec2 o = ring * vec2(cos(j * 2.39996), sin(j * 2.39996));
+    float part = fract(j * 0.61803 + 0.5) - 0.5;
+    float slid = (bending(depth + (1.6 + 2.0 * crowd) * pxn * part) - bent) * bend;
+    float other = (bending(depth - (1.6 + 2.0 * crowd) * pxn * part) - bent) * bend;
+    vec2 q = at + way * (s * 2.0 - 1.0);
+    vec2 one = q + o - n * slid;
+    vec2 two = q - o - n * other;
+    if (uPrism.w > 0.5) {
+      one = within(one);
+      two = within(two);
+    }
+    sum += (behind(one) + behind(two)) * w;
+    all += w * 2.0;
+  }
+#else
   for (int i = 0; i < 8; i++) {
     float j = float(i);
     float s = (j + 0.5 + noise * 0.5) / 8.0;
@@ -142,6 +199,7 @@ void main() {
     sum += (behind(one) + behind(two)) * w;
     all += w * 2.0;
   }
+#endif
   vec3 col = sum / all;
 
   if (uEdge.w > 0.0) {
@@ -161,7 +219,7 @@ void main() {
   float facing = dot(n, uLight.xy);
   float lit = pow(max(facing, 0.0), uLight.z) + uLight.w * pow(max(-facing, 0.0), uLight.z);
 #ifdef GLASS_TILT
-  float wide = uRim.y * (1.0 + 1.6 * nearer);
+  float wide = uRim.y * (1.0 + 0.9 * nearer);
 #else
   float wide = uRim.y;
 #endif
@@ -173,16 +231,23 @@ void main() {
   float bright = uRim.x * line * (0.12 + lit) + uRim.z * bevel * lit * 0.6;
 
 #ifdef GLASS_TILT
-  // The side that has come nearer shows more of the thickness of the glass.
-  bright += nearer * min(uRim.x, 1.0) * (0.45 * line + 0.16 * bevel);
-  // The lamp stands still, so its soft reflection crosses the face as the glass turns: a spot
-  // and a band across the direction of the light.
+  // The side that has come nearer shows the thickness of the glass as a band of lit glass. No
+  // side of turned glass gets white: it is brightest towards the lamp and fades along the edge,
+  // so what lies behind still shows.
+  float toLamp = smoothstep(-1.1, 1.1, dot(p / h, uLight.xy));
+  float turned = smoothstep(0.0, 0.6, uTilt.z);
+  float slab = 1.0 - smoothstep(0.0, wide * 4.0 + px, inside);
+  bright *= mix(1.0, 0.3 + 0.7 * toLamp, turned);
+  bright += nearer * min(uRim.x, 1.0) * (0.04 + 0.18 * toLamp) * (slab + 0.4 * bevel);
+  bright = min(bright, mix(1.0, 0.22 + 0.5 * toLamp, turned));
+  // The lamp stands still, so its soft reflection crosses the face as the glass turns: a wide,
+  // soft band across the direction of the light, fainter on the face where the content lies.
   vec2 off = p - uGlare.xy;
   float r2 = max(uGlare.z * uGlare.z, 1.0);
   float along = dot(off, uLight.xy);
-  float spot = exp(-dot(off, off) / r2 * 2.6);
-  float band = exp(-along * along / r2 * 22.0) * exp(-dot(off, off) / r2 * 0.7);
-  bright += uGlare.w * (0.75 * spot + 0.35 * band);
+  float sheen = exp(-along * along / r2 * 5.0) * exp(-dot(off, off) / r2 * 0.4);
+  float face = smoothstep(0.0, uEdge.x * 1.5 + 1.0, depth);
+  bright += uGlare.w * 0.34 * sheen * (1.0 - 0.5 * face);
 #endif
 
   // 5. Touch: the glass lights up from the inside, under the finger.

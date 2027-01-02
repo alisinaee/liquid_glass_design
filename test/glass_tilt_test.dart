@@ -175,6 +175,73 @@ void main() {
     }
   });
 
+  testWidgets('what floats is not cut at the outline, what lies on the face is', (
+    WidgetTester tester,
+  ) async {
+    const Color red = Color(0xFFFF0000);
+    // Two strips that reach over the right side, one raised and one on the face.
+    Widget strip(double z, double top) => Positioned(
+      left: box.width - 20,
+      top: top,
+      width: 40,
+      height: 20,
+      child: GlassDepth(
+        z: z,
+        child: const ColoredBox(color: red),
+      ),
+    );
+    await shoot(
+      tester,
+      placed(
+        plain,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: <Widget>[strip(30, 40), strip(0, 100), const SizedBox.expand()],
+        ),
+      ),
+    );
+    await mouse(tester, box.center + const Offset(60, 0));
+    await tester.pump();
+    final Uint8List got = await picture(tester);
+    final Matrix4 m = glassOf(tester).pose!.matrix;
+    Offset seen(double x, double y) => MatrixUtils.transformPoint(m, Offset(x, y)) + box.topLeft;
+    final Offset raised = seen(box.width + 8, 50);
+    final Offset flat = seen(box.width + 8, 110);
+    expect(at(got, raised.dx, raised.dy), <int>[255, 0, 0]);
+    expect(at(got, flat.dx, flat.dy), isNot(<int>[255, 0, 0]));
+  });
+
+  testWidgets('a pointer at the border does not flicker between in and out', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(app(const GlassSurface(tilt: GlassTilt.button, child: SizedBox())));
+    // The glass is 300 by 200 from (250, 200).
+    for (final Offset edge in const <Offset>[
+      Offset(250.5, 300),
+      Offset(549.5, 300),
+      Offset(400, 200.5),
+      Offset(400, 399.5),
+      Offset(549.5, 399.5),
+    ]) {
+      final TestGesture g = await tester.createGesture(kind: ui.PointerDeviceKind.mouse);
+      await g.addPointer(location: Offset.zero);
+      await g.moveTo(edge);
+      double last = glassOf(tester).body.lift;
+      // The pointer rests while the glass turns below it: every frame hit tests it again.
+      for (int i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final double lift = glassOf(tester).body.lift;
+        expect(lift, greaterThanOrEqualTo(last), reason: '$edge left in frame $i');
+        last = lift;
+      }
+      await tester.pumpAndSettle();
+      expect(glassOf(tester).body.lift, closeTo(1, 1e-3), reason: '$edge');
+      await g.removePointer();
+      await tester.pumpAndSettle();
+      expect(glassOf(tester).pose, isNull);
+    }
+  });
+
   testWidgets('a tap finds what is on a turned card where it is seen', (WidgetTester tester) async {
     int taps = 0;
     final GlobalKey target = GlobalKey();

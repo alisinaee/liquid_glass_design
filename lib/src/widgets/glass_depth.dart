@@ -18,7 +18,7 @@ import '../engine/glass_render.dart';
 /// )
 /// ```
 ///
-/// The glass cuts its content at the outline: leave room around what floats high.
+/// The glass cuts its content at the outline, but not what floats above it while it is turned.
 class GlassDepth extends SingleChildRenderObjectWidget {
   /// Creates a floating layer.
   const GlassDepth({super.key, required this.z, required Widget super.child});

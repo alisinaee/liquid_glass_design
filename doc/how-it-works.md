@@ -52,7 +52,7 @@ The shadow is drawn through the same matrix, so its cut-out is the outline of th
 
 At rest there is no pose, and the glass is drawn exactly as without a tilt. With reduced motion it stays flat and only the light moves. With high contrast the solid surface turns without glare. Inside a `GlassMerge` glass stays flat. The lifted glass keeps its place in the paint order, and hover uses its box at rest, so it does not flicker at the edges.
 
-`GlassDepth` lets content float above the face. Seen from the eye, a point at height `z` lies where a scaled and moved copy of the face would put it, so it is only a transform on the face: a layer is moved and nothing is painted again.
+`GlassDepth` lets content float above the face. Seen from the eye, a point at height `z` lies where a scaled and moved copy of the face would put it, so it is only a transform on the face: a layer is moved and nothing is painted again. While the glass is turned, the outline that cuts the content leaves out what floats above the face, which paints that content again.
 
 ## Movement
 

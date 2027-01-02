@@ -5,6 +5,10 @@ import 'package:flutter/painting.dart';
 
 import 'spring_value.dart';
 
+class _Recut extends ChangeNotifier {
+  void now() => notifyListeners();
+}
+
 /// How a piece of glass moves: it leans towards the pointer, can be pulled like jelly, and floats.
 ///
 /// Holds no widgets and no layers, so the motion can be tested without a screen.
@@ -121,6 +125,25 @@ class GlassBody extends ChangeNotifier {
 
   /// Draws again without moving.
   void touch() => notifyListeners();
+
+  /// What floats above the face and so may reach over the outline.
+  final Set<Object> floating = <Object>{};
+
+  /// Tells when the cut of the content may have changed: only while something floats.
+  Listenable get recut => _recut;
+  final _Recut _recut = _Recut();
+
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    if (floating.isNotEmpty) _recut.now();
+  }
+
+  @override
+  void dispose() {
+    _recut.dispose();
+    super.dispose();
+  }
 
   void _aim() {
     _tx.target = (_pointer.dx + _device.dx).clamp(-1.0, 1.0);

@@ -366,14 +366,15 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     // Glass that lies on merged glass does not flow into it.
     if (merge != null) content = GlassMergeScope(host: null, child: content);
     if (widget.clipBehavior != Clip.none) {
+      final CustomClipper<Path> outline = ShapeBorderClipper(
+        shape: SuperellipseBorder(
+          radius: widget.borderRadius,
+          cornerExponent: widget.cornerExponent,
+        ),
+      );
       content = ClipPath(
         clipBehavior: widget.clipBehavior,
-        clipper: ShapeBorderClipper(
-          shape: SuperellipseBorder(
-            radius: widget.borderRadius,
-            cornerExponent: widget.cornerExponent,
-          ),
-        ),
+        clipper: _tilt == null ? outline : _RaisedClipper(outline, _body),
         child: content,
       );
     }
@@ -512,6 +513,34 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
       ..add(FlagProperty('hovered', value: _hovered, ifTrue: 'hovered'))
       ..add(FlagProperty('focused', value: _focused, ifTrue: 'focused'));
   }
+}
+
+// The outline of turned glass, which leaves out what floats above its face.
+class _RaisedClipper extends CustomClipper<Path> {
+  _RaisedClipper(this.outline, this.body) : super(reclip: body.recut);
+
+  final CustomClipper<Path> outline;
+  final GlassBody body;
+
+  @override
+  Path getClip(Size size) {
+    Path path = outline.getClip(size);
+    for (final RenderGlassDepth layer in body.floating.whereType<RenderGlassDepth>()) {
+      RenderObject? up = layer.parent;
+      while (up != null && !(up is RenderGlass && up.body == body)) {
+        up = up.parent;
+      }
+      final RenderBox? face = (up as RenderGlass?)?.child;
+      final Rect? raised = face == null ? null : layer.raisedOn(face);
+      if (raised != null) {
+        path = Path.combine(PathOperation.union, path, Path()..addRect(raised));
+      }
+    }
+    return path;
+  }
+
+  @override
+  bool shouldReclip(_RaisedClipper old) => old.outline != outline || old.body != body;
 }
 
 class _Glass extends SingleChildRenderObjectWidget {

@@ -859,6 +859,9 @@ class RenderGlassDepth extends RenderProxyBox {
     if (value == _height) return;
     _height = value;
     markNeedsCompositedLayerUpdate();
+    for (final RenderGlass glass in _glass) {
+      glass.body.touch();
+    }
   }
 
   // All glass below it: the nearest with a tilt is the one it floats on.
@@ -873,7 +876,9 @@ class RenderGlassDepth extends RenderProxyBox {
     for (RenderObject? up = parent; up != null; up = up.parent) {
       if (up is RenderGlass) {
         _glass.add(up);
-        up.body.addListener(markNeedsCompositedLayerUpdate);
+        up.body
+          ..floating.add(this)
+          ..addListener(markNeedsCompositedLayerUpdate);
       }
     }
   }
@@ -881,10 +886,24 @@ class RenderGlassDepth extends RenderProxyBox {
   @override
   void detach() {
     for (final RenderGlass glass in _glass) {
-      glass.body.removeListener(markNeedsCompositedLayerUpdate);
+      glass.body
+        ..floating.remove(this)
+        ..removeListener(markNeedsCompositedLayerUpdate);
     }
     _glass.clear();
     super.detach();
+  }
+
+  /// Where it shows above the face of [glass], in the coordinates of the content, if it is
+  /// raised there right now. The outline of the glass does not cut it there.
+  Rect? raisedOn(RenderBox face) {
+    if (_height <= 0 || !attached || !hasSize) return null;
+    final Matrix4 up = transform;
+    if (up.isIdentity()) return null;
+    return MatrixUtils.transformRect(
+      getTransformTo(face).multiplied(up),
+      Offset.zero & size,
+    ).inflate(3);
   }
 
   /// Where the child is drawn, from its own place. The same if there is no turned glass.
