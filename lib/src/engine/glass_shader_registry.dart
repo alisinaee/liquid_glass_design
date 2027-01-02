@@ -25,6 +25,14 @@ abstract final class GlassShaderRegistry {
   static const String _mergedShadowAssetPath =
       'packages/liquid_glass_design/shaders/liquid_glass_design_merged_shadow.frag';
 
+  static const String _glowAssetPath =
+      'packages/liquid_glass_design/shaders/liquid_glass_design_glow.frag';
+
+  static const String _mergedGlowAssetPath =
+      'packages/liquid_glass_design/shaders/liquid_glass_design_merged_glow.frag';
+
+  static ui.FragmentProgram? _glowProgram;
+  static ui.FragmentProgram? _mergedGlowProgram;
   static ui.FragmentProgram? _mergedProgram;
   static ui.FragmentProgram? _mergedShadowProgram;
   static ui.FragmentProgram? _program;
@@ -64,6 +72,8 @@ abstract final class GlassShaderRegistry {
       _tiltProgram = await _fromAsset(_tiltAssetPath);
       _mergedProgram = await _fromAsset(_mergedAssetPath);
       _mergedShadowProgram = await _fromAsset(_mergedShadowAssetPath);
+      _glowProgram = await _fromAsset(_glowAssetPath);
+      _mergedGlowProgram = await _fromAsset(_mergedGlowAssetPath);
       return _program = await _fromAsset(shaderAssetPath);
     } catch (_) {
       _failed = true;
@@ -91,6 +101,12 @@ abstract final class GlassShaderRegistry {
   /// A new shader for the shadow of merged glass, or `null` when unavailable.
   static ui.FragmentShader? createMergedShadowShader() => _mergedShadowProgram?.fragmentShader();
 
+  /// A new shader for the light that lamps throw on glass, or `null` when unavailable.
+  static ui.FragmentShader? createGlowShader() => _glowProgram?.fragmentShader();
+
+  /// The same for glass that is merged by `GlassMerge`.
+  static ui.FragmentShader? createMergedGlowShader() => _mergedGlowProgram?.fragmentShader();
+
   /// A new shader for what the glass throws on things behind it, or `null` when unavailable.
   static ui.FragmentShader? createShadowShader() => _shadowProgram?.fragmentShader();
 
@@ -109,6 +125,8 @@ abstract final class GlassShaderRegistry {
     _tiltProgram = null;
     _mergedProgram = null;
     _mergedShadowProgram = null;
+    _glowProgram = null;
+    _mergedGlowProgram = null;
     _pendingLoad = null;
     _failed = false;
   }

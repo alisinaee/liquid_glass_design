@@ -14,6 +14,7 @@ import '../motion/glass_body.dart';
 import '../tokens/apple_colors.dart';
 import '../tokens/apple_spacing.dart';
 import '../tokens/apple_theme.dart';
+import 'glass_glow.dart';
 import 'glass_layer_group.dart';
 import 'glass_light.dart';
 import 'glass_merge.dart';
@@ -310,6 +311,7 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
     final GlassLayerGroupData? group = GlassLayerGroup.maybeOf(context);
     final GlassBackdrop? scene = GlassScene.maybeOf(context);
     final GlassMergeHost? merge = GlassMergeScope.maybeOf(context);
+    final GlassGlowField? field = GlassGlowScope.maybeOf(context);
     final MediaQueryData? media = MediaQuery.maybeOf(context);
     final AppleColorScheme colors = theme?.colors ?? AppleColorScheme.resWeb;
     final GlassOpticalSpec spec = widget.spec ?? theme?.glass ?? GlassOpticalSpec.resWebDefault;
@@ -396,6 +398,7 @@ class _GlassSurfaceState extends State<GlassSurface> with SingleTickerProviderSt
         focus: _focused ? colors.sky.line : null,
         tint: tint,
         tilt: _tilt,
+        glow: field,
         calm: _calm,
         glassId: widget.glassId,
         glassUnion: widget.glassUnion,
