@@ -31,12 +31,12 @@ Checked on 2 January 2027. What is said about the other packages comes from thei
 | Twist, ripple and zoom of the whole face | yes | n/s | magnifiers | magnification |
 | Tint adapts to what lies behind | no | yes | n/s | yes |
 | Works inside an `Opacity` | no, use `presence` | yes | above a whole layer | n/s |
-| Neon and lamps that colour the rim (`NeonText`, `GlassGlow`) | yes | a `GlassGlow` effect; what lights it is not documented | a touch glow (`GlassGlow`) | not documented |
+| Neon and lamps that colour the rim (`NeonText`, `GlassGlow`) | yes | a `GlassGlow` effect; what lights it is not documented | a touch glow (`GlassGlow`) | n/s |
 | **Motion** | | | | |
 | Grows out of and melts into its neighbour by id, as `glassEffectID` | yes | morphs from a trigger | n/s | morphs between contents |
 | Stretches when pulled | yes | yes | yes | yes |
 | Light that moves | yes, `GlassLight` | n/s | n/s | n/s |
-| 3D tilt towards the pointer, with depth (`GlassTilt`, `GlassDepth`) | yes | not documented | not documented | not documented |
+| 3D tilt towards the pointer, with depth (`GlassTilt`, `GlassDepth`) | yes | n/s | n/s | n/s |
 | **Kit** | | | | |
 | Widgets | over 40 | over 65 | the material only | about 12 |
 | Navigation bar, tab bar, toolbar | yes | yes | no | app bar and tab bar |
@@ -81,7 +81,7 @@ Drawn with this package. More on each in the [design guide](design-guide.md).
 | Glass on your own shapes and widgets | yes | mostly the controls they ship |
 | How it is put together | Flutter widgets in one scene | platform views, with their cost and limits when clipped, animated or scrolled |
 | Follows future changes by Apple | with a new version of the package | with the system |
-| 3D tilt and neon light | yes | not documented |
+| 3D tilt and neon light | yes, ready-made | no ready-made one; `rotation3DEffect` turns a view, the rest is your own code |
 
 ## SwiftUI
 
