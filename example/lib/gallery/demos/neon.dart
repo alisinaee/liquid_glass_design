@@ -54,7 +54,7 @@ class _NeonDemoState extends State<NeonDemo> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               NeonIcon(
-                Icons.favorite_border,
+                Icons.favorite,
                 size: 56,
                 on: _on,
                 semanticLabel: 'Heart',
@@ -96,6 +96,7 @@ class _NeonDemoState extends State<NeonDemo> {
               children: <Widget>[
                 NeonIcon(
                   Icons.power_settings_new,
+                  filled: true,
                   size: 30,
                   color: _cyan,
                   on: _on,

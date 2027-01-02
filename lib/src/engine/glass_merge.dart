@@ -457,7 +457,7 @@ class RenderGlassMerge extends RenderProxyBox {
     bool shaded,
   ) {
     final GlassGlowField? field = _settings.glow;
-    if (field == null || field.sources.isEmpty) return;
+    if (field == null || field.isDark) return;
     final Matrix4 to = getTransformTo(null);
     final List<GlassLit> lamps = glassLit(
       field.lamps(),

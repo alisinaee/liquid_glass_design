@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'glass_render.dart';
@@ -26,6 +27,12 @@ import 'glass_render.dart';
 /// With a `GlassScene`, put the scope around the scene. Neon in the scene's `background` is
 /// also seen through the glass; neon in its `child` lights the glass but is not bent by it.
 ///
+/// Nothing casts a shadow: a light reaches glass through whatever lies between them, a wall, a
+/// card or another piece of glass, and also through a page or sheet that covers it while both
+/// stay painted. Put a scope around just the part that belongs together to keep lights apart.
+///
+/// A light that is removed dies down on the glass in a fifth of a second.
+///
 /// Each piece of glass takes the six lights that reach it most strongly. The blur-only fallback
 /// has a plain coloured edge, and the solid surface of high contrast has none.
 class GlassGlowScope extends StatefulWidget {
@@ -45,6 +52,12 @@ class GlassGlowScope extends StatefulWidget {
 
 class _GlassGlowScopeState extends State<GlassGlowScope> {
   final GlassGlowField _field = GlassGlowField();
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => _Scope(
@@ -142,9 +155,19 @@ class GlassGlowField {
 
   List<GlassLamp>? _lamps;
 
+  /// How long the light of one that has left takes to die.
+  static const Duration fade = Duration(milliseconds: 200);
+
+  // Where each light was seen last, and the ones that have left and are dying. Of those only the
+  // place and colour are kept, not the widget.
+  final Map<GlassGlowSource, GlassLamp> _seen = <GlassGlowSource, GlassLamp>{};
+  final Map<GlassGlowSource, _Gone> _gone = <GlassGlowSource, _Gone>{};
+  int? _frame;
+
   /// A light came.
   void add(GlassGlowSource source) {
     sources.add(source);
+    _gone.remove(source);
     _lamps = null;
   }
 
@@ -152,11 +175,57 @@ class GlassGlowField {
   void remove(GlassGlowSource source) {
     sources.remove(source);
     _lamps = null;
+    final GlassLamp? last = _seen.remove(source);
+    if (last == null) return;
+    _gone[source] = _Gone(last);
+    _frame ??= SchedulerBinding.instance.scheduleFrameCallback(_die);
+  }
+
+  /// Whether lights are left to draw, dying ones too.
+  bool get isDark => sources.isEmpty && _gone.isEmpty;
+
+  // Every frame is composed anew, so asking for frames is all it takes to fade on the glass.
+  void _die(Duration now) {
+    _frame = null;
+    _lamps = null;
+    _gone.removeWhere((_, _Gone gone) {
+      final Duration since = now - (gone.since ??= now);
+      gone.left = 1 - since.inMicroseconds / fade.inMicroseconds;
+      return gone.left <= 0;
+    });
+    if (_gone.isNotEmpty) _frame = SchedulerBinding.instance.scheduleFrameCallback(_die);
+  }
+
+  /// Stops fading.
+  void dispose() {
+    final int? frame = _frame;
+    if (frame != null) SchedulerBinding.instance.cancelFrameCallbackWithId(frame);
+    _frame = null;
+    _gone.clear();
+    _seen.clear();
   }
 
   /// The lights that are on and seen, where they are in this frame.
-  List<GlassLamp> lamps() =>
-      _lamps ??= <GlassLamp>[for (final GlassGlowSource s in sources) ?_see(s)];
+  List<GlassLamp> lamps() => _lamps ??= <GlassLamp>[
+    for (final GlassGlowSource source in sources) ?_note(source),
+    for (final _Gone gone in _gone.values)
+      (
+        rect: gone.lamp.rect,
+        color: gone.lamp.color,
+        intensity: gone.lamp.intensity * gone.left * gone.left,
+        reach: gone.lamp.reach,
+      ),
+  ];
+
+  GlassLamp? _note(GlassGlowSource source) {
+    final GlassLamp? lamp = _see(source);
+    if (lamp == null) {
+      _seen.remove(source);
+    } else {
+      _seen[source] = lamp;
+    }
+    return lamp;
+  }
 
   // Where a light is on the screen. Less of it counts where a list or another clip cuts it, and
   // where it is faded from outside.
@@ -194,6 +263,14 @@ class GlassGlowField {
       reach: source.glowReach * scale,
     );
   }
+}
+
+class _Gone {
+  _Gone(this.lamp);
+
+  final GlassLamp lamp;
+  Duration? since;
+  double left = 1;
 }
 
 /// How many lights one piece of glass takes.

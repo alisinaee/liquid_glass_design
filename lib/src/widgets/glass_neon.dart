@@ -102,6 +102,11 @@ class NeonText extends StatelessWidget {
 }
 
 /// An icon as a neon tube, see [NeonText].
+///
+/// The tube is bent along the outline of the glyph, with a faint glow inside, which suits solid
+/// icons like `Icons.favorite`. For a glyph that is drawn with lines already, like
+/// `Icons.favorite_border`, set [filled]: its lines become the tube. Icons below 24 px are
+/// always filled, so that they stay legible.
 class NeonIcon extends StatelessWidget {
   /// Creates a [NeonIcon].
   const NeonIcon(
@@ -114,6 +119,7 @@ class NeonIcon extends StatelessWidget {
     this.reach = 200,
     this.on = true,
     this.stutter = true,
+    this.filled = false,
     this.semanticLabel,
   }) : assert(intensity >= 0),
        assert(reach >= 0);
@@ -142,12 +148,16 @@ class NeonIcon extends StatelessWidget {
   /// Whether it dips twice while it warms up.
   final bool stutter;
 
+  /// Whether the whole glyph is the tube, and not its outline.
+  final bool filled;
+
   /// What screen readers say for it.
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final double s = size ?? IconTheme.of(context).size ?? 24;
+    final bool hollow = !filled && s >= 24;
     return Semantics(
       label: semanticLabel,
       child: _Neon(
@@ -165,11 +175,12 @@ class NeonIcon extends StatelessWidget {
           align: TextAlign.center,
           direction: TextDirection.ltr,
           scaler: TextScaler.noScaling,
+          hollow: hollow,
           mirror: icon.matchTextDirection && Directionality.of(context) == TextDirection.rtl,
         ),
         color: color,
         intensity: intensity,
-        tube: math.max(1, s * 0.03),
+        tube: math.max(1, s * (hollow ? 0.048 : 0.03)),
         glow: glow ?? 4 + s * 0.24,
         reach: reach,
       ),
@@ -401,6 +412,7 @@ class _Glyphs extends _Shape {
     required this.direction,
     required this.scaler,
     this.mirror = false,
+    this.hollow = false,
   });
 
   final String text;
@@ -410,6 +422,9 @@ class _Glyphs extends _Shape {
   final TextScaler scaler;
   final bool mirror;
 
+  // The tube runs along the outline of the glyphs.
+  final bool hollow;
+
   @override
   bool operator ==(Object other) =>
       other is _Glyphs &&
@@ -418,10 +433,11 @@ class _Glyphs extends _Shape {
       other.align == align &&
       other.direction == direction &&
       other.scaler == scaler &&
-      other.mirror == mirror;
+      other.mirror == mirror &&
+      other.hollow == hollow;
 
   @override
-  int get hashCode => Object.hash(text, style, align, direction, scaler, mirror);
+  int get hashCode => Object.hash(text, style, align, direction, scaler, mirror, hollow);
 }
 
 class _Tube extends _Shape {
@@ -590,6 +606,7 @@ class _RenderNeon extends RenderBox implements GlassGlowSource {
     final _Look look = _look;
     final double level = _level.value.clamp(0.0, 1.0);
     final bool tube = look.shape is _Tube;
+    final bool hollow = look.shape is _Glyphs && (look.shape as _Glyphs).hollow;
     final double w = look.tube;
     final double g = look.glow;
     final Color c = look.color;
@@ -603,7 +620,12 @@ class _RenderNeon extends RenderBox implements GlassGlowSource {
     )!;
     if (level < 1) {
       _draw(canvas, offset, glass.withValues(alpha: 0.42), width: tube ? w : w * 0.9);
-      _draw(canvas, offset, glass.withValues(alpha: 0.16), width: tube ? w * 0.35 : null);
+      _draw(
+        canvas,
+        offset,
+        glass.withValues(alpha: hollow ? 0.07 : 0.16),
+        width: tube ? w * 0.35 : null,
+      );
     }
     if (level <= 0 || look.intensity <= 0) return;
 
@@ -612,6 +634,8 @@ class _RenderNeon extends RenderBox implements GlassGlowSource {
     final double soft = look.light ? 0.6 : 1;
     Color at(Color colour, double a) =>
         colour.withValues(alpha: (a * k * colour.a).clamp(0.0, 1.0));
+    // The faint glow of the gas inside an outlined glyph.
+    if (hollow) _draw(canvas, offset, at(c, 0.16 * soft), blur: w * 0.6);
     _draw(canvas, offset, at(c, 0.38 * soft), width: w + g * 0.6, blur: g * 0.8);
     _draw(canvas, offset, at(c, 0.55 * soft), width: w + g * 0.22, blur: g * 0.3);
     _draw(canvas, offset, at(c, 0.85 * soft), width: w * 2.4, blur: w * 0.9 + 0.5);
@@ -619,8 +643,8 @@ class _RenderNeon extends RenderBox implements GlassGlowSource {
     final Color core = Color.lerp(c, white, look.light ? 0.4 : 0.86)!;
     final double lit = level * math.min(look.intensity, 1);
     Color shown(Color colour) => colour.withValues(alpha: lit);
-    if (tube) {
-      _draw(canvas, offset, shown(body), width: w);
+    if (tube || hollow) {
+      _draw(canvas, offset, shown(body), width: tube ? w : w * 1.25);
       _draw(canvas, offset, shown(core), width: w * 0.46, blur: w * 0.08);
     } else {
       _draw(canvas, offset, shown(body), width: w * 1.5);

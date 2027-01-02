@@ -252,6 +252,32 @@ void main() {
     });
   }
 
+  testWidgets('a light that is removed dies down, and then nothing asks for frames', (
+    WidgetTester tester,
+  ) async {
+    await show(tester, app(<Widget>[card(), lamp(120, 150, red)]));
+    final double full = glassOf(tester).lit.single.red;
+    await tester.pumpWidget(app(<Widget>[card()]));
+    expect(glassOf(tester).lit.single.red, closeTo(full, 0.01));
+    // The dying starts with the next frame.
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(glassOf(tester).lit.single.red, inExclusiveRange(0, full * 0.6));
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(glassOf(tester).lit, isEmpty);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
+  testWidgets('a scope that goes while a light dies leaves nothing running', (
+    WidgetTester tester,
+  ) async {
+    await show(tester, app(<Widget>[card(), lamp(120, 150, red)]));
+    glassOf(tester).lit;
+    await tester.pumpWidget(app(<Widget>[card()]));
+    await tester.pumpWidget(const SizedBox());
+    expect(tester.binding.transientCallbackCount, 0);
+  });
+
   testWidgets('screen readers read neon once, as text', (WidgetTester tester) async {
     final SemanticsHandle handle = tester.ensureSemantics();
     await show(tester, app(<Widget>[const NeonText('Open late')]));
