@@ -95,7 +95,10 @@ vec3 inRoom(vec2 p, vec3 c, vec4 lamp, vec3 hue) {
   vec2 q = p - lamp.xy * 0.9;
   float near = exp(-dot(q, q) / 24000.0) * min(lamp.z, 1.3);
   c = mix(c, c * hue, near * 0.75);
-  float shade = shadowOf(p, lamp);
+  // Only beside a piece: behind its glass the wall stays clean.
+  float under = max(max(max(cover(p, uShape0), cover(p, uShape1)), max(cover(p, uShape2), cover(p, uShape3))),
+      max(cover(p, uShape4), cover(p, uShape5)));
+  float shade = shadowOf(p, lamp) * (1.0 - under);
   return c * (1.0 - shade * 0.20 * mix(vec3(1.0), hue, 0.9));
 }
 

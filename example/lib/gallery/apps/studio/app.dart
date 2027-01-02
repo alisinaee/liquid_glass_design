@@ -151,8 +151,8 @@ class StudioAppState extends State<StudioApp>
   Offset? _pointed;
 
   // What asks for a new build, each only when it changes.
-  final ValueNotifier<(int, int, int, int)> _glass =
-      ValueNotifier<(int, int, int, int)>((22, 0, 0, 0));
+  final ValueNotifier<(int, int, int, int, int)> _glass =
+      ValueNotifier<(int, int, int, int, int)>((22, 0, 0, 0, 0));
   final ValueNotifier<(int, double, bool, bool)> _caption =
       ValueNotifier<(int, double, bool, bool)>((0, 0, false, false));
   final ValueNotifier<double> _barShown = ValueNotifier<double>(1);
@@ -471,6 +471,7 @@ class StudioAppState extends State<StudioApp>
       lit.round(),
       (shown.day * 20).round(),
       (carried * 10).round(),
+      (shown.neon[1].clamp(0.0, 1.0) * 10).round(),
     );
     _caption.value = (
       f.chapter,
@@ -892,32 +893,35 @@ class StudioAppState extends State<StudioApp>
         child: GestureDetector(
           excludeFromSemantics: true,
           onPanStart: (_) {},
-          child: ValueListenableBuilder<(int, int, int, int)>(
+          child: ValueListenableBuilder<(int, int, int, int, int)>(
             valueListenable: _glass,
             child: water,
             builder:
                 (
                   BuildContext context,
-                  (int, int, int, int) now,
+                  (int, int, int, int, int) now,
                   Widget? child,
                 ) {
-                  final (int spacing, int lit, int day, int carried) = now;
+                  final (int spacing, int lit, int day, int carried, int neon) =
+                      now;
                   final AppLook? look = AppLook.of(context);
                   final GlassOpticalSpec base =
                       look?.spec ?? studioGlass(AppleTheme.of(context).glass);
                   final double d = day / 20, l = lit / 20;
                   // Dark enough behind white words, milky in the white room.
-                  final double night = -0.04 - 0.22 * carried / 10;
+                  // And darker still before the neon, which shines through.
+                  final double night =
+                      -0.04 - (0.22 + 0.14 * neon / 10) * carried / 10;
                   return GlassMerge(
                     spacing: spacing.toDouble(),
                     thickness: 140 * shown.stage.unit,
                     tint: look?.tint,
                     spec: base.copyWith(
-                      tint: night + (0.34 - night) * d,
-                      rimStrength: base.rimStrength * l * (1 - 0.4 * d),
+                      tint: night + (0.56 - night) * d,
+                      rimStrength: base.rimStrength * l * (1 + 0.25 * d),
                       gloss: base.gloss * l,
-                      shadowOpacity: base.shadowOpacity * (1 - 0.45 * d),
-                      innerDark: base.innerDark * (1 - 0.5 * d),
+                      shadowOpacity: base.shadowOpacity * (1 - 0.6 * d),
+                      innerDark: base.innerDark * (1 - d),
                     ),
                     child: child!,
                   );

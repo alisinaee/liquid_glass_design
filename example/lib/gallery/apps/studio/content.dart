@@ -52,11 +52,17 @@ abstract interface class Parts {
 }
 
 Widget partContent(Part part, Color ink, Parts parts, {required bool wide}) {
-  final Color dim = ink.withValues(alpha: 0.62);
+  final Color dim = ink.withValues(alpha: 0.74);
   Text over(String text) => Text(
     text,
     maxLines: 1,
-    style: type(10, weight: 600, color: dim, spacing: 2.2, height: 1.2),
+    style: type(
+      10,
+      weight: 600,
+      color: ink.withValues(alpha: 0.9),
+      spacing: 2.2,
+      height: 1.2,
+    ),
   );
   Widget word(String text) => Center(
     child: Text(
@@ -177,22 +183,44 @@ Widget partContent(Part part, Color ink, Parts parts, {required bool wide}) {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    'Slow Light',
-                    maxLines: 1,
-                    style: type(15, weight: 600, color: ink, height: 1.25),
-                  ),
-                  Text(
-                    'Light sequence',
-                    maxLines: 1,
-                    style: type(12, color: dim, height: 1.25),
-                  ),
-                  _Progress(parts: parts, ink: ink),
-                ],
+              // The words and the line are centred as one; the target of the line reaches
+              // up over the words and down past it, and pushes nothing.
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints room) => Stack(
+                  children: <Widget>[
+                    Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Text(
+                            'Slow Light',
+                            maxLines: 1,
+                            style: type(
+                              15,
+                              weight: 600,
+                              color: ink,
+                              height: 1.25,
+                            ),
+                          ),
+                          Text(
+                            'Light sequence',
+                            maxLines: 1,
+                            style: type(12, color: dim, height: 1.25),
+                          ),
+                          const SizedBox(height: 20),
+                        ],
+                      ),
+                    ),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: room.maxHeight / 2 - 6.5,
+                      height: 48,
+                      child: _Progress(parts: parts, ink: ink),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
